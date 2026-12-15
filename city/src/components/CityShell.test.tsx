@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CityShell } from "./CityShell";
+import { CityShell, idFromPath, pathFor } from "./CityShell";
 
 const map = () => screen.getByRole("application", { name: "DevOps City map" });
 const building = (name: string) => within(map()).getByRole("button", { name });
@@ -10,6 +10,7 @@ const setWidth = (width: number) => {
 };
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/");
   vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
     callback(0);
     return 0;
@@ -93,5 +94,66 @@ describe("city shell on a phone", () => {
 
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(building("DNS")).toHaveFocus();
+  });
+});
+
+describe("building links", () => {
+  beforeEach(() => setWidth(1440));
+
+  it("maps buildings to paths and back", () => {
+    expect(pathFor("dns")).toBe("/b/dns/");
+    expect(pathFor(null)).toBe("/");
+    expect(idFromPath("/b/dns/")).toBe("dns");
+    expect(idFromPath("/b/dns")).toBe("dns");
+    expect(idFromPath("/")).toBeNull();
+    expect(idFromPath("/b/")).toBeNull();
+  });
+
+  it("gives an opened building its own address and title", () => {
+    render(<CityShell />);
+
+    fireEvent.click(building("DNS"));
+
+    expect(window.location.pathname).toBe("/b/dns/");
+    expect(document.title).toBe("DNS · DevOps City");
+  });
+
+  it("returns to the city's address on close", () => {
+    render(<CityShell />);
+    fireEvent.click(building("DNS"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+    expect(window.location.pathname).toBe("/");
+    expect(document.title).toBe("DevOps City");
+  });
+
+  it("follows Back and Forward without a reload", () => {
+    render(<CityShell />);
+    fireEvent.click(building("DNS"));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+    act(() => {
+      window.history.replaceState(null, "", "/b/dns/");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(screen.getByRole("article", { name: "DNS" })).toBeInTheDocument();
+
+    act(() => {
+      window.history.replaceState(null, "", "/b/not-a-building/");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(screen.queryByRole("article")).toBeNull();
+  });
+
+  it("keeps the address when the building is already open there", () => {
+    window.history.replaceState(null, "", "/b/redis/");
+    const push = vi.spyOn(window.history, "pushState");
+    render(<CityShell initialSelectedId="redis" />);
+
+    fireEvent.click(building("Redis"));
+
+    expect(push).not.toHaveBeenCalled();
+    push.mockRestore();
   });
 });

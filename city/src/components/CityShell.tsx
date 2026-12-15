@@ -31,6 +31,14 @@ const aimAt = (building: WorldBuilding) => ({
   y: building.centre.y - building.shape.height / 2,
 });
 
+export const pathFor = (id: string | null): string => (id ? `/b/${id}/` : "/");
+
+// /b/<id>/ -> id; anything else is the city with nothing open.
+export const idFromPath = (path: string): string | null =>
+  /^\/b\/([^/]+)\/?$/.exec(path)?.[1] ?? null;
+
+const BASE_TITLE = "DevOps City";
+
 const focusBuilding = (id: string) => {
   document
     .querySelector<SVGGElement>(`[data-building="${CSS.escape(id)}"]`)
@@ -48,12 +56,33 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
 
   const select = useCallback(
     (id: string) => {
-      setSelectedId(id);
       const building = buildingById(id);
-      if (building && wide !== null) flyTo(aimAt(building), insetFor(wide));
+      if (!building) return;
+
+      setSelectedId(id);
+      if (window.location.pathname !== pathFor(id)) {
+        window.history.pushState(null, "", pathFor(id));
+      }
+      if (wide !== null) flyTo(aimAt(building), insetFor(wide));
     },
     [flyTo, wide],
   );
+
+  // Back and Forward move between opened buildings without a reload.
+  useEffect(() => {
+    const onPopState = () => {
+      const id = idFromPath(window.location.pathname);
+      setSelectedId(id && buildingById(id) ? id : null);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  // The tab's title follows the open building.
+  useEffect(() => {
+    const title = selectedId ? buildingById(selectedId)?.concept.title : null;
+    document.title = title ? `${title} · ${BASE_TITLE}` : BASE_TITLE;
+  }, [selectedId]);
 
   // A building chosen before the map was measured (a deep link) is flown to
   // once it has been.
@@ -68,6 +97,9 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   const close = useCallback(() => {
     const id = selectedId;
     setSelectedId(null);
+    if (window.location.pathname !== "/") {
+      window.history.pushState(null, "", "/");
+    }
     // The sheet's Dialog hands focus back itself; the side panel does not.
     if (id && wide) requestAnimationFrame(() => focusBuilding(id));
   }, [selectedId, wide]);
