@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * DevOps City's "day" palette: a warm paper ground, dark warm-brown outlines
+ * and one pastel per district. Components and SVG read these tokens and never
+ * a literal colour, so a second theme is a second block of values.
+ */
+:root {
+  --paper: #f3eadb;
+  --paper-raised: #fbf6ec;
+  --ink: #2e2216;
+  --ink-soft: #64523f;
+  --outline: #3b2a18;
+  --grid: #e3d6c2;
+  --shadow: #d6c4a9;
+  --accent: #b9d6a0;
+  --accent-ink: #2b3f1d;
+
+  --district-relay: #ecc995;
+  --district-medina: #e9a98c;
+  --district-castle: #b8c6e6;
+  --district-quay: #c7dcae;
+  --district-harbour: #a7d4e2;
+  --district-village: #d7bce3;
+
+  --outline-width: 2px;
+  --sticker-shadow: 0 3px 0 0 var(--outline);
+  --font-mono:
+    "City Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  color-scheme: light;
+}
+
+/* JetBrains Mono, self-hosted under the SIL Open Font License (see
+   public/fonts/ATTRIBUTION.md). */
+@font-face {
+  font-family: "City Mono";
+  src: url("/fonts/jetbrains-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "City Mono";
+  src: url("/fonts/jetbrains-mono-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+}
