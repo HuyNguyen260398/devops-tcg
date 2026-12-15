@@ -30,7 +30,8 @@
 - **Accessibility floor.** Every building is reachable with Tab and has an accessible name equal to its card title. A directory list reaches every building without the map. Under `prefers-reduced-motion: reduce`, camera fly-to animation does not run. Phone targets are at least 44px. There is no horizontal document overflow at 320px.
 - **SVG budget.** The whole world stays at or under 8,000 SVG elements, and each grey-box building at or under 40. A unit test enforces both.
 - **Nothing reaches AWS or `origin` without the owner.** No `git push`, no `terraform apply`, and no GitHub variable or environment changes, unless the owner says go in the thread. Tasks that need the owner are marked **(owner)**.
-- **Commits** are small and conventional (`feat(city):`, `test(city):`, `ci:`, `infra:`, `docs:`).
+- **One commit per task.** Every task ends with exactly one commit, its last step, made only once that task's tests and checks pass. A task's commit holds only that task's work, so `git log` reads as the task list and any task can be reverted on its own. If review asks for a change to a finished task, fix it in a new commit that names the task (`fix(city): … (Task 8)`) rather than amending.
+- **Commits** are conventional (`feat(city):`, `test(city):`, `ci:`, `infra:`, `docs:`) and end with the task number, e.g. `feat(city): isometric projection (Task 5)`.
 
 ## Review Focus
 
@@ -56,7 +57,7 @@
 - [ ] **Step 2:** Add the root files and run `pnpm install` at the root. Confirm `pnpm --dir frontend test`, `lint`, `typecheck` and `build` still work unchanged, so the commands in `CLAUDE.md` do not change.
 - [ ] **Step 3:** Point both workflows at the root lockfile. Run `actionlint` on both.
 - [ ] **Step 4:** Run the full TCG gate: `format:check`, `lint`, `typecheck`, `test:coverage`, `build`, `test:e2e`. Expected: all green.
-- [ ] **Step 5:** Commit: `ci: move pnpm to a root workspace`.
+- [ ] **Step 5:** Commit: `ci: move pnpm to a root workspace (Task 1)`.
 
 ### Task 2: Extract `packages/concepts`
 
@@ -74,7 +75,7 @@
 - [ ] **Step 4:** Check `frontend/vitest.config.ts` coverage `include` globs. The moved files leave the TCG's denominator, and the thresholds must still pass.
 - [ ] **Step 5:** Run the package tests and the full TCG gate.
 - [ ] **Step 6: Review Focus 1.** Rebuild the TCG and `diff` its file list against `/tmp/out-before.txt`. Expected: identical names. Hashed chunk names may differ; compare with the hash stripped.
-- [ ] **Step 7:** Commit: `refactor: share concept data as @devops/concepts`.
+- [ ] **Step 7:** Commit: `refactor: share concept data as @devops/concepts (Task 2)`.
 
 ### Task 3: Scaffold the `city/` app
 
@@ -91,7 +92,7 @@
 - [ ] **Step 2:** Scaffold until `pnpm --dir city test`, `typecheck`, `lint` and `build` pass.
 - [ ] **Step 3:** Add the font and the `@font-face` rule. Add a unit test asserting that `globals.css` names no `http` URL.
 - [ ] **Step 4:** Add an e2e smoke test on both projects: the page loads, the heading is visible, and there is no horizontal overflow at 320px.
-- [ ] **Step 5:** Commit: `feat(city): scaffold the DevOps City static app`.
+- [ ] **Step 5:** Commit: `feat(city): scaffold the DevOps City static app (Task 3)`.
 
 ### Task 4: CI runs every workspace member
 
@@ -100,7 +101,7 @@
 
 - [ ] **Step 1:** Change the job to a matrix and run `actionlint`.
 - [ ] **Step 2:** Run each leg's commands locally to prove they pass.
-- [ ] **Step 3:** Commit: `ci: run the quality gate for the city and shared package`.
+- [ ] **Step 3:** Commit: `ci: run the quality gate for the city and shared package (Task 4)`.
 
 ---
 
@@ -116,7 +117,7 @@
 
 - [ ] **Step 1:** Write the failing tests: the origin maps to `(0,0)`; `toTile(toScreen(p))` round-trips for a grid of points; a building at `(5,5)` paints after one at `(4,4)`; a 2×2 footprint sorts by its front corner.
 - [ ] **Step 2:** Implement and pass.
-- [ ] **Step 3:** Commit: `feat(city): isometric projection`.
+- [ ] **Step 3:** Commit: `feat(city): isometric projection (Task 5)`.
 
 ### Task 6: Districts, placements and the layout contract
 
@@ -133,7 +134,8 @@
   - every `building` is in `BUILDING_KINDS`;
   - each district's set of concepts matches the spec's table (Relay 8, Medina 10, Castle 14, Quay 9, Harbour 5, Village 3).
 - [ ] **Step 2:** Fill in the data from the spec's building table. Lay the districts out on a world grid of about 48×48 tiles. Leave the open plots the spec reserves for later districts.
-- [ ] **Step 3:** Pass, then commit: `feat(city): district layout for all 49 concepts`.
+- [ ] **Step 3:** Run the task's tests. Expected: PASS.
+- [ ] **Step 4:** Commit: `feat(city): district layout for all 49 concepts (Task 6)`.
 
 ### Task 7: Camera
 
@@ -145,7 +147,8 @@
 
 - [ ] **Step 1:** Write the failing tests: zoom clamps at both ends; `zoomAt` keeps the anchor fixed to within 0.5px; panning cannot push the world fully off screen; `fit` contains `worldBounds` at the 320×700 and 1440×900 viewports; `isClick` is false at 7px. This covers Review Focus 2.
 - [ ] **Step 2:** Implement the pure functions, then the hook. Fly-to animates the transform with CSS `transition` on `transform`, and the transition is zeroed under reduced motion.
-- [ ] **Step 3:** Pass, then commit: `feat(city): pan and zoom camera`.
+- [ ] **Step 3:** Run the task's tests. Expected: PASS.
+- [ ] **Step 4:** Commit: `feat(city): pan and zoom camera (Task 7)`.
 
 ### Task 8: Draw the world
 
@@ -158,7 +161,8 @@
 - [ ] **Step 1:** Write the failing tests: 49 elements with `role="button"`, each named after its card title; DOM order equals depth order; Enter on one calls `onSelect` with its id; a selected building has `aria-pressed="true"`.
 - [ ] **Step 2:** Implement. A grey building is an iso box with a roof whose height varies with `building` kind, filled with the district token. Ground is the tile diamond, roads and water as a few large paths rather than one path per tile.
 - [ ] **Step 3:** Add the budget test: render `<CityMap />`, count `svg *`, and expect at most 8,000 in the world and at most 40 inside any `[data-building]`.
-- [ ] **Step 4:** Pass, then commit: `feat(city): grey-box world with clickable buildings`.
+- [ ] **Step 4:** Run the task's tests. Expected: PASS.
+- [ ] **Step 5:** Commit: `feat(city): grey-box world with clickable buildings (Task 8)`.
 
 ### Task 9: Building panel
 
@@ -171,7 +175,8 @@
 
 - [ ] **Step 1:** Write the failing tests: every section renders for DNS; Previous/Next wrap within Relay Bazaar; Escape and the close button call `onClose`; the stepper starts at step 1 and stops at the last step.
 - [ ] **Step 2:** Implement. On select, the shell calls `camera.focus` so the building is not hidden under the panel. On close, focus returns to the building's `<g>`.
-- [ ] **Step 3:** Pass, then commit: `feat(city): building information panel`.
+- [ ] **Step 3:** Run the task's tests. Expected: PASS.
+- [ ] **Step 4:** Commit: `feat(city): building information panel (Task 9)`.
 
 ### Task 10: A URL for every building
 
@@ -181,7 +186,8 @@
 
 - [ ] **Step 1:** Write the failing tests: rendering the page for `dns` opens the shell with DNS selected, and an unknown id 404s at build time, because it is not generated.
 - [ ] **Step 2:** Implement. Each page sets its own `<title>`, "DNS · DevOps City", and its description from the card's definition.
-- [ ] **Step 3:** Pass, then commit: `feat(city): deep links to every building`.
+- [ ] **Step 3:** Run the task's tests. Expected: PASS.
+- [ ] **Step 4:** Commit: `feat(city): deep links to every building (Task 10)`.
 
 ### Task 11: Directory and search
 
@@ -190,7 +196,8 @@
 
 - [ ] **Step 1:** Write the failing tests: the directory lists six districts and 49 links in total; typing "gate" narrows results using `filterCards`, and the count is a polite live region; choosing a result selects that building and moves the camera to it.
 - [ ] **Step 2:** Implement. On desktop the directory is a left rail; on a phone it opens from a top-bar button in `Dialog`. Every control is at least 44px.
-- [ ] **Step 3:** Pass, then commit: `feat(city): district directory and search`.
+- [ ] **Step 3:** Run the task's tests. Expected: PASS.
+- [ ] **Step 4:** Commit: `feat(city): district directory and search (Task 11)`.
 
 ### Task 12: End-to-end suite
 
@@ -209,12 +216,14 @@
   - Under `reducedMotion: "reduce"`, the world `<g>` has no running transition.
   - Perf: with CDP `Emulation.setCPUThrottlingRate` at 4 on `mobile`, a scripted 2-second pan averages at least 30fps, measured with `requestAnimationFrame` deltas in the page. Mark this one `@slow` so it can be skipped locally.
 - [ ] **Step 2:** Build, then run `pnpm --dir city test:e2e`. Fix whatever fails.
-- [ ] **Step 3:** Commit: `test(city): end-to-end coverage for the grey-box city`.
+- [ ] **Step 3:** Commit: `test(city): end-to-end coverage for the grey-box city (Task 12)`.
 
 ### Task 13: Grey-box review **(owner)**
 
 - [ ] **Step 1:** Run `pnpm --dir city build`, serve `city/out`, and take screenshots at 320×700 and 1440×900 with deviceScaleFactor 2. Post them in the thread.
-- [ ] **Step 2:** The owner reviews the layout, district sizes and feel. Changes become follow-up tasks here before Phase 3 starts.
+- [ ] **Step 2:** The owner reviews the layout, district sizes and feel.
+- [ ] **Step 3:** Apply the review's layout changes (usually `placements.ts` and `districts.ts`), rerun the city's unit and e2e suites, and save the approved screenshots under `docs/superpowers/assets/devops-city/greybox-*.png`.
+- [ ] **Step 4:** Commit: `feat(city): apply grey-box review (Task 13)`.
 
 ---
 
@@ -233,6 +242,8 @@ The roles are managed outside this repo, so the owner makes this change. Approve
   - **OIDC trust:** no change, because the city deploys from this repo's `main` through the existing `production` environment.
 - [ ] **Plan role:** read access to the same resources and the `city-prod/` state key. Nothing is needed if it already has ReadOnlyAccess.
 - [ ] **GitHub:** add repository variables `CITY_SITE_BUCKET_NAME` (globally unique, for example `devops-city-prod-site-<account-id>`) and `CITY_SITE_DOMAIN` = `devops-city.nghuy.link`.
+- [ ] **Record it:** once the owner confirms, add a "DevOps City" part to `infra/README.md` → "GitHub Configuration" listing the two new variables and the permissions above, so the requirement lives in the repo even though the roles do not.
+- [ ] **Commit:** `docs: record the DevOps City role and variable requirements (Task 14)`.
 
 ### Task 15: Let the modules name their project
 
@@ -242,8 +253,8 @@ The roles are managed outside this repo, so the owner makes this change. Approve
 
 - [ ] **Step 1:** Write the failing `tftest` cases.
 - [ ] **Step 2:** Implement, then run `terraform -chdir=infra/modules/frontend test` and the same for `domain`, plus `fmt`, `tflint` and `checkov`.
-- [ ] **Step 3:** Commit: `infra: make the project tag a module input`.
-- [ ] **Step 4: Review Focus 5.** The TCG's plan must show no changes. The PR plan job in `quality.yml` shows it once the branch is pushed. Until then, `terraform -chdir=infra/envs/prod validate` passes.
+- [ ] **Step 3: Review Focus 5.** The TCG's plan must show no changes. `terraform -chdir=infra/envs/prod validate` passes now, and the plan job in `quality.yml` confirms it on the first push.
+- [ ] **Step 4:** Commit: `infra: make the project tag a module input (Task 15)`.
 
 ### Task 16: `infra/envs/city-prod`
 
@@ -256,7 +267,7 @@ The roles are managed outside this repo, so the owner makes this change. Approve
 - [ ] **Step 1:** Write a `tftest` with mock providers that asserts: the certificate's domain is `devops-city.nghuy.link`; the A and AAAA records are named the same; the bucket and distribution carry `Project = "DevOps City"`; `site_url` is `https://devops-city.nghuy.link`.
 - [ ] **Step 2:** Implement by copying `envs/prod` and changing the defaults. Run `init -backend=false`, `validate`, `test`, `tflint` and `checkov`.
 - [ ] **Step 3:** Extend `quality.yml`'s Terraform job to cover the new root, including a plan job when `infra/envs/city-prod/**` or `infra/modules/**` changes.
-- [ ] **Step 4:** Commit: `infra: add the DevOps City production root`.
+- [ ] **Step 4:** Commit: `infra: add the DevOps City production root (Task 16)`.
 
 ### Task 17: `deploy-city.yml`
 
@@ -267,14 +278,16 @@ The roles are managed outside this repo, so the owner makes this change. Approve
 - [ ] **Step 1:** Mirror `deploy.yml` stage for stage: `preflight` (checks the `CITY_*` variables and the role ARN), `city` (pnpm gate, then upload `city/out` as `static-export`), `deploy` (protected `production` environment, OIDC, apply in `infra/envs/city-prod`, check `site_url` against `CITY_SITE_DOMAIN`, sync, invalidate, smoke `https://devops-city.nghuy.link/` and `/b/dns/`), and `notify`. Use concurrency group `deploy-city-production`.
 - [ ] **Step 2:** Triggers: push to `main` on `city/**`, `packages/**`, `infra/envs/city-prod/**`, `infra/modules/**` and the workflow file itself, plus `workflow_dispatch`.
 - [ ] **Step 3: Review Focus 4.** Write `city/deploy.test.ts` in the style of `frontend/deploy.test.ts`. It parses both workflows and asserts the path filters: a city-only path triggers only the city deploy, and `packages/concepts/**` triggers both.
-- [ ] **Step 4:** Run `actionlint` on all three workflows, then commit: `ci: deploy DevOps City from main`.
+- [ ] **Step 4:** Run `actionlint` on all three workflows and `pnpm --dir city exec vitest run deploy.test.ts`.
+- [ ] **Step 5:** Commit: `ci: deploy DevOps City from main (Task 17)`.
 
 ### Task 18: First deploy **(owner go-ahead)**
 
 - [ ] **Step 1:** Confirm that Task 14 is done and that the full local gate for both apps and every Terraform root is green.
-- [ ] **Step 2:** Ask the owner in the thread for the go-ahead to push `main`. The push deploys both the city (new) and the TCG (shared package changed).
+- [ ] **Step 2:** Ask the owner in the thread for the go-ahead to push `main`. The push deploys both the city (new) and the TCG (shared package changed). Tasks 1–17 are already one commit each, so the push is the whole list in order.
 - [ ] **Step 3:** After the deploy: the certificate validates, `https://devops-city.nghuy.link/` returns 200 with the CSP header, `/b/dns/` cold-loads with the panel open (Review Focus 3), and `https://tcg.nghuy.link/` is unchanged.
-- [ ] **Step 4:** Update the docs: a city section in `docs/architecture.md`, the city root and its teardown in `infra/README.md`, and a City section in `CLAUDE.md` covering workspace commands, the layout contract and the SVG budget. Commit: `docs: document DevOps City`.
+- [ ] **Step 4:** Update the docs: a city section in `docs/architecture.md`, the city root and its teardown in `infra/README.md`, and a City section in `CLAUDE.md` covering workspace commands, the layout contract and the SVG budget.
+- [ ] **Step 5:** Commit: `docs: document DevOps City (Task 18)`, then push it with the owner's same go-ahead so the docs ship with the release.
 
 ---
 
