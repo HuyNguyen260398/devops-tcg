@@ -14,8 +14,13 @@ test("loads its own font", async ({ page }) => {
   await expect
     .poll(() =>
       page.evaluate(async () => {
-        await document.fonts.ready;
-        return document.fonts.check('16px "City Mono"');
+        const faces = [
+          ...(await document.fonts.load('16px "City Mono"')),
+          ...(await document.fonts.load('700 16px "City Mono"')),
+        ];
+        return (
+          faces.length === 2 && faces.every((face) => face.status === "loaded")
+        );
       }),
     )
     .toBe(true);

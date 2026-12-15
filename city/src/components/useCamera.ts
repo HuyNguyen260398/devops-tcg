@@ -161,15 +161,19 @@ export function useCamera(bounds: Bounds): CameraControls {
       pointers.current.set(event.pointerId, point);
 
       if (pointers.current.size === 1) {
+        // The first move past the click slop pans from where the pointer went
+        // down, so the map stays under the finger from the very start.
+        let from = previous;
         if (!dragged.current && downAt.current) {
           dragged.current = !isClick(downAt.current, point);
+          from = downAt.current;
         }
         if (dragged.current) {
           update((current, view) =>
             panBy(
               current,
-              point.x - previous.x,
-              point.y - previous.y,
+              point.x - from.x,
+              point.y - from.y,
               boundsRef.current,
               view,
             ),
