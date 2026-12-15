@@ -2,8 +2,12 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Status (2026-12-15):** Not started. Phases 1–3 (workspace, grey-box
-> city, go live) are planned task by task below. Phases 4–6 (district art,
+> **Status (2026-12-15):** Tasks 1–13 are done. The owner approved the
+> grey-box city on 2026-12-15 with no layout changes, noting that the plain
+> block buildings are too basic; that is what Phase 4's district art
+> replaces. Phase 3 is next.
+>
+> Phases 1–3 (workspace, grey-box city, go live) are planned task by task below. Phases 4–6 (district art,
 > life and polish, game layer) each get their own spec and plan when they
 > start. They are outlined at the end so the earlier phases leave room for them.
 
