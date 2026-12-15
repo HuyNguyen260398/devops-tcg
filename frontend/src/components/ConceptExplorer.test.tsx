@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { conceptCards } from "@/data/conceptCards";
+import { conceptCards } from "@devops/concepts";
 import { VIEW_MODE_STORAGE_KEY } from "@/lib/viewMode";
 import { ConceptExplorer } from "./ConceptExplorer";
 

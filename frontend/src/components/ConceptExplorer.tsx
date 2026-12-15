@@ -6,7 +6,8 @@ import {
   cardTypes,
   filterCards,
   type CardFilter,
-} from "@/lib/filterCards";
+  type ConceptCardData,
+} from "@devops/concepts";
 import { focusableWithin } from "@/lib/focusTrap";
 import type { RandomSource } from "@/lib/shuffle";
 import {
@@ -15,7 +16,6 @@ import {
   storeViewMode,
   type ViewMode,
 } from "@/lib/viewMode";
-import type { ConceptCardData } from "@/types/concept";
 import { AppHeader } from "./AppHeader";
 import { CardDialog } from "./CardDialog";
 import { CardGrid } from "./CardGrid";

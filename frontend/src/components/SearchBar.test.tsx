@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { EMPTY_FILTER } from "@/lib/filterCards";
+import { EMPTY_FILTER } from "@devops/concepts";
 import { SearchBar } from "./SearchBar";
 
 const types = ["NETWORK", "SECURITY"] as const;

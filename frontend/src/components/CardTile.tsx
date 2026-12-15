@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { ConceptCardData } from "@/types/concept";
+import type { ConceptCardData } from "@devops/concepts";
 
 interface CardTileProps {
   readonly card: ConceptCardData;

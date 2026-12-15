@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { RandomSource } from "@/lib/shuffle";
-import type { ConceptCardData } from "@/types/concept";
+import type { ConceptCardData } from "@devops/concepts";
 import { ConceptCard } from "./ConceptCard";
 import type { FlipDirection } from "./ConceptDeck";
 import { Dialog } from "./Dialog";

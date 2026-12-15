@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { shuffleCards, type RandomSource } from "@/lib/shuffle";
-import type { ConceptCardData } from "@/types/concept";
+import type { ConceptCardData } from "@devops/concepts";
 import { ConceptCard } from "./ConceptCard";
 import { DeckControls } from "./DeckControls";
 import { DeckToolbar } from "./DeckToolbar";

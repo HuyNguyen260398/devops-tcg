@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import type { CardFilter } from "@/lib/filterCards";
+import type { CardFilter } from "@devops/concepts";
 
 interface SearchBarProps {
   readonly filter: CardFilter;

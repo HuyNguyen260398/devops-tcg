@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { conceptCards } from "@/data/conceptCards";
+import { conceptCards } from "@devops/concepts";
 import { ConceptDeck } from "./ConceptDeck";
 
 const slot = (cardId: string) =>

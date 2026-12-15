@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { conceptCards } from "@/data/conceptCards";
+import { conceptCards } from "@devops/concepts";
 import { CardDialog } from "./CardDialog";
 
 const three = conceptCards.slice(0, 3);

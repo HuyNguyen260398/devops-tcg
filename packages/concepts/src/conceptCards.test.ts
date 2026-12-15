@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ConceptCardData } from "@/types/concept";
+import type { ConceptCardData } from "./types";
 import { conceptCards } from "./conceptCards";
 
 const expectedCards = [
