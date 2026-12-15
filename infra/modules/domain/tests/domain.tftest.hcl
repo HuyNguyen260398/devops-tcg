@@ -39,4 +39,24 @@ run "existing_zone_and_certificate" {
     condition     = aws_acm_certificate.site.domain_name == "tcg.nghuy.link"
     error_message = "The certificate must cover the exact site domain."
   }
+
+  assert {
+    condition     = aws_acm_certificate.site.tags["Project"] == "DevOps TCG"
+    error_message = "The TCG keeps its Project tag when none is given."
+  }
+}
+
+run "project_tag_override" {
+  command = plan
+
+  variables {
+    zone_name   = "nghuy.link"
+    domain_name = "tcg.nghuy.link"
+    project     = "DevOps City"
+  }
+
+  assert {
+    condition     = aws_acm_certificate.site.tags["Project"] == "DevOps City"
+    error_message = "The certificate must carry the project it was given."
+  }
 }

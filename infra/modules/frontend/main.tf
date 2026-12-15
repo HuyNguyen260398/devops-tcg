@@ -2,7 +2,7 @@ locals {
   origin_id = "${var.name_prefix}-s3-origin"
   common_tags = {
     ManagedBy = "Terraform"
-    Project   = "DevOps TCG"
+    Project   = var.project
   }
 }
 

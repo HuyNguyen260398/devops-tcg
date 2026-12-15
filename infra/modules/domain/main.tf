@@ -15,7 +15,7 @@ resource "aws_acm_certificate" "site" {
   tags = {
     ManagedBy = "Terraform"
     Name      = var.domain_name
-    Project   = "DevOps TCG"
+    Project   = var.project
   }
 }
 
