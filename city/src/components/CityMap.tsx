@@ -1,0 +1,96 @@
+"use client";
+
+import { districts } from "@/data/districts";
+import { LABEL_ZOOM } from "@/lib/camera";
+import { buildingById, worldBuildings } from "@/lib/world";
+import { DistrictIsland, DistrictName } from "./DistrictIsland";
+import { BuildingLabel, GreyBuilding } from "./GreyBuilding";
+import { Ground } from "./Ground";
+import type { CameraControls } from "./useCamera";
+
+interface CityMapProps {
+  readonly controls: CameraControls;
+  readonly selectedId: string | null;
+  readonly onSelect: (id: string) => void;
+}
+
+export function CityMap({ controls, selectedId, onSelect }: CityMapProps) {
+  const { ref, camera, flying, handlers, zoomBy, fitAll } = controls;
+  const selected = selectedId ? buildingById(selectedId) : undefined;
+
+  return (
+    <div className="relative h-full w-full overflow-hidden">
+      <svg
+        ref={ref}
+        className="city-map h-full w-full"
+        role="application"
+        aria-label="DevOps City map"
+        aria-roledescription="map"
+        tabIndex={0}
+        data-labels={camera && camera.zoom >= LABEL_ZOOM ? "all" : "hover"}
+        {...handlers}
+      >
+        {camera ? (
+          <g
+            className="city-world"
+            data-flying={flying ? "" : undefined}
+            style={{
+              transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`,
+            }}
+          >
+            <Ground />
+            {districts.map((district) => (
+              <DistrictIsland key={district.id} district={district} />
+            ))}
+            {worldBuildings.map((building) => (
+              <GreyBuilding
+                key={building.concept.id}
+                building={building}
+                selected={building.concept.id === selectedId}
+                onSelect={onSelect}
+              />
+            ))}
+            {districts.map((district) => (
+              <DistrictName key={district.id} district={district} />
+            ))}
+            {selected ? (
+              <BuildingLabel building={selected} className="selected-label" />
+            ) : null}
+          </g>
+        ) : null}
+      </svg>
+      <div className="map-controls absolute bottom-3 right-3 flex flex-col gap-2">
+        <button
+          type="button"
+          className="map-button"
+          aria-label="Zoom in"
+          onClick={() => zoomBy(1.4)}
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20">
+            <path d="M10 4v12M4 10h12" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className="map-button"
+          aria-label="Zoom out"
+          onClick={() => zoomBy(1 / 1.4)}
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20">
+            <path d="M4 10h12" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className="map-button"
+          aria-label="Show the whole city"
+          onClick={fitAll}
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20">
+            <path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -23,7 +23,7 @@ export interface Inset {
 export const MIN_ZOOM = 0.35;
 export const MAX_ZOOM = 2.5;
 // Below this zoom only district names show; building labels need room.
-export const LABEL_ZOOM = 0.8;
+export const LABEL_ZOOM = 1.6;
 // A building chosen from the map or a link is brought at least this close.
 export const FOCUS_ZOOM = 1;
 // A pointer that travels further than this between down and up was a drag.

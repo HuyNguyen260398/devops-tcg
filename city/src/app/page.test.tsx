@@ -11,9 +11,11 @@ describe("home page", () => {
     ).toBeInTheDocument();
   });
 
-  it("counts the concepts from the shared data", () => {
+  it("opens on the map", () => {
     render(<HomePage />);
 
-    expect(screen.getByText(/49 DevOps concepts/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("application", { name: "DevOps City map" }),
+    ).toBeInTheDocument();
   });
 });
