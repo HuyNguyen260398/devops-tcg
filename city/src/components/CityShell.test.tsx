@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CityShell, idFromPath, pathFor } from "./CityShell";
+import { idFromPath, pathFor } from "@/data/placements";
+import { CityShell } from "./CityShell";
 
 const map = () => screen.getByRole("application", { name: "DevOps City map" });
 const building = (name: string) => within(map()).getByRole("button", { name });
@@ -155,5 +156,52 @@ describe("building links", () => {
 
     expect(push).not.toHaveBeenCalled();
     push.mockRestore();
+  });
+});
+
+describe("all buildings", () => {
+  it("opens beside the map on a wide screen and flies to a choice", () => {
+    setWidth(1440);
+    render(<CityShell />);
+    const toggle = screen.getByRole("button", { name: "All buildings" });
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const directory = screen.getByRole("complementary", {
+      name: "All buildings",
+    });
+
+    fireEvent.click(within(directory).getByRole("link", { name: /^Kafka/ }));
+
+    expect(screen.getByRole("article", { name: "Kafka" })).toBeInTheDocument();
+    expect(directory).toBeInTheDocument();
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("opens as a sheet on a phone and makes way for the building", () => {
+    setWidth(320);
+    render(<CityShell />);
+
+    fireEvent.click(screen.getByRole("button", { name: "All buildings" }));
+    const sheet = screen.getByRole("dialog", { name: "All buildings" });
+    expect(within(sheet).getByRole("searchbox")).toHaveFocus();
+
+    fireEvent.click(within(sheet).getByRole("link", { name: /^Kafka/ }));
+
+    expect(screen.queryByRole("dialog", { name: "All buildings" })).toBeNull();
+    expect(screen.getByRole("dialog", { name: "Kafka" })).toBeInTheDocument();
+  });
+
+  it("closes the phone sheet from its button", () => {
+    setWidth(320);
+    render(<CityShell />);
+
+    fireEvent.click(screen.getByRole("button", { name: "All buildings" }));
+    const sheet = screen.getByRole("dialog", { name: "All buildings" });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Close" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

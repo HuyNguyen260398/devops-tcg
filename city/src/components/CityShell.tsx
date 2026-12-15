@@ -2,12 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { districtById } from "@/data/districts";
-import { conceptFor, placementsIn } from "@/data/placements";
+import {
+  conceptFor,
+  idFromPath,
+  pathFor,
+  placementsIn,
+} from "@/data/placements";
 import type { Inset } from "@/lib/camera";
 import { WORLD_BOUNDS, buildingById, type WorldBuilding } from "@/lib/world";
 import { BuildingPanel } from "./BuildingPanel";
 import { CityMap } from "./CityMap";
 import { Dialog } from "./Dialog";
+import { Directory } from "./Directory";
 import { useCamera } from "./useCamera";
 import { useIsWide } from "./useIsWide";
 
@@ -17,6 +23,8 @@ interface CityShellProps {
 
 // Width of the desktop panel, which floats over the map's right edge.
 export const PANEL_WIDTH = 420;
+// Width of the desktop directory, which floats over the map's left edge.
+const DIRECTORY_WIDTH = 300;
 // Share of the screen the phone's sheet covers.
 const SHEET_SHARE = 0.6;
 
@@ -30,12 +38,6 @@ const aimAt = (building: WorldBuilding) => ({
   x: building.centre.x,
   y: building.centre.y - building.shape.height / 2,
 });
-
-export const pathFor = (id: string | null): string => (id ? `/b/${id}/` : "/");
-
-// /b/<id>/ -> id; anything else is the city with nothing open.
-export const idFromPath = (path: string): string | null =>
-  /^\/b\/([^/]+)\/?$/.exec(path)?.[1] ?? null;
 
 const BASE_TITLE = "DevOps City";
 
@@ -51,6 +53,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId,
   );
+  const [directoryOpen, setDirectoryOpen] = useState(false);
   const { flyTo, camera } = controls;
   const measured = camera !== null && wide !== null;
 
@@ -134,6 +137,16 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     };
   }, [selectedId]);
 
+  const chooseFromDirectory = useCallback(
+    (id: string) => {
+      // The phone's directory is a sheet of its own; it steps aside for the
+      // building's sheet.
+      if (!wide) setDirectoryOpen(false);
+      select(id);
+    },
+    [select, wide],
+  );
+
   const panelBody = panel ? (
     <BuildingPanel
       concept={panel.building.concept}
@@ -150,8 +163,26 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="flex items-center gap-3 border-b-chunky border-outline bg-paper-raised px-4 py-2">
-        <h1 className="text-lg font-bold">DevOps City</h1>
+      <header className="flex items-center gap-3 border-b-chunky border-outline bg-paper-raised px-3 py-2">
+        <h1 className="flex-1 text-lg font-bold">DevOps City</h1>
+        <button
+          type="button"
+          className="sticker-button flex items-center gap-2"
+          aria-expanded={wide ? directoryOpen : undefined}
+          aria-haspopup={wide ? undefined : "dialog"}
+          onClick={() => setDirectoryOpen((open) => !open)}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            className="h-5 w-5 fill-none stroke-current"
+            strokeWidth={2.2}
+            strokeLinecap="round"
+          >
+            <path d="M4 5h12M4 10h12M4 15h12" />
+          </svg>
+          All buildings
+        </button>
       </header>
       <main className="relative min-h-0 flex-1">
         <CityMap
@@ -159,6 +190,15 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
           selectedId={selectedId}
           onSelect={select}
         />
+        {directoryOpen && wide ? (
+          <aside
+            aria-label="All buildings"
+            className="panel-surface absolute bottom-3 left-3 top-3 overflow-hidden rounded-2xl border-chunky border-outline bg-paper-raised shadow-sticker"
+            style={{ width: DIRECTORY_WIDTH }}
+          >
+            <Directory selectedId={selectedId} onChoose={chooseFromDirectory} />
+          </aside>
+        ) : null}
         {panelBody && wide ? (
           <aside
             className="panel-surface absolute bottom-3 right-3 top-3 overflow-hidden rounded-2xl border-chunky border-outline bg-paper-raised shadow-sticker"
@@ -168,6 +208,33 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
           </aside>
         ) : null}
       </main>
+      {directoryOpen && wide === false ? (
+        <Dialog
+          label="All buildings"
+          onClose={() => setDirectoryOpen(false)}
+          placement="bottom"
+          className="directory-sheet rounded-t-2xl border-chunky border-outline bg-paper-raised"
+        >
+          <div className="flex items-center justify-between px-3 pt-3">
+            <p className="text-base font-bold">All buildings</p>
+            <button
+              type="button"
+              className="map-button"
+              aria-label="Close"
+              onClick={() => setDirectoryOpen(false)}
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20">
+                <path d="M5 5l10 10M15 5L5 15" />
+              </svg>
+            </button>
+          </div>
+          <Directory
+            selectedId={selectedId}
+            onChoose={chooseFromDirectory}
+            autoFocusSearch
+          />
+        </Dialog>
+      ) : null}
       {panelBody && wide === false ? (
         <Dialog
           label={panel?.building.concept.title ?? ""}

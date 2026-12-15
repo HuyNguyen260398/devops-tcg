@@ -367,3 +367,37 @@ body {
 :root {
   --scrim: rgba(46, 34, 22, 0.28);
 }
+
+/* ---------------------------------------------------------- directory --- */
+
+.search-field {
+  min-height: 44px;
+  /* 16px or iOS zooms the page into the field. */
+  font-size: 16px;
+}
+
+.search-field:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.directory-link:hover {
+  background: var(--paper);
+}
+
+.directory-link[aria-current="page"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.directory-link:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -3px;
+}
+
+.directory-sheet {
+  height: 85dvh;
+  max-height: 85dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-bottom: 0;
+}

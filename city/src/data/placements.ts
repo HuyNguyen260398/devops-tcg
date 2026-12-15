@@ -143,3 +143,10 @@ export const worldTile = (placement: Placement): TilePoint => {
     row: origin.row + placement.tile.row,
   };
 };
+
+// Every building's own address in the static export.
+export const pathFor = (id: string | null): string => (id ? `/b/${id}/` : "/");
+
+// /b/<id>/ -> id; anything else is the city with nothing open.
+export const idFromPath = (path: string): string | null =>
+  /^\/b\/([^/]+)\/?$/.exec(path)?.[1] ?? null;
