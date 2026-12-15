@@ -152,18 +152,21 @@ jobs:
           terraform -chdir=infra/modules/frontend init -backend=false
           terraform -chdir=infra/modules/domain init -backend=false
           terraform -chdir=infra/envs/prod init -backend=false
+          terraform -chdir=infra/envs/city-prod init -backend=false
 
       - name: Validate Terraform roots
         run: |
           terraform -chdir=infra/bootstrap validate
           terraform -chdir=infra/modules/frontend validate
           terraform -chdir=infra/envs/prod validate
+          terraform -chdir=infra/envs/city-prod validate
 
       - name: Run native Terraform tests
         run: |
           terraform -chdir=infra/bootstrap test
           terraform -chdir=infra/modules/frontend test
           terraform -chdir=infra/modules/domain test
+          terraform -chdir=infra/envs/city-prod test
 
       - name: Run TFLint
         run: tflint --chdir=infra --recursive
@@ -214,3 +217,22 @@ jobs:
           -var="site_bucket_name=${{ vars.SITE_BUCKET_NAME }}"
           -var="route53_zone_name=${{ vars.ROUTE53_ZONE_NAME }}"
           -var="site_domain=${{ vars.SITE_DOMAIN }}"
+
+      # DevOps City has its own root and state key; a change to the shared
+      # modules shows both plans side by side.
+      - name: Initialize DevOps City remote state
+        working-directory: infra/envs/city-prod
+        run: >-
+          terraform init -reconfigure
+          -backend-config="bucket=${{ vars.STATE_BUCKET_NAME }}"
+          -backend-config="region=${{ vars.AWS_REGION }}"
+          -backend-config="dynamodb_table=${{ vars.LOCK_TABLE_NAME }}"
+
+      - name: Plan DevOps City infrastructure
+        working-directory: infra/envs/city-prod
+        run: >-
+          terraform plan -input=false
+          -var="region=${{ vars.AWS_REGION }}"
+          -var="site_bucket_name=${{ vars.CITY_SITE_BUCKET_NAME }}"
+          -var="route53_zone_name=${{ vars.ROUTE53_ZONE_NAME }}"
+          -var="site_domain=${{ vars.CITY_SITE_DOMAIN }}"
