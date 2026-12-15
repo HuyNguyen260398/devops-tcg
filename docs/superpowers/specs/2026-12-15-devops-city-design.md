@@ -38,7 +38,8 @@ exactly as it is; what changes is how a learner finds and remembers it.
 - No new concept content. New cards (e.g. from
   `docs/Core Cloud Concepts for DevOps Engineers on AWS.md`) are a later,
   data-only change, and the layout leaves room for them.
-- No walking avatar in the first release (see Phase 6). *(guess)*
+- No walking avatar in the first release (see Phase 6). *(decided by the
+  owner, 2026-12-15)*
 
 ## Visual direction
 
@@ -360,8 +361,8 @@ Each phase is one or more small PRs and ends in something you can look at.
 
 1. ~~Alongside or replace?~~ **Decided: a new site alongside the TCG** (owner,
    2026-12-15); retiring the TCG is reviewed after Phase 5.
-2. **How much "game"?** Recommended: a free camera you pan and zoom, with
-   clickable buildings, first; a walking avatar only in Phase 6.
+2. ~~How much "game"?~~ **Decided: free camera exploration first** (owner,
+   2026-12-15): pan, zoom and click buildings; a walking avatar only in Phase 6.
 3. **District cultures.** Are the six cultures above the ones you want, and is
    there a culture you would especially like included (for example
    Vietnamese)?
