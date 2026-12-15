@@ -1,0 +1,6 @@
+{
+  "name": "devops-workspace",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "description": "pnpm workspace root for DevOps TCG, DevOps City and their shared concept data. Every app keeps its own scripts; run them with `pnpm --dir <app> <script>`."
+}
