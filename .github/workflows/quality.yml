@@ -29,13 +29,23 @@ jobs:
             infra:
               - 'infra/**'
 
+  # One leg per app. The TCG leg keeps its original check name, so a branch
+  # rule that requires it still matches.
   frontend:
-    name: Frontend quality and browser tests
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: frontend
+            name: Frontend quality and browser tests
+          - app: city
+            name: City quality and browser tests
     defaults:
       run:
-        working-directory: frontend
+        working-directory: ${{ matrix.app }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -82,6 +92,41 @@ jobs:
 
       - name: Run browser acceptance tests
         run: pnpm test:e2e
+
+  concepts:
+    name: Shared concept data
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/concepts
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: Type-check
+        run: pnpm typecheck
+
+      - name: Run the content contract with coverage
+        run: pnpm test:coverage
 
   terraform:
     name: Terraform offline quality
