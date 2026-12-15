@@ -287,3 +287,83 @@ body {
     transition: none;
   }
 }
+
+/* -------------------------------------------------------------- panel --- */
+
+.panel-heading {
+  margin-bottom: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.district-chip,
+.keyword {
+  background: var(--paper);
+}
+
+.step {
+  border-color: transparent;
+}
+
+.step[data-current] {
+  border-color: var(--outline);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.step-number {
+  background: var(--paper-raised);
+}
+
+.sticker-button {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: var(--outline-width) solid var(--outline);
+  border-radius: 12px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: var(--sticker-shadow);
+}
+
+.sticker-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 0 var(--outline);
+}
+
+.sticker-button:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.sticker-button:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.app-dialog {
+  padding-top: max(1rem, env(safe-area-inset-top));
+}
+
+.app-dialog[data-placement="bottom"] {
+  padding: 0;
+}
+
+.app-dialog-backdrop {
+  background: var(--scrim);
+}
+
+.panel-sheet {
+  height: 60dvh;
+  max-height: 60dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-bottom: 0;
+}
+
+:root {
+  --scrim: rgba(46, 34, 22, 0.28);
+}
