@@ -106,6 +106,36 @@ plus variables `AWS_REGION`, `STATE_BUCKET_NAME`, `LOCK_TABLE_NAME`,
 Use a read-only plan role and a least-privilege deploy role. Do not configure
 long-lived AWS access keys.
 
+### DevOps City
+
+`deploy-city.yml` deploys `infra/envs/city-prod` with the same roles,
+secrets, state bucket and lock table, and two more repository variables:
+
+- `CITY_SITE_BUCKET_NAME`: the city's site bucket,
+  `devops-city-prod-site-<account-id>`.
+- `CITY_SITE_DOMAIN`: `devops-city.nghuy.link`.
+
+The roles live outside this repository, so the deploy role must be widened by
+hand before the city's first deploy:
+
+- **S3:** the city site bucket and its objects, wherever the TCG bucket is
+  named: create and configure the bucket (versioning, encryption, public
+  access block, ownership controls, policy, tagging) and get, put, delete and
+  list objects.
+- **State:** the key `city-prod/terraform.tfstate` wherever
+  `prod/terraform.tfstate` is named.
+- **CloudFront:** create, update and tag a distribution, an origin access
+  control and a response-headers policy, and create and get invalidations.
+- **ACM (us-east-1):** request, describe, list, tag and delete a certificate.
+- **Route 53:** record changes in the `nghuy.link` zone for
+  `devops-city.nghuy.link` and its `_*.devops-city.nghuy.link` validation
+  records.
+
+The plan role needs read access to the same resources and to the `city-prod/`
+state key; `ReadOnlyAccess` already covers it. The OIDC trust is unchanged,
+because the city deploys from this repository's `main` through the same
+`production` environment.
+
 ## Safe Teardown
 
 > [!CAUTION]
