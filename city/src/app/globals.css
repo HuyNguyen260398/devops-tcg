@@ -25,6 +25,15 @@
   --district-harbour: #a7d4e2;
   --district-village: #d7bce3;
 
+  /* Helmsman Harbour: Cycladic whitewash, painted trim, quay stone, sea. */
+  --harbour-wall: #f8f4ec;
+  --harbour-trim: #4f8cc9;
+  --harbour-accent: #e0a54b;
+  --harbour-wood: #c29468;
+  --harbour-stone: #dac8aa;
+  --harbour-sea: #9fd0e0;
+  --harbour-sea-deep: #6aaec8;
+
   --outline-width: 2px;
   --sticker-shadow: 0 3px 0 0 var(--outline);
   --font-mono:
