@@ -1,0 +1,146 @@
+"use client";
+
+import { useEffect, useId, useRef } from "react";
+import type { ConceptCardData } from "@devops/concepts";
+import type { District } from "@/data/districts";
+import type { Placement } from "@/data/placements";
+import { HowItWorksStepper } from "./HowItWorksStepper";
+
+interface BuildingPanelProps {
+  readonly concept: ConceptCardData;
+  readonly placement: Placement;
+  readonly district: District;
+  readonly previous: ConceptCardData;
+  readonly next: ConceptCardData;
+  readonly onClose: () => void;
+  readonly onPrevious: () => void;
+  readonly onNext: () => void;
+  // Move focus to the heading when the panel opens or changes building, so a
+  // screen reader starts reading it. The phone's sheet leaves this to Dialog.
+  readonly focusOnOpen?: boolean;
+}
+
+export function BuildingPanel({
+  concept,
+  placement,
+  district,
+  previous,
+  next,
+  onClose,
+  onPrevious,
+  onNext,
+  focusOnOpen = false,
+}: BuildingPanelProps) {
+  const titleId = useId();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (focusOnOpen) headingRef.current?.focus();
+  }, [concept.id, focusOnOpen]);
+
+  return (
+    <article
+      className="building-panel flex h-full flex-col"
+      aria-labelledby={titleId}
+      data-concept={concept.id}
+    >
+      <header className="flex items-start gap-3 border-b-chunky border-outline px-5 pb-3 pt-4">
+        <div className="min-w-0 flex-1">
+          <p className="district-chip mb-2 inline-flex items-center gap-2 rounded-full border-chunky border-outline px-2.5 py-0.5 text-xs font-bold">
+            <span
+              aria-hidden="true"
+              className="h-2.5 w-2.5 rounded-full border border-outline"
+              style={{ background: `var(--${district.colorToken})` }}
+            />
+            {district.title}
+          </p>
+          <h2
+            id={titleId}
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-2xl font-bold leading-tight focus:outline-none"
+          >
+            {concept.title}
+          </h2>
+          <p className="mt-1 text-xs text-ink-soft">{placement.landmark}</p>
+        </div>
+        <button
+          type="button"
+          className="map-button shrink-0"
+          aria-label="Close"
+          onClick={onClose}
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20">
+            <path d="M5 5l10 10M15 5L5 15" />
+          </svg>
+        </button>
+      </header>
+
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
+        <p className="text-sm leading-6">{concept.definition}</p>
+
+        <section aria-labelledby={`${titleId}-keywords`}>
+          <h3 id={`${titleId}-keywords`} className="panel-heading">
+            Keywords
+          </h3>
+          <ul className="flex flex-wrap gap-1.5">
+            {concept.keywords.map((keyword) => (
+              <li
+                key={keyword}
+                className="keyword rounded-full border-chunky border-outline px-2.5 py-0.5 text-xs"
+              >
+                {keyword}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby={`${titleId}-components`}>
+          <h3 id={`${titleId}-components`} className="panel-heading">
+            Components
+          </h3>
+          <dl className="space-y-2">
+            {concept.components.map((component) => (
+              <div
+                key={component.name}
+                className="rounded-xl border-chunky border-outline bg-paper px-3 py-2"
+              >
+                <dt className="text-sm font-bold">{component.name}</dt>
+                <dd className="mt-0.5 text-xs leading-5 text-ink-soft">
+                  {component.description}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section aria-labelledby={`${titleId}-flow`}>
+          <h3 id={`${titleId}-flow`} className="panel-heading">
+            How it works
+          </h3>
+          <HowItWorksStepper key={concept.id} steps={concept.howItWorks} />
+        </section>
+      </div>
+
+      <nav
+        aria-label={`More in ${district.title}`}
+        className="flex gap-2 border-t-chunky border-outline px-5 py-3"
+      >
+        <button
+          type="button"
+          className="sticker-button min-w-0 flex-1 truncate"
+          onClick={onPrevious}
+        >
+          ← {previous.title}
+        </button>
+        <button
+          type="button"
+          className="sticker-button min-w-0 flex-1 truncate"
+          onClick={onNext}
+        >
+          {next.title} →
+        </button>
+      </nav>
+    </article>
+  );
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef } from "react";
-import type { ConceptCardData } from "@/types/concept";
+import type { ConceptCardData } from "@devops/concepts";
 import type { FlipDirection } from "./ConceptDeck";
 import { CardBack } from "./CardBack";
 import { CardFront } from "./CardFront";

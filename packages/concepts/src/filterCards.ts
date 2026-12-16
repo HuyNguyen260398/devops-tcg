@@ -1,4 +1,4 @@
-import type { ConceptCardData } from "@/types/concept";
+import type { ConceptCardData } from "./types";
 
 export interface CardFilter {
   readonly query: string;

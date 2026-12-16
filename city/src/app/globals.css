@@ -1,0 +1,403 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * DevOps City's "day" palette: a warm paper ground, dark warm-brown outlines
+ * and one pastel per district. Components and SVG read these tokens and never
+ * a literal colour, so a second theme is a second block of values.
+ */
+:root {
+  --paper: #f3eadb;
+  --paper-raised: #fbf6ec;
+  --ink: #2e2216;
+  --ink-soft: #64523f;
+  --outline: #3b2a18;
+  --grid: #e3d6c2;
+  --shadow: #d6c4a9;
+  --accent: #b9d6a0;
+  --accent-ink: #2b3f1d;
+
+  --district-relay: #ecc995;
+  --district-medina: #e9a98c;
+  --district-castle: #b8c6e6;
+  --district-quay: #c7dcae;
+  --district-harbour: #a7d4e2;
+  --district-village: #d7bce3;
+
+  --outline-width: 2px;
+  --sticker-shadow: 0 3px 0 0 var(--outline);
+  --font-mono:
+    "City Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  color-scheme: light;
+}
+
+/* JetBrains Mono, self-hosted under the SIL Open Font License (see
+   public/fonts/ATTRIBUTION.md). */
+@font-face {
+  font-family: "City Mono";
+  src: url("/fonts/jetbrains-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "City Mono";
+  src: url("/fonts/jetbrains-mono-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+}
+
+/* ---------------------------------------------------------------- map --- */
+
+:root {
+  --fly: 450ms;
+  --shade: #3b2a18;
+  --ring: #2b6b8f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fly: 0ms;
+  }
+}
+
+.city-map {
+  display: block;
+  /* Every touch gesture on the map is the camera's, never the page's. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.city-map:active {
+  cursor: grabbing;
+}
+
+.city-map:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -3px;
+}
+
+.city-world {
+  transform-origin: 0 0;
+}
+
+.city-world[data-flying] {
+  transition: transform var(--fly) cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.ground-slab {
+  fill: var(--shadow);
+  stroke: var(--outline);
+  stroke-width: var(--outline-width);
+  stroke-linejoin: round;
+}
+
+.ground-top {
+  fill: var(--paper-raised);
+  stroke: var(--outline);
+  stroke-width: var(--outline-width);
+  stroke-linejoin: round;
+}
+
+.ground-grid {
+  pointer-events: none;
+}
+
+.grid-line {
+  fill: none;
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+
+.district-ground {
+  fill-opacity: 0.35;
+  stroke: var(--outline);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+
+.district-name {
+  pointer-events: none;
+}
+
+.district-name rect {
+  fill: var(--paper-raised);
+  stroke: var(--outline);
+  stroke-width: var(--outline-width);
+}
+
+.district-name text,
+.building-label text {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.city-building {
+  cursor: pointer;
+  outline: none;
+}
+
+.building-ring {
+  fill: none;
+  stroke: none;
+}
+
+.building-shadow {
+  fill: var(--shade);
+  fill-opacity: 0.12;
+  transform: translate(6px, 3px);
+}
+
+.building-body polygon,
+.building-body path {
+  stroke: var(--outline);
+  stroke-width: var(--outline-width);
+  stroke-linejoin: round;
+}
+
+.building-body .shade-left {
+  fill: var(--shade);
+  fill-opacity: 0.12;
+}
+
+.building-body .shade-right {
+  fill: var(--shade);
+  fill-opacity: 0.26;
+}
+
+.building-body .roof {
+  fill: var(--paper-raised);
+}
+
+.building-body .roof.shade-left,
+.building-body .roof.shade-right {
+  fill: var(--shade);
+}
+
+.building-body .canopy {
+  fill: var(--accent);
+}
+
+.city-building:hover .building-body,
+.city-building:focus-visible .building-body,
+.city-building[aria-pressed="true"] .building-body {
+  transform: translateY(-4px);
+}
+
+.building-body {
+  transition: transform 150ms ease-out;
+}
+
+.city-building:focus-visible .building-ring,
+.city-building[aria-pressed="true"] .building-ring {
+  fill: var(--ring);
+  fill-opacity: 0.18;
+  stroke: var(--ring);
+  stroke-width: 3;
+}
+
+/* Labels: always on once the reader is close enough, otherwise only for the
+   building under the pointer, in focus, or open. */
+.building-label {
+  display: none;
+  pointer-events: none;
+}
+
+.city-map[data-labels="all"] .building-label,
+.city-building:hover .building-label,
+.city-building:focus-visible .building-label {
+  display: inline;
+}
+
+/* The open building's name is drawn again above the city. */
+.city-building[aria-pressed="true"] .building-label {
+  display: none;
+}
+
+.selected-label {
+  pointer-events: none;
+}
+
+.selected-label rect {
+  fill: var(--accent);
+  stroke: var(--outline);
+  stroke-width: var(--outline-width);
+}
+
+.selected-label text {
+  fill: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.building-label rect {
+  fill: var(--paper-raised);
+  stroke: var(--outline);
+  stroke-width: var(--outline-width);
+}
+
+.map-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: var(--outline-width) solid var(--outline);
+  border-radius: 12px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  box-shadow: var(--sticker-shadow);
+}
+
+.map-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 0 var(--outline);
+}
+
+.map-button:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.map-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .building-body {
+    transition: none;
+  }
+}
+
+/* -------------------------------------------------------------- panel --- */
+
+.panel-heading {
+  margin-bottom: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.district-chip,
+.keyword {
+  background: var(--paper);
+}
+
+.step {
+  border-color: transparent;
+}
+
+.step[data-current] {
+  border-color: var(--outline);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.step-number {
+  background: var(--paper-raised);
+}
+
+.sticker-button {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: var(--outline-width) solid var(--outline);
+  border-radius: 12px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: var(--sticker-shadow);
+}
+
+.sticker-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 0 var(--outline);
+}
+
+.sticker-button:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.sticker-button:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.app-dialog {
+  padding-top: max(1rem, env(safe-area-inset-top));
+}
+
+.app-dialog[data-placement="bottom"] {
+  padding: 0;
+}
+
+.app-dialog-backdrop {
+  background: var(--scrim);
+}
+
+.panel-sheet {
+  height: 60dvh;
+  max-height: 60dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-bottom: 0;
+}
+
+:root {
+  --scrim: rgba(46, 34, 22, 0.28);
+}
+
+/* ---------------------------------------------------------- directory --- */
+
+.search-field {
+  min-height: 44px;
+  /* 16px or iOS zooms the page into the field. */
+  font-size: 16px;
+}
+
+.search-field:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.directory-link:hover {
+  background: var(--paper);
+}
+
+.directory-link[aria-current="page"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.directory-link:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -3px;
+}
+
+.directory-sheet {
+  height: 85dvh;
+  max-height: 85dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-bottom: 0;
+}

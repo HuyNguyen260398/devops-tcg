@@ -58,8 +58,9 @@ they need no AWS credentials. CI pins Terraform 1.15.5.
 
 ## Frontend architecture
 
-Data flows one way: `src/data/conceptCards.ts` (a typed literal array
-satisfying `ConceptCardData` from `src/types/concept.ts`) → `app/page.tsx` →
+Data flows one way: `packages/concepts/src/conceptCards.ts` (a typed literal
+array satisfying `ConceptCardData` from `packages/concepts/src/types.ts`, both
+imported as `@devops/concepts`) → `app/page.tsx` →
 `ConceptExplorer`, which filters it and hands the result to either `CardGrid`
 (viewports ≥1024px in grid view) or `ConceptDeck` → `ConceptCard` →
 `CardFront`/`CardBack`, with `DeckControls` rendering the side arrows. Deck
@@ -152,7 +153,7 @@ Non-obvious mechanisms worth knowing before editing `ConceptDeck.tsx`:
   1024px)")` measurement, and renders nothing that depends on the viewport
   until that measurement lands — the same placeholder beat the deck already
   takes for its shuffle, which is why the view preference needs no pre-paint
-  script the way the theme does. Matching lives in `src/lib/filterCards.ts`:
+  script the way the theme does. Matching lives in `packages/concepts/src/filterCards.ts`:
   every whitespace-separated token must appear in the card's title, type,
   keywords or definition, ANDed with the category chip, and the chips are
   derived from the data so a card in a new category needs no code change beyond
@@ -283,7 +284,7 @@ unique `id` and card number — its copy inside the reading budget the
 content-contract test enforces (definition ≤ 200 characters, component names
 ≤ 40, each component ≤ 130, each step ≤ 150, ≤ 960 in all), which is what keeps
 a card readable at a glance — then extend both the content-contract test
-(`src/data/conceptCards.test.ts`) and the e2e image/title tables in
+(`packages/concepts/src/conceptCards.test.ts`) and the e2e image/title tables in
 `e2e/concept-deck.spec.ts`. A card needs artwork for both themes: the WebP
 photograph plus a hand-authored `*-sketch.svg` line drawing at the same
 `/images/` path stem, each with its own `alt`, because `CardFront` mounts both

@@ -1,6 +1,6 @@
 "use client";
 
-import type { CardFilter } from "@/lib/filterCards";
+import type { CardFilter } from "@devops/concepts";
 import { Dialog } from "./Dialog";
 import { SearchBar } from "./SearchBar";
 

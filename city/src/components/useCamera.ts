@@ -1,0 +1,308 @@
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
+import {
+  NO_INSET,
+  fit,
+  focus,
+  isClick,
+  panBy,
+  zoomAt,
+  type Camera,
+  type Inset,
+  type Viewport,
+} from "@/lib/camera";
+import type { Bounds, ScreenPoint } from "@/lib/iso";
+
+const KEY_PAN = 80;
+const KEY_ZOOM = 1.25;
+// Wheel deltas are pixels on a trackpad and ~100 a notch on a mouse wheel;
+// an exponential keeps both smooth and symmetric in and out.
+const WHEEL_RATE = 0.0015;
+
+export interface CameraControls {
+  readonly ref: (element: SVGSVGElement | null) => void;
+  // null until the map has been measured once.
+  readonly camera: Camera | null;
+  readonly viewport: Viewport | null;
+  // True while a fly-to or fit should glide rather than jump.
+  readonly flying: boolean;
+  readonly handlers: {
+    readonly onPointerDown: (event: PointerEvent<SVGSVGElement>) => void;
+    readonly onPointerMove: (event: PointerEvent<SVGSVGElement>) => void;
+    readonly onPointerUp: (event: PointerEvent<SVGSVGElement>) => void;
+    readonly onPointerCancel: (event: PointerEvent<SVGSVGElement>) => void;
+    readonly onClickCapture: (event: MouseEvent<SVGSVGElement>) => void;
+    readonly onKeyDown: (event: KeyboardEvent<SVGSVGElement>) => void;
+  };
+  readonly flyTo: (point: ScreenPoint, inset?: Inset) => void;
+  readonly fitAll: () => void;
+  readonly zoomBy: (factor: number) => void;
+}
+
+const measure = (element: Element): Viewport => {
+  const { width, height } = element.getBoundingClientRect();
+
+  // jsdom lays nothing out; fall back to the window so tests get a viewport.
+  return width > 0 && height > 0
+    ? { width, height }
+    : { width: window.innerWidth, height: window.innerHeight };
+};
+
+export function useCamera(bounds: Bounds): CameraControls {
+  const [element, setElement] = useState<SVGSVGElement | null>(null);
+  const [viewport, setViewport] = useState<Viewport | null>(null);
+  const [camera, setCamera] = useState<Camera | null>(null);
+  const [flying, setFlying] = useState(false);
+
+  const viewportRef = useRef<Viewport | null>(null);
+  const boundsRef = useRef(bounds);
+  boundsRef.current = bounds;
+
+  const pointers = useRef(new Map<number, ScreenPoint>());
+  const downAt = useRef<ScreenPoint | null>(null);
+  const dragged = useRef(false);
+
+  // Measure on mount and on every resize; the first measurement fits the
+  // whole city on screen.
+  useEffect(() => {
+    if (!element) return;
+
+    const update = () => {
+      const next = measure(element);
+      viewportRef.current = next;
+      setViewport(next);
+      setCamera((current) => current ?? fit(boundsRef.current, next));
+    };
+
+    update();
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", update);
+      return () => window.removeEventListener("resize", update);
+    }
+
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element]);
+
+  const local = useCallback(
+    (clientX: number, clientY: number): ScreenPoint => {
+      const rect = element?.getBoundingClientRect();
+      return { x: clientX - (rect?.left ?? 0), y: clientY - (rect?.top ?? 0) };
+    },
+    [element],
+  );
+
+  const update = useCallback(
+    (change: (camera: Camera, viewport: Viewport) => Camera) => {
+      setCamera((current) => {
+        const view = viewportRef.current;
+        return current && view ? change(current, view) : current;
+      });
+    },
+    [],
+  );
+
+  // React's onWheel is passive, so the page would scroll as the map zooms.
+  useEffect(() => {
+    if (!element) return;
+
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      setFlying(false);
+      const anchor = local(event.clientX, event.clientY);
+      update((current, view) =>
+        zoomAt(
+          current,
+          Math.exp(-event.deltaY * WHEEL_RATE),
+          anchor,
+          boundsRef.current,
+          view,
+        ),
+      );
+    };
+
+    element.addEventListener("wheel", onWheel, { passive: false });
+    return () => element.removeEventListener("wheel", onWheel);
+  }, [element, local, update]);
+
+  const onPointerDown = useCallback(
+    (event: PointerEvent<SVGSVGElement>) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+
+      const point = local(event.clientX, event.clientY);
+      pointers.current.set(event.pointerId, point);
+
+      if (pointers.current.size === 1) {
+        downAt.current = point;
+        dragged.current = false;
+      }
+      setFlying(false);
+    },
+    [local],
+  );
+
+  const onPointerMove = useCallback(
+    (event: PointerEvent<SVGSVGElement>) => {
+      const previous = pointers.current.get(event.pointerId);
+      if (!previous) return;
+
+      const point = local(event.clientX, event.clientY);
+      pointers.current.set(event.pointerId, point);
+
+      if (pointers.current.size === 1) {
+        // The first move past the click slop pans from where the pointer went
+        // down, so the map stays under the finger from the very start.
+        let from = previous;
+        if (!dragged.current && downAt.current) {
+          dragged.current = !isClick(downAt.current, point);
+          from = downAt.current;
+        }
+        if (dragged.current) {
+          update((current, view) =>
+            panBy(
+              current,
+              point.x - from.x,
+              point.y - from.y,
+              boundsRef.current,
+              view,
+            ),
+          );
+        }
+        return;
+      }
+
+      // Two fingers: zoom by the change in their spread about the midpoint,
+      // and pan by the midpoint's travel.
+      const other = [...pointers.current.entries()].find(
+        ([id]) => id !== event.pointerId,
+      )?.[1];
+      if (!other) return;
+
+      dragged.current = true;
+      const before = midpoint(previous, other);
+      const after = midpoint(point, other);
+      const spreadBefore = distance(previous, other);
+      const spreadAfter = distance(point, other);
+      const factor = spreadBefore > 0 ? spreadAfter / spreadBefore : 1;
+
+      update((current, view) =>
+        panBy(
+          zoomAt(current, factor, before, boundsRef.current, view),
+          after.x - before.x,
+          after.y - before.y,
+          boundsRef.current,
+          view,
+        ),
+      );
+    },
+    [local, update],
+  );
+
+  const release = useCallback((event: PointerEvent<SVGSVGElement>) => {
+    pointers.current.delete(event.pointerId);
+  }, []);
+
+  // A drag that ends over a building must not open it.
+  const onClickCapture = useCallback((event: MouseEvent<SVGSVGElement>) => {
+    if (dragged.current) {
+      event.stopPropagation();
+      event.preventDefault();
+      dragged.current = false;
+    }
+  }, []);
+
+  const zoomBy = useCallback(
+    (factor: number) => {
+      setFlying(true);
+      update((current, view) =>
+        zoomAt(
+          current,
+          factor,
+          { x: view.width / 2, y: view.height / 2 },
+          boundsRef.current,
+          view,
+        ),
+      );
+    },
+    [update],
+  );
+
+  const fitAll = useCallback(() => {
+    setFlying(true);
+    update((_current, view) => fit(boundsRef.current, view));
+  }, [update]);
+
+  const flyTo = useCallback(
+    (point: ScreenPoint, inset: Inset = NO_INSET) => {
+      setFlying(true);
+      update((current, view) => focus(current, point, view, inset));
+    },
+    [update],
+  );
+
+  const onKeyDown = useCallback(
+    (event: KeyboardEvent<SVGSVGElement>) => {
+      const pan: Record<string, [number, number]> = {
+        ArrowLeft: [KEY_PAN, 0],
+        ArrowRight: [-KEY_PAN, 0],
+        ArrowUp: [0, KEY_PAN],
+        ArrowDown: [0, -KEY_PAN],
+      };
+
+      if (event.key in pan) {
+        const [dx, dy] = pan[event.key];
+        setFlying(true);
+        update((current, view) =>
+          panBy(current, dx, dy, boundsRef.current, view),
+        );
+      } else if (event.key === "+" || event.key === "=") {
+        zoomBy(KEY_ZOOM);
+      } else if (event.key === "-" || event.key === "_") {
+        zoomBy(1 / KEY_ZOOM);
+      } else if (event.key === "0") {
+        fitAll();
+      } else {
+        return;
+      }
+      event.preventDefault();
+    },
+    [fitAll, update, zoomBy],
+  );
+
+  return {
+    ref: setElement,
+    camera,
+    viewport,
+    flying,
+    handlers: {
+      onPointerDown,
+      onPointerMove,
+      onPointerUp: release,
+      onPointerCancel: release,
+      onClickCapture,
+      onKeyDown,
+    },
+    flyTo,
+    fitAll,
+    zoomBy,
+  };
+}
+
+const midpoint = (a: ScreenPoint, b: ScreenPoint): ScreenPoint => ({
+  x: (a.x + b.x) / 2,
+  y: (a.y + b.y) / 2,
+});
+
+const distance = (a: ScreenPoint, b: ScreenPoint): number =>
+  Math.hypot(a.x - b.x, a.y - b.y);

@@ -37,3 +37,14 @@ variable "certificate_arn" {
     error_message = "certificate_arn must be a us-east-1 ACM certificate ARN."
   }
 }
+
+variable "project" {
+  description = "Value of the Project tag on every resource this module creates."
+  type        = string
+  default     = "DevOps TCG"
+
+  validation {
+    condition     = length(trimspace(var.project)) > 0
+    error_message = "project must not be empty."
+  }
+}

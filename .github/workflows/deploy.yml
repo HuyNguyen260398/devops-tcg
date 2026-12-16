@@ -3,6 +3,13 @@ name: Deploy
 on:
   push:
     branches: [main]
+    # DevOps City deploys from deploy-city.yml. A commit that touches only the
+    # city leaves the TCG alone; anything else, including the shared concept
+    # data and the shared Terraform modules, still deploys it.
+    paths-ignore:
+      - "city/**"
+      - "infra/envs/city-prod/**"
+      - ".github/workflows/deploy-city.yml"
   workflow_dispatch:
 
 # Only the AWS stage assumes a role, so id-token is granted there rather than
@@ -80,15 +87,13 @@ jobs:
 
       - name: Install pnpm
         uses: pnpm/action-setup@v6
-        with:
-          version: 9
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: pnpm
-          cache-dependency-path: frontend/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Install frontend dependencies
         run: pnpm install --frozen-lockfile

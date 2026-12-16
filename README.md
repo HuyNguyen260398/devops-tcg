@@ -153,7 +153,7 @@ paths return the exported 404 page with HTTP 404.
 1. Add one local optimized image under `frontend/public/images/` and record its
    source in `frontend/public/images/ATTRIBUTION.md`.
 2. Add one object satisfying `ConceptCardData` in
-   `frontend/src/data/conceptCards.ts`.
+   `packages/concepts/src/conceptCards.ts`.
 3. Extend the content-contract and browser tests for the new card.
 
 Deck navigation is data-driven; no component redesign is required.

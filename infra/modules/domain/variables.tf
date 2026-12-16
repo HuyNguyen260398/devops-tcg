@@ -17,3 +17,14 @@ variable "domain_name" {
     error_message = "domain_name must not be empty."
   }
 }
+
+variable "project" {
+  description = "Value of the Project tag on every resource this module creates."
+  type        = string
+  default     = "DevOps TCG"
+
+  validation {
+    condition     = length(trimspace(var.project)) > 0
+    error_message = "project must not be empty."
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ConceptCardData } from "@/types/concept";
+import type { ConceptCardData } from "@devops/concepts";
 import { CardTile } from "./CardTile";
 
 interface CardGridProps {

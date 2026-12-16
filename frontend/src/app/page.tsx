@@ -1,5 +1,5 @@
 import { ConceptExplorer } from "@/components/ConceptExplorer";
-import { conceptCards } from "@/data/conceptCards";
+import { conceptCards } from "@devops/concepts";
 
 export default function Home() {
   return (

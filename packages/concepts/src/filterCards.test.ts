@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { conceptCards } from "@/data/conceptCards";
-import type { ConceptCardData } from "@/types/concept";
+import { conceptCards } from "./conceptCards";
+import type { ConceptCardData } from "./types";
 import { EMPTY_FILTER, cardTypes, filterCards } from "./filterCards";
 
 const card = (
