@@ -67,3 +67,38 @@ Shape notes:
 
 Excluded: the ancestral hall at the centre of many round houses, which is
 a place of worship. The courtyard is drawn open, with a well.
+
+## Merchant Quay (Dutch canal merchants)
+
+- [Canals of Amsterdam (Wikipedia)](https://en.wikipedia.org/wiki/Canals_of_Amsterdam):
+  the ring of canals lined with narrow merchants' houses and warehouses,
+  each fronting the water.
+- [Dutch gable (Wikipedia)](https://en.wikipedia.org/wiki/Dutch_gable):
+  the stepped, neck and bell gables that finish each house front above
+  the roof line.
+- [Smock mill (Wikipedia)](https://en.wikipedia.org/wiki/Smock_mill):
+  the tapering timber windmill on a brick base, with a stage round it,
+  a turning cap and four lattice sails.
+
+Shape notes:
+
+- **Canal house:** tall, narrow and deep, in red-brown brick with white
+  window frames and green shutters. The front faces the canal and rises
+  above the roof as a stepped or neck gable. A hoist beam sticks out under
+  the top of the gable, for lifting goods to the attic; the front door
+  sits up a few steps.
+- **Warehouse:** wider and plainer, with a stack of loading doors up the
+  middle of the front instead of windows, and a hoist beam over them.
+- **Civic office (land registry, counting house):** a broad, symmetrical
+  front, a hipped slate roof, tall windows and a central door up a stone
+  stoop. The counting house adds a low, thick strongroom with an iron
+  door.
+- **Windmill:** a smock mill: brick base, tapering timber body, a stage
+  part way up, a cap and four sails in an X. A tall square lookout tower
+  stands for federation.
+- **Market:** canvas-roofed stalls on the quay.
+- **Ground:** a canal strip with stone edges running past the front row
+  of houses, and a small flat bridge across it.
+
+Excluded: church towers and their spires; the central lookout is a plain
+civic watchtower.
