@@ -26,6 +26,8 @@ module "frontend" {
   aliases         = [var.site_domain]
   certificate_arn = module.domain.certificate_arn
   project         = local.project
+  # One static page per building (/b/<id>/) needs folder URLs served.
+  directory_index = true
 }
 
 resource "aws_route53_record" "site_a" {

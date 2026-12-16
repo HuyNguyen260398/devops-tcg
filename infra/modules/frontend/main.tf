@@ -144,6 +144,14 @@ resource "aws_cloudfront_distribution" "site" {
     compress                   = true
     cache_policy_id            = aws_cloudfront_cache_policy.site.id
     response_headers_policy_id = aws_cloudfront_response_headers_policy.site.id
+
+    dynamic "function_association" {
+      for_each = aws_cloudfront_function.directory_index
+      content {
+        event_type   = "viewer-request"
+        function_arn = function_association.value.arn
+      }
+    }
   }
 
   custom_error_response {
@@ -204,4 +212,17 @@ resource "aws_s3_bucket_policy" "site" {
   policy = data.aws_iam_policy_document.site.json
 
   depends_on = [aws_s3_bucket_public_access_block.site]
+}
+
+# A static export with a page per folder (DevOps City's /b/<id>/) needs the
+# folder's index.html served for the folder's URL; the S3 REST origin behind
+# OAC has no index documents of its own. The TCG is one page and opts out.
+resource "aws_cloudfront_function" "directory_index" {
+  count = var.directory_index ? 1 : 0
+
+  name    = "${var.name_prefix}-directory-index"
+  runtime = "cloudfront-js-2.0"
+  comment = "Serve index.html for folder URLs"
+  publish = true
+  code    = file("${path.module}/directory-index.js")
 }

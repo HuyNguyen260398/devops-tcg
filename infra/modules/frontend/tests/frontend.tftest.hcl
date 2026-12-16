@@ -29,6 +29,11 @@ run "private_https_site" {
     condition     = aws_s3_bucket.site.tags["Project"] == "DevOps TCG"
     error_message = "The TCG keeps its Project tag when none is given."
   }
+
+  assert {
+    condition     = length(aws_cloudfront_function.directory_index) == 0 && length(aws_cloudfront_distribution.site.default_cache_behavior[0].function_association) == 0
+    error_message = "A single-page site needs no directory-index function."
+  }
 }
 
 run "project_tag_override" {
@@ -50,5 +55,27 @@ run "project_tag_override" {
   assert {
     condition     = aws_cloudfront_distribution.site.tags["Project"] == "DevOps City"
     error_message = "The distribution must carry the project it was given."
+  }
+}
+
+run "directory_index" {
+  command = plan
+
+  variables {
+    name_prefix     = "devops-city-test"
+    bucket_name     = "devops-city-test-site"
+    aliases         = ["devops-city.nghuy.link"]
+    certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+    directory_index = true
+  }
+
+  assert {
+    condition     = length(aws_cloudfront_function.directory_index) == 1 && aws_cloudfront_function.directory_index[0].runtime == "cloudfront-js-2.0"
+    error_message = "directory_index must create one cloudfront-js-2.0 function."
+  }
+
+  assert {
+    condition     = [for f in aws_cloudfront_distribution.site.default_cache_behavior[0].function_association : f.event_type] == ["viewer-request"]
+    error_message = "The function must run on viewer requests."
   }
 }
