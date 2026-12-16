@@ -1,6 +1,7 @@
 import type { DistrictId } from "@/data/districts";
 import { placements } from "@/data/placements";
 import { GREY_ART } from "./GreyArt";
+import { BOATYARD } from "./harbour/Boatyard";
 import { CAIQUE_AT_BERTH } from "./harbour/CaiqueAtBerth";
 import { HARBOUR_MASTER_HOUSE } from "./harbour/HarbourMasterHouse";
 import { QUAY_BERTH } from "./harbour/QuayBerth";
@@ -12,6 +13,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "kubernetes-cluster": HARBOUR_MASTER_HOUSE,
   "kubernetes-node": QUAY_BERTH,
   "kubernetes-pod": CAIQUE_AT_BERTH,
+  "kubernetes-replicaset": BOATYARD,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;
