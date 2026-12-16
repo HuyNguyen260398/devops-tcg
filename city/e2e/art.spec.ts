@@ -25,6 +25,22 @@ test("draws every harbour building rather than a grey block", async ({
   ).toHaveCount(2);
 });
 
+const VILLAGE = ["container", "aws-lambda", "lambda-throttle"];
+
+test("draws every village building on its market square", async ({ page }) => {
+  const map = await openCity(page, "/b/container/");
+
+  for (const id of VILLAGE) {
+    const parts = await map
+      .locator(`[data-building="${id}"] .building-art *`)
+      .count();
+    expect(parts, id).toBeGreaterThan(12);
+  }
+  await expect(
+    map.locator('[data-feature="village-market"] .village-square'),
+  ).toHaveCount(1);
+});
+
 test("hides small detail when the whole city is in view", async ({ page }) => {
   const map = await openCity(page);
   const detail = map
