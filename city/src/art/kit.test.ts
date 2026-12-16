@@ -4,6 +4,7 @@ import {
   awning,
   box,
   cylinder,
+  dome,
   dutchGable,
   gable,
   hip,
@@ -260,5 +261,39 @@ describe("tapering towers", () => {
     expect(() =>
       taper(frame, { u: 0.2, v: 1, z: 0, r: 0.5, h: 1, top: 0.3 }),
     ).toThrow(OutOfPlotError);
+  });
+});
+
+describe("domes and pointed arches", () => {
+  const numbers = (d: string) =>
+    [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => ({
+      x: Number(m[1]),
+      y: Number(m[2]),
+    }));
+
+  it("raises a dome's crown its rise above the centre of its base", () => {
+    const d = dome(frame, { u: 1, v: 1, z: 0.5, r: 0.4, rise: 0.6 });
+    const centre = project(frame, { u: 1, v: 1, z: 0.5 });
+    const top = Math.min(...numbers(d).map(({ y }) => y));
+
+    expect(centre.y - top).toBeCloseTo(0.6 * Z_UNIT);
+  });
+
+  it("refuses a dome wider than its plot", () => {
+    expect(() =>
+      dome(frame, { u: 0.2, v: 1, z: 0, r: 0.4, rise: 0.4 }),
+    ).toThrow(OutOfPlotError);
+  });
+
+  it("points an arch's head above a round one", () => {
+    const block = { u: 0.5, v: 0.5, z: 0, w: 1, d: 1, h: 1 };
+    const place = { at: 0.3, width: 0.4, bottom: 0, height: 0.6 };
+    const round = opening(frame, block, "left", place, { arch: true });
+    const pointed = opening(frame, block, "left", place, { pointed: true });
+
+    expect(pointed).toMatch(/Q .* Q /);
+    expect(Math.min(...numbers(pointed).map(({ y }) => y))).toBeLessThan(
+      Math.min(...numbers(round).map(({ y }) => y)),
+    );
   });
 });
