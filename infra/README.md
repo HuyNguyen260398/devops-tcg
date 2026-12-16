@@ -141,12 +141,17 @@ The roles live outside this repository (`devops-tcg-github-deploy` and
 deploy role:
 
 - **S3:** the city site bucket and its objects, beside the TCG bucket in the
-  `SiteBucketManagement` and `SiteObjects` statements. This is the only change
-  the city required, applied 2026-12-16.
+  `SiteBucketManagement` and `SiteObjects` statements (applied 2026-12-16).
+- **CloudFront Functions:** the city's `directory_index` function. The deploy
+  role's `CityDirectoryIndexFunction` statement allows Create, Describe, Get,
+  Update, Publish and Delete on `function/devops-city-prod-*`, and the plan
+  role's `CityDirectoryIndexFunctionRead` allows `DescribeFunction`, which its
+  `Get*`/`List*` grant does not cover (applied 2026-12-16).
 - **State:** the key `city-prod/terraform.tfstate`. Already covered: both roles
   hold the whole state bucket.
 - **CloudFront and ACM (us-east-1):** distributions, origin access controls,
-  response-headers policies, invalidations and certificates. Already covered:
+  response-headers policies, invalidations and certificates. Already
+  covered:
   both are granted on every resource. Neither role can delete a certificate,
   the TCG's included, so replacing or destroying one needs that grant first.
 - **Route 53:** record changes for `devops-city.nghuy.link` and its validation
