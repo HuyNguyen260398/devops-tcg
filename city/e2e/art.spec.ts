@@ -41,6 +41,32 @@ test("draws every village building on its market square", async ({ page }) => {
   ).toHaveCount(1);
 });
 
+const QUAY = [
+  "nginx",
+  "kafka",
+  "redis",
+  "redis-cluster",
+  "terraform-state",
+  "prometheus",
+  "prometheus-federation",
+  "aws-stateless-services",
+  "aws-stateful-services",
+];
+
+test("draws every quay building beside its canal", async ({ page }) => {
+  const map = await openCity(page, "/b/nginx/");
+
+  for (const id of QUAY) {
+    const parts = await map
+      .locator(`[data-building="${id}"] .building-art *`)
+      .count();
+    expect(parts, id).toBeGreaterThan(12);
+  }
+  await expect(
+    map.locator('[data-feature="quay-canal"] .quay-water'),
+  ).toHaveCount(1);
+});
+
 test("hides small detail when the whole city is in view", async ({ page }) => {
   const map = await openCity(page);
   const detail = map
