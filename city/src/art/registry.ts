@@ -9,6 +9,9 @@ import { SHIPWRIGHTS_OFFICE } from "./harbour/ShipwrightsOffice";
 import { ROUND_HOUSE } from "./village/RoundHouse";
 import { POP_UP_STALL } from "./village/PopUpStall";
 import { QUEUE_GATE } from "./village/QueueGate";
+import { CANAL_WAREHOUSE } from "./quay/CanalWarehouse";
+import { CORNER_SHOP } from "./quay/CornerShop";
+import { SHOP_ROW } from "./quay/ShopRow";
 import { TRADING_HOUSE } from "./quay/TradingHouse";
 import type { ArtEntry } from "./types";
 
@@ -24,6 +27,9 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "aws-lambda": POP_UP_STALL,
   "lambda-throttle": QUEUE_GATE,
   nginx: TRADING_HOUSE,
+  kafka: CANAL_WAREHOUSE,
+  redis: CORNER_SHOP,
+  "redis-cluster": SHOP_ROW,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;

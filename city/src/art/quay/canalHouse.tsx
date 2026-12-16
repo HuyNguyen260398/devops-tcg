@@ -36,7 +36,7 @@ export interface CanalHouseSpec {
   readonly front: readonly Row[];
   readonly side?: readonly Row[];
   // A warehouse's stacked loading doors, in timber rather than glass.
-  readonly loading?: Row;
+  readonly loading?: readonly Row[];
 }
 
 export interface CanalHouse {
@@ -116,7 +116,7 @@ export const canalHouse = (frame: Frame, spec: CanalHouseSpec): CanalHouse => {
     stoop,
     windows: cut(frame, block, "left", spec.front),
     sideWindows: cut(frame, block, "right", spec.side ?? []),
-    loading: spec.loading ? cut(frame, block, "left", [spec.loading]) : [],
+    loading: cut(frame, block, "left", spec.loading ?? []),
     hoist,
     outline: [facade, roof.back, roof.front, hoist.top],
   };
