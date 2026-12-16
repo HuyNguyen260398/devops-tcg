@@ -8,6 +8,7 @@ import { QUAY_BERTH } from "./harbour/QuayBerth";
 import { SHIPWRIGHTS_OFFICE } from "./harbour/ShipwrightsOffice";
 import { ROUND_HOUSE } from "./village/RoundHouse";
 import { POP_UP_STALL } from "./village/PopUpStall";
+import { QUEUE_GATE } from "./village/QueueGate";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -20,6 +21,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "kubernetes-deployment": SHIPWRIGHTS_OFFICE,
   container: ROUND_HOUSE,
   "aws-lambda": POP_UP_STALL,
+  "lambda-throttle": QUEUE_GATE,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;
@@ -28,7 +30,7 @@ export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;
 // of their concepts to an entry in BUILDING_ART, so a district joins this
 // list in the commit that draws its last building. When all six are here,
 // GreyArt is dead and goes.
-export const DRAWN_DISTRICTS: readonly DistrictId[] = ["harbour"];
+export const DRAWN_DISTRICTS: readonly DistrictId[] = ["harbour", "village"];
 
 // The art half of the layout contract, as functions so a test can feed them
 // a broken registry.
