@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import type { District, DistrictId } from "@/data/districts";
 import { HarbourGround } from "./harbour/Ground";
 import { QuayGround } from "./quay/Ground";
+import { RelayGround } from "./relay/Ground";
 import { VillageGround } from "./village/Ground";
 
 // Ground features a district draws over its island and under its
@@ -11,5 +12,6 @@ export const DISTRICT_GROUND: Readonly<
 > = {
   harbour: HarbourGround,
   quay: QuayGround,
+  relay: RelayGround,
   village: VillageGround,
 };
