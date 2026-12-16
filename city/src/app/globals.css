@@ -41,6 +41,13 @@
   --village-canvas: #d9705a;
   --village-stone: #d8cdb8;
   --village-tea: #9cc488;
+  --quay-brick: #c07a5c;
+  --quay-roof: #7f8a94;
+  --quay-trim: #f3efe6;
+  --quay-shutter: #5f9a6e;
+  --quay-timber: #a7794f;
+  --quay-sail: #ece0c4;
+  --quay-canal: #8fc3d6;
 
   --outline-width: 2px;
   --sticker-shadow: 0 3px 0 0 var(--outline);

@@ -44,7 +44,23 @@ const VILLAGE_TOKENS = [
   "tea",
 ] as const;
 
+const QUAY_TOKENS = [
+  "brick",
+  "roof",
+  "trim",
+  "shutter",
+  "timber",
+  "sail",
+  "canal",
+] as const;
+
 describe("global styles", () => {
+  it.each(QUAY_TOKENS)("keeps the outline readable on --quay-%s", (name) => {
+    expect(
+      contrast(token(`quay-${name}`), token("outline")),
+    ).toBeGreaterThanOrEqual(3);
+  });
+
   it.each(VILLAGE_TOKENS)(
     "keeps the outline readable on --village-%s",
     (name) => {
