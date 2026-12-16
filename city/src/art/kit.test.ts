@@ -4,6 +4,7 @@ import {
   awning,
   box,
   cylinder,
+  dutchGable,
   gable,
   hip,
   hull,
@@ -14,6 +15,7 @@ import {
   project,
   ring,
   stair,
+  taper,
   Z_UNIT,
   type Frame,
 } from "./kit";
@@ -203,5 +205,60 @@ describe("round shapes", () => {
       OutOfPlotError,
     );
     expect(ring(frame, tower)).toMatch(/^M .* Z$/);
+  });
+});
+
+describe("Dutch gables", () => {
+  const house = { u: 0.5, v: 0.5, z: 0, w: 1, d: 1, h: 1 };
+
+  it("climbs a stepped gable in even risers to a flat cap", () => {
+    const front = dutchGable(frame, house, {
+      kind: "step",
+      rise: 0.8,
+      steps: 3,
+    });
+    const base = project(frame, { u: 0.5, v: 1.5, z: 1 });
+    const run = (0.5 - 0.12) / 3;
+    const capLeft = project(frame, { u: 0.5 + 3 * run, v: 1.5, z: 1.8 });
+    const firstStep = project(frame, { u: 0.5, v: 1.5, z: 1.2 });
+
+    expect(front).toHaveLength(2 + 3 * 4 + 2);
+    expect(front[0]).toEqual(base);
+    expect(front[1]).toEqual(firstStep);
+    expect(front[7]).toEqual(capLeft);
+    expect(front[8].y - front[7].y).toBeCloseTo(((1 - 6 * run) * Z_UNIT) / 2);
+  });
+
+  it("gives a neck gable a pointed pediment in the middle", () => {
+    const front = dutchGable(frame, house, { kind: "neck", rise: 1 });
+    const apex = project(frame, { u: 1, v: 1.5, z: 2 });
+
+    expect(front).toHaveLength(9);
+    expect(front[4]).toEqual(apex);
+  });
+
+  it("refuses a gable that leaves the plot", () => {
+    expect(() =>
+      dutchGable(frame, { ...house, w: 2 }, { kind: "step", rise: 0.5 }),
+    ).toThrow(OutOfPlotError);
+  });
+});
+
+describe("tapering towers", () => {
+  it("narrows from foot to head", () => {
+    const d = taper(frame, { u: 1, v: 1, z: 0, r: 0.5, h: 1, top: 0.3 });
+    const xs = [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) =>
+      Number(m[1]),
+    );
+    const footWidth = Math.abs(xs[8] - xs[0]);
+    const headWidth = Math.abs(xs[17] - xs[9]);
+
+    expect(headWidth / footWidth).toBeCloseTo(0.6);
+  });
+
+  it("refuses a tower whose foot spills off the plot", () => {
+    expect(() =>
+      taper(frame, { u: 0.2, v: 1, z: 0, r: 0.5, h: 1, top: 0.3 }),
+    ).toThrow(OutOfPlotError);
   });
 });

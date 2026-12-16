@@ -469,3 +469,78 @@ export const ring = (
 
   return `M ${c.x - rx} ${c.y} A ${rx} ${ry} 0 1 0 ${c.x + rx} ${c.y} A ${rx} ${ry} 0 1 0 ${c.x - rx} ${c.y} Z`;
 };
+
+// A Dutch house front rising above its roof on the visible "left" face
+// (far v): a stepped gable climbs in `steps` risers to a flat cap, and a
+// neck gable has sloping shoulders, an upright neck and a small pediment.
+// The wall polygon covers the roof's end, so draw it after the roof.
+export const dutchGable = (
+  frame: Frame,
+  { u, v, z = 0, w, d, h }: Block,
+  {
+    kind,
+    rise,
+    steps = 3,
+  }: { kind: "step" | "neck"; rise: number; steps?: number },
+): Poly => {
+  const base = z + h;
+  const face = v + d;
+  const at = (x: number, up: number) =>
+    project(frame, { u: u + x, v: face, z: base + up });
+
+  if (kind === "neck") {
+    const neck = w * 0.18;
+    const shoulder = rise * 0.45;
+    const pediment = rise * 0.18;
+    return [
+      at(0, 0),
+      at(0, rise * 0.12),
+      at(w / 2 - neck, shoulder),
+      at(w / 2 - neck, rise - pediment),
+      at(w / 2, rise),
+      at(w / 2 + neck, rise - pediment),
+      at(w / 2 + neck, shoulder),
+      at(w, rise * 0.12),
+      at(w, 0),
+    ];
+  }
+
+  const cap = w * 0.12;
+  const run = (w / 2 - cap) / steps;
+  const riser = rise / (steps + 1);
+  const rungs = Array.from({ length: steps }, (_, i) => i);
+
+  return [
+    at(0, 0),
+    ...rungs.flatMap((i) => [
+      at(i * run, (i + 1) * riser),
+      at((i + 1) * run, (i + 1) * riser),
+    ]),
+    at(steps * run, rise),
+    at(w - steps * run, rise),
+    ...rungs.flatMap((i) => {
+      const k = steps - i;
+      return [at(w - k * run, k * riser), at(w - (k - 1) * run, k * riser)];
+    }),
+    at(w, 0),
+  ];
+};
+
+// A tapering round tower (a smock mill's body) from radius `r` at `z` to
+// `top` at `z + h`, as one closed path: both sides and the front curve at
+// the foot and the head, sampled along the front half of each ring.
+export const taper = (
+  frame: Frame,
+  { u, v, z = 0, r, h, top }: Point3 & { r: number; h: number; top: number },
+): string => {
+  project(frame, { u: u - r, v: v - r, z });
+  project(frame, { u: u + r, v: v + r, z });
+  const SAMPLES = 8;
+  const arc = (radius: number, up: number) =>
+    Array.from({ length: SAMPLES + 1 }, (_, i) =>
+      onCylinder(frame, { u, v, z, r: radius }, (Math.PI * i) / SAMPLES, up),
+    );
+  const foot = arc(r, 0);
+  const head = arc(top, h).reverse();
+  return `M ${[...foot, ...head].map(({ x, y }) => `${x} ${y}`).join(" L ")} Z`;
+};
