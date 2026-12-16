@@ -35,7 +35,25 @@ const HARBOUR_TOKENS = [
   "sea-deep",
 ] as const;
 
+const VILLAGE_TOKENS = [
+  "earth",
+  "roof",
+  "timber",
+  "canvas",
+  "stone",
+  "tea",
+] as const;
+
 describe("global styles", () => {
+  it.each(VILLAGE_TOKENS)(
+    "keeps the outline readable on --village-%s",
+    (name) => {
+      expect(
+        contrast(token(`village-${name}`), token("outline")),
+      ).toBeGreaterThanOrEqual(3);
+    },
+  );
+
   it.each(HARBOUR_TOKENS)(
     "keeps the outline readable on --harbour-%s",
     (name) => {

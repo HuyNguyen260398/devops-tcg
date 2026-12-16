@@ -34,6 +34,14 @@
   --harbour-sea: #9fd0e0;
   --harbour-sea-deep: #6aaec8;
 
+  /* Round House Village: rammed earth, grey clay tiles, timber, canvas. */
+  --village-earth: #d9a873;
+  --village-roof: #9a958c;
+  --village-timber: #b07d52;
+  --village-canvas: #d9705a;
+  --village-stone: #d8cdb8;
+  --village-tea: #9cc488;
+
   --outline-width: 2px;
   --sticker-shadow: 0 3px 0 0 var(--outline);
   --font-mono:
