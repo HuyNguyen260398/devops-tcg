@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   CLICK_SLOP,
+  FAR_ZOOM,
+  LABEL_ZOOM,
   FOCUS_ZOOM,
   MAX_ZOOM,
   MIN_ZOOM,
@@ -10,6 +12,7 @@ import {
   isClick,
   panBy,
   transformAttr,
+  zoomBand,
   zoomAt,
   type Camera,
 } from "./camera";
@@ -151,4 +154,17 @@ it("writes a compact SVG transform", () => {
   expect(transformAttr({ x: 10.126, y: -3, zoom: 0.333333 })).toBe(
     "translate(10.13 -3) scale(0.3333)",
   );
+});
+
+describe("zoom bands", () => {
+  it.each([
+    [MIN_ZOOM, "far"],
+    [FAR_ZOOM - 0.01, "far"],
+    [FAR_ZOOM, "mid"],
+    [LABEL_ZOOM - 0.01, "mid"],
+    [LABEL_ZOOM, "near"],
+    [MAX_ZOOM, "near"],
+  ] as const)("calls zoom %s %s", (zoom, band) => {
+    expect(zoomBand(zoom)).toBe(band);
+  });
 });

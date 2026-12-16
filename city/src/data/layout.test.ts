@@ -1,5 +1,7 @@
 import { conceptCards } from "@devops/concepts";
 import { describe, expect, it } from "vitest";
+import { GREY_ART } from "@/art/GreyArt";
+import { artFor, missingArt, unknownArt } from "@/art/registry";
 import { BUILDING_KINDS, BUILDING_SHAPES } from "./buildings";
 import { DISTRICT_IDS, districtById, districts } from "./districts";
 import {
@@ -29,6 +31,29 @@ const districtRect = (id: (typeof DISTRICT_IDS)[number]): Rect => {
 };
 
 describe("city layout contract", () => {
+  it("draws every building of a drawn district", () => {
+    expect(missingArt()).toEqual([]);
+  });
+
+  it("draws nothing that is not placed", () => {
+    expect(unknownArt()).toEqual([]);
+  });
+
+  it("catches a drawn district with a building left grey", () => {
+    expect(missingArt(["village"], {})).toEqual([
+      "container",
+      "aws-lambda",
+      "lambda-throttle",
+    ]);
+    expect(unknownArt({ "no-such-concept": GREY_ART })).toEqual([
+      "no-such-concept",
+    ]);
+  });
+
+  it("falls back to the grey block for an undrawn building", () => {
+    expect(artFor("no-such-concept")).toBe(GREY_ART);
+  });
+
   it("places every concept exactly once", () => {
     const placed = placements.map((placement) => placement.conceptId);
 

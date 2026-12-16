@@ -1,3 +1,5 @@
+import type { DistrictId } from "@/data/districts";
+import { placements } from "@/data/placements";
 import { GREY_ART } from "./GreyArt";
 import type { ArtEntry } from "./types";
 
@@ -6,3 +8,27 @@ import type { ArtEntry } from "./types";
 export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {};
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;
+
+// Districts whose every building is drawn. The layout contract holds each
+// of their concepts to an entry in BUILDING_ART, so a district joins this
+// list in the commit that draws its last building. When all six are here,
+// GreyArt is dead and goes.
+export const DRAWN_DISTRICTS: readonly DistrictId[] = [];
+
+// The art half of the layout contract, as functions so a test can feed them
+// a broken registry.
+export const missingArt = (
+  drawn: readonly DistrictId[] = DRAWN_DISTRICTS,
+  art: Readonly<Partial<Record<string, ArtEntry>>> = BUILDING_ART,
+): string[] =>
+  placements
+    .filter((placement) => drawn.includes(placement.district))
+    .map((placement) => placement.conceptId)
+    .filter((id) => !art[id]);
+
+export const unknownArt = (
+  art: Readonly<Partial<Record<string, ArtEntry>>> = BUILDING_ART,
+): string[] =>
+  Object.keys(art).filter(
+    (id) => !placements.some((placement) => placement.conceptId === id),
+  );

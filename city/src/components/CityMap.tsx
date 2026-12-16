@@ -1,7 +1,7 @@
 "use client";
 
 import { districts } from "@/data/districts";
-import { LABEL_ZOOM } from "@/lib/camera";
+import { LABEL_ZOOM, zoomBand } from "@/lib/camera";
 import { buildingById, worldBuildings } from "@/lib/world";
 import { DistrictIsland, DistrictName } from "./DistrictIsland";
 import { BuildingLabel, BuildingShell } from "./BuildingShell";
@@ -34,6 +34,7 @@ export function CityMap({ controls, selectedId, onSelect }: CityMapProps) {
           <g
             className="city-world"
             data-flying={flying ? "" : undefined}
+            data-zoom-band={zoomBand(camera.zoom)}
             style={{
               transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`,
             }}

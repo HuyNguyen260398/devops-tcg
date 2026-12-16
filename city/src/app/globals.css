@@ -309,6 +309,10 @@ body {
   fill: color-mix(in srgb, var(--fill) 74%, var(--shade));
 }
 
+.city-world[data-zoom-band="far"] .detail {
+  display: none;
+}
+
 .art-line {
   fill: none;
   stroke: var(--outline);
