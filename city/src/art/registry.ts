@@ -6,6 +6,7 @@ import { CAIQUE_AT_BERTH } from "./harbour/CaiqueAtBerth";
 import { HARBOUR_MASTER_HOUSE } from "./harbour/HarbourMasterHouse";
 import { QUAY_BERTH } from "./harbour/QuayBerth";
 import { SHIPWRIGHTS_OFFICE } from "./harbour/ShipwrightsOffice";
+import { ROUND_HOUSE } from "./village/RoundHouse";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -16,6 +17,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "kubernetes-pod": CAIQUE_AT_BERTH,
   "kubernetes-replicaset": BOATYARD,
   "kubernetes-deployment": SHIPWRIGHTS_OFFICE,
+  container: ROUND_HOUSE,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;
