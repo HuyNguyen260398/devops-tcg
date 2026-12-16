@@ -29,6 +29,13 @@ export const FOCUS_ZOOM = 1;
 // A pointer that travels further than this between down and up was a drag.
 export const CLICK_SLOP = 6;
 
+// How much detail the art shows. Far out, windows, bollards and crates are
+// noise at a few pixels each, so CSS hides everything marked .detail.
+export const FAR_ZOOM = 0.6;
+export type ZoomBand = "far" | "mid" | "near";
+export const zoomBand = (zoom: number): ZoomBand =>
+  zoom < FAR_ZOOM ? "far" : zoom < LABEL_ZOOM ? "mid" : "near";
+
 export const NO_INSET: Inset = { right: 0, bottom: 0 };
 
 export const clampZoom = (zoom: number): number =>

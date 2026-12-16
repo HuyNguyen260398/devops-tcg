@@ -25,6 +25,15 @@
   --district-harbour: #a7d4e2;
   --district-village: #d7bce3;
 
+  /* Helmsman Harbour: Cycladic whitewash, painted trim, quay stone, sea. */
+  --harbour-wall: #f8f4ec;
+  --harbour-trim: #4f8cc9;
+  --harbour-accent: #e0a54b;
+  --harbour-wood: #c29468;
+  --harbour-stone: #dac8aa;
+  --harbour-sea: #9fd0e0;
+  --harbour-sea-deep: #6aaec8;
+
   --outline-width: 2px;
   --sticker-shadow: 0 3px 0 0 var(--outline);
   --font-mono:
@@ -280,6 +289,35 @@ body {
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Drawn building art (src/art). Every shape names its fill as a token in
+   --fill; its face picks the shading, mixed towards --shade, so a palette
+   needs one value per material rather than one per face. */
+.art-face {
+  fill: var(--fill);
+  stroke: var(--outline);
+  stroke-width: var(--outline-width);
+  stroke-linejoin: round;
+}
+
+.art-face.face-left {
+  fill: color-mix(in srgb, var(--fill) 92%, var(--shade));
+}
+
+.art-face.face-right {
+  fill: color-mix(in srgb, var(--fill) 82%, var(--shade));
+}
+
+.city-world[data-zoom-band="far"] .detail {
+  display: none;
+}
+
+.art-line {
+  fill: none;
+  stroke: var(--outline);
+  stroke-width: calc(var(--outline-width) * 0.6);
+  stroke-linecap: round;
 }
 
 @media (prefers-reduced-motion: reduce) {

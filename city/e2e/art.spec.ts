@@ -1,0 +1,59 @@
+import { expect, test } from "@playwright/test";
+import { openCity } from "./city";
+
+const HARBOUR = [
+  "kubernetes-cluster",
+  "kubernetes-node",
+  "kubernetes-pod",
+  "kubernetes-replicaset",
+  "kubernetes-deployment",
+];
+
+test("draws every harbour building rather than a grey block", async ({
+  page,
+}) => {
+  const map = await openCity(page, "/b/kubernetes-cluster/");
+
+  for (const id of HARBOUR) {
+    const parts = await map
+      .locator(`[data-building="${id}"] .building-art *`)
+      .count();
+    expect(parts, id).toBeGreaterThan(12);
+  }
+  await expect(
+    map.locator('[data-feature="harbour-bay"] .harbour-water'),
+  ).toHaveCount(2);
+});
+
+test("hides small detail when the whole city is in view", async ({ page }) => {
+  const map = await openCity(page);
+  const detail = map
+    .locator('[data-building="kubernetes-node"] .detail')
+    .first();
+
+  await page.getByRole("button", { name: "Show the whole city" }).click();
+  await expect(map.locator(".city-world")).toHaveAttribute(
+    "data-zoom-band",
+    "far",
+  );
+  await expect(detail).toBeHidden();
+
+  await openCity(page, "/b/kubernetes-node/");
+  await expect(map.locator(".city-world")).not.toHaveAttribute(
+    "data-zoom-band",
+    "far",
+  );
+  await expect(detail).toBeVisible();
+});
+
+test("keeps a drawn building's name and keyboard behaviour", async ({
+  page,
+}) => {
+  const map = await openCity(page);
+  const pod = map.getByRole("button", { name: "Kubernetes Pod", exact: true });
+
+  await pod.focus();
+  await page.keyboard.press("Enter");
+  await expect(pod).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/\/b\/kubernetes-pod\/$/);
+});

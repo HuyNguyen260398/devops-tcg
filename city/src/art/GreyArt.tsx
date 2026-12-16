@@ -1,12 +1,6 @@
-import type { KeyboardEvent } from "react";
 import { pointsAttr, type ScreenPoint } from "@/lib/iso";
 import type { WorldBuilding } from "@/lib/world";
-
-interface GreyBuildingProps {
-  readonly building: WorldBuilding;
-  readonly selected: boolean;
-  readonly onSelect: (id: string) => void;
-}
+import type { ArtEntry, ArtProps } from "./types";
 
 const up = ({ x, y }: ScreenPoint, by: number): ScreenPoint => ({
   x,
@@ -18,18 +12,10 @@ const mid = (a: ScreenPoint, b: ScreenPoint): ScreenPoint => ({
   y: (a.y + b.y) / 2,
 });
 
-// Monospace text, so a label's width follows from its length.
-const LABEL_FONT = 13;
-const CHAR_W = LABEL_FONT * 0.6;
-
 // A plain isometric block in its district's colour, with a roof that hints
-// at the building kind. Phase 4 swaps this for each district's own art.
-export function GreyBuilding({
-  building,
-  selected,
-  onSelect,
-}: GreyBuildingProps) {
-  const { concept, district, shape, ground } = building;
+// at the building kind: every building's look until its district is drawn.
+function GreyArt({ building }: ArtProps) {
+  const { district, shape, ground } = building;
   const [top, right, bottom, left] = ground;
   const h = shape.height;
 
@@ -45,26 +31,8 @@ export function GreyBuilding({
   const [Tu, Ru, Bu, Lu] = [T, R, B, L].map((p) => up(p, h));
   const fill = `var(--${district.colorToken})`;
 
-  const onKeyDown = (event: KeyboardEvent<SVGGElement>) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      onSelect(concept.id);
-    }
-  };
-
   return (
-    <g
-      className="city-building"
-      role="button"
-      tabIndex={0}
-      aria-label={concept.title}
-      aria-pressed={selected}
-      data-building={concept.id}
-      data-district={district.id}
-      onClick={() => onSelect(concept.id)}
-      onKeyDown={onKeyDown}
-    >
-      <polygon className="building-ring" points={pointsAttr(ground)} />
+    <>
       <polygon className="building-shadow" points={pointsAttr([T, R, B, L])} />
       <g className="building-body" fill={fill}>
         {shape.roof === "cone" ? (
@@ -85,49 +53,14 @@ export function GreyBuilding({
           </>
         )}
       </g>
-      <BuildingLabel building={building} />
-    </g>
+    </>
   );
 }
 
-// The building's name in a pill above its roof. It sits inside the
-// building's group (shown on hover and focus) and, for the open building, again
-// in a layer above the whole city so nothing nearer hides it.
-export function BuildingLabel({
-  building,
-  className = "building-label",
-}: {
-  readonly building: WorldBuilding;
-  readonly className?: string;
-}) {
-  const { concept, shape, ground } = building;
-  const label = concept.title;
-  const width = label.length * CHAR_W + 18;
-  const roofTop =
-    Math.min(ground[0].y, ground[1].y, ground[3].y) -
-    shape.height -
-    roofRise(shape.roof);
-  const x = (ground[1].x + ground[3].x) / 2;
-
-  return (
-    <g
-      className={className}
-      transform={`translate(${x} ${roofTop - 14})`}
-      aria-hidden="true"
-    >
-      <rect
-        x={-width / 2}
-        y={-LABEL_FONT}
-        width={width}
-        height={LABEL_FONT * 2}
-        rx={LABEL_FONT}
-      />
-      <text y={LABEL_FONT * 0.36} textAnchor="middle" fontSize={LABEL_FONT}>
-        {label}
-      </text>
-    </g>
-  );
-}
+export const GREY_ART: ArtEntry = {
+  Art: GreyArt,
+  top: ({ shape }: WorldBuilding) => shape.height + roofRise(shape.roof),
+};
 
 const roofRise = (roof: WorldBuilding["shape"]["roof"]): number =>
   ({ flat: 0, gable: 16, pyramid: 26, dome: 18, canopy: 12, cone: 22 })[roof];

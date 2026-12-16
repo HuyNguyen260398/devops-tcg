@@ -2,6 +2,7 @@ import { conceptCards } from "@devops/concepts";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { districts } from "@/data/districts";
+import { BUILDING_ART } from "@/art/registry";
 import { LABEL_ZOOM } from "@/lib/camera";
 import { WORLD_BOUNDS, worldBuildings } from "@/lib/world";
 import { CityMap } from "./CityMap";
@@ -93,6 +94,23 @@ describe("city map", () => {
     expect(map()).toHaveAttribute("data-labels", "all");
   });
 
+  it("tells the art how close the reader is", () => {
+    const { container } = render(<Harness />);
+    const world = () => container.querySelector(".city-world");
+
+    act(() => controls.zoomBy(0.1));
+    expect(world()).toHaveAttribute("data-zoom-band", "far");
+
+    for (
+      let i = 0;
+      i < 20 && (controls.camera?.zoom ?? 0) < LABEL_ZOOM;
+      i += 1
+    ) {
+      act(() => controls.zoomBy(1.2));
+    }
+    expect(world()).toHaveAttribute("data-zoom-band", "near");
+  });
+
   it("zooms and refits from its buttons", () => {
     render(<Harness />);
     const start = controls.camera?.zoom ?? 0;
@@ -126,10 +144,10 @@ describe("city map", () => {
       container.querySelectorAll(".city-map *").length,
     ).toBeLessThanOrEqual(8000);
     for (const element of container.querySelectorAll("[data-building]")) {
-      expect(
-        element.querySelectorAll("*").length,
-        element.getAttribute("data-building") ?? "",
-      ).toBeLessThanOrEqual(40);
+      const id = element.getAttribute("data-building") ?? "";
+      expect(element.querySelectorAll("*").length, id).toBeLessThanOrEqual(
+        BUILDING_ART[id] ? 120 : 40,
+      );
     }
   });
 

@@ -1,0 +1,179 @@
+import { describe, expect, it } from "vitest";
+import { footprintCorners, worldBounds, type ScreenPoint } from "@/lib/iso";
+import {
+  awning,
+  box,
+  cylinder,
+  gable,
+  hip,
+  hull,
+  opening,
+  OutOfPlotError,
+  parapet,
+  project,
+  stair,
+  Z_UNIT,
+  type Frame,
+} from "./kit";
+
+const ground = footprintCorners({ col: 15, row: 18 }, { cols: 2, rows: 2 });
+const frame: Frame = { origin: ground[0], size: { cols: 2, rows: 2 } };
+const plot = worldBounds(ground);
+
+const insidePlotColumn = (points: readonly ScreenPoint[]) => {
+  for (const { x, y } of points) {
+    expect(x).toBeGreaterThanOrEqual(plot.minX - 1e-6);
+    expect(x).toBeLessThanOrEqual(plot.maxX + 1e-6);
+    // Anything may rise above the plot, nothing may sink below it.
+    expect(y).toBeLessThanOrEqual(plot.maxY + 1e-6);
+  }
+};
+
+const pathPoints = (d: string): ScreenPoint[] => {
+  const numbers = d.match(/-?\d+(\.\d+)?(e-?\d+)?/g)?.map(Number) ?? [];
+  const points: ScreenPoint[] = [];
+  for (let i = 0; i + 1 < numbers.length; i += 2) {
+    points.push({ x: numbers[i], y: numbers[i + 1] });
+  }
+  return points;
+};
+
+describe("art kit", () => {
+  it("puts the plot's corners where the iso grid does", () => {
+    const { top } = box(frame, { u: 0, v: 0, w: 2, d: 2, h: 0 });
+
+    expect(top).toEqual(ground);
+  });
+
+  it("raises a point one tile height per unit of z", () => {
+    const low = project(frame, { u: 1, v: 1, z: 0 });
+    const high = project(frame, { u: 1, v: 1, z: 2 });
+
+    expect(low.x).toBe(high.x);
+    expect(low.y - high.y).toBe(2 * Z_UNIT);
+  });
+
+  it.each([
+    { u: -0.1, v: 0, z: 0 },
+    { u: 0, v: 2.1, z: 0 },
+    { u: 1, v: 1, z: -0.5 },
+  ])("refuses to draw outside the plot at %o", (point) => {
+    expect(() => project(frame, point)).toThrow(OutOfPlotError);
+  });
+
+  it("gives a box's visible faces the far edges", () => {
+    const block = { u: 0.5, v: 0.5, w: 1, d: 1, h: 1 };
+    const { left, right } = box(frame, block);
+
+    expect(left[0]).toEqual(project(frame, { u: 0.5, v: 1.5, z: 0 }));
+    expect(right[0]).toEqual(project(frame, { u: 1.5, v: 0.5, z: 0 }));
+  });
+
+  it("keeps every primitive inside the plot's column", () => {
+    const block = { u: 0.3, v: 0.3, w: 1.2, d: 1.2, h: 1.4 };
+    const shapes = [
+      ...Object.values(box(frame, block)),
+      ...Object.values(parapet(frame, block)),
+      ...Object.values(gable(frame, block, { rise: 0.6, axis: "u" })),
+      ...Object.values(gable(frame, block, { rise: 0.6, axis: "v" })),
+      ...hip(frame, block, 0.8),
+      awning(frame, block, "left", {
+        at: 0.2,
+        width: 0.6,
+        up: 1,
+        depth: 0.3,
+        drop: 0.2,
+      }),
+      stair(frame, block, "right", { from: 0.1, to: 1.1, steps: 5 }).side,
+      hull(frame, {
+        u: 0.2,
+        v: 0.4,
+        length: 1.5,
+        beam: 0.6,
+        freeboard: 0.4,
+        sheer: 0.3,
+      }).deck,
+    ];
+
+    for (const points of shapes) insidePlotColumn(points);
+    const body = cylinder(frame, { u: 1, v: 1, z: 0, r: 0.4, h: 1 }).body;
+    const [, left, right] =
+      body.match(/^M (\S+) .* L (\S+) \S+ Z$/)?.map(Number) ?? [];
+    expect(left).toBeGreaterThanOrEqual(plot.minX);
+    expect(right).toBeLessThanOrEqual(plot.maxX);
+  });
+
+  it("refuses a cylinder that spills off the plot", () => {
+    expect(() => cylinder(frame, { u: 1.8, v: 1, z: 0, r: 0.4, h: 1 })).toThrow(
+      OutOfPlotError,
+    );
+  });
+
+  it("cuts an opening within its face", () => {
+    const block = { u: 0.3, v: 0.3, w: 1.2, d: 1.2, h: 1.4 };
+    const face = box(frame, block).left;
+    const faceBounds = worldBounds(face);
+    const door = pathPoints(
+      opening(frame, block, "left", {
+        at: 0.4,
+        width: 0.3,
+        bottom: 0,
+        height: 0.8,
+      }),
+    );
+
+    for (const { x, y } of door) {
+      expect(x).toBeGreaterThanOrEqual(faceBounds.minX);
+      expect(x).toBeLessThanOrEqual(faceBounds.maxX);
+      expect(y).toBeGreaterThanOrEqual(faceBounds.minY);
+      expect(y).toBeLessThanOrEqual(faceBounds.maxY);
+    }
+  });
+
+  it("refuses an opening that runs off its face", () => {
+    const block = { u: 0.3, v: 0.3, w: 1.2, d: 1.2, h: 1.4 };
+
+    expect(() =>
+      opening(frame, block, "right", {
+        at: 1,
+        width: 0.5,
+        bottom: 0,
+        height: 0.8,
+      }),
+    ).toThrow(OutOfPlotError);
+  });
+
+  it("rounds an arched opening's head", () => {
+    const block = { u: 0.3, v: 0.3, w: 1.2, d: 1.2, h: 1.4 };
+    const place = { at: 0.4, width: 0.3, bottom: 0, height: 0.8 };
+
+    expect(opening(frame, block, "left", place)).not.toContain("Q");
+    expect(opening(frame, block, "left", place, { arch: true })).toContain("Q");
+  });
+
+  it("gives a stair one tread line fewer than it has steps", () => {
+    const block = { u: 0.3, v: 0.3, w: 1.2, d: 1.2, h: 1.4 };
+
+    expect(
+      stair(frame, block, "left", { from: 0.1, to: 1, steps: 6 }).treads,
+    ).toHaveLength(5);
+  });
+
+  it("raises a boat's bow above its stern", () => {
+    const { deck, side, stripe } = hull(frame, {
+      u: 0.2,
+      v: 0.4,
+      length: 1.5,
+      beam: 0.6,
+      freeboard: 0.4,
+      sheer: 0.3,
+    });
+    const bow = deck[2];
+    const level = project(frame, { u: 1.7, v: 0.7, z: 0.4 });
+
+    expect(bow.x).toBeCloseTo(level.x);
+    expect(bow.y).toBeCloseTo(level.y - 0.3 * Z_UNIT);
+    expect(side).toMatch(/^M .* Z$/);
+    expect(stripe).toMatch(/^M /);
+  });
+});

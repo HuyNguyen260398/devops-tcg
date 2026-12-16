@@ -1,10 +1,10 @@
 "use client";
 
 import { districts } from "@/data/districts";
-import { LABEL_ZOOM } from "@/lib/camera";
+import { LABEL_ZOOM, zoomBand } from "@/lib/camera";
 import { buildingById, worldBuildings } from "@/lib/world";
 import { DistrictIsland, DistrictName } from "./DistrictIsland";
-import { BuildingLabel, GreyBuilding } from "./GreyBuilding";
+import { BuildingLabel, BuildingShell } from "./BuildingShell";
 import { Ground } from "./Ground";
 import type { CameraControls } from "./useCamera";
 
@@ -34,6 +34,7 @@ export function CityMap({ controls, selectedId, onSelect }: CityMapProps) {
           <g
             className="city-world"
             data-flying={flying ? "" : undefined}
+            data-zoom-band={zoomBand(camera.zoom)}
             style={{
               transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`,
             }}
@@ -43,7 +44,7 @@ export function CityMap({ controls, selectedId, onSelect }: CityMapProps) {
               <DistrictIsland key={district.id} district={district} />
             ))}
             {worldBuildings.map((building) => (
-              <GreyBuilding
+              <BuildingShell
                 key={building.concept.id}
                 building={building}
                 selected={building.concept.id === selectedId}

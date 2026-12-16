@@ -1,0 +1,45 @@
+import type { DistrictId } from "@/data/districts";
+import { placements } from "@/data/placements";
+import { GREY_ART } from "./GreyArt";
+import { BOATYARD } from "./harbour/Boatyard";
+import { CAIQUE_AT_BERTH } from "./harbour/CaiqueAtBerth";
+import { HARBOUR_MASTER_HOUSE } from "./harbour/HarbourMasterHouse";
+import { QUAY_BERTH } from "./harbour/QuayBerth";
+import { SHIPWRIGHTS_OFFICE } from "./harbour/ShipwrightsOffice";
+import type { ArtEntry } from "./types";
+
+// Drawn art by concept id. A concept with no entry is still a grey block,
+// so each district's art can land on its own while the rest stay grey.
+export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
+  "kubernetes-cluster": HARBOUR_MASTER_HOUSE,
+  "kubernetes-node": QUAY_BERTH,
+  "kubernetes-pod": CAIQUE_AT_BERTH,
+  "kubernetes-replicaset": BOATYARD,
+  "kubernetes-deployment": SHIPWRIGHTS_OFFICE,
+};
+
+export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;
+
+// Districts whose every building is drawn. The layout contract holds each
+// of their concepts to an entry in BUILDING_ART, so a district joins this
+// list in the commit that draws its last building. When all six are here,
+// GreyArt is dead and goes.
+export const DRAWN_DISTRICTS: readonly DistrictId[] = ["harbour"];
+
+// The art half of the layout contract, as functions so a test can feed them
+// a broken registry.
+export const missingArt = (
+  drawn: readonly DistrictId[] = DRAWN_DISTRICTS,
+  art: Readonly<Partial<Record<string, ArtEntry>>> = BUILDING_ART,
+): string[] =>
+  placements
+    .filter((placement) => drawn.includes(placement.district))
+    .map((placement) => placement.conceptId)
+    .filter((id) => !art[id]);
+
+export const unknownArt = (
+  art: Readonly<Partial<Record<string, ArtEntry>>> = BUILDING_ART,
+): string[] =>
+  Object.keys(art).filter(
+    (id) => !placements.some((placement) => placement.conceptId === id),
+  );

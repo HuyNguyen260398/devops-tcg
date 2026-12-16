@@ -1,0 +1,11 @@
+import type { ComponentType } from "react";
+import type { District, DistrictId } from "@/data/districts";
+import { HarbourGround } from "./harbour/Ground";
+
+// Ground features a district draws over its island and under its
+// buildings: water, moats, canals.
+export const DISTRICT_GROUND: Readonly<
+  Partial<Record<DistrictId, ComponentType<{ district: District }>>>
+> = {
+  harbour: HarbourGround,
+};
