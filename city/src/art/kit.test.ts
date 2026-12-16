@@ -7,10 +7,12 @@ import {
   gable,
   hip,
   hull,
+  onCylinder,
   opening,
   OutOfPlotError,
   parapet,
   project,
+  ring,
   stair,
   Z_UNIT,
   type Frame,
@@ -175,5 +177,31 @@ describe("art kit", () => {
     expect(bow.y).toBeCloseTo(level.y - 0.3 * Z_UNIT);
     expect(side).toMatch(/^M .* Z$/);
     expect(stripe).toMatch(/^M /);
+  });
+});
+
+describe("round shapes", () => {
+  const tower = { u: 1, v: 1, z: 0, r: 0.5 };
+
+  it("puts the front of a cylinder straight below its centre", () => {
+    const centre = project(frame, tower);
+    const front = onCylinder(frame, tower, Math.PI / 2, 0);
+
+    expect(front.x).toBeCloseTo(centre.x);
+    expect(front.y).toBeGreaterThan(centre.y);
+  });
+
+  it("raises a wall point one tile height per unit", () => {
+    const low = onCylinder(frame, tower, 1, 0);
+    const high = onCylinder(frame, tower, 1, 1);
+
+    expect(low.y - high.y).toBeCloseTo(Z_UNIT);
+  });
+
+  it("refuses a ring that spills off the plot", () => {
+    expect(() => ring(frame, { u: 0.2, v: 1, z: 0, r: 0.5 })).toThrow(
+      OutOfPlotError,
+    );
+    expect(ring(frame, tower)).toMatch(/^M .* Z$/);
   });
 });

@@ -435,3 +435,37 @@ export const plotFrame = (building: {
   ];
   readonly placement: { readonly footprint: Footprint };
 }): Frame => frameOf(building.ground, building.placement.footprint);
+
+// A point on an upright cylinder's wall, `angle` radians round from the
+// viewer's right (0) through the front (PI / 2) to the left (PI), at
+// height `z`. Only the front half (0..PI) faces the viewer.
+export const onCylinder = (
+  frame: Frame,
+  { u, v, z = 0, r }: Point3 & { r: number },
+  angle: number,
+  up: number,
+): ScreenPoint => {
+  const centre = project(frame, { u, v, z });
+  const rx = (r * TILE_W) / Math.SQRT2;
+  const ry = (r * TILE_H) / Math.SQRT2;
+
+  return {
+    x: centre.x + rx * Math.cos(angle),
+    y: centre.y + ry * Math.sin(angle) - up * Z_UNIT,
+  };
+};
+
+// An ellipse on the ground (or at height z) as a closed path: a round
+// roof, a courtyard, a well's mouth.
+export const ring = (
+  frame: Frame,
+  { u, v, z = 0, r }: Point3 & { r: number },
+): string => {
+  project(frame, { u: u - r, v: v - r, z });
+  project(frame, { u: u + r, v: v + r, z });
+  const c = project(frame, { u, v, z });
+  const rx = (r * TILE_W) / Math.SQRT2;
+  const ry = (r * TILE_H) / Math.SQRT2;
+
+  return `M ${c.x - rx} ${c.y} A ${rx} ${ry} 0 1 0 ${c.x + rx} ${c.y} A ${rx} ${ry} 0 1 0 ${c.x - rx} ${c.y} Z`;
+};
