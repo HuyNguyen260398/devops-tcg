@@ -9,6 +9,7 @@ import { SHIPWRIGHTS_OFFICE } from "./harbour/ShipwrightsOffice";
 import { ROUND_HOUSE } from "./village/RoundHouse";
 import { POP_UP_STALL } from "./village/PopUpStall";
 import { QUEUE_GATE } from "./village/QueueGate";
+import { TRADING_HOUSE } from "./quay/TradingHouse";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -22,6 +23,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   container: ROUND_HOUSE,
   "aws-lambda": POP_UP_STALL,
   "lambda-throttle": QUEUE_GATE,
+  nginx: TRADING_HOUSE,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;
