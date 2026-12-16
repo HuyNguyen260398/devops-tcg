@@ -302,11 +302,11 @@ body {
 }
 
 .art-face.face-left {
-  fill: color-mix(in srgb, var(--fill) 88%, var(--shade));
+  fill: color-mix(in srgb, var(--fill) 92%, var(--shade));
 }
 
 .art-face.face-right {
-  fill: color-mix(in srgb, var(--fill) 74%, var(--shade));
+  fill: color-mix(in srgb, var(--fill) 82%, var(--shade));
 }
 
 .city-world[data-zoom-band="far"] .detail {

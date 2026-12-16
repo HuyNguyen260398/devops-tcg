@@ -1,11 +1,14 @@
 import type { DistrictId } from "@/data/districts";
 import { placements } from "@/data/placements";
 import { GREY_ART } from "./GreyArt";
+import { HARBOUR_MASTER_HOUSE } from "./harbour/HarbourMasterHouse";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
 // so each district's art can land on its own while the rest stay grey.
-export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {};
+export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
+  "kubernetes-cluster": HARBOUR_MASTER_HOUSE,
+};
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;
 

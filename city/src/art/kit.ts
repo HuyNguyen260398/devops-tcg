@@ -290,8 +290,8 @@ export const opening = (
 };
 
 // A straight outside stair climbing a visible face from `from` to `to`
-// along it, rising the face's full height. Returns the stringer (the
-// stair's side, a triangle against the wall) and the tread lines.
+// along it, rising the face's full height. Returns the stair's stepped
+// side against the wall and the tread lines.
 export const stair = (
   frame: Frame,
   block: Block,
@@ -299,8 +299,12 @@ export const stair = (
   { from, to, steps }: { from: number; to: number; steps: number },
 ): { readonly side: Poly; readonly treads: readonly string[] } => {
   const foot = onFace(frame, block, face, from, 0);
-  const head = onFace(frame, block, face, to, block.h);
   const under = onFace(frame, block, face, to, 0);
+  const at = (i: number) => from + ((to - from) * i) / steps;
+  const profile = Array.from({ length: steps }, (_, i) => [
+    onFace(frame, block, face, at(i), (block.h * (i + 1)) / steps),
+    onFace(frame, block, face, at(i + 1), (block.h * (i + 1)) / steps),
+  ]).flat();
 
   const treads = Array.from({ length: steps - 1 }, (_, i) => {
     const t = (i + 1) / steps;
@@ -309,7 +313,7 @@ export const stair = (
     return `M ${p.x} ${p.y} L ${q.x} ${q.y}`;
   });
 
-  return { side: [foot, head, under], treads };
+  return { side: [foot, ...profile, under], treads };
 };
 
 // A sloping canvas or timber awning over a face, sticking out `depth` tiles
@@ -416,3 +420,18 @@ export const frameOf = (
   ground: readonly [ScreenPoint, ScreenPoint, ScreenPoint, ScreenPoint],
   size: Footprint,
 ): Frame => ({ origin: ground[0], size });
+
+// How far a drawing rises above its plot's top ground corner, in screen
+// pixels: what an art entry reports as its `top`, so the label clears it.
+export const riseOf = (frame: Frame, shapes: readonly Poly[]): number =>
+  frame.origin.y - Math.min(frame.origin.y, ...shapes.flat().map(({ y }) => y));
+
+export const plotFrame = (building: {
+  readonly ground: readonly [
+    ScreenPoint,
+    ScreenPoint,
+    ScreenPoint,
+    ScreenPoint,
+  ];
+  readonly placement: { readonly footprint: Footprint };
+}): Frame => frameOf(building.ground, building.placement.footprint);

@@ -30,11 +30,36 @@ describe("building art", () => {
     ]);
   });
 
-  it.each(Object.keys(BUILDING_ART))("colours %s from tokens only", (id) => {
+  describe.each(Object.keys(BUILDING_ART))("%s", (id) => {
     const building = worldBuildings.find(({ concept }) => concept.id === id);
     const entry = BUILDING_ART[id];
     if (!building || !entry) throw new Error(`${id} is not placed`);
+    const container = () => draw(entry.Art as never, building);
 
-    expect(colourViolations(draw(entry.Art as never, building))).toEqual([]);
+    it("colours from tokens only", () => {
+      expect(colourViolations(container())).toEqual([]);
+    });
+
+    it("stays within the drawn-building budget", () => {
+      expect(container().querySelectorAll("svg *").length).toBeLessThanOrEqual(
+        120,
+      );
+    });
+
+    it("keeps its small parts in the detail far zoom hides", () => {
+      expect(container().querySelector(".detail")).not.toBeNull();
+    });
+
+    it("reports a top its label clears", () => {
+      const ys = [...container().querySelectorAll("polygon")].flatMap(
+        (polygon) =>
+          (polygon.getAttribute("points") ?? "")
+            .split(" ")
+            .map((pair) => Number(pair.split(",")[1])),
+      );
+      const highest = building.ground[0].y - Math.min(...ys);
+
+      expect(entry.top(building)).toBeGreaterThanOrEqual(highest - 1e-6);
+    });
   });
 });
