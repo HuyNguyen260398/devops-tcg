@@ -291,6 +291,31 @@ body {
   stroke-linejoin: round;
 }
 
+/* Drawn building art (src/art). Every shape names its fill as a token in
+   --fill; its face picks the shading, mixed towards --shade, so a palette
+   needs one value per material rather than one per face. */
+.art-face {
+  fill: var(--fill);
+  stroke: var(--outline);
+  stroke-width: var(--outline-width);
+  stroke-linejoin: round;
+}
+
+.art-face.face-left {
+  fill: color-mix(in srgb, var(--fill) 88%, var(--shade));
+}
+
+.art-face.face-right {
+  fill: color-mix(in srgb, var(--fill) 74%, var(--shade));
+}
+
+.art-line {
+  fill: none;
+  stroke: var(--outline);
+  stroke-width: calc(var(--outline-width) * 0.6);
+  stroke-linecap: round;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .building-body {
     transition: none;
