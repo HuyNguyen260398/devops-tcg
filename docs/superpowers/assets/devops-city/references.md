@@ -36,3 +36,34 @@ Shape notes:
 
 Excluded: churches and chapels, including the blue domes and bell gables
 these islands are known for, which are sacred buildings.
+
+## Round House Village (Fujian earthen round houses)
+
+- [Fujian tulou (Wikipedia)](https://en.wikipedia.org/wiki/Fujian_tulou):
+  the round and square rammed-earth houses of the Hakka and Minnan
+  people, each built to hold a whole clan.
+- [China's massive earthen fortresses (National Geographic)](https://www.nationalgeographic.com/travel/article/fujian-tulou-unesco-world-heritage-site):
+  photographs of the outer walls, the single gate and the inner rings of
+  rooms around a courtyard.
+- [Tianluokeng tulou cluster (Wikipedia)](https://en.wikipedia.org/wiki/Tianluokeng_Tulou_cluster):
+  a group of round and square houses together in a valley, with terraced
+  fields around them.
+
+Shape notes:
+
+- **Round house:** a thick, plain rammed-earth ring, warm ochre to tan,
+  with no openings on the lower floors and a band of small square windows
+  near the top. One main gate, arched or squared, framed in stone. A wide,
+  low roof of dark grey clay tiles overhangs the wall all the way round,
+  open in the middle over a round courtyard paved in stone. The rooms
+  inside face the courtyard on timber galleries.
+- **Market stall:** a timber frame with a canvas or bamboo-mat canopy, a
+  counter at the front, and baskets and crates.
+- **Queue gate:** a plain timber gateway with a tiled lintel, posts, and a
+  rope barrier marking the line. It is a market entrance, not a memorial
+  arch.
+- **Ground:** packed earth and stone paving, with tea terraces as thin
+  green rows.
+
+Excluded: the ancestral hall at the centre of many round houses, which is
+a place of worship. The courtyard is drawn open, with a well.
