@@ -10,6 +10,11 @@ CloudFront at https://tcg.nghuy.link. There is no backend, API, database, auth,
 cookie, or browser persistence — and adding one is out of scope by design (see
 `docs/architecture.md` → "Intentionally Absent").
 
+The repo is a pnpm workspace with a second app beside it: **DevOps City**
+(`city/`), an explorable isometric map of the same concepts at
+https://devops-city.nghuy.link. Both apps read the card data from
+`packages/concepts` (`@devops/concepts`); see "DevOps City" below.
+
 ## Commands
 
 All frontend commands run from `frontend/` (or with `pnpm --dir frontend …`
@@ -240,6 +245,60 @@ scrolls inside the locked shell rather than scrolling the document; a page
 load shows the `Loading the deck` wheel for at least 1s, then reels the deck
 once or fades the grid in, and nothing else ever replays it.
 
+## DevOps City
+
+Commands mirror the TCG's, against `city/` (`pnpm --dir city dev` serves
+http://localhost:3001; `test:e2e` serves `city/out` on :4174 with the
+CloudFront CSP from `city/serve.json`, so both apps' suites can run side by
+side). The shared data has its own suite: `pnpm --dir packages/concepts test`.
+Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml`.
+
+- **One-way data, keyed by id.** `conceptCards` stays the only source of
+  topic copy. `city/src/data/placements.ts` adds, per card id, a district, a
+  tile, a footprint, a `BuildingKind` and a landmark name; `districts.ts`
+  places six culture districts (relay, medina, castle, quay, harbour, village)
+  on one world grid. Placement never adds fields to `ConceptCardData`, so a
+  new card is "one card object + one placement line" and the TCG's
+  content-contract test is untouched.
+- **The layout contract.** `city/src/data/layout.test.ts` is the city's
+  content contract: every concept placed exactly once and nothing unknown
+  placed, every building inside its district, no two footprints overlapping,
+  a road at least two tiles wide between districts, every `BuildingKind`
+  drawn by a known shape, each card type housed in its own districts, and the
+  per-district counts from the spec. A new card fails it until it is placed.
+- **The SVG budget.** The map is plain React SVG, no canvas and no library:
+  `lib/iso.ts` projects a 2:1 diamond grid (64×32 tiles), `lib/world.ts`
+  sorts buildings into painter's order, and every building is a focusable
+  button with an accessible name. `CityMap.test.tsx` caps the whole map at
+  8,000 elements and each building at 40 (Phase 4's art raises the per-building
+  cap to about 120 in its own spec); `e2e/perf.spec.ts` holds 30fps panning on
+  a 4× throttled phone. Ground is a pattern, not a tile per cell, for the same
+  reason.
+- **The camera is a transform, not a viewBox.** `lib/camera.ts` is pure
+  (clamp, zoom about a point, fit, focus) and `useCamera` applies it as one
+  inline CSS transform on `.city-world`. Zoom runs 0.35–2.5; building labels
+  appear from `LABEL_ZOOM` (1.6), a focused building comes in to at least
+  `FOCUS_ZOOM`, and a pointer that moves more than `CLICK_SLOP` (6px) is a pan,
+  not a click — the pan starts from the pointer-down point so it does not lag
+  by the slop. District names and the selected label draw in a top layer so
+  buildings never cover them.
+- **Deep links are static pages.** `app/b/[id]/page.tsx` exports one page per
+  card (`trailingSlash: true`, so `/b/dns/`), which opens with that building's
+  panel. In the app, selecting a building `pushState`s `pathFor(id)` and
+  `popstate` restores it; `idFromPath` is the inverse. CloudFront's S3
+  origin has no index documents, so `city-prod` sets the frontend module's
+  `directory_index`, a viewer-request CloudFront Function that maps `/b/dns/`
+  to `/b/dns/index.html`. Local e2e cannot catch its absence — `serve` resolves
+  folders itself — which is why `deploy-city.yml` smoke-checks `/b/dns/`. The panel is the
+  shared `Dialog` on a phone and a side panel from 1024px (`useIsWide`).
+- **Two deploys from one `main`.** `deploy-city.yml` gates, builds and
+  publishes the city through `infra/envs/city-prod`; `deploy.yml` ignores
+  paths only the city uses. `packages/**`, the lockfile and `infra/modules/**`
+  deploy both. `city/deploy.test.ts` holds the two path filters to that.
+- Only civic and domestic buildings are drawn — never sacred sites — and the
+  visual reference (designed-to-scale) is a style cue only: no assets or code
+  from it.
+
 ## Infrastructure
 
 `infra/bootstrap/` (state bucket + lock table) is applied once, by hand, and is
@@ -247,8 +306,11 @@ separate from `infra/envs/prod/`, which composes `modules/domain` (existing
 `nghuy.link.` zone lookup + us-east-1 ACM cert) and `modules/frontend`
 (private versioned S3, CloudFront + OAC, security headers, 404 behavior).
 The parent hosted zone is external shared infrastructure — Terraform reads it
-and manages only `tcg.nghuy.link` records. Buckets are versioned with no
-`force_destroy`, so teardown is a documented manual sequence (`infra/README.md`).
+and manages only `tcg.nghuy.link` records. `infra/envs/city-prod/` is a second
+root composing the same two modules for `devops-city.nghuy.link`, with its own
+state key (`city-prod/terraform.tfstate`) and the modules' `project` input set
+to "DevOps City" for tagging. Buckets are versioned with no `force_destroy`, so
+teardown is a documented manual sequence (`infra/README.md`).
 
 Deploy (`.github/workflows/deploy.yml`, push to `main`) runs as four staged
 jobs: `preflight` fails in seconds when a variable or the role ARN is missing;

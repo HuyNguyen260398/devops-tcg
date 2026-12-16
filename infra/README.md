@@ -1,15 +1,17 @@
 # DevOps TCG Infrastructure
 
-Terraform provisions a one-time remote-state backend and a separate production
-static-site stack. The production stack reads the existing public
-`nghuy.link.` Route 53 zone; it does not own the zone.
+Terraform provisions a one-time remote-state backend and two production
+static-site stacks: the TCG (`envs/prod`, `tcg.nghuy.link`) and DevOps City
+(`envs/city-prod`, `devops-city.nghuy.link`). Both read the existing public
+`nghuy.link.` Route 53 zone; neither owns the zone.
 
 ## Layout
 
 ```text
 infra/
 ├── bootstrap/          # Versioned S3 state bucket and DynamoDB lock table
-├── envs/prod/          # Providers, modules, DNS aliases, and outputs
+├── envs/prod/          # TCG: providers, modules, DNS aliases, and outputs
+├── envs/city-prod/     # DevOps City: the same modules, its own state key
 └── modules/
     ├── domain/         # Existing-zone lookup, us-east-1 ACM, DNS validation
     └── frontend/       # Private S3, CloudFront OAC, caching, security headers
@@ -59,6 +61,22 @@ terraform -chdir=infra/envs/prod plan \
   -var="site_domain=tcg.nghuy.link"
 ```
 
+DevOps City has its own root and state key. Use the same backend values, and
+the city's bucket and domain:
+
+```bash
+terraform -chdir=infra/envs/city-prod init -reconfigure \
+  -backend-config="bucket=devops-tcg-tfstate-123456789012" \
+  -backend-config="region=ap-southeast-1" \
+  -backend-config="dynamodb_table=devops-tcg-tf-locks"
+
+terraform -chdir=infra/envs/city-prod plan \
+  -var="region=ap-southeast-1" \
+  -var="site_bucket_name=devops-city-prod-site-123456789012" \
+  -var="route53_zone_name=nghuy.link" \
+  -var="site_domain=devops-city.nghuy.link"
+```
+
 Review the plan before applying it. ACM certificates for CloudFront are always
 created in `us-east-1`; the private site bucket is created in the supplied
 `AWS_REGION`.
@@ -89,6 +107,9 @@ terraform -chdir=infra/modules/domain init -backend=false
 terraform -chdir=infra/modules/domain test
 terraform -chdir=infra/envs/prod init -backend=false
 terraform -chdir=infra/envs/prod validate
+terraform -chdir=infra/envs/city-prod init -backend=false
+terraform -chdir=infra/envs/city-prod validate
+terraform -chdir=infra/envs/city-prod test
 tflint --chdir=infra --recursive
 uvx checkov -d infra --quiet
 ```
@@ -115,26 +136,25 @@ secrets, state bucket and lock table, and two more repository variables:
   `devops-city-prod-site-<account-id>`.
 - `CITY_SITE_DOMAIN`: `devops-city.nghuy.link`.
 
-The roles live outside this repository, so the deploy role must be widened by
-hand before the city's first deploy:
+The roles live outside this repository (`devops-tcg-github-deploy` and
+`devops-tcg-github-plan`, one inline policy each). The city needs from the
+deploy role:
 
-- **S3:** the city site bucket and its objects, wherever the TCG bucket is
-  named: create and configure the bucket (versioning, encryption, public
-  access block, ownership controls, policy, tagging) and get, put, delete and
-  list objects.
-- **State:** the key `city-prod/terraform.tfstate` wherever
-  `prod/terraform.tfstate` is named.
-- **CloudFront:** create, update and tag a distribution, an origin access
-  control and a response-headers policy, and create and get invalidations.
-- **ACM (us-east-1):** request, describe, list, tag and delete a certificate.
-- **Route 53:** record changes in the `nghuy.link` zone for
-  `devops-city.nghuy.link` and its `_*.devops-city.nghuy.link` validation
-  records.
+- **S3:** the city site bucket and its objects, beside the TCG bucket in the
+  `SiteBucketManagement` and `SiteObjects` statements. This is the only change
+  the city required, applied 2026-12-16.
+- **State:** the key `city-prod/terraform.tfstate`. Already covered: both roles
+  hold the whole state bucket.
+- **CloudFront and ACM (us-east-1):** distributions, origin access controls,
+  response-headers policies, invalidations and certificates. Already covered:
+  both are granted on every resource. Neither role can delete a certificate,
+  the TCG's included, so replacing or destroying one needs that grant first.
+- **Route 53:** record changes for `devops-city.nghuy.link` and its validation
+  records. Already covered: the grant is the whole `nghuy.link` zone.
 
-The plan role needs read access to the same resources and to the `city-prod/`
-state key; `ReadOnlyAccess` already covers it. The OIDC trust is unchanged,
-because the city deploys from this repository's `main` through the same
-`production` environment.
+The plan role already reads all of these and the whole state bucket. The OIDC
+trust is unchanged, because the city deploys from this repository's `main`
+through the same `production` environment.
 
 ## Safe Teardown
 
@@ -148,10 +168,18 @@ because the city deploys from this repository's `main` through the same
 2. Run `terraform -chdir=infra/envs/prod destroy` with the same production
    variables used for apply.
 3. Confirm no Terraform state still uses the backend.
-4. Empty every object version from the state bucket.
+4. Empty every object version from the state bucket (after the city root is
+   destroyed too; see below).
 5. Run `terraform -chdir=infra/bootstrap destroy` with the original bootstrap
    variables.
 
 Production destroy removes the `tcg.nghuy.link` A/AAAA and ACM validation
 records, the certificate, CloudFront distribution, and site bucket. It never
 destroys the parent `nghuy.link` hosted zone.
+
+DevOps City tears down on its own, without touching the TCG: empty every
+object and version from the city site bucket, then run
+`terraform -chdir=infra/envs/city-prod destroy` with the city's variables. It
+removes the `devops-city.nghuy.link` records, certificate, distribution and
+bucket. Destroy both production roots before the bootstrap, which holds both
+state keys.
