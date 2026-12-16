@@ -48,3 +48,9 @@ variable "project" {
     error_message = "project must not be empty."
   }
 }
+
+variable "directory_index" {
+  description = "Serve <path>/index.html for a request to <path>/ or an extensionless <path>, for a static export with one folder per page."
+  type        = bool
+  default     = false
+}
