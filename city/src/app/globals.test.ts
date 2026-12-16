@@ -54,7 +54,24 @@ const QUAY_TOKENS = [
   "canal",
 ] as const;
 
+const RELAY_TOKENS = [
+  "adobe",
+  "clay",
+  "tile",
+  "lapis",
+  "timber",
+  "cloth",
+  "water",
+  "road",
+] as const;
+
 describe("global styles", () => {
+  it.each(RELAY_TOKENS)("keeps the outline readable on --relay-%s", (name) => {
+    expect(
+      contrast(token(`relay-${name}`), token("outline")),
+    ).toBeGreaterThanOrEqual(3);
+  });
+
   it.each(QUAY_TOKENS)("keeps the outline readable on --quay-%s", (name) => {
     expect(
       contrast(token(`quay-${name}`), token("outline")),
