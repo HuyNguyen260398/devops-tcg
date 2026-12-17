@@ -205,7 +205,7 @@ them:
 
 ## Open questions for the owner
 
-1. **Who walks?** Courier robot _(recommended)_, traveller or hand cart.
+1. ~~Who walks?~~ **Decided: the courier robot** (owner, 2026-12-17).
 2. Should the Town Square's notice board double as a legend of the six
    neighbourhoods and their topics? _(Recommended: yes. It costs nothing
    extra.)_
