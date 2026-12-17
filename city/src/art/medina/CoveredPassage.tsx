@@ -3,20 +3,14 @@ import {
   box,
   opening,
   plotFrame,
+  polysIn,
   riseOf,
   type Block,
   type Frame,
 } from "../kit";
 import { Shape } from "../Kit";
 import type { ArtEntry, ArtProps } from "../types";
-import {
-  flatBlock,
-  FlatBlockParts,
-  gate,
-  GateParts,
-  Shadow,
-  polysIn,
-} from "./parts";
+import { flatBlock, FlatBlockParts, gate, GateParts, Shadow } from "./parts";
 
 // AWS VPC Endpoint: the private covered passage to a neighbour. Two houses
 // either side of a lane, joined by a room built across it at first-floor

@@ -13,6 +13,7 @@ import {
   opening,
   OutOfPlotError,
   parapet,
+  polysIn,
   project,
   ring,
   stair,
@@ -314,5 +315,20 @@ describe("horseshoe arches", () => {
 
     expect(Math.max(c1x, c2x)).toBeGreaterThan(Math.max(...jambs));
     expect(Math.min(c1x, c2x)).toBeLessThan(Math.min(...jambs));
+  });
+});
+
+describe("polysIn", () => {
+  it("finds every polygon however deeply it is nested", () => {
+    const a = [{ x: 0, y: 0 }];
+    const b = [
+      { x: 1, y: 1 },
+      { x: 2, y: 2 },
+    ];
+    expect(polysIn({ one: a, many: [{ two: b }], label: "x", n: 3 })).toEqual([
+      a,
+      b,
+    ]);
+    expect(polysIn([])).toEqual([]);
   });
 });

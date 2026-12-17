@@ -1,5 +1,12 @@
 import type { WorldBuilding } from "@/lib/world";
-import { box, plotFrame, riseOf, type Block, type Frame } from "../kit";
+import {
+  box,
+  plotFrame,
+  polysIn,
+  riseOf,
+  type Block,
+  type Frame,
+} from "../kit";
 import { Solid } from "../Kit";
 import type { ArtEntry, ArtProps } from "../types";
 import {
@@ -10,7 +17,6 @@ import {
   Shadow,
   tileRoof,
   TileRoof,
-  polysIn,
 } from "./parts";
 
 // AWS Transit Gateway: the caravan hub linking the medinas. A big square

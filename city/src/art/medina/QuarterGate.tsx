@@ -2,6 +2,7 @@ import type { WorldBuilding } from "@/lib/world";
 import {
   box,
   plotFrame,
+  polysIn,
   opening,
   riseOf,
   type Block,
@@ -17,7 +18,6 @@ import {
   merlons,
   Merlons,
   Shadow,
-  polysIn,
 } from "./parts";
 
 // AWS Subnet: the quarter gatehouse. Inside the town wall, an inner wall

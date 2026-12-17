@@ -3,6 +3,7 @@ import {
   box,
   opening,
   plotFrame,
+  polysIn,
   project,
   ring,
   riseOf,
@@ -11,14 +12,7 @@ import {
 } from "../kit";
 import { Line, Shape, Solid } from "../Kit";
 import type { ArtEntry, ArtProps } from "../types";
-import {
-  flatBlock,
-  FlatBlockParts,
-  Shadow,
-  tileRoof,
-  TileRoof,
-  polysIn,
-} from "./parts";
+import { flatBlock, FlatBlockParts, Shadow, tileRoof, TileRoof } from "./parts";
 
 // AWS NLB: the porters' lodge at the gate. A long, low lodge with an open
 // arcade where porters wait with their handcarts; each load that comes in
