@@ -7,9 +7,12 @@ import { TownSquare } from "@/art/town/TownSquare";
 import { districts } from "@/data/districts";
 import { LABEL_ZOOM, zoomBand } from "@/lib/camera";
 import { toScreen, toTile, type TilePoint } from "@/lib/iso";
-import { buildingById, walkerSlot, worldBuildings } from "@/lib/world";
+import { PropArt } from "@/art/town/Props";
+import { depthKey } from "@/lib/iso";
+import { PROPS, type Prop } from "@/lib/props";
+import { buildingById, slotFor, worldBuildings } from "@/lib/world";
 import { Avatar } from "./Avatar";
-import { DistrictIsland, DistrictName } from "./DistrictIsland";
+import { DistrictIsland } from "./DistrictIsland";
 import { BuildingLabel, BuildingShell } from "./BuildingShell";
 import { Ground } from "./Ground";
 import type { CameraControls } from "./useCamera";
@@ -40,10 +43,16 @@ export function CityMap({
 }: CityMapProps) {
   const { ref, camera, flying, handlers, zoomBy, fitAll } = controls;
   const selected = selectedId ? buildingById(selectedId) : undefined;
-  // The robot is drawn among the buildings, so it passes behind the ones
-  // nearer the viewer. They share one keyed list, so as it changes places
-  // React moves its node and never remounts a building.
-  const slot = walker ? walkerSlot(walker.tile) : worldBuildings.length;
+  // The robot is drawn among the buildings and props, so it passes behind
+  // the ones nearer the viewer. Everything shares one keyed list, so as it
+  // changes places React moves its node and never remounts a building.
+  const robot = walker
+    ? {
+        slot: slotFor(walker.tile),
+        depth: depthKey(walker.tile),
+        node: <Avatar key="avatar" walker={walker} />,
+      }
+    : null;
   const onClick = (event: MouseEvent<SVGSVGElement>) => {
     if (!camera || !onGround) return;
     if ((event.target as Element).closest("[data-building]")) return;
@@ -93,14 +102,10 @@ export function CityMap({
             {districts.map((district) => (
               <DistrictIsland key={district.id} district={district} />
             ))}
-            {[
-              ...worldBuildings.slice(0, slot).map(shell),
-              walker ? <Avatar key="avatar" walker={walker} /> : null,
-              ...worldBuildings.slice(slot).map(shell),
-            ]}
-            {districts.map((district) => (
-              <DistrictName key={district.id} district={district} />
-            ))}
+            {worldBuildings
+              .map((building, i) => [...standingIn(i, robot), shell(building)])
+              .concat([standingIn(worldBuildings.length, robot)])
+              .flat()}
             {selected ? (
               <BuildingLabel building={selected} className="selected-label" />
             ) : null}
@@ -159,6 +164,27 @@ export function CityMap({
     </div>
   );
 }
+
+interface Standing {
+  readonly slot: number;
+  readonly depth: number;
+  readonly node: JSX.Element;
+}
+
+// Each prop's place in the painter's order, worked out once.
+const PROP_SLOTS: readonly Standing[] = PROPS.map((prop: Prop) => ({
+  slot: slotFor(prop.tile, prop.size),
+  depth: depthKey(prop.tile, prop.size),
+  node: <PropArt key={prop.id} prop={prop} />,
+}));
+
+// What stands just before building `slot` in the painter's order: its props
+// and, if it is there, the robot, back to front.
+const standingIn = (slot: number, robot: Standing | null): JSX.Element[] =>
+  [...PROP_SLOTS, ...(robot ? [robot] : [])]
+    .filter((item) => item.slot === slot)
+    .sort((a, b) => a.depth - b.depth)
+    .map(({ node }) => node);
 
 // Monospace text, so the sign's width follows from its length.
 const SIGN_FONT = 13;

@@ -235,17 +235,6 @@ body {
   stroke-width: 1.25;
 }
 
-.district-name {
-  pointer-events: none;
-}
-
-.district-name rect {
-  fill: var(--paper-raised);
-  stroke: var(--outline);
-  stroke-width: var(--outline-width);
-}
-
-.district-name text,
 .building-label text {
   fill: var(--ink);
   font-family: var(--font-mono);

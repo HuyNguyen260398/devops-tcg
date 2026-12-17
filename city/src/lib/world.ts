@@ -85,33 +85,28 @@ export const WORLD_BOUNDS: Bounds = {
   minY: groundBounds.minY - SKY,
 };
 
-// Where a district's name sits: on the road just below its front corner,
-// where no building of its own can stand in front of it.
-export const districtLabelAt = (district: District): ScreenPoint => {
-  const front = toScreen({
-    col: district.origin.col + district.size.cols,
-    row: district.origin.row + district.size.rows,
-  });
-  return { x: front.x, y: front.y + 30 };
-};
-
-// Where a one-tile walker goes in the painter's order. Summing a corner's
-// coordinates is not enough beside a long building: a tile just past its
-// right face has a smaller sum than the building's front corner but stands
-// in front of that face. So the walker goes after every building it stands
-// in front of along either axis and shares screen columns with, and before
-// the rest.
-export const walkerSlot = ({ col, row }: TilePoint): number => {
-  const x = col - row;
+// Where something standing on the ground beside the buildings (the robot, a
+// tree, a bench) goes in the painter's order. Summing a corner's coordinates
+// is not enough beside a long building: a tile just past its right face has
+// a smaller sum than the building's front corner but stands in front of that
+// face. So it goes after every building it stands in front of along either
+// axis and shares screen columns with, and before the rest.
+export const slotFor = (
+  { col, row }: TilePoint,
+  { cols: w, rows: d }: Footprint = { cols: 1, rows: 1 },
+): number => {
+  const left = col - row - d;
+  const right = col + w - row;
   let slot = 0;
   worldBuildings.forEach(({ placement }, i) => {
     const tile = worldTile(placement);
     const { cols, rows } = placement.footprint;
-    const left = tile.col - tile.row - rows;
-    const right = tile.col + cols - tile.row;
-    const overlaps = x + 1 > left && x - 1 < right;
+    const overlaps =
+      right > tile.col - tile.row - rows && left < tile.col + cols - tile.row;
     const inFront = col >= tile.col + cols || row >= tile.row + rows;
     if (overlaps && inFront) slot = i + 1;
   });
   return slot;
 };
+
+export const walkerSlot = (tile: TilePoint): number => slotFor(tile);

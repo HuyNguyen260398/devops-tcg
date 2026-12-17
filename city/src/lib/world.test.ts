@@ -3,13 +3,14 @@ import { describe, expect, it } from "vitest";
 import { districts } from "@/data/districts";
 import { worldTile } from "@/data/placements";
 import { toTile } from "./iso";
+import { PROPS } from "./props";
 import { ROADS } from "./roads";
 import {
   WORLD_BOUNDS,
   WORLD_SIZE,
   buildingById,
   districtGround,
-  districtLabelAt,
+  slotFor,
   walkerSlot,
   worldBuildings,
 } from "./world";
@@ -43,11 +44,6 @@ describe("world", () => {
 
   it("leaves sky above the world for roofs and labels", () => {
     expect(WORLD_BOUNDS.minY).toBeLessThan(0);
-    for (const district of districts) {
-      const { y } = districtLabelAt(district);
-      expect(y).toBeGreaterThan(WORLD_BOUNDS.minY);
-      expect(y).toBeLessThan(WORLD_BOUNDS.maxY);
-    }
   });
 
   it("aims at the middle of each building's ground", () => {
@@ -106,5 +102,35 @@ describe("world", () => {
         });
       }
     });
+  });
+
+  it("draws every tree, bench and board in front of the buildings behind it and behind the ones in front", () => {
+    for (const prop of PROPS) {
+      const slot = slotFor(prop.tile, prop.size);
+      const left = prop.tile.col - prop.tile.row - prop.size.rows;
+      const right = prop.tile.col + prop.size.cols - prop.tile.row;
+      worldBuildings.forEach(({ placement: p }, i) => {
+        const t = worldTile(p);
+        if (!(
+          right > t.col - t.row - p.footprint.rows &&
+          left < t.col + p.footprint.cols - t.row
+        ))
+          return;
+        // Props stand on free ground, never on a plot.
+        const behind =
+          prop.tile.col + prop.size.cols <= t.col ||
+          prop.tile.row + prop.size.rows <= t.row;
+        const inFront =
+          prop.tile.col >= t.col + p.footprint.cols ||
+          prop.tile.row >= t.row + p.footprint.rows;
+        expect(behind || inFront, `${prop.id} on ${p.conceptId}`).toBe(true);
+        if (inFront)
+          expect(slot, `${prop.id} before ${p.conceptId}`).toBeGreaterThan(i);
+        else
+          expect(slot, `${prop.id} after ${p.conceptId}`).toBeLessThanOrEqual(
+            i,
+          );
+      });
+    }
   });
 });
