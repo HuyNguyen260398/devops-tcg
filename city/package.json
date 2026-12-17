@@ -6,7 +6,7 @@
   "scripts": {
     "images": "node ../packages/concepts/scripts/copy-images.mjs public/images --sketches",
     "dev": "pnpm images && next dev --port 3001",
-    "build": "pnpm images && next build",
+    "build": "pnpm images && next build && node scripts/build-sw.mjs",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "format:check": "prettier --check .",
