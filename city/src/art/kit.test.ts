@@ -297,3 +297,22 @@ describe("domes and pointed arches", () => {
     );
   });
 });
+
+describe("horseshoe arches", () => {
+  it("swells the head past its jambs", () => {
+    const block = { u: 0.5, v: 0.5, z: 0, w: 1, d: 1, h: 1 };
+    const d = opening(
+      frame,
+      block,
+      "left",
+      { at: 0.3, width: 0.4, bottom: 0, height: 0.6 },
+      { horseshoe: true },
+    );
+    const [, curve = ""] = d.match(/ C ([^Z]+) Z/) ?? [];
+    const [c1x, , c2x] = curve.split(" ").map(Number);
+    const jambs = [...d.matchAll(/[ML] (-?[\d.]+) /g)].map((m) => Number(m[1]));
+
+    expect(Math.max(c1x, c2x)).toBeGreaterThan(Math.max(...jambs));
+    expect(Math.min(c1x, c2x)).toBeLessThan(Math.min(...jambs));
+  });
+});
