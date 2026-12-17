@@ -6,6 +6,7 @@ import { BUILDING_ART } from "@/art/registry";
 import { LABEL_ZOOM } from "@/lib/camera";
 import { worldTile } from "@/data/placements";
 import { toScreen, type TilePoint } from "@/lib/iso";
+import { PROPS } from "@/lib/props";
 import { WORLD_BOUNDS, walkerSlot, worldBuildings } from "@/lib/world";
 import { CityMap } from "./CityMap";
 import { useCamera, type CameraControls } from "./useCamera";
@@ -86,13 +87,13 @@ describe("city map", () => {
     expect(container.querySelector(".selected-label")).toHaveTextContent("DNS");
   });
 
-  it("names every district", () => {
+  it("puts no name panel over the districts", () => {
     const { container } = render(<Harness />);
-    const names = [...container.querySelectorAll(".district-name")].map(
-      (name) => name.textContent,
-    );
 
-    expect(names).toEqual(districts.map((district) => district.title));
+    expect(container.querySelector(".district-name")).toBeNull();
+    for (const district of districts) {
+      expect(container).not.toHaveTextContent(district.title);
+    }
   });
 
   it("shows every label only once the reader is close", () => {
@@ -179,12 +180,14 @@ describe("city map", () => {
     const node = container.querySelector(`[data-building="${big.concept.id}"]`);
 
     expect(robotBefore(big.concept.id)).toBe(true);
+    // As many buildings are drawn before it as its slot says.
     expect(
       world()
-        .filter((el) => el.hasAttribute("data-building"))
-        .indexOf(
-          world()[world().findIndex((el) => el.matches(".city-avatar")) + 1],
-        ),
+        .slice(
+          0,
+          world().findIndex((el) => el.matches(".city-avatar")),
+        )
+        .filter((el) => el.hasAttribute("data-building")).length,
     ).toBe(walkerSlot(behind));
 
     rerender(<Harness robotAt={inFront} />);
@@ -213,6 +216,20 @@ describe("city map", () => {
     fireEvent.click(building("DNS"));
     expect(onGround).toHaveBeenCalledTimes(1);
     expect(onSelect).toHaveBeenCalledWith("dns");
+  });
+
+  it("draws each tree, bench and the notice board among the buildings", () => {
+    const { container } = render(<Harness />);
+    const world = [...(container.querySelector(".city-world")?.children ?? [])];
+    const props = world.filter(
+      (el) =>
+        !el.hasAttribute("data-building") &&
+        el.matches(".detail, .notice-board"),
+    );
+
+    expect(props).toHaveLength(PROPS.length);
+    expect(container.querySelector(".town-parks .detail")).toBeNull();
+    expect(container.querySelector(".town-square .notice-board")).toBeNull();
   });
 
   it("hides the robot from assistive technology", () => {
