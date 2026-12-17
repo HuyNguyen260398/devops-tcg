@@ -3,6 +3,7 @@ import {
   box,
   opening,
   plotFrame,
+  polysIn,
   project,
   riseOf,
   type Block,
@@ -19,7 +20,6 @@ import {
   merlons,
   Merlons,
   Shadow,
-  polysIn,
 } from "./parts";
 
 // AWS Route Table: the signpost tower at the crossroads. A square tower

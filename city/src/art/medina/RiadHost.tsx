@@ -4,6 +4,7 @@ import {
   cylinder,
   opening,
   plotFrame,
+  polysIn,
   project,
   ring,
   riseOf,
@@ -12,14 +13,7 @@ import {
 } from "../kit";
 import { Shape, Solid } from "../Kit";
 import type { ArtEntry, ArtProps } from "../types";
-import {
-  flatBlock,
-  FlatBlockParts,
-  gate,
-  GateParts,
-  Shadow,
-  polysIn,
-} from "./parts";
+import { flatBlock, FlatBlockParts, gate, GateParts, Shadow } from "./parts";
 
 // AWS ALB: the riad host who seats guests by request. A riad, blank to
 // the street but open in the middle round a courtyard with an orange tree

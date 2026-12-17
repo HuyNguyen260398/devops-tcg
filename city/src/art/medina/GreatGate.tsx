@@ -3,6 +3,7 @@ import {
   box,
   opening,
   plotFrame,
+  polysIn,
   riseOf,
   type Block,
   type Frame,
@@ -17,7 +18,6 @@ import {
   merlons,
   Merlons,
   Shadow,
-  polysIn,
 } from "./parts";
 
 // AWS Internet Gateway: the great main gate. The town's one wide-open

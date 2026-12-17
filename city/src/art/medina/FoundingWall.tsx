@@ -3,20 +3,14 @@ import {
   box,
   opening,
   plotFrame,
+  polysIn,
   riseOf,
   type Block,
   type Frame,
 } from "../kit";
 import { Shape } from "../Kit";
 import type { ArtEntry, ArtProps } from "../types";
-import {
-  flatBlock,
-  FlatBlockParts,
-  merlons,
-  Merlons,
-  Shadow,
-  polysIn,
-} from "./parts";
+import { flatBlock, FlatBlockParts, merlons, Merlons, Shadow } from "./parts";
 
 // AWS VPC: the medina wall's founding plaque. A stretch of the town wall
 // with a square bastion, and set into it the tiled plaque that records

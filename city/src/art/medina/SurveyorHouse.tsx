@@ -3,6 +3,7 @@ import {
   box,
   opening,
   plotFrame,
+  polysIn,
   project,
   riseOf,
   type Block,
@@ -10,14 +11,7 @@ import {
 } from "../kit";
 import { Line, Shape, Solid } from "../Kit";
 import type { ArtEntry, ArtProps } from "../types";
-import {
-  flatBlock,
-  FlatBlockParts,
-  gate,
-  GateParts,
-  Shadow,
-  polysIn,
-} from "./parts";
+import { flatBlock, FlatBlockParts, gate, GateParts, Shadow } from "./parts";
 
 // AWS CIDR: the surveyor's house with the plot map. A plain plastered
 // house, and on a table before its door the surveyor's map of the town

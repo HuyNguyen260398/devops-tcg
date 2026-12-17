@@ -1,4 +1,4 @@
-import { pointsAttr, type ScreenPoint } from "@/lib/iso";
+import { pointsAttr } from "@/lib/iso";
 import {
   box,
   hip,
@@ -171,23 +171,3 @@ export function TileRoof({ slopes }: { readonly slopes: readonly Poly[] }) {
 export const Shadow = ({ points }: { readonly points: Poly }) => (
   <polygon className="building-shadow" points={pointsAttr(points)} />
 );
-
-const isPoint = (value: unknown): value is ScreenPoint =>
-  typeof value === "object" &&
-  value !== null &&
-  typeof (value as ScreenPoint).x === "number" &&
-  typeof (value as ScreenPoint).y === "number";
-
-// Every polygon anywhere in a building's geometry, so its top can be
-// measured from everything it draws rather than from a hand-picked part.
-export const polysIn = (value: unknown): Poly[] => {
-  if (Array.isArray(value)) {
-    return value.length > 0 && value.every(isPoint)
-      ? [value as Poly]
-      : value.flatMap(polysIn);
-  }
-  if (typeof value === "object" && value !== null) {
-    return Object.values(value).flatMap(polysIn);
-  }
-  return [];
-};

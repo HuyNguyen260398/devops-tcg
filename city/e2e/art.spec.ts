@@ -119,6 +119,44 @@ test("draws every medina building inside its wall", async ({ page }) => {
   ).toHaveCount(1);
 });
 
+const CASTLE = [
+  "ssl",
+  "tls",
+  "public-ca",
+  "private-ca",
+  "ssh",
+  "jwt",
+  "oidc",
+  "saml",
+  "sso",
+  "aws-iam-role",
+  "aws-iam-policy",
+  "rbac",
+  "aws-security-group",
+  "aws-network-acl",
+];
+
+test("draws every castle building behind its moat", async ({ page }) => {
+  const map = await openCity(page, "/b/public-ca/");
+
+  for (const id of CASTLE) {
+    const parts = await map
+      .locator(`[data-building="${id}"] .building-art *`)
+      .count();
+    expect(parts, id).toBeGreaterThan(12);
+  }
+  await expect(
+    map.locator('[data-feature="castle-moat"] .castle-water'),
+  ).toHaveCount(2);
+});
+
+test("leaves no grey building anywhere in the city", async ({ page }) => {
+  const map = await openCity(page);
+
+  await expect(map.locator("[data-building] .building-art")).not.toHaveCount(0);
+  await expect(map.locator("[data-building] .roof")).toHaveCount(0);
+});
+
 test("hides small detail when the whole city is in view", async ({ page }) => {
   const map = await openCity(page);
   const detail = map

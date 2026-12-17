@@ -2,6 +2,7 @@ import type { WorldBuilding } from "@/lib/world";
 import {
   box,
   plotFrame,
+  polysIn,
   project,
   riseOf,
   type Block,
@@ -17,7 +18,6 @@ import {
   merlons,
   Merlons,
   Shadow,
-  polysIn,
 } from "./parts";
 
 // AWS NAT Gateway: the side gate that lets residents out. A small gate in

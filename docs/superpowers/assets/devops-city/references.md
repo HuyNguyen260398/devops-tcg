@@ -166,3 +166,34 @@ Shape notes:
 
 Excluded: mosques, minarets and medersas (religious schools); the green
 tile roofs drawn are on gates and fondouks only.
+
+## Castle Town (Japanese castle towns)
+
+- [Japanese castle (Wikipedia)](https://en.wikipedia.org/wiki/Japanese_castle):
+  stone-walled platforms, moats, gates, turrets (yagura) and the keep.
+- [Himeji Castle (UNESCO)](https://whc.unesco.org/en/list/661):
+  white plastered walls, layered grey tile roofs and a maze of gates
+  built for defence in depth.
+- [Jōkamachi (Wikipedia)](https://en.wikipedia.org/wiki/J%C5%8Dkamachi):
+  the castle town round it: merchants' rows, samurai houses and
+  checkpoints.
+- [Kura (Wikipedia)](https://en.wikipedia.org/wiki/Kura_(storehouse)):
+  thick-walled plastered storehouses with small barred windows and heavy
+  fireproof doors.
+
+Shape notes:
+
+- **Walls:** white plaster over a dark timber or stone base; small square
+  or barred windows.
+- **Roofs:** grey tile hipped roofs with wide eaves; towers stack two
+  tiers of roof.
+- **Stone:** battered ishigaki walls under towers and along the moat.
+- **Gates and checkpoints:** timber gateways under a tiled roof, guard
+  boxes beside doors, a bridge over the moat.
+- **Signs:** noren cloth curtains over shop doors, a hanging signboard,
+  and nobori banners on poles.
+- **Ground:** the moat along the district's back edges, and a gravel
+  square with pines in the spare plots.
+
+Excluded: shrines, torii gates and temples; vermilion is used only on
+banners, curtains and seals.

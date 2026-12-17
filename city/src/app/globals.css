@@ -64,6 +64,15 @@
   --medina-brass: #dcb85c;
   --medina-lime: #f1e6d4;
   --medina-water: #8fcbd8;
+  --castle-plaster: #f4f0e6;
+  --castle-roof: #7d8a99;
+  --castle-stone: #c9c0b0;
+  --castle-timber: #a4724b;
+  --castle-vermilion: #d0644f;
+  --castle-gold: #d9b65c;
+  --castle-water: #8fc3d6;
+  --castle-indigo: #6f86c2;
+  --castle-pine: #7fae7a;
 
   --outline-width: 2px;
   --sticker-shadow: 0 3px 0 0 var(--outline);
