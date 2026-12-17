@@ -17,6 +17,11 @@ module "frontend" {
   bucket_name     = var.site_bucket_name
   aliases         = [var.site_domain]
   certificate_arn = module.domain.certificate_arn
+
+  # The TCG is retired in favour of DevOps City (review of 2026-12-17). Every
+  # request is sent there, and an installed TCG app unregisters itself.
+  # Rolling back is removing this line.
+  redirect_to = "https://devops-city.nghuy.link/"
 }
 
 resource "aws_route53_record" "site_a" {
