@@ -145,8 +145,10 @@ resource "aws_cloudfront_distribution" "site" {
     cache_policy_id            = aws_cloudfront_cache_policy.site.id
     response_headers_policy_id = aws_cloudfront_response_headers_policy.site.id
 
+    # A behaviour takes one viewer-request function, so a retired site's
+    # redirect replaces the directory index rather than joining it.
     dynamic "function_association" {
-      for_each = aws_cloudfront_function.directory_index
+      for_each = var.redirect_to != "" ? aws_cloudfront_function.redirect : aws_cloudfront_function.directory_index
       content {
         event_type   = "viewer-request"
         function_arn = function_association.value.arn
@@ -225,4 +227,16 @@ resource "aws_cloudfront_function" "directory_index" {
   comment = "Serve index.html for folder URLs"
   publish = true
   code    = file("${path.module}/directory-index.js")
+}
+
+# A retired site: everything goes to its successor, and an installed copy is
+# told to unregister (see redirect.js.tftpl).
+resource "aws_cloudfront_function" "redirect" {
+  count = var.redirect_to != "" ? 1 : 0
+
+  name    = "${var.name_prefix}-redirect"
+  runtime = "cloudfront-js-2.0"
+  comment = "Retire the site: redirect to its successor"
+  publish = true
+  code    = templatefile("${path.module}/redirect.js.tftpl", { target = var.redirect_to })
 }

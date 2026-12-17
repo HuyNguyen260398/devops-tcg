@@ -54,3 +54,14 @@ variable "directory_index" {
   type        = bool
   default     = false
 }
+
+variable "redirect_to" {
+  description = "Retire the site: send every request to this https URL with a 302, except /sw.js, which is answered with a worker that unregisters an installed copy. Empty keeps the site serving."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.redirect_to == "" || can(regex("^https://[a-z0-9.-]+/$", var.redirect_to))
+    error_message = "redirect_to must be empty or an https origin ending in a slash, such as https://devops-city.nghuy.link/."
+  }
+}
