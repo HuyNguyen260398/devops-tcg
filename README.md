@@ -150,8 +150,8 @@ paths return the exported 404 page with HTTP 404.
 
 ## Adding a Hardcoded Card
 
-1. Add one local optimized image under `frontend/public/images/` and record its
-   source in `frontend/public/images/ATTRIBUTION.md`.
+1. Add one local optimized image under `packages/concepts/images/` and record
+   its source in `packages/concepts/images/ATTRIBUTION.md`.
 2. Add one object satisfying `ConceptCardData` in
    `packages/concepts/src/conceptCards.ts`.
 3. Extend the content-contract and browser tests for the new card.
@@ -176,4 +176,4 @@ records.
 The Proxy thumbnail is derived from Manuel Luikenga’s Unsplash photo “Ethernet
 cables connected to the back of a network device.” Full source and license
 details are recorded in
-[frontend/public/images/ATTRIBUTION.md](frontend/public/images/ATTRIBUTION.md).
+[packages/concepts/images/ATTRIBUTION.md](packages/concepts/images/ATTRIBUTION.md).

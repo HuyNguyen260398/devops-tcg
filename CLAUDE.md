@@ -291,6 +291,18 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   to `/b/dns/index.html`. Local e2e cannot catch its absence — `serve` resolves
   folders itself — which is why `deploy-city.yml` smoke-checks `/b/dns/`. The panel is the
   shared `Dialog` on a phone and a side panel from 1024px (`useIsWide`).
+- **Artwork is copied in, never committed twice.** The card art lives in
+  `packages/concepts/images/`; each app's `dev` and `build` start with
+  `pnpm images` (`packages/concepts/scripts/copy-images.mjs`), which replaces
+  its git-ignored `public/images/` — everything for the TCG, only the
+  `*-sketch.svg` drawings for the city, whose panel opens on the sketch.
+- **Installable and offline, like the TCG.** `city/scripts/build-sw.mjs`
+  writes `out/sw.js` (caches prefixed `devops-city-`) after `next build`.
+  Each page is precached under its folder (`/b/dns/`), with path segments
+  percent-encoded the way Next requests them — the building route's chunk
+  sits under a literal `[id]` folder — and offline a deep link answers with
+  its own cached page. `deploy-city.yml` publishes `sw.js` last, after the
+  invalidation, as `deploy.yml` does; `city/deploy.test.ts` holds that order.
 - **Two deploys from one `main`.** `deploy-city.yml` gates, builds and
   publishes the city through `infra/envs/city-prod`; `deploy.yml` ignores
   paths only the city uses. `packages/**`, the lockfile and `infra/modules/**`
@@ -340,8 +352,8 @@ this repo does not use feature branches. Pushing `main` deploys to production,
 so push only when asked.
 
 Adding a concept card: commit an optimized local WebP under
-`frontend/public/images/`, record its source/license in
-`public/images/ATTRIBUTION.md`, append one `ConceptCardData` object with a
+`packages/concepts/images/`, record its source/license in
+`packages/concepts/images/ATTRIBUTION.md`, append one `ConceptCardData` object with a
 unique `id` and card number — its copy inside the reading budget the
 content-contract test enforces (definition ≤ 200 characters, component names
 ≤ 40, each component ≤ 130, each step ≤ 150, ≤ 960 in all), which is what keeps

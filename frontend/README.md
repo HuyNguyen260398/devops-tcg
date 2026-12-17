@@ -39,9 +39,10 @@ in `src/data/conceptCards.ts`, separately from the presentation components.
 
 To add a concept:
 
-1. Add an optimized local image under `public/images/`.
+1. Add an optimized local image under `packages/concepts/images/` (the build
+   copies it into the git-ignored `public/images/`).
 2. Record third-party creator, source URL, and license details—or generated
-   asset tool and creation date—in `public/images/ATTRIBUTION.md`.
+   asset tool and creation date—in `packages/concepts/images/ATTRIBUTION.md`.
 3. Add one complete `ConceptCardData` object to `conceptCards` with a unique
    `id` and card number.
 4. Extend the content-contract and browser acceptance tests.
@@ -60,5 +61,5 @@ hardcoded cards do not require component changes.
 
 ## Asset Attribution
 
-See [public/images/ATTRIBUTION.md](public/images/ATTRIBUTION.md). Production uses
+See [packages/concepts/images/ATTRIBUTION.md](../packages/concepts/images/ATTRIBUTION.md). Production uses
 only the committed local `*-thumbnail.webp` assets listed there.

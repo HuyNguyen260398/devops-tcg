@@ -12,3 +12,9 @@ pnpm --dir city test
 pnpm --dir city build      # static export -> city/out
 pnpm --dir city test:e2e   # serves city/out on :4174
 ```
+
+`dev` and `build` first copy the concept sketches from
+`packages/concepts/images/` into the git-ignored `public/images/`. `build`
+ends by writing the offline service worker, `out/sw.js`, which is registered
+only in production builds. Re-render the app icons after editing an icon SVG
+with `node scripts/generate-icons.mjs` (from `city/`).
