@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { conceptCards } from "@devops/concepts";
 import { openCity } from "./city";
 
 test("shows the whole card for a building", async ({ page }) => {
@@ -55,5 +56,30 @@ test("keeps the panel's controls large enough to touch", async ({
     .all()) {
     const box = await button.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test("opens on the concept's sketch", async ({ page }) => {
+  const map = await openCity(page);
+  await map.getByRole("button", { name: "DNS" }).focus();
+  await page.keyboard.press("Enter");
+
+  const dns = conceptCards.find((card) => card.id === "dns");
+  const sketch = page
+    .getByRole("article", { name: "DNS" })
+    .getByRole("img", { name: dns?.image.sketch.alt });
+  await expect(sketch).toBeVisible();
+  await expect
+    .poll(() =>
+      sketch.evaluate((image: HTMLImageElement) => image.naturalWidth),
+    )
+    .toBeGreaterThan(0);
+});
+
+test("serves every building's sketch", async ({ request }) => {
+  for (const card of conceptCards) {
+    const response = await request.get(card.image.sketch.src);
+    expect(response.status(), card.id).toBe(200);
+    expect(response.headers()["content-type"], card.id).toContain("svg");
   }
 });

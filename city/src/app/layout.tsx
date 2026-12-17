@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
+import { PAPER } from "@/lib/paper";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,6 +10,17 @@ export const metadata: Metadata = {
   description:
     "Explore DevOps concepts as buildings in an open-world city, one district per topic.",
   applicationName: "DevOps City",
+  // iOS ignores the manifest's icons and display mode; these are its own
+  // spelling of the same thing.
+  appleWebApp: {
+    capable: true,
+    title: "DevOps City",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icons/apple-touch-icon.png",
+  },
   formatDetection: { telephone: false },
 };
 
@@ -17,7 +30,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f3eadb",
+  themeColor: PAPER,
 };
 
 export default function RootLayout({
@@ -25,7 +38,10 @@ export default function RootLayout({
 }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <ServiceWorkerRegistrar />
+      </body>
     </html>
   );
 }

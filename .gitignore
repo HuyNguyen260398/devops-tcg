@@ -57,3 +57,7 @@ terraform.rc
 # Operating systems
 .DS_Store
 Thumbs.db
+
+# Concept artwork, copied in from packages/concepts/images by each app
+frontend/public/images/
+city/public/images/

@@ -102,4 +102,22 @@ describe("building panel", () => {
       screen.getByRole("heading", { level: 2, name: "DNS" }),
     ).not.toHaveFocus();
   });
+
+  it("opens with the concept's sketch", () => {
+    renderDns();
+    const sketch = card("dns").image.sketch;
+    const image = screen.getByRole("img", { name: sketch.alt });
+
+    expect(image).toHaveAttribute("src", sketch.src);
+  });
+
+  it("drops the sketch's frame when the drawing fails to load", () => {
+    renderDns();
+    const sketch = card("dns").image.sketch;
+
+    fireEvent.error(screen.getByRole("img", { name: sketch.alt }));
+
+    expect(screen.queryByRole("figure")).not.toBeInTheDocument();
+    expect(screen.getByText(card("dns").definition)).toBeInTheDocument();
+  });
 });
