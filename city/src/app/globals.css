@@ -368,6 +368,32 @@ body {
 
 /* -------------------------------------------------------------- panel --- */
 
+/* The card's sketch: a framed plate on raised paper, never wider than its
+   drawing's own 278×220 frame so the line weight stays as drawn. The phone's
+   sheet takes a smaller plate so the definition starts above the fold. */
+.sketch-plate {
+  margin: 0 auto;
+  max-width: 220px;
+  overflow: hidden;
+  border: var(--outline-width) solid var(--outline);
+  border-radius: 0.75rem;
+  background: var(--paper-raised);
+  box-shadow: var(--sticker-shadow);
+}
+
+@media (min-width: 1024px) {
+  .sketch-plate {
+    max-width: 278px;
+  }
+}
+
+.sketch-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 278 / 220;
+}
+
 .panel-heading {
   margin-bottom: 0.5rem;
   font-size: 0.7rem;

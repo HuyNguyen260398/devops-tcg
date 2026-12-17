@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ConceptCardData } from "@devops/concepts";
 import type { District } from "@/data/districts";
 import type { Placement } from "@/data/placements";
@@ -77,6 +77,7 @@ export function BuildingPanel({
       </header>
 
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
+        <SketchPlate key={concept.id} image={concept.image.sketch} />
         <p className="text-sm leading-6">{concept.definition}</p>
 
         <section aria-labelledby={`${titleId}-keywords`}>
@@ -142,5 +143,31 @@ export function BuildingPanel({
         </button>
       </nav>
     </article>
+  );
+}
+
+// The card's line drawing, framed like a blueprint plate. A drawing that fails
+// to load takes its frame with it, so the definition simply moves up.
+function SketchPlate({
+  image,
+}: {
+  readonly image: ConceptCardData["image"]["sketch"];
+}) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) return null;
+
+  return (
+    <figure className="sketch-plate">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={image.src}
+        alt={image.alt}
+        width={278}
+        height={220}
+        decoding="async"
+        onError={() => setFailed(true)}
+      />
+    </figure>
   );
 }
