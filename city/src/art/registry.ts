@@ -17,6 +17,24 @@ import { LAYER_TOWER } from "./relay/LayerTower";
 import { RELAY_POST } from "./relay/RelayPost";
 import { TRANSLATOR_BOOTH } from "./relay/TranslatorBooth";
 import { QUEUE_GATE } from "./village/QueueGate";
+import { APPOINTMENTS } from "./castle/Appointments";
+import {
+  ASSERTION_WING,
+  IDENTITY_WING,
+  SINGLE_PASS_WING,
+} from "./castle/CheckpointWing";
+import { GUARD_POST } from "./castle/GuardPost";
+import { GUILD_HALL } from "./castle/GuildHall";
+import { LORDS_SEAL_TOWER } from "./castle/LordsSealTower";
+import { MOAT_BRIDGE } from "./castle/MoatBridge";
+import { PASS_BOOTH } from "./castle/PassBooth";
+import { RULEBOOK_ARCHIVE } from "./castle/RulebookArchive";
+import {
+  NEW_SEAL_OFFICE,
+  OLD_SEAL_OFFICE,
+  STEWARD_SEAL_OFFICE,
+} from "./castle/SealOffice";
+import { SIDE_DOOR } from "./castle/SideDoor";
 import { CARAVAN_HUB } from "./medina/CaravanHub";
 import { COVERED_PASSAGE } from "./medina/CoveredPassage";
 import { FOUNDING_WALL } from "./medina/FoundingWall";
@@ -76,6 +94,20 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "aws-transit-gateway": CARAVAN_HUB,
   "aws-alb": RIAD_HOST,
   "aws-nlb": PORTERS_LODGE,
+  ssl: OLD_SEAL_OFFICE,
+  tls: NEW_SEAL_OFFICE,
+  "public-ca": LORDS_SEAL_TOWER,
+  "private-ca": STEWARD_SEAL_OFFICE,
+  ssh: SIDE_DOOR,
+  jwt: PASS_BOOTH,
+  oidc: IDENTITY_WING,
+  saml: ASSERTION_WING,
+  sso: SINGLE_PASS_WING,
+  "aws-iam-role": APPOINTMENTS,
+  "aws-iam-policy": RULEBOOK_ARCHIVE,
+  rbac: GUILD_HALL,
+  "aws-security-group": GUARD_POST,
+  "aws-network-acl": MOAT_BRIDGE,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;
