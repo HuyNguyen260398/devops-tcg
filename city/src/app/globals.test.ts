@@ -76,7 +76,28 @@ const MEDINA_TOKENS = [
   "water",
 ] as const;
 
+const CASTLE_TOKENS = [
+  "plaster",
+  "roof",
+  "stone",
+  "timber",
+  "vermilion",
+  "gold",
+  "water",
+  "indigo",
+  "pine",
+] as const;
+
 describe("global styles", () => {
+  it.each(CASTLE_TOKENS)(
+    "keeps the outline readable on --castle-%s",
+    (name) => {
+      expect(
+        contrast(token(`castle-${name}`), token("outline")),
+      ).toBeGreaterThanOrEqual(3);
+    },
+  );
+
   it.each(MEDINA_TOKENS)(
     "keeps the outline readable on --medina-%s",
     (name) => {
