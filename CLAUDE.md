@@ -254,18 +254,32 @@ side). The shared data has its own suite: `pnpm --dir packages/concepts test`.
 Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml`.
 
 - **One-way data, keyed by id.** `conceptCards` stays the only source of
-  topic copy. `city/src/data/placements.ts` adds, per card id, a district, a
-  tile, a footprint, a `BuildingKind` and a landmark name; `districts.ts`
-  places six culture districts (relay, medina, castle, quay, harbour, village)
-  on one world grid. Placement never adds fields to `ConceptCardData`, so a
-  new card is "one card object + one placement line" and the TCG's
-  content-contract test is untouched.
+  topic copy. `city/src/data/placements.ts` adds, per card id, a district
+  (its topic: panel chip, Previous/Next tour, directory group), a
+  `BuildingKind` and a landmark name, in each district's tour order.
+  Placement never adds fields to `ConceptCardData`, so a new card is "one
+  card object + one placement line" and the TCG's content-contract test is
+  untouched.
+- **One mixed city grid.** Position does not follow district.
+  `data/cityGrid.ts` lays 9×7 cells of 3×3 tiles (a 2×2 plot with lanes on
+  its back and left edges) inside a two-tile ring avenue: a 32×26 world. The
+  middle 3×3 cells are the Town Square and `PARK_CELLS` are parks, which
+  leaves exactly one cell per building. `mixDistricts` fills the cells row
+  by row with the district that has the most buildings left and differs
+  from the cell's left, upper-left, upper and upper-right neighbours, so no
+  two adjacent buildings share a style. It is deterministic, so a deep
+  link's position is stable. Adding a card means adding a cell, or turning
+  a park into one.
 - **The layout contract.** `city/src/data/layout.test.ts` is the city's
-  content contract: every concept placed exactly once and nothing unknown
-  placed, every building inside its district, no two footprints overlapping,
-  a road at least two tiles wide between districts, every `BuildingKind`
-  drawn by a known shape, each card type housed in its own districts, and the
-  per-district counts from the spec. A new card fails it until it is placed.
+  content contract:
+  - every concept is placed exactly once, and nothing unknown is placed;
+  - every building stands on a plot of the grid, and no two overlap;
+  - there is exactly one cell per building;
+  - no two neighbouring plots share a district;
+  - every `BuildingKind` is drawn by a known shape;
+  - the per-district counts from the spec hold.
+
+  A new card fails it until it has a cell.
 - **The SVG budget.** The map is plain React SVG, no canvas and no library:
   `lib/iso.ts` projects a 2:1 diamond grid (64×32 tiles), `lib/world.ts`
   sorts buildings into painter's order, and every building is a focusable
@@ -280,8 +294,8 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   appear from `LABEL_ZOOM` (1.6), a focused building comes in to at least
   `FOCUS_ZOOM`, and a pointer that moves more than `CLICK_SLOP` (6px) is a pan,
   not a click — the pan starts from the pointer-down point so it does not lag
-  by the slop. District names and the selected label draw in a top layer so
-  buildings never cover them.
+  by the slop. The selected label draws in a top layer so buildings never
+  cover it; districts have no name panels on the map.
 - **Deep links are static pages.** `app/b/[id]/page.tsx` exports one page per
   card (`trailingSlash: true`, so `/b/dns/`), which opens with that building's
   panel. In the app, selecting a building `pushState`s `pathFor(id)` and
@@ -303,16 +317,18 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   sits under a literal `[id]` folder — and offline a deep link answers with
   its own cached page. `deploy-city.yml` publishes `sw.js` last, after the
   invalidation, as `deploy.yml` does; `city/deploy.test.ts` holds that order.
-- **One road network, proven connected.** `data/roads.ts` lays the
-  avenues (a ring plus every gap between districts) and the Town Square;
-  `lib/roads.ts` adds each district's lanes (offsets 0, 3, 6, 9, 12, minus
-  the harbour's bay and the quay's canal except at `BRIDGES`), joins lane
-  ends to the avenues with short connectors, forbids crossing Medina's wall
-  and Castle Town's moat (`WALLED` back edges), and gives every building a
-  door tile. `data/roads.test.ts` is the contract: every door is reachable
-  from `SPAWN` in the square. Roads draw as a few long paths
-  (`lib/roadShapes.ts` merges row runs and kerb runs) because panning cost
-  grows with path complexity, and leftover blocks are parks (`lib/lots.ts`).
+- **One road network, proven connected.** `data/roads.ts` holds the ring
+  avenue, the Town Square and `SPAWN` at its middle. `lib/roads.ts` paves
+  every lane (each third row and column inside the ring) as a street, and
+  gives every building a door tile. `data/roads.test.ts` is the contract:
+  every door is reachable from `SPAWN`, no plot is paved, and every lane
+  runs from ring to ring. There is no district ground any more: no tints,
+  walls, moat, canal or bay. The pod's caïque floats in a basin drawn on
+  its own plot. Roads draw as a few long paths (`lib/roadShapes.ts` merges
+  row runs and kerb runs) because panning cost grows with path complexity.
+  The park cells are lots (`lib/lots.ts`). Their trees, and the square's
+  benches, notice board and corner trees, are props (`lib/props.ts`).
+  `slotFor` places each prop in the painter's order beside the buildings.
 - **The courier robot walks those roads.** `lib/walk.ts` is pure (path,
   clock, `SPEED` of 4 tiles a second sped up so no trip passes `MAX_TRIP`
   of 3 seconds, the facing per leg, `joinRoute` for replanning mid-walk).
