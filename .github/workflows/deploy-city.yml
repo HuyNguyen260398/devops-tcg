@@ -223,12 +223,25 @@ jobs:
           name: city-static-export
           path: city/out
 
-      # The city has no service worker or manifest yet (that is Phase 5), so
-      # the whole export goes in one sync.
+      # The worker is held back: an installed app adopts whatever a new sw.js
+      # precaches, so it must not go live while the edge still serves the old
+      # export. Excluded keys are not deleted, so the previous worker stays
+      # published until the new one replaces it below.
       - name: Sync static export
         run: >-
           aws s3 sync city/out "s3://${{ steps.tf.outputs.bucket }}"
-          --delete
+          --delete --exclude "sw.js"
+
+      # Sync cannot set per-file headers. The manifest is re-uploaded to pin
+      # its content type (not every mime table knows the extension) and to keep
+      # it uncached.
+      - name: Publish the manifest uncached
+        env:
+          BUCKET: ${{ steps.tf.outputs.bucket }}
+        run: |
+          aws s3 cp city/out/manifest.webmanifest "s3://$BUCKET/manifest.webmanifest" \
+            --cache-control "no-cache" \
+            --content-type "application/manifest+json; charset=utf-8"
 
       - name: Invalidate CloudFront
         id: invalidate
@@ -251,13 +264,25 @@ jobs:
           --distribution-id "$DISTRIBUTION_ID"
           --id "$INVALIDATION_ID"
 
-      # The home page and one building's own address, which S3 must serve from
-      # its folder's index.html.
+      # Last, and uncached: from here an installed app that checks for an
+      # update gets the new worker, and everything it precaches is the new
+      # export. no-cache with the cache policy's min_ttl of 0 keeps both
+      # CloudFront and the browser revalidating it.
+      - name: Publish the service worker
+        env:
+          BUCKET: ${{ steps.tf.outputs.bucket }}
+        run: |
+          aws s3 cp city/out/sw.js "s3://$BUCKET/sw.js" \
+            --cache-control "no-cache" \
+            --content-type "application/javascript; charset=utf-8"
+
+      # The home page, one building's own address (which S3 must serve from
+      # its folder's index.html), the manifest and the worker.
       - name: Verify DevOps City over HTTPS
         env:
           SITE_URL: ${{ steps.tf.outputs.site_url }}
         run: |
-          for path in / /b/dns/; do
+          for path in / /b/dns/ /manifest.webmanifest /sw.js; do
             curl --fail --show-error --silent --location --output /dev/null \
               --retry 12 --retry-all-errors --retry-delay 10 \
               "$SITE_URL$path"

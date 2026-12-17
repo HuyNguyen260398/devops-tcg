@@ -57,6 +57,7 @@ describe("deploy path filters", () => {
 
   it.each([
     "packages/concepts/src/conceptCards.ts",
+    "packages/concepts/images/dns-sketch.svg",
     "pnpm-lock.yaml",
     "infra/modules/frontend/main.tf",
   ])("deploys both sites for %s", (file) => {
@@ -68,5 +69,39 @@ describe("deploy path filters", () => {
     for (const glob of tcgIgnores) {
       expect(cityPaths, glob).toContain(glob);
     }
+  });
+});
+
+// The city's worker follows the TCG's rule: it is published last, after the
+// rest of the export is synced and the edge has dropped the old one, or a new
+// worker could precache the old map and keep it until the next deploy.
+describe("deploy order", () => {
+  const workflow = read("deploy-city.yml");
+  const position = (pattern: RegExp) => {
+    const index = workflow.search(pattern);
+    expect(index, String(pattern)).toBeGreaterThanOrEqual(0);
+    return index;
+  };
+
+  it("keeps the new worker out of the bulk sync", () => {
+    expect(workflow).toMatch(
+      /aws s3 sync city\/out [^\n]*\n?[^\n]*--exclude "sw\.js"/,
+    );
+  });
+
+  it("publishes the worker only after the edge has been invalidated", () => {
+    const sync = position(/aws s3 sync city\/out/);
+    const invalidate = position(/aws cloudfront create-invalidation/);
+    const wait = position(/aws cloudfront wait invalidation-completed/);
+    const worker = position(/aws s3 cp city\/out\/sw\.js/);
+
+    expect(sync).toBeLessThan(invalidate);
+    expect(invalidate).toBeLessThan(wait);
+    expect(wait).toBeLessThan(worker);
+  });
+
+  it("smoke-checks the worker and the manifest", () => {
+    expect(workflow).toMatch(/for path in [^\n]*\/manifest\.webmanifest/);
+    expect(workflow).toMatch(/for path in [^\n]*\/sw\.js/);
   });
 });
