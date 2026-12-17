@@ -65,7 +65,27 @@ const RELAY_TOKENS = [
   "road",
 ] as const;
 
+const MEDINA_TOKENS = [
+  "plaster",
+  "earth",
+  "zellige",
+  "blue",
+  "cedar",
+  "brass",
+  "lime",
+  "water",
+] as const;
+
 describe("global styles", () => {
+  it.each(MEDINA_TOKENS)(
+    "keeps the outline readable on --medina-%s",
+    (name) => {
+      expect(
+        contrast(token(`medina-${name}`), token("outline")),
+      ).toBeGreaterThanOrEqual(3);
+    },
+  );
+
   it.each(RELAY_TOKENS)("keeps the outline readable on --relay-%s", (name) => {
     expect(
       contrast(token(`relay-${name}`), token("outline")),
