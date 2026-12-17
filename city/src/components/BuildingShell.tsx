@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from "react";
+import { memo, type KeyboardEvent } from "react";
 import { pointsAttr } from "@/lib/iso";
 import type { WorldBuilding } from "@/lib/world";
 import { artFor } from "@/art/registry";
@@ -16,7 +16,7 @@ const CHAR_W = LABEL_FONT * 0.6;
 // Everything a reader can touch: the named button, its keyboard handling,
 // the selection ring and the label. What the building looks like is its
 // art's business, drawn inside and hidden from assistive technology.
-export function BuildingShell({
+export const BuildingShell = memo(function BuildingShell({
   building,
   selected,
   onSelect,
@@ -50,7 +50,7 @@ export function BuildingShell({
       <BuildingLabel building={building} />
     </g>
   );
-}
+});
 
 // The building's name in a pill above its roof. It sits inside the
 // building's group (shown on hover and focus) and, for the open building, again

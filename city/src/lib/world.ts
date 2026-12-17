@@ -15,6 +15,7 @@ import {
   type Bounds,
   type Footprint,
   type ScreenPoint,
+  type TilePoint,
 } from "./iso";
 
 // The whole ground the city stands on, in tiles. The empty band beyond the
@@ -92,4 +93,25 @@ export const districtLabelAt = (district: District): ScreenPoint => {
     row: district.origin.row + district.size.rows,
   });
   return { x: front.x, y: front.y + 30 };
+};
+
+// Where a one-tile walker goes in the painter's order. Summing a corner's
+// coordinates is not enough beside a long building: a tile just past its
+// right face has a smaller sum than the building's front corner but stands
+// in front of that face. So the walker goes after every building it stands
+// in front of along either axis and shares screen columns with, and before
+// the rest.
+export const walkerSlot = ({ col, row }: TilePoint): number => {
+  const x = col - row;
+  let slot = 0;
+  worldBuildings.forEach(({ placement }, i) => {
+    const tile = worldTile(placement);
+    const { cols, rows } = placement.footprint;
+    const left = tile.col - tile.row - rows;
+    const right = tile.col + cols - tile.row;
+    const overlaps = x + 1 > left && x - 1 < right;
+    const inFront = col >= tile.col + cols || row >= tile.row + rows;
+    if (overlaps && inFront) slot = i + 1;
+  });
+  return slot;
 };

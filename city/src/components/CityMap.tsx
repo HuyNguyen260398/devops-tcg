@@ -5,21 +5,41 @@ import { TownRoads } from "@/art/town/Roads";
 import { TownSquare } from "@/art/town/TownSquare";
 import { districts } from "@/data/districts";
 import { LABEL_ZOOM, zoomBand } from "@/lib/camera";
-import { buildingById, worldBuildings } from "@/lib/world";
+import { buildingById, walkerSlot, worldBuildings } from "@/lib/world";
+import { Avatar } from "./Avatar";
 import { DistrictIsland, DistrictName } from "./DistrictIsland";
 import { BuildingLabel, BuildingShell } from "./BuildingShell";
 import { Ground } from "./Ground";
 import type { CameraControls } from "./useCamera";
+import type { Walker } from "./useWalker";
 
 interface CityMapProps {
   readonly controls: CameraControls;
   readonly selectedId: string | null;
   readonly onSelect: (id: string) => void;
+  readonly walker?: Pick<Walker, "ref" | "tile" | "facing" | "walking">;
 }
 
-export function CityMap({ controls, selectedId, onSelect }: CityMapProps) {
+export function CityMap({
+  controls,
+  selectedId,
+  onSelect,
+  walker,
+}: CityMapProps) {
   const { ref, camera, flying, handlers, zoomBy, fitAll } = controls;
   const selected = selectedId ? buildingById(selectedId) : undefined;
+  // The robot is drawn among the buildings, so it passes behind the ones
+  // nearer the viewer. They share one keyed list, so as it changes places
+  // React moves its node and never remounts a building.
+  const slot = walker ? walkerSlot(walker.tile) : worldBuildings.length;
+  const shell = (building: (typeof worldBuildings)[number]) => (
+    <BuildingShell
+      key={building.concept.id}
+      building={building}
+      selected={building.concept.id === selectedId}
+      onSelect={onSelect}
+    />
+  );
 
   return (
     <div className="relative h-full w-full overflow-hidden">
@@ -49,14 +69,11 @@ export function CityMap({ controls, selectedId, onSelect }: CityMapProps) {
             {districts.map((district) => (
               <DistrictIsland key={district.id} district={district} />
             ))}
-            {worldBuildings.map((building) => (
-              <BuildingShell
-                key={building.concept.id}
-                building={building}
-                selected={building.concept.id === selectedId}
-                onSelect={onSelect}
-              />
-            ))}
+            {[
+              ...worldBuildings.slice(0, slot).map(shell),
+              walker ? <Avatar key="avatar" walker={walker} /> : null,
+              ...worldBuildings.slice(slot).map(shell),
+            ]}
             {districts.map((district) => (
               <DistrictName key={district.id} district={district} />
             ))}
