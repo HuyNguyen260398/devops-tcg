@@ -25,6 +25,13 @@
   --timber: #9a6a3e;
   --leaf: #8fb57a;
   --lawn: #dbe6c4;
+  /* The courier robot. */
+  --robot-shell: #f0b35a;
+  --robot-trim: #4f7a9e;
+  --robot-tyre: #4a3a2a;
+  --robot-lamp: #e0604e;
+  --parcel: #c99a66;
+  --parcel-tape: #f3eadb;
 
   --district-relay: #ecc995;
   --district-medina: #e9a98c;
@@ -410,9 +417,50 @@ body {
   stroke-linecap: round;
 }
 
+/* The courier robot is small, so its outlines are finer than a
+   building's, and its shadow and eyes have none. While it walks it bobs on
+   its wheels and its lamp blinks. */
+.courier-robot .art-face {
+  stroke-width: calc(var(--outline-width) * 0.6);
+}
+
+.courier-robot .robot-shadow {
+  stroke: none;
+  opacity: 0.7;
+}
+
+.courier-robot .robot-eye {
+  stroke: none;
+}
+
+.city-avatar[data-walking] .robot-bob {
+  animation: robot-bob 0.32s ease-in-out infinite alternate;
+}
+
+.city-avatar[data-walking] .robot-lamp {
+  animation: robot-blink 0.64s steps(2, jump-none) infinite;
+}
+
+@keyframes robot-bob {
+  to {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes robot-blink {
+  to {
+    opacity: 0.45;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .building-body {
     transition: none;
+  }
+
+  .city-avatar[data-walking] .robot-bob,
+  .city-avatar[data-walking] .robot-lamp {
+    animation: none;
   }
 }
 
