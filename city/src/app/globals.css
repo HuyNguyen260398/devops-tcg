@@ -350,6 +350,28 @@ body {
   font-weight: 700;
 }
 
+/* The robot never takes a click: a tap on it reaches the road below. */
+.city-avatar {
+  pointer-events: none;
+}
+
+.door-sign {
+  pointer-events: none;
+}
+
+.door-sign rect {
+  fill: var(--paper-raised);
+  stroke: var(--outline);
+  stroke-width: var(--outline-width);
+}
+
+.door-sign text {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .building-label rect {
   fill: var(--paper-raised);
   stroke: var(--outline);
@@ -366,6 +388,11 @@ body {
   background: var(--paper-raised);
   color: var(--ink);
   box-shadow: var(--sticker-shadow);
+}
+
+.map-button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .map-button:active {

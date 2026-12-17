@@ -1,10 +1,12 @@
 "use client";
 
+import type { MouseEvent } from "react";
 import { Parks } from "@/art/town/Parks";
 import { TownRoads } from "@/art/town/Roads";
 import { TownSquare } from "@/art/town/TownSquare";
 import { districts } from "@/data/districts";
 import { LABEL_ZOOM, zoomBand } from "@/lib/camera";
+import { toScreen, toTile, type TilePoint } from "@/lib/iso";
 import { buildingById, walkerSlot, worldBuildings } from "@/lib/world";
 import { Avatar } from "./Avatar";
 import { DistrictIsland, DistrictName } from "./DistrictIsland";
@@ -18,6 +20,12 @@ interface CityMapProps {
   readonly selectedId: string | null;
   readonly onSelect: (id: string) => void;
   readonly walker?: Pick<Walker, "ref" | "tile" | "facing" | "walking">;
+  // A click or tap on the ground, as the tile under it.
+  readonly onGround?: (tile: TilePoint) => void;
+  readonly walkMode?: boolean;
+  readonly onWalkModeChange?: (on: boolean) => void;
+  // Shown over the robot while it stands at a door in walk mode.
+  readonly doorSign?: string | null;
 }
 
 export function CityMap({
@@ -25,6 +33,10 @@ export function CityMap({
   selectedId,
   onSelect,
   walker,
+  onGround,
+  walkMode = false,
+  onWalkModeChange,
+  doorSign = null,
 }: CityMapProps) {
   const { ref, camera, flying, handlers, zoomBy, fitAll } = controls;
   const selected = selectedId ? buildingById(selectedId) : undefined;
@@ -32,6 +44,17 @@ export function CityMap({
   // nearer the viewer. They share one keyed list, so as it changes places
   // React moves its node and never remounts a building.
   const slot = walker ? walkerSlot(walker.tile) : worldBuildings.length;
+  const onClick = (event: MouseEvent<SVGSVGElement>) => {
+    if (!camera || !onGround) return;
+    if ((event.target as Element).closest("[data-building]")) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const world = {
+      x: (event.clientX - rect.left - camera.x) / camera.zoom,
+      y: (event.clientY - rect.top - camera.y) / camera.zoom,
+    };
+    const { col, row } = toTile(world);
+    onGround({ col: Math.floor(col), row: Math.floor(row) });
+  };
   const shell = (building: (typeof worldBuildings)[number]) => (
     <BuildingShell
       key={building.concept.id}
@@ -52,6 +75,7 @@ export function CityMap({
         tabIndex={0}
         data-labels={camera && camera.zoom >= LABEL_ZOOM ? "all" : "hover"}
         {...handlers}
+        onClick={onClick}
       >
         {camera ? (
           <g
@@ -80,10 +104,27 @@ export function CityMap({
             {selected ? (
               <BuildingLabel building={selected} className="selected-label" />
             ) : null}
+            {walker && doorSign ? (
+              <DoorSign tile={walker.tile} text={doorSign} />
+            ) : null}
           </g>
         ) : null}
       </svg>
       <div className="map-controls absolute bottom-3 right-3 flex flex-col gap-2">
+        {onWalkModeChange ? (
+          <button
+            type="button"
+            className="map-button"
+            aria-label="Walk mode"
+            aria-pressed={walkMode}
+            title="Walk mode: the arrow keys move the robot"
+            onClick={() => onWalkModeChange(!walkMode)}
+          >
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="M6 4h8v6H6zM8 7h.01M12 7h.01M10 4V2M5 13h10v3H5zM7 16v2M13 16v2" />
+            </svg>
+          </button>
+        ) : null}
         <button
           type="button"
           className="map-button"
@@ -116,5 +157,26 @@ export function CityMap({
         </button>
       </div>
     </div>
+  );
+}
+
+// Monospace text, so the sign's width follows from its length.
+const SIGN_FONT = 13;
+
+// "Enter DNS": what Enter does while the robot stands at a door.
+function DoorSign({ tile, text }: { tile: TilePoint; text: string }) {
+  const { x, y } = toScreen({ col: tile.col + 0.5, row: tile.row + 0.5 });
+  const width = text.length * SIGN_FONT * 0.6 + 18;
+  return (
+    <g
+      className="door-sign"
+      transform={`translate(${x} ${y - 52})`}
+      aria-hidden="true"
+    >
+      <rect x={-width / 2} y={-13} width={width} height={24} rx={12} />
+      <text textAnchor="middle" dominantBaseline="middle">
+        {text}
+      </text>
+    </g>
   );
 }

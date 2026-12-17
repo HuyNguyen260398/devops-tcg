@@ -89,8 +89,14 @@ export function useWalker({
 
   const tick = useCallback(
     (now: number) => {
-      const current = walk.current;
+      let current = walk.current;
       if (!current) return;
+      // The walk's clock starts on its first frame, so it runs on the
+      // frames' own timestamps.
+      if (current.startedAt < 0) {
+        current = { ...current, startedAt: now };
+        walk.current = current;
+      }
 
       const stance = stanceAt(current, now, facingNow.current);
       place(stance.at, stance.facing);
@@ -131,7 +137,7 @@ export function useWalker({
         return true;
       }
 
-      walk.current = planWalk(path, performance.now());
+      walk.current = planWalk(path, -1);
       setWalking(true);
       frame.current = requestAnimationFrame(tick);
       return true;

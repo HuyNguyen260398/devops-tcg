@@ -5,7 +5,7 @@ import { districts } from "@/data/districts";
 import { BUILDING_ART } from "@/art/registry";
 import { LABEL_ZOOM } from "@/lib/camera";
 import { worldTile } from "@/data/placements";
-import type { TilePoint } from "@/lib/iso";
+import { toScreen, type TilePoint } from "@/lib/iso";
 import { WORLD_BOUNDS, walkerSlot, worldBuildings } from "@/lib/world";
 import { CityMap } from "./CityMap";
 import { useCamera, type CameraControls } from "./useCamera";
@@ -16,10 +16,12 @@ function Harness({
   selectedId = null,
   onSelect = () => {},
   robotAt,
+  onGround,
 }: {
   selectedId?: string | null;
   onSelect?: (id: string) => void;
   robotAt?: TilePoint;
+  onGround?: (tile: TilePoint) => void;
 }) {
   controls = useCamera(WORLD_BOUNDS);
   return (
@@ -27,6 +29,7 @@ function Harness({
       controls={controls}
       selectedId={selectedId}
       onSelect={onSelect}
+      onGround={onGround}
       walker={
         robotAt
           ? { ref: () => {}, tile: robotAt, facing: "sw", walking: false }
@@ -191,6 +194,25 @@ describe("city map", () => {
     expect(container.querySelector(`[data-building="${big.concept.id}"]`)).toBe(
       node,
     );
+  });
+
+  it("reports a click on the ground as the tile under it, but not a click on a building", () => {
+    const onGround = vi.fn();
+    const onSelect = vi.fn();
+    render(<Harness onGround={onGround} onSelect={onSelect} />);
+    const camera = controls.camera!;
+    const tile = { col: 39, row: 22 };
+    const point = toScreen({ col: tile.col + 0.5, row: tile.row + 0.5 });
+
+    fireEvent.click(map(), {
+      clientX: point.x * camera.zoom + camera.x,
+      clientY: point.y * camera.zoom + camera.y,
+    });
+    expect(onGround).toHaveBeenCalledWith(tile);
+
+    fireEvent.click(building("DNS"));
+    expect(onGround).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledWith("dns");
   });
 
   it("hides the robot from assistive technology", () => {
