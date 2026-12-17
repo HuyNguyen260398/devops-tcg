@@ -31,7 +31,7 @@ run "private_https_site" {
   }
 
   assert {
-    condition     = length(aws_cloudfront_function.directory_index) == 0 && length(aws_cloudfront_distribution.site.default_cache_behavior[0].function_association) == 0
+    condition     = length(aws_cloudfront_function.directory_index) == 0 && length(aws_cloudfront_function.redirect) == 0 && length(aws_cloudfront_distribution.site.default_cache_behavior[0].function_association) == 0
     error_message = "A single-page site needs no directory-index function."
   }
 }
@@ -78,4 +78,63 @@ run "directory_index" {
     condition     = [for f in aws_cloudfront_distribution.site.default_cache_behavior[0].function_association : f.event_type] == ["viewer-request"]
     error_message = "The function must run on viewer requests."
   }
+}
+
+run "redirect_to" {
+  command = plan
+
+  variables {
+    name_prefix     = "devops-tcg-test"
+    bucket_name     = "devops-tcg-test-site"
+    aliases         = ["tcg.nghuy.link"]
+    certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+    redirect_to     = "https://devops-city.nghuy.link/"
+  }
+
+  assert {
+    condition     = length(aws_cloudfront_function.redirect) == 1 && aws_cloudfront_function.redirect[0].name == "devops-tcg-test-redirect"
+    error_message = "redirect_to must create one function named after the site."
+  }
+
+  assert {
+    condition     = strcontains(aws_cloudfront_function.redirect[0].code, "var TARGET = \"https://devops-city.nghuy.link/\";")
+    error_message = "The function must redirect to the given URL."
+  }
+
+  assert {
+    condition     = length(aws_cloudfront_distribution.site.default_cache_behavior[0].function_association) == 1
+    error_message = "The redirect must run on viewer requests."
+  }
+}
+
+run "redirect_replaces_directory_index" {
+  command = plan
+
+  variables {
+    name_prefix     = "devops-city-test"
+    bucket_name     = "devops-city-test-site"
+    aliases         = ["devops-city.nghuy.link"]
+    certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+    directory_index = true
+    redirect_to     = "https://example.nghuy.link/"
+  }
+
+  assert {
+    condition     = length(aws_cloudfront_distribution.site.default_cache_behavior[0].function_association) == 1
+    error_message = "A behaviour takes one viewer-request function."
+  }
+}
+
+run "redirect_to_must_be_https" {
+  command = plan
+
+  variables {
+    name_prefix     = "devops-tcg-test"
+    bucket_name     = "devops-tcg-test-site"
+    aliases         = ["tcg.nghuy.link"]
+    certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+    redirect_to     = "http://devops-city.nghuy.link"
+  }
+
+  expect_failures = [var.redirect_to]
 }

@@ -336,7 +336,11 @@ invalidation, awaited → `sw.js` published last → HTTPS smoke check;
 and to Slack. The export is built once and published as tested — the AWS stage
 has no Node in it to rebuild with. `notify` never fails the run: the Slack post
 is `continue-on-error`, and with no `SLACK_WEBHOOK_URL` secret it skips and
-says so. PRs run `.github/workflows/quality.yml`; the Terraform plan job only
+says so. The TCG is retired: `infra/envs/prod` sets the frontend module's
+`redirect_to`, so `tcg.nghuy.link` answers with a 302 to the city and
+`/sw.js` with a worker that unregisters an installed copy (see
+`infra/README.md` → "Retiring the TCG"); `frontend/redirect.test.ts` runs that
+function's code. PRs run `.github/workflows/quality.yml`; the Terraform plan job only
 fires when `infra/**` changed. Auth is OIDC role assumption only — never add
 AWS keys.
 

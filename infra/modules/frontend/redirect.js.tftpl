@@ -1,0 +1,45 @@
+// CloudFront viewer-request function (cloudfront-js-2.0) for a retired site.
+// Every request is sent on to ${target}, except the service worker: a browser
+// refuses a worker script that redirects, so an installed copy of the old app
+// would keep serving its cached pages for ever. /sw.js is answered here, in
+// place, with a last worker that deletes the old app's caches, unregisters
+// itself and reloads its open windows, which then follow the redirect.
+// 302 rather than 301 while the redirect can still be rolled back: browsers
+// keep a 301 indefinitely.
+var TARGET = "${target}";
+
+var RETIRING_WORKER = [
+  "self.addEventListener('install', function () { self.skipWaiting(); });",
+  "self.addEventListener('activate', function (event) {",
+  "  event.waitUntil(",
+  "    caches.keys()",
+  "      .then(function (keys) { return Promise.all(keys.map(function (key) { return caches.delete(key); })); })",
+  "      .then(function () { return self.registration.unregister(); })",
+  "      .then(function () { return self.clients.matchAll({ type: 'window' }); })",
+  "      .then(function (windows) { windows.forEach(function (client) { client.navigate(client.url); }); })",
+  "  );",
+  "});",
+].join("\n");
+
+function handler(event) {
+  if (event.request.uri === "/sw.js") {
+    return {
+      statusCode: 200,
+      statusDescription: "OK",
+      headers: {
+        "content-type": { value: "application/javascript; charset=utf-8" },
+        "cache-control": { value: "no-cache" },
+      },
+      body: { encoding: "text", data: RETIRING_WORKER },
+    };
+  }
+
+  return {
+    statusCode: 302,
+    statusDescription: "Found",
+    headers: {
+      location: { value: TARGET },
+      "cache-control": { value: "no-store" },
+    },
+  };
+}
