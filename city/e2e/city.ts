@@ -44,3 +44,25 @@ export async function visibleBuilding(page: Page): Promise<Locator> {
   if (!id) throw new Error("no building fully on screen");
   return page.locator(`[data-building="${id}"]`);
 }
+
+// Where a road tile's middle is on screen, measured from the robot: its
+// shadow is centred on the middle of the tile it stands on.
+export async function tileOnScreen(
+  page: Page,
+  tile: { col: number; row: number },
+) {
+  const [col, row] = (
+    (await page.locator(".city-avatar").getAttribute("data-tile")) ?? ""
+  )
+    .split(",")
+    .map(Number);
+  const shadow = await page.locator(".city-avatar .robot-shadow").boundingBox();
+  if (!shadow) throw new Error("no robot on screen");
+  const { zoom } = await cameraOf(page);
+  const dc = tile.col - col;
+  const dr = tile.row - row;
+  return {
+    x: shadow.x + shadow.width / 2 + (dc - dr) * 32 * zoom,
+    y: shadow.y + shadow.height / 2 + (dc + dr) * 16 * zoom,
+  };
+}

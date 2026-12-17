@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { districts } from "@/data/districts";
 import { BUILDING_ART } from "@/art/registry";
 import { LABEL_ZOOM } from "@/lib/camera";
-import { WORLD_BOUNDS, worldBuildings } from "@/lib/world";
+import { worldTile } from "@/data/placements";
+import { toScreen, type TilePoint } from "@/lib/iso";
+import { WORLD_BOUNDS, walkerSlot, worldBuildings } from "@/lib/world";
 import { CityMap } from "./CityMap";
 import { useCamera, type CameraControls } from "./useCamera";
 
@@ -13,13 +15,27 @@ let controls: CameraControls;
 function Harness({
   selectedId = null,
   onSelect = () => {},
+  robotAt,
+  onGround,
 }: {
   selectedId?: string | null;
   onSelect?: (id: string) => void;
+  robotAt?: TilePoint;
+  onGround?: (tile: TilePoint) => void;
 }) {
   controls = useCamera(WORLD_BOUNDS);
   return (
-    <CityMap controls={controls} selectedId={selectedId} onSelect={onSelect} />
+    <CityMap
+      controls={controls}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      onGround={onGround}
+      walker={
+        robotAt
+          ? { ref: () => {}, tile: robotAt, facing: "sw", walking: false }
+          : undefined
+      }
+    />
   );
 }
 
@@ -137,8 +153,83 @@ describe("city map", () => {
     expect(world).toHaveAttribute("data-flying");
   });
 
+  it("stands the robot among the buildings, at its place in the painter's order", () => {
+    const big = worldBuildings.find(
+      ({ placement }) => placement.footprint.rows >= 2,
+    );
+    if (!big) throw new Error("no deep building");
+    const tile = worldTile(big.placement);
+    const behind = { col: tile.col, row: tile.row - 1 };
+    const inFront = {
+      col: tile.col,
+      row: tile.row + big.placement.footprint.rows,
+    };
+    const { container, rerender } = render(<Harness robotAt={behind} />);
+    const world = () => [
+      ...(container.querySelector(".city-world")?.children ?? []),
+    ];
+    const robotBefore = (id: string) => {
+      const children = world();
+      const robot = children.findIndex((el) => el.matches(".city-avatar"));
+      const shell = children.findIndex(
+        (el) => el.getAttribute("data-building") === id,
+      );
+      return robot < shell;
+    };
+    const node = container.querySelector(`[data-building="${big.concept.id}"]`);
+
+    expect(robotBefore(big.concept.id)).toBe(true);
+    expect(
+      world()
+        .filter((el) => el.hasAttribute("data-building"))
+        .indexOf(
+          world()[world().findIndex((el) => el.matches(".city-avatar")) + 1],
+        ),
+    ).toBe(walkerSlot(behind));
+
+    rerender(<Harness robotAt={inFront} />);
+
+    expect(robotBefore(big.concept.id)).toBe(false);
+    // The building moved nowhere and was never remounted.
+    expect(container.querySelector(`[data-building="${big.concept.id}"]`)).toBe(
+      node,
+    );
+  });
+
+  it("reports a click on the ground as the tile under it, but not a click on a building", () => {
+    const onGround = vi.fn();
+    const onSelect = vi.fn();
+    render(<Harness onGround={onGround} onSelect={onSelect} />);
+    const camera = controls.camera!;
+    const tile = { col: 39, row: 22 };
+    const point = toScreen({ col: tile.col + 0.5, row: tile.row + 0.5 });
+
+    fireEvent.click(map(), {
+      clientX: point.x * camera.zoom + camera.x,
+      clientY: point.y * camera.zoom + camera.y,
+    });
+    expect(onGround).toHaveBeenCalledWith(tile);
+
+    fireEvent.click(building("DNS"));
+    expect(onGround).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledWith("dns");
+  });
+
+  it("hides the robot from assistive technology", () => {
+    const { container } = render(<Harness robotAt={{ col: 39, row: 22 }} />);
+
+    expect(
+      container.querySelector(".city-avatar")?.getAttribute("aria-hidden"),
+    ).toBe("true");
+    expect(
+      container.querySelector(".city-avatar")?.getAttribute("data-tile"),
+    ).toBe("39,22");
+  });
+
   it("stays inside the SVG budget", () => {
-    const { container } = render(<Harness selectedId="dns" />);
+    const { container } = render(
+      <Harness selectedId="dns" robotAt={{ col: 39, row: 22 }} />,
+    );
 
     expect(
       container.querySelectorAll(".city-map *").length,

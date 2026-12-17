@@ -209,3 +209,10 @@ export const route = (from: TilePoint, to: TilePoint): TilePoint[] | null => {
   }
   return null;
 };
+
+// The buildings whose door is this tile, in placement order. Two neighbours
+// can share a door.
+export const buildingsAtDoor = (tile: TilePoint): string[] =>
+  [...DOORS.entries()]
+    .filter(([, door]) => door.col === tile.col && door.row === tile.row)
+    .map(([id]) => id);

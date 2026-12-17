@@ -313,6 +313,25 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   from `SPAWN` in the square. Roads draw as a few long paths
   (`lib/roadShapes.ts` merges row runs and kerb runs) because panning cost
   grows with path complexity, and leftover blocks are parks (`lib/lots.ts`).
+- **The courier robot walks those roads.** `lib/walk.ts` is pure (path,
+  clock, `SPEED` of 4 tiles a second sped up so no trip passes `MAX_TRIP`
+  of 3 seconds, the facing per leg, `joinRoute` for replanning mid-walk).
+  `useWalker` writes the robot's transform through a ref on each
+  `requestAnimationFrame`, starting a walk's clock on its first frame, and
+  sets React state only when the nearest tile or the facing changes; under
+  reduced motion it arrives at once. `walkerSlot` (in `lib/world.ts`)
+  places the robot in the buildings' keyed list: summed corners are not
+  enough beside a long building, so it goes after every building it stands
+  in front of along either axis and shares screen columns with, and
+  `world.test.ts` checks that against every road tile. `BuildingShell` is
+  memoised, so a new slot moves one node. Picking a building still opens
+  its panel at once and walks the robot to its door (`DOORS`, exposed as
+  `data-door`); a click on a road walks there with the camera following
+  (`onGround`); walk mode (`aria-pressed` map control) hands arrows/WASD to
+  the robot and shows an "Enter …" sign at a door. The robot is
+  `aria-hidden`; a polite live region in `CityShell` says "Walking to…" and
+  "Arrived at…". Shell unit tests mock `requestAnimationFrame` to jump ten
+  seconds a frame, so a walk ends on its second frame.
 - **Two deploys from one `main`.** `deploy-city.yml` gates, builds and
   publishes the city through `infra/envs/city-prod`; `deploy.yml` ignores
   paths only the city uses. `packages/**`, the lockfile and `infra/modules/**`

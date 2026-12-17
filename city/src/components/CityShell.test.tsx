@@ -1,6 +1,11 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { conceptCards } from "@devops/concepts";
 import { idFromPath, pathFor } from "@/data/placements";
+import { SPAWN } from "@/data/roads";
+import type { TilePoint } from "@/lib/iso";
+import { DOORS, buildingsAtDoor, isRoad } from "@/lib/roads";
+import { buildingById } from "@/lib/world";
 import { CityShell } from "./CityShell";
 
 const map = () => screen.getByRole("application", { name: "DevOps City map" });
@@ -12,8 +17,12 @@ const setWidth = (width: number) => {
 
 beforeEach(() => {
   window.history.replaceState(null, "", "/");
+  // Each frame lands ten seconds after the last, so a robot's walk ends on
+  // its second frame.
+  let now = 0;
   vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
-    callback(0);
+    now += 10_000;
+    callback(now);
     return 0;
   });
 });
@@ -203,5 +212,143 @@ describe("all buildings", () => {
     fireEvent.click(within(sheet).getByRole("button", { name: "Close" }));
 
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("the courier robot", () => {
+  beforeEach(() => setWidth(1440));
+
+  const robot = (container: HTMLElement) =>
+    container.querySelector(".city-avatar");
+  const at = ({ col, row }: TilePoint) => `${col},${row}`;
+  const said = () =>
+    document.querySelector('.sr-only[aria-live="polite"]')?.textContent;
+
+  it("starts in the Town Square", () => {
+    const { container } = render(<CityShell />);
+
+    expect(robot(container)).toHaveAttribute("data-tile", at(SPAWN));
+  });
+
+  it("starts at the door of a building opened by its address", () => {
+    const { container } = render(<CityShell initialSelectedId="redis" />);
+
+    expect(robot(container)).toHaveAttribute(
+      "data-tile",
+      at(DOORS.get("redis")!),
+    );
+  });
+
+  it("walks to a picked building's door while its panel is already open", () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.mocked(window.requestAnimationFrame).mockImplementation((callback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    const { container } = render(<CityShell />);
+
+    fireEvent.click(building("DNS"));
+
+    expect(screen.getByRole("article", { name: "DNS" })).toBeInTheDocument();
+    expect(robot(container)).toHaveAttribute("data-walking", "");
+    expect(said()).toBe("Walking to DNS");
+
+    act(() => {
+      frames.shift()?.(1000);
+    });
+    act(() => {
+      frames.shift()?.(60_000);
+    });
+
+    expect(robot(container)).toHaveAttribute(
+      "data-tile",
+      at(DOORS.get("dns")!),
+    );
+    expect(robot(container)).not.toHaveAttribute("data-walking");
+    expect(said()).toBe("Arrived at DNS");
+  });
+
+  describe("walk mode", () => {
+    const toggle = () => screen.getByRole("button", { name: "Walk mode" });
+
+    it("hands the keys from the camera to the robot", () => {
+      const { container } = render(<CityShell />);
+      const east = { col: SPAWN.col + 1, row: SPAWN.row };
+
+      fireEvent.keyDown(map(), { key: "ArrowRight" });
+      expect(robot(container)).toHaveAttribute("data-tile", at(SPAWN));
+
+      fireEvent.click(toggle());
+      expect(toggle()).toHaveAttribute("aria-pressed", "true");
+      expect(map()).toHaveFocus();
+      expect(said()).toMatch(/Walk mode on/);
+
+      fireEvent.keyDown(map(), { key: "ArrowRight" });
+      expect(robot(container)).toHaveAttribute("data-tile", at(east));
+
+      fireEvent.keyDown(map(), { key: "a" });
+      expect(robot(container)).toHaveAttribute("data-tile", at(SPAWN));
+
+      fireEvent.click(toggle());
+      expect(toggle()).toHaveAttribute("aria-pressed", "false");
+      fireEvent.keyDown(map(), { key: "ArrowRight" });
+      expect(robot(container)).toHaveAttribute("data-tile", at(SPAWN));
+    });
+
+    it("brings the robot into view when it starts", () => {
+      const { container } = render(<CityShell />);
+      const world = () =>
+        (container.querySelector(".city-world") as SVGGElement).style.transform;
+      // Pan well away from the Town Square first.
+      for (let i = 0; i < 12; i++) {
+        fireEvent.keyDown(map(), { key: "ArrowLeft" });
+      }
+      const away = world();
+
+      fireEvent.click(toggle());
+
+      expect(world()).not.toBe(away);
+    });
+
+    it("offers the door the robot stands at, and Enter goes in", () => {
+      const { container } = render(<CityShell />);
+      fireEvent.click(building("DNS"));
+      fireEvent.click(screen.getByRole("button", { name: "Close" }));
+      const [door] = buildingsAtDoor(DOORS.get("dns")!);
+      const title = conceptCards.find(({ id }) => id === door)!.title;
+
+      expect(container.querySelector(".door-sign")).toBeNull();
+      fireEvent.click(toggle());
+
+      expect(container.querySelector(".door-sign")).toHaveTextContent(
+        `Enter ${title}`,
+      );
+
+      fireEvent.keyDown(map(), { key: "Enter" });
+
+      expect(screen.getByRole("article", { name: title })).toBeInTheDocument();
+    });
+
+    it("says where it is when a step reaches a door", () => {
+      // The tile beside a door, and the step onto it.
+      const [id, door] = [...DOORS.entries()].find(
+        ([, tile]) =>
+          isRoad({ col: tile.col - 1, row: tile.row }) &&
+          buildingsAtDoor({ col: tile.col - 1, row: tile.row }).length === 0,
+      )!;
+      const beside = { col: door.col - 1, row: door.row };
+      const { container } = render(<CityShell />);
+      fireEvent.click(building(conceptCards.find((c) => c.id === id)!.title));
+      fireEvent.click(screen.getByRole("button", { name: "Close" }));
+      fireEvent.click(toggle());
+
+      fireEvent.keyDown(map(), { key: "ArrowLeft" });
+      expect(robot(container)).toHaveAttribute("data-tile", at(beside));
+      fireEvent.keyDown(map(), { key: "ArrowRight" });
+
+      expect(said()).toBe(
+        `At ${buildingById(buildingsAtDoor(door)[0])!.concept.title}. Press Enter to go in.`,
+      );
+    });
   });
 });

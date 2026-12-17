@@ -1,5 +1,6 @@
-import type { KeyboardEvent } from "react";
+import { memo, type KeyboardEvent } from "react";
 import { pointsAttr } from "@/lib/iso";
+import { DOORS } from "@/lib/roads";
 import type { WorldBuilding } from "@/lib/world";
 import { artFor } from "@/art/registry";
 
@@ -16,13 +17,14 @@ const CHAR_W = LABEL_FONT * 0.6;
 // Everything a reader can touch: the named button, its keyboard handling,
 // the selection ring and the label. What the building looks like is its
 // art's business, drawn inside and hidden from assistive technology.
-export function BuildingShell({
+export const BuildingShell = memo(function BuildingShell({
   building,
   selected,
   onSelect,
 }: BuildingShellProps) {
   const { concept, district, ground } = building;
   const { Art } = artFor(concept.id);
+  const door = DOORS.get(concept.id);
 
   const onKeyDown = (event: KeyboardEvent<SVGGElement>) => {
     if (event.key === "Enter" || event.key === " ") {
@@ -40,6 +42,7 @@ export function BuildingShell({
       aria-pressed={selected}
       data-building={concept.id}
       data-district={district.id}
+      data-door={door ? `${door.col},${door.row}` : undefined}
       onClick={() => onSelect(concept.id)}
       onKeyDown={onKeyDown}
     >
@@ -50,7 +53,7 @@ export function BuildingShell({
       <BuildingLabel building={building} />
     </g>
   );
-}
+});
 
 // The building's name in a pill above its roof. It sits inside the
 // building's group (shown on hover and focus) and, for the open building, again

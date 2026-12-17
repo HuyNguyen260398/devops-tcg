@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { districtById } from "@/data/districts";
 import {
   conceptFor,
@@ -8,7 +15,11 @@ import {
   pathFor,
   placementsIn,
 } from "@/data/placements";
-import type { Inset } from "@/lib/camera";
+import { SPAWN } from "@/data/roads";
+import { NO_INSET, type Inset } from "@/lib/camera";
+import { toScreen, type TilePoint } from "@/lib/iso";
+import { DOORS, buildingsAtDoor, isRoad } from "@/lib/roads";
+import type { Facing } from "@/lib/walk";
 import { WORLD_BOUNDS, buildingById, type WorldBuilding } from "@/lib/world";
 import { BuildingPanel } from "./BuildingPanel";
 import { CityMap } from "./CityMap";
@@ -16,6 +27,8 @@ import { Dialog } from "./Dialog";
 import { Directory } from "./Directory";
 import { useCamera } from "./useCamera";
 import { useIsWide } from "./useIsWide";
+import { useReducedMotion } from "./useReducedMotion";
+import { useWalker } from "./useWalker";
 
 interface CityShellProps {
   readonly initialSelectedId?: string | null;
@@ -41,6 +54,28 @@ const aimAt = (building: WorldBuilding) => ({
 
 const BASE_TITLE = "DevOps City";
 
+// Walk mode's keys: each arrow steps along the grid direction nearest it on
+// screen, a quarter turn apart, and WASD do the same.
+export const WALK_KEYS: Readonly<Record<string, Facing>> = {
+  ArrowUp: "ne",
+  ArrowRight: "se",
+  ArrowDown: "sw",
+  ArrowLeft: "nw",
+  w: "ne",
+  d: "se",
+  s: "sw",
+  a: "nw",
+};
+
+// The camera follows the robot only once it nears the edge of the view:
+// this share of the view on each side is the margin it may not enter.
+const FOLLOW_MARGIN = 0.2;
+
+const tileCentre = ({ col, row }: TilePoint) =>
+  toScreen({ col: col + 0.5, row: row + 0.5 });
+
+const titleOf = (id: string) => buildingById(id)?.concept.title ?? id;
+
 const focusBuilding = (id: string) => {
   document
     .querySelector<SVGGElement>(`[data-building="${CSS.escape(id)}"]`)
@@ -54,8 +89,36 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     initialSelectedId,
   );
   const [directoryOpen, setDirectoryOpen] = useState(false);
-  const { flyTo, camera } = controls;
+  const { flyTo, camera, viewport } = controls;
   const measured = camera !== null && wide !== null;
+  const reducedMotion = useReducedMotion();
+  const [walkMode, setWalkMode] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+  // The building the robot is walking to, to say so when it gets there.
+  const heading = useRef<string | null>(null);
+
+  const walker = useWalker({
+    // A deep link starts the robot at the building's door.
+    start: (initialSelectedId && DOORS.get(initialSelectedId)) || SPAWN,
+    reducedMotion,
+    onArrive: (tile) => {
+      const id = heading.current;
+      heading.current = null;
+      if (id) {
+        setAnnouncement(`Arrived at ${titleOf(id)}`);
+        return;
+      }
+      const [door] = buildingsAtDoor(tile);
+      if (door) {
+        setAnnouncement(`At ${titleOf(door)}. Press Enter to go in.`);
+      }
+    },
+  });
+  const { walkTo, step, tile: robotTile, walking } = walker;
+
+  // Robot moves the reader started on the ground or with the keys pull the
+  // camera along; a picked building has already been flown to.
+  const following = useRef(false);
 
   const select = useCallback(
     (id: string) => {
@@ -67,8 +130,95 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
         window.history.pushState(null, "", pathFor(id));
       }
       if (wide !== null) flyTo(aimAt(building), insetFor(wide));
+
+      // The panel is already open; the robot sets off for the door.
+      const door = DOORS.get(id);
+      following.current = false;
+      if (door) {
+        // Said first, so a robot that arrives at once (reduced motion, or
+        // already at the door) is announced as arrived instead.
+        heading.current = id;
+        setAnnouncement(`Walking to ${building.concept.title}`);
+        if (!walkTo(door)) heading.current = null;
+      }
     },
-    [flyTo, wide],
+    [flyTo, wide, walkTo],
+  );
+
+  const walkOnGround = useCallback(
+    (tile: TilePoint) => {
+      if (!isRoad(tile)) return;
+      heading.current = null;
+      following.current = true;
+      walkTo(tile);
+    },
+    [walkTo],
+  );
+
+  // Keep the robot in view while it is followed, and bring it into view
+  // when walk mode starts.
+  useEffect(() => {
+    if (!following.current || !camera || !viewport) return;
+    const point = tileCentre(robotTile);
+    const inset = selectedId && wide !== null ? insetFor(wide) : NO_INSET;
+    const x = point.x * camera.zoom + camera.x;
+    const y = point.y * camera.zoom + camera.y;
+    const width = viewport.width - inset.right;
+    const height = viewport.height - inset.bottom;
+    const inside =
+      x > width * FOLLOW_MARGIN &&
+      x < width * (1 - FOLLOW_MARGIN) &&
+      y > height * FOLLOW_MARGIN &&
+      y < height * (1 - FOLLOW_MARGIN);
+    if (!inside) flyTo(point, inset);
+    // Only a new tile or walk mode asks the question again; a camera move
+    // does not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [robotTile, walkMode]);
+
+  const doorHere = walkMode && !walking ? buildingsAtDoor(robotTile)[0] : null;
+
+  const onMapKeyDown = useCallback(
+    (event: ReactKeyboardEvent<SVGSVGElement>) => {
+      if (walkMode && !event.defaultPrevented) {
+        const facing =
+          WALK_KEYS[event.key] ?? WALK_KEYS[event.key.toLowerCase()];
+        if (facing && !event.altKey && !event.ctrlKey && !event.metaKey) {
+          event.preventDefault();
+          heading.current = null;
+          following.current = true;
+          step(facing);
+          return;
+        }
+        if (event.key === "Enter" && doorHere) {
+          event.preventDefault();
+          select(doorHere);
+          return;
+        }
+      }
+      controls.handlers.onKeyDown(event);
+    },
+    [walkMode, step, doorHere, select, controls.handlers],
+  );
+
+  const changeWalkMode = useCallback((on: boolean) => {
+    setWalkMode(on);
+    following.current = on;
+    setAnnouncement(
+      on
+        ? "Walk mode on. The arrow keys move the robot."
+        : "Walk mode off. The arrow keys move the map.",
+    );
+    // The keys work on the map, so walk mode hands it focus.
+    if (on) document.querySelector<SVGSVGElement>(".city-map")?.focus();
+  }, []);
+
+  const mapControls = useMemo(
+    () => ({
+      ...controls,
+      handlers: { ...controls.handlers, onKeyDown: onMapKeyDown },
+    }),
+    [controls, onMapKeyDown],
   );
 
   // Back and Forward move between opened buildings without a reload.
@@ -186,10 +336,18 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
       </header>
       <main className="relative min-h-0 flex-1">
         <CityMap
-          controls={controls}
+          controls={mapControls}
           selectedId={selectedId}
           onSelect={select}
+          walker={walker}
+          onGround={walkOnGround}
+          walkMode={walkMode}
+          onWalkModeChange={changeWalkMode}
+          doorSign={doorHere ? `Enter ${titleOf(doorHere)}` : null}
         />
+        <p className="sr-only" aria-live="polite">
+          {announcement}
+        </p>
         {directoryOpen && wide ? (
           <aside
             aria-label="All buildings"
