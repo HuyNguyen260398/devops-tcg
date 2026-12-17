@@ -67,6 +67,31 @@ test("draws every quay building beside its canal", async ({ page }) => {
   ).toHaveCount(1);
 });
 
+const RELAY = [
+  "dns",
+  "proxy",
+  "reverse-proxy",
+  "cdn",
+  "osi-model",
+  "tcp",
+  "udp",
+  "grpc",
+];
+
+test("draws every relay building along its caravan road", async ({ page }) => {
+  const map = await openCity(page, "/b/dns/");
+
+  for (const id of RELAY) {
+    const parts = await map
+      .locator(`[data-building="${id}"] .building-art *`)
+      .count();
+    expect(parts, id).toBeGreaterThan(12);
+  }
+  await expect(
+    map.locator('[data-feature="relay-road"] .relay-road'),
+  ).toHaveCount(1);
+});
+
 test("hides small detail when the whole city is in view", async ({ page }) => {
   const map = await openCity(page);
   const detail = map

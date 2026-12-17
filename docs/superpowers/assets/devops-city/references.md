@@ -102,3 +102,35 @@ Shape notes:
 
 Excluded: church towers and their spires; the central lookout is a plain
 civic watchtower.
+
+## Relay Bazaar (Persian caravan towns)
+
+- [Caravanserai (Wikipedia)](https://en.wikipedia.org/wiki/Caravanserai):
+  roadside inns built round a courtyard behind one tall gateway, a day's
+  ride apart along the caravan roads.
+- [Windcatcher (Wikipedia)](https://en.wikipedia.org/wiki/Windcatcher):
+  the tall square badgir towers of Yazd, with vertical vents near the top
+  that catch the breeze.
+- [Historic City of Yazd (UNESCO)](https://whc.unesco.org/en/list/1544):
+  a desert town of adobe houses, covered bazaars, cisterns and
+  windcatchers.
+- [Chapar Khaneh (Wikipedia)](https://en.wikipedia.org/wiki/Chapar_Khaneh):
+  the royal relay posts where couriers changed horses and passed the
+  mail on.
+
+Shape notes:
+
+- **Walls:** sun-dried adobe and baked brick, sand to clay coloured, with
+  flat roofs behind low parapets. Few windows; doors sit in deep iwans,
+  recessed pointed-arch portals, often framed in turquoise and lapis tile.
+- **Domes:** low, slightly pointed brick domes over the bays of bazaars,
+  depots and cisterns. Plain secular domes only.
+- **Windcatchers:** tall square towers above the roofs with rows of
+  narrow vertical vents at the top.
+- **Gateway:** a caravanserai's tall portal block (pishtaq) rising above
+  long, plain outer walls.
+- **Ground:** a packed-earth caravan road through the town, and a
+  four-part garden pool in the spare plot.
+
+Excluded: mosques, their minarets and their tiled prayer domes. The domes
+drawn are bazaar, depot and kiosk roofs.

@@ -158,6 +158,12 @@ describe("city map", () => {
     );
 
     expect(kinds.size).toBeGreaterThanOrEqual(9);
-    expect(container.querySelectorAll(".roof").length).toBeGreaterThan(49);
+    // Drawn districts bring their own roofs; every building still in grey
+    // box draws its kind's roof.
+    for (const element of container.querySelectorAll("[data-building]")) {
+      const id = element.getAttribute("data-building") ?? "";
+      if (BUILDING_ART[id]) continue;
+      expect(element.querySelectorAll(".roof").length, id).toBeGreaterThan(0);
+    }
   });
 });

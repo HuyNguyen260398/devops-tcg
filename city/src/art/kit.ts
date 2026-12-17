@@ -271,15 +271,22 @@ export const opening = (
   block: Block,
   face: "left" | "right",
   { at, width, bottom, height }: FacePlace,
-  { arch = false }: { arch?: boolean } = {},
+  { arch = false, pointed = false }: { arch?: boolean; pointed?: boolean } = {},
 ): string => {
   const a = onFace(frame, block, face, at, bottom);
   const b = onFace(frame, block, face, at + width, bottom);
   const c = onFace(frame, block, face, at + width, bottom + height);
   const d = onFace(frame, block, face, at, bottom + height);
 
-  if (!arch) {
+  if (!arch && !pointed) {
     return `M ${a.x} ${a.y} L ${b.x} ${b.y} L ${c.x} ${c.y} L ${d.x} ${d.y} Z`;
+  }
+
+  if (pointed) {
+    // Two curves meet at a point above the middle: a Persian arch.
+    const rise = Math.min(height, width * 0.7) * Z_UNIT;
+    const apex = { x: (c.x + d.x) / 2, y: (c.y + d.y) / 2 - rise };
+    return `M ${a.x} ${a.y} L ${b.x} ${b.y} L ${c.x} ${c.y} Q ${c.x} ${c.y - rise * 0.7} ${apex.x} ${apex.y} Q ${d.x} ${d.y - rise * 0.7} ${d.x} ${d.y} Z`;
   }
 
   // The arch's control point sits above the middle of the head.
@@ -543,4 +550,43 @@ export const taper = (
   const foot = arc(r, 0);
   const head = arc(top, h).reverse();
   return `M ${[...foot, ...head].map(({ x, y }) => `${x} ${y}`).join(" L ")} Z`;
+};
+
+// A low dome on a round base of radius `r` at height `z`, rising `rise`
+// tile heights: its silhouette over the top and the front half of its
+// base ring, as one closed path. `point` (0..1) draws the crown up into a
+// slight point, as Persian brick domes are.
+export const dome = (
+  frame: Frame,
+  {
+    u,
+    v,
+    z = 0,
+    r,
+    rise,
+    point = 0,
+  }: Point3 & { r: number; rise: number; point?: number },
+): string => {
+  project(frame, { u: u - r, v: v - r, z });
+  project(frame, { u: u + r, v: v + r, z });
+  const SAMPLES = 12;
+  const centre = project(frame, { u, v, z });
+  const rx = (r * TILE_W) / Math.SQRT2;
+  const ry = (r * TILE_H) / Math.SQRT2;
+  const height = rise * Z_UNIT;
+  const steps = Array.from(
+    { length: SAMPLES + 1 },
+    (_, i) => (Math.PI * i) / SAMPLES,
+  );
+  // Over the top, right to left; a pointed crown narrows near the apex.
+  const crown = steps.map((t) => ({
+    x: centre.x + rx * Math.cos(t) * (1 - point * Math.sin(t) ** 6 * 0.25),
+    y: centre.y - height * Math.sin(t) ** (1 - point * 0.4),
+  }));
+  // Back along the front of the base, left to right.
+  const base = steps.map((t) => ({
+    x: centre.x - rx * Math.cos(t),
+    y: centre.y + ry * Math.sin(t),
+  }));
+  return `M ${[...crown, ...base].map(({ x, y }) => `${x} ${y}`).join(" L ")} Z`;
 };

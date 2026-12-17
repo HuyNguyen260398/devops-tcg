@@ -8,6 +8,14 @@ import { QUAY_BERTH } from "./harbour/QuayBerth";
 import { SHIPWRIGHTS_OFFICE } from "./harbour/ShipwrightsOffice";
 import { ROUND_HOUSE } from "./village/RoundHouse";
 import { POP_UP_STALL } from "./village/PopUpStall";
+import { COURIER_OFFICE } from "./relay/CourierOffice";
+import { CRIER_PLATFORM } from "./relay/CrierPlatform";
+import { DEPOTS_ENTRY } from "./relay/Depots";
+import { DIRECTORY_HOUSE } from "./relay/DirectoryHouse";
+import { GATEHOUSE } from "./relay/Gatehouse";
+import { LAYER_TOWER } from "./relay/LayerTower";
+import { RELAY_POST } from "./relay/RelayPost";
+import { TRANSLATOR_BOOTH } from "./relay/TranslatorBooth";
 import { QUEUE_GATE } from "./village/QueueGate";
 import { CANAL_WAREHOUSE } from "./quay/CanalWarehouse";
 import { CORNER_SHOP } from "./quay/CornerShop";
@@ -40,6 +48,14 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "prometheus-federation": LOOKOUT,
   "aws-stateless-services": MARKET_STALLS,
   "aws-stateful-services": COUNTING_HOUSE,
+  dns: DIRECTORY_HOUSE,
+  proxy: RELAY_POST,
+  "reverse-proxy": GATEHOUSE,
+  cdn: DEPOTS_ENTRY,
+  "osi-model": LAYER_TOWER,
+  tcp: COURIER_OFFICE,
+  udp: CRIER_PLATFORM,
+  grpc: TRANSLATOR_BOOTH,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;

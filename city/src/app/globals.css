@@ -48,6 +48,14 @@
   --quay-timber: #a7794f;
   --quay-sail: #ece0c4;
   --quay-canal: #8fc3d6;
+  --relay-adobe: #e2c494;
+  --relay-clay: #c99a66;
+  --relay-tile: #4fb0b0;
+  --relay-lapis: #5b86c4;
+  --relay-timber: #a5774c;
+  --relay-cloth: #cf6a55;
+  --relay-water: #8fcbd8;
+  --relay-road: #e8d6b4;
 
   --outline-width: 2px;
   --sticker-shadow: 0 3px 0 0 var(--outline);
