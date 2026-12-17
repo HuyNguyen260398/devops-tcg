@@ -1,3 +1,4 @@
+import { STEP, type Facing } from "@/lib/walk";
 import { box, cylinder, opening, type Block, type Frame } from "../kit";
 import { Shape, Solid } from "../Kit";
 
@@ -9,20 +10,6 @@ import { Shape, Solid } from "../Kit";
 // It faces along one of the grid's four directions, named for where that
 // points on screen. Facing se or sw, its face is on a side the viewer sees;
 // facing nw or ne, the viewer sees its back and the parcel.
-export type Facing = "se" | "sw" | "nw" | "ne";
-
-export const FACINGS: readonly Facing[] = ["se", "sw", "nw", "ne"];
-
-// One tile step in each facing, in grid columns and rows.
-export const STEP: Record<
-  Facing,
-  { readonly col: number; readonly row: number }
-> = {
-  se: { col: 1, row: 0 },
-  sw: { col: 0, row: 1 },
-  nw: { col: -1, row: 0 },
-  ne: { col: 0, row: -1 },
-};
 
 const FRAME: Frame = { origin: { x: 0, y: 0 }, size: { cols: 1, rows: 1 } };
 const MID = 0.5;

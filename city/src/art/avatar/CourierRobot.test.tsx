@@ -1,7 +1,8 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { colourViolations } from "../testing";
-import { CourierRobot, FACINGS, type Facing } from "./CourierRobot";
+import { FACINGS, type Facing } from "@/lib/walk";
+import { CourierRobot } from "./CourierRobot";
 
 const draw = (facing: Facing) =>
   render(
