@@ -92,6 +92,33 @@ test("draws every relay building along its caravan road", async ({ page }) => {
   ).toHaveCount(1);
 });
 
+const MEDINA = [
+  "aws-vpc",
+  "aws-cidr",
+  "aws-subnet",
+  "aws-route-table",
+  "aws-internet-gateway",
+  "aws-nat-gateway",
+  "aws-vpc-endpoint",
+  "aws-transit-gateway",
+  "aws-alb",
+  "aws-nlb",
+];
+
+test("draws every medina building inside its wall", async ({ page }) => {
+  const map = await openCity(page, "/b/aws-vpc/");
+
+  for (const id of MEDINA) {
+    const parts = await map
+      .locator(`[data-building="${id}"] .building-art *`)
+      .count();
+    expect(parts, id).toBeGreaterThan(12);
+  }
+  await expect(
+    map.locator('[data-feature="medina-wall"] .medina-square'),
+  ).toHaveCount(1);
+});
+
 test("hides small detail when the whole city is in view", async ({ page }) => {
   const map = await openCity(page);
   const detail = map

@@ -17,6 +17,16 @@ import { LAYER_TOWER } from "./relay/LayerTower";
 import { RELAY_POST } from "./relay/RelayPost";
 import { TRANSLATOR_BOOTH } from "./relay/TranslatorBooth";
 import { QUEUE_GATE } from "./village/QueueGate";
+import { CARAVAN_HUB } from "./medina/CaravanHub";
+import { COVERED_PASSAGE } from "./medina/CoveredPassage";
+import { FOUNDING_WALL } from "./medina/FoundingWall";
+import { GREAT_GATE } from "./medina/GreatGate";
+import { PORTERS_LODGE } from "./medina/PortersLodge";
+import { QUARTER_GATE } from "./medina/QuarterGate";
+import { RIAD_HOST } from "./medina/RiadHost";
+import { SIDE_GATE } from "./medina/SideGate";
+import { SIGNPOST_TOWER } from "./medina/SignpostTower";
+import { SURVEYOR_HOUSE } from "./medina/SurveyorHouse";
 import { CANAL_WAREHOUSE } from "./quay/CanalWarehouse";
 import { CORNER_SHOP } from "./quay/CornerShop";
 import { COUNTING_HOUSE } from "./quay/CountingHouse";
@@ -56,6 +66,16 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   tcp: COURIER_OFFICE,
   udp: CRIER_PLATFORM,
   grpc: TRANSLATOR_BOOTH,
+  "aws-vpc": FOUNDING_WALL,
+  "aws-cidr": SURVEYOR_HOUSE,
+  "aws-subnet": QUARTER_GATE,
+  "aws-route-table": SIGNPOST_TOWER,
+  "aws-internet-gateway": GREAT_GATE,
+  "aws-nat-gateway": SIDE_GATE,
+  "aws-vpc-endpoint": COVERED_PASSAGE,
+  "aws-transit-gateway": CARAVAN_HUB,
+  "aws-alb": RIAD_HOST,
+  "aws-nlb": PORTERS_LODGE,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;

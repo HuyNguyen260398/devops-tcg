@@ -56,6 +56,14 @@
   --relay-cloth: #cf6a55;
   --relay-water: #8fcbd8;
   --relay-road: #e8d6b4;
+  --medina-plaster: #e7b48c;
+  --medina-earth: #cf8f6a;
+  --medina-zellige: #5fae8a;
+  --medina-blue: #5d86cf;
+  --medina-cedar: #a56f44;
+  --medina-brass: #dcb85c;
+  --medina-lime: #f1e6d4;
+  --medina-water: #8fcbd8;
 
   --outline-width: 2px;
   --sticker-shadow: 0 3px 0 0 var(--outline);

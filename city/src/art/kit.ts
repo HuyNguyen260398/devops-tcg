@@ -271,15 +271,27 @@ export const opening = (
   block: Block,
   face: "left" | "right",
   { at, width, bottom, height }: FacePlace,
-  { arch = false, pointed = false }: { arch?: boolean; pointed?: boolean } = {},
+  {
+    arch = false,
+    pointed = false,
+    horseshoe = false,
+  }: { arch?: boolean; pointed?: boolean; horseshoe?: boolean } = {},
 ): string => {
   const a = onFace(frame, block, face, at, bottom);
   const b = onFace(frame, block, face, at + width, bottom);
   const c = onFace(frame, block, face, at + width, bottom + height);
   const d = onFace(frame, block, face, at, bottom + height);
 
-  if (!arch && !pointed) {
+  if (!arch && !pointed && !horseshoe) {
     return `M ${a.x} ${a.y} L ${b.x} ${b.y} L ${c.x} ${c.y} L ${d.x} ${d.y} Z`;
+  }
+
+  if (horseshoe) {
+    // A Moorish arch: the head swells past the jambs before it closes, so
+    // the curve's handles reach outward along the face as well as up.
+    const lift = Math.min(height, width * 0.6) * Z_UNIT;
+    const out = { x: (c.x - d.x) * 0.3, y: (c.y - d.y) * 0.3 };
+    return `M ${a.x} ${a.y} L ${b.x} ${b.y} L ${c.x} ${c.y} C ${c.x + out.x} ${c.y + out.y - lift} ${d.x - out.x} ${d.y - out.y - lift} ${d.x} ${d.y} Z`;
   }
 
   if (pointed) {
