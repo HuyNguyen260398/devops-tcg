@@ -134,3 +134,35 @@ Shape notes:
 
 Excluded: mosques, their minarets and their tiled prayer domes. The domes
 drawn are bazaar, depot and kiosk roofs.
+
+## Walled Medina (North African medinas)
+
+- [Medina of Fez (UNESCO)](https://whc.unesco.org/en/list/170):
+  a walled old town of lanes, courtyard houses, fondouks and gates.
+- [Bab Bou Jeloud (Wikipedia)](https://en.wikipedia.org/wiki/Bab_Bou_Jeloud):
+  a monumental horseshoe-arched city gate faced in blue and green tile.
+- [Riad (Wikipedia)](https://en.wikipedia.org/wiki/Riad_(architecture)):
+  the inward-looking house built round a planted courtyard with a
+  fountain, nearly blank to the street.
+- [Funduq (Wikipedia)](https://en.wikipedia.org/wiki/Funduq):
+  the caravan inns and merchants' halls round a courtyard, with green
+  glazed-tile roofs over the entrances.
+
+Shape notes:
+
+- **Walls:** thick rammed earth and plaster, ochre to pink, topped by
+  square merlons; square bastions break the line.
+- **Gates:** horseshoe arches, wider just above the springing than at the
+  jambs, set in a panel of green and blue zellige tile with a brass-studded
+  cedar door.
+- **Houses:** flat roofs behind parapets, small high windows, one
+  decorated door; the riad's courtyard opens in the middle of the roof
+  with a tree and a fountain.
+- **Roofs:** low pyramid roofs of green glazed tile over gatehouses and
+  fondouk entrances.
+- **Covered passage (sabat):** a room bridging a lane between two houses.
+- **Ground:** the town wall along the district's back edges, and a small
+  tiled fountain square in the spare plot.
+
+Excluded: mosques, minarets and medersas (religious schools); the green
+tile roofs drawn are on gates and fondouks only.
