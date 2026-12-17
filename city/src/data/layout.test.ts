@@ -3,6 +3,15 @@ import { describe, expect, it } from "vitest";
 import { GREY_ART } from "@/art/GreyArt";
 import { artFor, missingArt, unknownArt } from "@/art/registry";
 import { BUILDING_KINDS, BUILDING_SHAPES } from "./buildings";
+import {
+  BUILDING_CELLS,
+  CELLS,
+  CITY_SIZE,
+  PARK_CELLS,
+  SQUARE_CELLS,
+  mixDistricts,
+  plotOf,
+} from "./cityGrid";
 import { DISTRICT_IDS, districtById, districts } from "./districts";
 import {
   conceptFor,
@@ -24,11 +33,6 @@ const overlaps = (a: Rect, b: Rect, gap = 0): boolean =>
   b.col < a.col + a.cols + gap &&
   a.row < b.row + b.rows + gap &&
   b.row < a.row + a.rows + gap;
-
-const districtRect = (id: (typeof DISTRICT_IDS)[number]): Rect => {
-  const { origin, size } = districtById(id);
-  return { ...origin, ...size };
-};
 
 describe("city layout contract", () => {
   it("draws every building of a drawn district", () => {
@@ -69,16 +73,70 @@ describe("city layout contract", () => {
     }
   });
 
-  it("keeps every building inside its district", () => {
-    for (const placement of placements) {
-      const { size } = districtById(placement.district);
-      const { tile, footprint } = placement;
-
-      expect(tile.col).toBeGreaterThanOrEqual(0);
-      expect(tile.row).toBeGreaterThanOrEqual(0);
-      expect(tile.col + footprint.cols).toBeLessThanOrEqual(size.cols);
-      expect(tile.row + footprint.rows).toBeLessThanOrEqual(size.rows);
+  it("stands every building on a plot of the city grid", () => {
+    const plots = BUILDING_CELLS.map(plotOf);
+    for (const { conceptId, tile, footprint } of placements) {
+      expect(
+        plots.some((plot) => plot.col === tile.col && plot.row === tile.row),
+        conceptId,
+      ).toBe(true);
+      expect(tile.col + footprint.cols).toBeLessThanOrEqual(CITY_SIZE.cols);
+      expect(tile.row + footprint.rows).toBeLessThanOrEqual(CITY_SIZE.rows);
     }
+  });
+
+  it("has exactly one cell for every building once the square and parks are kept", () => {
+    expect(BUILDING_CELLS).toHaveLength(
+      CELLS.cols * CELLS.rows -
+        SQUARE_CELLS.cols * SQUARE_CELLS.rows -
+        PARK_CELLS.length,
+    );
+    expect(BUILDING_CELLS).toHaveLength(placements.length);
+  });
+
+  it("mixes the styles: no two neighbouring buildings share a district", () => {
+    const byPlot = new Map(
+      placements.map((p) => [`${p.tile.col},${p.tile.row}`, p]),
+    );
+    for (const p of placements) {
+      for (const [dc, dr] of [
+        [3, 0],
+        [0, 3],
+        [3, 3],
+        [3, -3],
+      ]) {
+        const next = byPlot.get(`${p.tile.col + dc},${p.tile.row + dr}`);
+        if (next) {
+          expect(
+            next.district,
+            `${p.conceptId} beside ${next.conceptId}`,
+          ).not.toBe(p.district);
+        }
+      }
+    }
+  });
+
+  it("falls back rather than fail when mixing cannot keep neighbours apart", () => {
+    const cells = [
+      { col: 0, row: 0 },
+      { col: 1, row: 0 },
+      { col: 2, row: 0 },
+    ];
+    expect(mixDistricts([["relay", 3]], cells)).toEqual([
+      "relay",
+      "relay",
+      "relay",
+    ]);
+    expect(
+      mixDistricts(
+        [
+          ["relay", 2],
+          ["castle", 1],
+        ],
+        cells,
+      ),
+    ).toEqual(["relay", "castle", "relay"]);
+    expect(() => mixDistricts([["relay", 1]], cells)).toThrow(/More cells/);
   });
 
   it("never stands two buildings on the same ground", () => {
@@ -91,17 +149,6 @@ describe("city layout contract", () => {
     for (const [i, a] of rects.entries()) {
       for (const b of rects.slice(i + 1)) {
         expect(overlaps(a, b), `${a.id} overlaps ${b.id}`).toBe(false);
-      }
-    }
-  });
-
-  it("leaves a road at least two tiles wide between districts", () => {
-    for (const [i, a] of DISTRICT_IDS.entries()) {
-      for (const b of DISTRICT_IDS.slice(i + 1)) {
-        expect(
-          overlaps(districtRect(a), districtRect(b), 2),
-          `${a} crowds ${b}`,
-        ).toBe(false);
       }
     }
   });

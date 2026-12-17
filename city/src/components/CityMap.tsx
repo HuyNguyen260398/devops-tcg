@@ -4,7 +4,6 @@ import type { MouseEvent } from "react";
 import { Parks } from "@/art/town/Parks";
 import { TownRoads } from "@/art/town/Roads";
 import { TownSquare } from "@/art/town/TownSquare";
-import { districts } from "@/data/districts";
 import { LABEL_ZOOM, zoomBand } from "@/lib/camera";
 import { toScreen, toTile, type TilePoint } from "@/lib/iso";
 import { PropArt } from "@/art/town/Props";
@@ -12,7 +11,6 @@ import { depthKey } from "@/lib/iso";
 import { PROPS, type Prop } from "@/lib/props";
 import { buildingById, slotFor, worldBuildings } from "@/lib/world";
 import { Avatar } from "./Avatar";
-import { DistrictIsland } from "./DistrictIsland";
 import { BuildingLabel, BuildingShell } from "./BuildingShell";
 import { Ground } from "./Ground";
 import type { CameraControls } from "./useCamera";
@@ -99,9 +97,6 @@ export function CityMap({
             <TownRoads />
             <Parks />
             <TownSquare />
-            {districts.map((district) => (
-              <DistrictIsland key={district.id} district={district} />
-            ))}
             {worldBuildings
               .map((building, i) => [...standingIn(i, robot), shell(building)])
               .concat([standingIn(worldBuildings.length, robot)])

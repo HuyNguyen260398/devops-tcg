@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { centreLinePath, kerbPath, pavingPath } from "./roadShapes";
+import { AVENUES } from "@/data/roads";
 
 const count = (d: string, command: string) => d.split(command).length - 1;
 
@@ -43,6 +44,6 @@ describe("kerbPath", () => {
 
 describe("centreLinePath", () => {
   it("draws one line per avenue", () => {
-    expect(count(centreLinePath(), "M")).toBeGreaterThan(5);
+    expect(count(centreLinePath(), "M")).toBe(AVENUES.length);
   });
 });

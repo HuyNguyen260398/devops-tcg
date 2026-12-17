@@ -1,21 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { districts } from "@/data/districts";
+import { placements } from "@/data/placements";
 import { LOTS, findLots, treesIn } from "./lots";
 import { isRoad } from "./roads";
 
 describe("the town's lots", () => {
-  it("never take a road or a district's ground", () => {
+  it("never take a road or a building's plot", () => {
     for (const tile of LOTS.flat()) {
       expect(isRoad(tile)).toBe(false);
-      const inside = districts.some(
-        ({ origin, size }) =>
-          tile.col >= origin.col &&
-          tile.col < origin.col + size.cols &&
-          tile.row >= origin.row &&
-          tile.row < origin.row + size.rows,
+      const onPlot = placements.some(
+        ({ tile: plot, footprint }) =>
+          tile.col >= plot.col &&
+          tile.col < plot.col + footprint.cols &&
+          tile.row >= plot.row &&
+          tile.row < plot.row + footprint.rows,
       );
-      expect(inside).toBe(false);
+      expect(onPlot).toBe(false);
     }
+  });
+
+  it("are the park cells, one 2x2 lot each", () => {
+    expect(LOTS).toHaveLength(5);
+    for (const lot of LOTS) expect(lot).toHaveLength(4);
   });
 
   it("splits ground the roads cut apart", () => {

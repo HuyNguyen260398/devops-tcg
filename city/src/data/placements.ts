@@ -1,12 +1,14 @@
 import { conceptCards, type ConceptCardData } from "@devops/concepts";
 import type { Footprint, TilePoint } from "@/lib/iso";
 import type { BuildingKind } from "./buildings";
-import { districtById, type DistrictId } from "./districts";
+import { BUILDING_CELLS, mixDistricts, plotOf } from "./cityGrid";
+import { DISTRICT_IDS, type DistrictId } from "./districts";
 
 export interface Placement {
   readonly conceptId: ConceptCardData["id"];
+  // The building's topic. It no longer decides where the building stands.
   readonly district: DistrictId;
-  // Relative to the district's origin.
+  // The plot's top corner on the world grid.
   readonly tile: TilePoint;
   readonly footprint: Footprint;
   readonly building: BuildingKind;
@@ -15,18 +17,8 @@ export interface Placement {
   readonly facing?: "left" | "right";
 }
 
-// Every building stands on a 2x2 plot inside a 3x3 cell, so there is always a
-// one-tile lane around it. Plot n fills the district row by row.
+// Every building stands on a 2x2 plot inside a 3x3 cell (data/cityGrid.ts).
 export const PLOT_FOOTPRINT: Footprint = { cols: 2, rows: 2 };
-
-const plot = (district: DistrictId, n: number): TilePoint => {
-  const { plotsPerRow } = districtById(district);
-
-  return {
-    col: 1 + (n % plotsPerRow) * 3,
-    row: 1 + Math.floor(n / plotsPerRow) * 3,
-  };
-};
 
 type Entry = readonly [
   conceptId: string,
@@ -34,19 +26,24 @@ type Entry = readonly [
   landmark: string,
 ];
 
-const district = (id: DistrictId, entries: readonly Entry[]): Placement[] =>
-  entries.map(([conceptId, building, landmark], n) => ({
+interface Listed {
+  readonly conceptId: string;
+  readonly district: DistrictId;
+  readonly building: BuildingKind;
+  readonly landmark: string;
+}
+
+const district = (id: DistrictId, entries: readonly Entry[]): Listed[] =>
+  entries.map(([conceptId, building, landmark]) => ({
     conceptId,
     district: id,
-    tile: plot(id, n),
-    footprint: PLOT_FOOTPRINT,
     building,
     landmark,
   }));
 
 // Order within a district is the tour order: Previous/Next in the panel walk
 // it, and the directory lists it.
-export const placements: readonly Placement[] = [
+const listed: readonly Listed[] = [
   ...district("relay", [
     ["dns", "tower", "Scribe's directory house"],
     ["proxy", "house", "Relay post where couriers swap"],
@@ -114,6 +111,30 @@ export const placements: readonly Placement[] = [
   ]),
 ];
 
+// The styles are mixed across the city grid: each building cell takes a
+// district (cityGrid.ts), and that district's next building in tour order.
+const mixed = (): Placement[] => {
+  const queues = new Map<DistrictId, Listed[]>(
+    DISTRICT_IDS.map((id) => [id, listed.filter((l) => l.district === id)]),
+  );
+  const order = mixDistricts(
+    DISTRICT_IDS.map((id) => [id, queues.get(id)!.length] as const),
+  );
+  const cellOf = new Map<string, TilePoint>();
+  order.forEach((id, i) => {
+    const next = queues.get(id)!.shift()!;
+    cellOf.set(next.conceptId, BUILDING_CELLS[i]);
+  });
+  // Listed order, so placementsIn() still walks each district's tour.
+  return listed.map((entry) => ({
+    ...entry,
+    tile: plotOf(cellOf.get(entry.conceptId)!),
+    footprint: PLOT_FOOTPRINT,
+  }));
+};
+
+export const placements: readonly Placement[] = mixed();
+
 const conceptById = new Map<string, ConceptCardData>(
   conceptCards.map((card) => [card.id, card]),
 );
@@ -134,15 +155,8 @@ export const placementFor = (conceptId: string): Placement | undefined =>
 export const placementsIn = (id: DistrictId): readonly Placement[] =>
   placements.filter((placement) => placement.district === id);
 
-// A placement's tile on the world grid rather than inside its district.
-export const worldTile = (placement: Placement): TilePoint => {
-  const { origin } = districtById(placement.district);
-
-  return {
-    col: origin.col + placement.tile.col,
-    row: origin.row + placement.tile.row,
-  };
-};
+// A placement's tile on the world grid.
+export const worldTile = (placement: Placement): TilePoint => placement.tile;
 
 // Every building's own address in the static export.
 export const pathFor = (id: string | null): string => (id ? `/b/${id}/` : "/");

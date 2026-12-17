@@ -1,20 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { WORLD_SIZE } from "@/lib/world";
-import {
-  DOORS,
-  ROADS,
-  crossesWall,
-  doorOf,
-  isRoad,
-  route,
-  tileKey,
-} from "@/lib/roads";
-import { districtById } from "./districts";
+import { DOORS, ROADS, doorOf, isRoad, route, tileKey } from "@/lib/roads";
+import { CITY_SIZE, RING } from "./cityGrid";
 import { placements, worldTile } from "./placements";
-import { SPAWN, TOWN_SQUARE } from "./roads";
+import { LANE_EVERY, SPAWN, TOWN_SQUARE } from "./roads";
 
 // The city's road contract: one network, every building on it, and nothing
-// paved where a building, the bay or a canal stands.
+// paved where a building stands.
 describe("the road network", () => {
   const roadTiles = [...ROADS.values()];
 
@@ -62,44 +54,16 @@ describe("the road network", () => {
     expect(SPAWN.row).toBeGreaterThanOrEqual(TOWN_SQUARE.row);
   });
 
-  it("keeps the harbour's bay unpaved", () => {
-    const { origin } = districtById("harbour");
-    for (let col = 7; col < 10; col++) {
-      for (let row = 0; row < 4; row++) {
-        expect(isRoad({ col: origin.col + col, row: origin.row + row })).toBe(
-          false,
-        );
+  it("runs a lane every few tiles, from ring to ring", () => {
+    for (let col = RING; col < CITY_SIZE.cols - RING; col += LANE_EVERY) {
+      for (let row = 0; row < CITY_SIZE.rows; row++) {
+        expect(isRoad({ col, row }), `${col},${row}`).toBe(true);
+      }
+    }
+    for (let row = RING; row < CITY_SIZE.rows - RING; row += LANE_EVERY) {
+      for (let col = 0; col < CITY_SIZE.cols; col++) {
+        expect(isRoad({ col, row }), `${col},${row}`).toBe(true);
       }
     }
   });
-
-  it("crosses the quay's canal only on bridges", () => {
-    const { origin } = districtById("quay");
-    const crossings = roadTiles
-      .filter((tile) => tile.district === "quay")
-      .filter((tile) => tile.row - origin.row === 3)
-      .map((tile) => tile.col - origin.col);
-    expect(crossings).toEqual([0, 3, 6, 9]);
-  });
-
-  it.each(["medina", "castle"] as const)(
-    "never crosses %s's back wall",
-    (id) => {
-      const { origin, size } = districtById(id);
-      // Just inside and just outside the back edge, on the same lane.
-      const inside = { col: origin.col + 3, row: origin.row };
-      const outside = { col: origin.col + 3, row: origin.row - 1 };
-      expect(crossesWall(inside, outside)).toBe(true);
-      expect(crossesWall(outside, inside)).toBe(true);
-
-      // A walk round the wall still gets in, by a front edge.
-      const path = route(outside, inside);
-      expect(path).not.toBeNull();
-      for (const [i, tile] of path!.slice(1).entries()) {
-        expect(crossesWall(path![i], tile)).toBe(false);
-      }
-      const front = { col: origin.col + size.cols - 1, row: inside.row };
-      expect(isRoad(front)).toBe(true);
-    },
-  );
 });

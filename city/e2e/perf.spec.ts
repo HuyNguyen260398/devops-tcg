@@ -11,7 +11,7 @@ for (const walking of [false, true]) {
     const map = await openCity(page);
     if (walking) {
       // Send the robot to the front edge of the Town Square first.
-      const { x, y } = await tileOnScreen(page, { col: 39, row: 27 });
+      const { x, y } = await tileOnScreen(page, { col: 16, row: 17 });
       await page.mouse.click(x, y);
       await expect(page.locator(".city-avatar")).toHaveAttribute(
         "data-walking",

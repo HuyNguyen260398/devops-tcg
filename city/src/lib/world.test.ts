@@ -9,7 +9,6 @@ import {
   WORLD_BOUNDS,
   WORLD_SIZE,
   buildingById,
-  districtGround,
   slotFor,
   walkerSlot,
   worldBuildings,
@@ -30,9 +29,9 @@ describe("world", () => {
     expect(buildingById("nope")).toBeUndefined();
   });
 
-  it("puts every district on the world's ground", () => {
-    for (const district of districts) {
-      for (const corner of districtGround(district)) {
+  it("puts every building on the world's ground", () => {
+    for (const { ground } of worldBuildings) {
+      for (const corner of ground) {
         const tile = toTile(corner);
         expect(tile.col).toBeGreaterThanOrEqual(-1e-9);
         expect(tile.row).toBeGreaterThanOrEqual(-1e-9);

@@ -20,14 +20,13 @@ test("draws every harbour building rather than a grey block", async ({
       .count();
     expect(parts, id).toBeGreaterThan(12);
   }
-  await expect(
-    map.locator('[data-feature="harbour-bay"] .harbour-water'),
-  ).toHaveCount(2);
 });
 
 const VILLAGE = ["container", "aws-lambda", "lambda-throttle"];
 
-test("draws every village building on its market square", async ({ page }) => {
+test("draws every village building rather than a grey block", async ({
+  page,
+}) => {
   const map = await openCity(page, "/b/container/");
 
   for (const id of VILLAGE) {
@@ -36,9 +35,6 @@ test("draws every village building on its market square", async ({ page }) => {
       .count();
     expect(parts, id).toBeGreaterThan(12);
   }
-  await expect(
-    map.locator('[data-feature="village-market"] .village-square'),
-  ).toHaveCount(1);
 });
 
 const QUAY = [
@@ -53,7 +49,7 @@ const QUAY = [
   "aws-stateful-services",
 ];
 
-test("draws every quay building beside its canal", async ({ page }) => {
+test("draws every quay building rather than a grey block", async ({ page }) => {
   const map = await openCity(page, "/b/nginx/");
 
   for (const id of QUAY) {
@@ -62,9 +58,6 @@ test("draws every quay building beside its canal", async ({ page }) => {
       .count();
     expect(parts, id).toBeGreaterThan(12);
   }
-  await expect(
-    map.locator('[data-feature="quay-canal"] .quay-water'),
-  ).toHaveCount(1);
 });
 
 const RELAY = [
@@ -78,7 +71,9 @@ const RELAY = [
   "grpc",
 ];
 
-test("draws every relay building along its caravan road", async ({ page }) => {
+test("draws every relay building rather than a grey block", async ({
+  page,
+}) => {
   const map = await openCity(page, "/b/dns/");
 
   for (const id of RELAY) {
@@ -87,9 +82,6 @@ test("draws every relay building along its caravan road", async ({ page }) => {
       .count();
     expect(parts, id).toBeGreaterThan(12);
   }
-  await expect(
-    map.locator('[data-feature="relay-road"] .relay-road'),
-  ).toHaveCount(1);
 });
 
 const MEDINA = [
@@ -105,7 +97,9 @@ const MEDINA = [
   "aws-nlb",
 ];
 
-test("draws every medina building inside its wall", async ({ page }) => {
+test("draws every medina building rather than a grey block", async ({
+  page,
+}) => {
   const map = await openCity(page, "/b/aws-vpc/");
 
   for (const id of MEDINA) {
@@ -114,9 +108,6 @@ test("draws every medina building inside its wall", async ({ page }) => {
       .count();
     expect(parts, id).toBeGreaterThan(12);
   }
-  await expect(
-    map.locator('[data-feature="medina-wall"] .medina-square'),
-  ).toHaveCount(1);
 });
 
 const CASTLE = [
@@ -136,7 +127,9 @@ const CASTLE = [
   "aws-network-acl",
 ];
 
-test("draws every castle building behind its moat", async ({ page }) => {
+test("draws every castle building rather than a grey block", async ({
+  page,
+}) => {
   const map = await openCity(page, "/b/public-ca/");
 
   for (const id of CASTLE) {
@@ -145,9 +138,6 @@ test("draws every castle building behind its moat", async ({ page }) => {
       .count();
     expect(parts, id).toBeGreaterThan(12);
   }
-  await expect(
-    map.locator('[data-feature="castle-moat"] .castle-water'),
-  ).toHaveCount(2);
 });
 
 test("leaves no grey building anywhere in the city", async ({ page }) => {
