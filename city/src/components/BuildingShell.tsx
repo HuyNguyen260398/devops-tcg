@@ -1,5 +1,6 @@
 import { memo, type KeyboardEvent } from "react";
 import { pointsAttr } from "@/lib/iso";
+import { DOORS } from "@/lib/roads";
 import type { WorldBuilding } from "@/lib/world";
 import { artFor } from "@/art/registry";
 
@@ -23,6 +24,7 @@ export const BuildingShell = memo(function BuildingShell({
 }: BuildingShellProps) {
   const { concept, district, ground } = building;
   const { Art } = artFor(concept.id);
+  const door = DOORS.get(concept.id);
 
   const onKeyDown = (event: KeyboardEvent<SVGGElement>) => {
     if (event.key === "Enter" || event.key === " ") {
@@ -40,6 +42,7 @@ export const BuildingShell = memo(function BuildingShell({
       aria-pressed={selected}
       data-building={concept.id}
       data-district={district.id}
+      data-door={door ? `${door.col},${door.row}` : undefined}
       onClick={() => onSelect(concept.id)}
       onKeyDown={onKeyDown}
     >

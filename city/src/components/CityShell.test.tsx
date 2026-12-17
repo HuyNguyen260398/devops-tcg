@@ -295,6 +295,21 @@ describe("the courier robot", () => {
       expect(robot(container)).toHaveAttribute("data-tile", at(SPAWN));
     });
 
+    it("brings the robot into view when it starts", () => {
+      const { container } = render(<CityShell />);
+      const world = () =>
+        (container.querySelector(".city-world") as SVGGElement).style.transform;
+      // Pan well away from the Town Square first.
+      for (let i = 0; i < 12; i++) {
+        fireEvent.keyDown(map(), { key: "ArrowLeft" });
+      }
+      const away = world();
+
+      fireEvent.click(toggle());
+
+      expect(world()).not.toBe(away);
+    });
+
     it("offers the door the robot stands at, and Enter goes in", () => {
       const { container } = render(<CityShell />);
       fireEvent.click(building("DNS"));

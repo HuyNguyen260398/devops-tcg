@@ -1,0 +1,108 @@
+import { expect, test } from "@playwright/test";
+import { openCity, tileOnScreen } from "./city";
+
+const robot = (page: import("@playwright/test").Page) =>
+  page.locator(".city-avatar");
+
+test("starts the robot in the Town Square", async ({ page }) => {
+  await openCity(page);
+
+  await expect(robot(page)).toHaveAttribute("data-tile", "39,22");
+  await expect(robot(page)).toHaveAttribute("aria-hidden", "true");
+});
+
+test("opens a picked building at once and walks the robot to its door", async ({
+  page,
+}) => {
+  const map = await openCity(page);
+  const dns = map.getByRole("button", { name: "DNS" });
+  const door = await dns.getAttribute("data-door");
+
+  await dns.focus();
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("article", { name: "DNS" })).toBeVisible();
+  await expect(robot(page)).toHaveAttribute("data-walking", "");
+  await expect(page.locator('.sr-only[aria-live="polite"]')).toHaveText(
+    "Walking to DNS",
+  );
+
+  // No walk lasts longer than about three seconds.
+  await expect(robot(page)).toHaveAttribute("data-tile", door ?? "", {
+    timeout: 4000,
+  });
+  await expect(robot(page)).not.toHaveAttribute("data-walking");
+  await expect(page.locator('.sr-only[aria-live="polite"]')).toHaveText(
+    "Arrived at DNS",
+  );
+});
+
+test("starts the robot at the door of a building opened by its address", async ({
+  page,
+}) => {
+  const map = await openCity(page, "/b/dns/");
+  const door = await map
+    .getByRole("button", { name: "DNS" })
+    .getAttribute("data-door");
+
+  await expect(robot(page)).toHaveAttribute("data-tile", door ?? "");
+});
+
+test("walks to a road tile that is clicked", async ({ page }) => {
+  await openCity(page);
+  const target = { col: 41, row: 25 };
+  const { x, y } = await tileOnScreen(page, target);
+
+  await page.mouse.click(x, y);
+
+  await expect(robot(page)).toHaveAttribute("data-tile", "41,25", {
+    timeout: 4000,
+  });
+  await expect(page.getByRole("article")).toHaveCount(0);
+});
+
+test("walk mode steps with the keys, and Enter at a door goes in", async ({
+  page,
+}) => {
+  const map = await openCity(page, "/b/dns/");
+  const door = await map
+    .getByRole("button", { name: "DNS" })
+    .getAttribute("data-door");
+  await page.keyboard.press("Escape");
+  const close = page.getByRole("button", { name: "Close" });
+  if (await close.isVisible()) await close.click();
+  await expect(page.getByRole("article")).toHaveCount(0);
+
+  const toggle = page.getByRole("button", { name: "Walk mode" });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(map).toBeFocused();
+  const sign = map.locator(".door-sign");
+  await expect(sign).toBeVisible();
+
+  // Step off along whichever road leads away, then back onto the door.
+  const [col, row] = (door ?? "").split(",").map(Number);
+  const steps: [string, string, string][] = [
+    ["ArrowRight", "ArrowLeft", `${col + 1},${row}`],
+    ["ArrowDown", "ArrowUp", `${col},${row + 1}`],
+    ["ArrowLeft", "ArrowRight", `${col - 1},${row}`],
+    ["ArrowUp", "ArrowDown", `${col},${row - 1}`],
+  ];
+  let moved = false;
+  for (const [away, back, tile] of steps) {
+    await page.keyboard.press(away);
+    await page.waitForTimeout(400);
+    if ((await robot(page).getAttribute("data-tile")) === tile) {
+      await page.keyboard.press(back);
+      moved = true;
+      break;
+    }
+  }
+  expect(moved).toBe(true);
+  await expect(robot(page)).toHaveAttribute("data-tile", door ?? "");
+  await expect(sign).toBeVisible();
+
+  const title = (await sign.textContent())?.replace(/^Enter /, "") ?? "";
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("article", { name: title })).toBeVisible();
+});

@@ -155,7 +155,8 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     [walkTo],
   );
 
-  // Keep the robot in view while it is followed.
+  // Keep the robot in view while it is followed, and bring it into view
+  // when walk mode starts.
   useEffect(() => {
     if (!following.current || !camera || !viewport) return;
     const point = tileCentre(robotTile);
@@ -170,9 +171,10 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
       y > height * FOLLOW_MARGIN &&
       y < height * (1 - FOLLOW_MARGIN);
     if (!inside) flyTo(point, inset);
-    // Only a new tile asks the question again; a camera move does not.
+    // Only a new tile or walk mode asks the question again; a camera move
+    // does not.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [robotTile]);
+  }, [robotTile, walkMode]);
 
   const doorHere = walkMode && !walking ? buildingsAtDoor(robotTile)[0] : null;
 
