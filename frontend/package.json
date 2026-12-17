@@ -4,8 +4,9 @@
   "private": true,
   "packageManager": "pnpm@9.15.0",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build && node scripts/build-sw.mjs",
+    "images": "node ../packages/concepts/scripts/copy-images.mjs public/images",
+    "dev": "pnpm images && next dev",
+    "build": "pnpm images && next build && node scripts/build-sw.mjs",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "format:check": "prettier --check .",
