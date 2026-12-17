@@ -18,6 +18,14 @@
   --accent: #b9d6a0;
   --accent-ink: #2b3f1d;
 
+  /* The town's shared roads and square, and the furniture on them. */
+  --road: #ddd0b9;
+  --road-line: #fbf6ec;
+  --square: #e8dcc6;
+  --timber: #9a6a3e;
+  --leaf: #8fb57a;
+  --lawn: #dbe6c4;
+
   --district-relay: #ecc995;
   --district-medina: #e9a98c;
   --district-castle: #b8c6e6;
@@ -171,11 +179,53 @@ body {
   stroke-width: 1;
 }
 
+/* A district is a neighbourhood of one town: its colour tints the ground
+   under its plots, with no border, and paves its streets more deeply. */
 .district-ground {
-  fill-opacity: 0.35;
+  fill-opacity: 0.3;
+  stroke: none;
+}
+
+.road-paving {
+  fill: var(--road);
+  stroke: var(--road);
+  stroke-width: 0.75;
+}
+
+.road-kerb,
+.street-kerb {
+  fill: none;
   stroke: var(--outline);
-  stroke-width: 1.5;
-  stroke-dasharray: 6 5;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+}
+
+.street-kerb {
+  stroke-width: 0.9;
+}
+
+.road-line {
+  fill: none;
+  stroke: var(--road-line);
+  stroke-width: 2;
+  stroke-dasharray: 10 12;
+}
+
+.street-paving {
+  fill: color-mix(in srgb, var(--street) 70%, var(--road));
+  stroke: color-mix(in srgb, var(--street) 70%, var(--road));
+  stroke-width: 0.75;
+}
+
+.park-lawn {
+  fill: var(--lawn);
+  stroke: var(--lawn);
+  stroke-width: 0.75;
+}
+
+.square-flags {
+  stroke: var(--road);
+  stroke-width: 1.25;
 }
 
 .district-name {

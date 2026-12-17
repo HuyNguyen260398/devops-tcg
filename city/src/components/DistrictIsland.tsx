@@ -1,4 +1,5 @@
 import { DISTRICT_GROUND } from "@/art/ground";
+import { DistrictStreets } from "@/art/town/Roads";
 import type { District } from "@/data/districts";
 import { pointsAttr } from "@/lib/iso";
 import { districtGround, districtLabelAt } from "@/lib/world";
@@ -17,6 +18,7 @@ export function DistrictIsland({ district }: { readonly district: District }) {
         points={pointsAttr(districtGround(district))}
         fill={`var(--${district.colorToken})`}
       />
+      <DistrictStreets district={district} />
       {Feature ? <Feature district={district} /> : null}
     </>
   );

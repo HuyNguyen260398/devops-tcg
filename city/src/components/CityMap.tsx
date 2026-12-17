@@ -1,5 +1,8 @@
 "use client";
 
+import { Parks } from "@/art/town/Parks";
+import { TownRoads } from "@/art/town/Roads";
+import { TownSquare } from "@/art/town/TownSquare";
 import { districts } from "@/data/districts";
 import { LABEL_ZOOM, zoomBand } from "@/lib/camera";
 import { buildingById, worldBuildings } from "@/lib/world";
@@ -40,6 +43,9 @@ export function CityMap({ controls, selectedId, onSelect }: CityMapProps) {
             }}
           >
             <Ground />
+            <TownRoads />
+            <Parks />
+            <TownSquare />
             {districts.map((district) => (
               <DistrictIsland key={district.id} district={district} />
             ))}
