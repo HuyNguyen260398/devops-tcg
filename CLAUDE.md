@@ -303,6 +303,16 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   sits under a literal `[id]` folder — and offline a deep link answers with
   its own cached page. `deploy-city.yml` publishes `sw.js` last, after the
   invalidation, as `deploy.yml` does; `city/deploy.test.ts` holds that order.
+- **One road network, proven connected.** `data/roads.ts` lays the
+  avenues (a ring plus every gap between districts) and the Town Square;
+  `lib/roads.ts` adds each district's lanes (offsets 0, 3, 6, 9, 12, minus
+  the harbour's bay and the quay's canal except at `BRIDGES`), joins lane
+  ends to the avenues with short connectors, forbids crossing Medina's wall
+  and Castle Town's moat (`WALLED` back edges), and gives every building a
+  door tile. `data/roads.test.ts` is the contract: every door is reachable
+  from `SPAWN` in the square. Roads draw as a few long paths
+  (`lib/roadShapes.ts` merges row runs and kerb runs) because panning cost
+  grows with path complexity, and leftover blocks are parks (`lib/lots.ts`).
 - **Two deploys from one `main`.** `deploy-city.yml` gates, builds and
   publishes the city through `infra/envs/city-prod`; `deploy.yml` ignores
   paths only the city uses. `packages/**`, the lockfile and `infra/modules/**`

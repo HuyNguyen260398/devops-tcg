@@ -66,9 +66,9 @@ The ground features drawn in Phase 4 decide where a street may cross a
 district edge.
 
 - **Walled Medina** keeps its wall on the back edges. Streets leave through
-  the open front edges, and a gateway arch marks each one.
+  the open front edges.
 - **Castle Town** keeps its moat on the back edges. Streets leave by the
-  front edges, and the existing moat bridge joins the north avenue.
+  front edges.
 - **Merchant Quay**'s canal gains a small bridge wherever a street crosses
   it. The existing bridge is one of them.
 - **Helmsman Harbour**'s water is never crossed. Its streets run along the
@@ -99,8 +99,10 @@ building, and it is civic: no monument to a person and no sacred site.
   plots, so the avenues between districts read as shared town ground.
 - District names stay where they are, as signs at the street that enters
   each one.
-- Street trees and lamps line the avenues. They are drawn in a single
-  `<g>` with a budget of 150 elements for the whole city.
+- Every block of ground the roads leave over becomes a small park: one
+  lawn path for all of them and one to three trees each (`lib/lots.ts`),
+  within a budget of 150 elements for the whole city. _(Built 2026-12-17
+  in place of avenue lamps: blank lots read as unfinished.)_
 
 ### The connectivity contract
 
