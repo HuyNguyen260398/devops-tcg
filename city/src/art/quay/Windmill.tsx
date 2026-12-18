@@ -25,7 +25,7 @@ const STAGE = { ...CENTRE, z: BASE.h, r: 0.76 } as const;
 const SMOCK = { ...CENTRE, z: BASE.h, r: 0.44, h: 1.35, top: 0.26 } as const;
 const CAP_Z = SMOCK.z + SMOCK.h;
 // Sails in screen pixels: four arms from the hub, turned a little off the
-// upright so the mill reads as working.
+// upright, and turning (see .windmill-sails in globals.css).
 const ARM = 58;
 const BLADE = 10;
 const ARM_ANGLES = [
@@ -95,16 +95,23 @@ function Windmill({ building }: ArtProps) {
         <Shape points={g.cap.front} fill="quay-roof" shade="left" />
         <Shape points={g.cap.end} fill="quay-roof" shade="right" />
         <Shape d={g.door} fill="quay-timber" shade="left" />
-        {g.sails.map((points, i) => (
-          <Shape key={i} points={points} fill="quay-sail" />
-        ))}
         <g className="detail">
           {g.windows.map((d) => (
             <Shape key={d} d={d} fill="quay-trim" />
           ))}
-          {g.stocks.map((d) => (
-            <Line key={d} d={d} />
+        </g>
+        {/* The sails turn about the hub. They are symmetric under a
+            quarter turn, so their box is centred on the hub and CSS can
+            spin them about its centre. */}
+        <g className="windmill-sails" data-hub={`${g.hub.x},${g.hub.y}`}>
+          {g.sails.map((points, i) => (
+            <Shape key={i} points={points} fill="quay-sail" />
           ))}
+          <g className="detail">
+            {g.stocks.map((d) => (
+              <Line key={d} d={d} />
+            ))}
+          </g>
         </g>
       </g>
     </>

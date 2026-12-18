@@ -179,3 +179,34 @@ test("keeps a drawn building's name and keyboard behaviour", async ({
   await expect(pod).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/\/b\/kubernetes-pod\/$/);
 });
+
+test("turns the windmill's sails about their hub", async ({ page }) => {
+  const map = await openCity(page, "/b/prometheus/");
+  const sails = map.locator('[data-building="prometheus"] .windmill-sails');
+  const turn = () => sails.evaluate((el) => getComputedStyle(el).transform);
+  const hub = async () => {
+    const [x, y] = (await sails.getAttribute("data-hub"))!
+      .split(",")
+      .map(Number);
+    const box = await sails.evaluate((el) => {
+      const b = (el as SVGGraphicsElement).getBBox();
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    });
+    return Math.hypot(box.x - x, box.y - y);
+  };
+
+  expect(await hub()).toBeLessThan(1.5);
+  const first = await turn();
+  await page.waitForTimeout(400);
+  expect(await turn()).not.toBe(first);
+});
+
+test("holds the windmill still under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const map = await openCity(page, "/b/prometheus/");
+  const sails = map.locator('[data-building="prometheus"] .windmill-sails');
+
+  expect(await sails.evaluate((el) => getComputedStyle(el).animationName)).toBe(
+    "none",
+  );
+});

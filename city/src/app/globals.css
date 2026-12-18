@@ -475,13 +475,28 @@ body {
   }
 }
 
+/* The windmill's sails turn anticlockwise, as a Dutch mill's do seen from
+   the front, about their own centre, which is the hub. */
+.windmill-sails {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: windmill-turn 9s linear infinite;
+}
+
+@keyframes windmill-turn {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .building-body {
     transition: none;
   }
 
   .city-avatar[data-walking] .robot-bob,
-  .city-avatar[data-walking] .robot-lamp {
+  .city-avatar[data-walking] .robot-lamp,
+  .windmill-sails {
     animation: none;
   }
 }
