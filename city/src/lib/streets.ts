@@ -7,7 +7,7 @@ import { ROADS, tileKey } from "./roads";
 // is a segment. Each segment gets a dashed centre line, and a zebra crossing
 // at an end where it meets a major road (two lanes, or the square). Each
 // major segment also gets a street lamp on its kerb nearer the middle of
-// town, and every third one a parked car. Pure data: art/town draws it.
+// town, clear of the lane a car drives in. Pure data: art/town draws it.
 
 export type Axis = "col" | "row";
 
@@ -122,8 +122,6 @@ export const zebraPath = (): string =>
 export interface Fixture {
   readonly at: TilePoint;
   readonly axis: Axis;
-  // Which of the car colours, for a car.
-  readonly tone: number;
 }
 
 // How far a lamp stands in from the kerb.
@@ -142,19 +140,4 @@ const innerKerb = ({ axis, band }: Segment) => {
 export const LAMPS: readonly Fixture[] = MAJOR.map((s) => ({
   at: pointOn(s, (s.from + s.to) / 2, innerKerb(s)),
   axis: s.axis,
-  tone: 0,
 }));
-
-// Cars park in the lane by the outer kerb, a third of the way along.
-export const CAR_TONES = 3;
-export const CARS: readonly Fixture[] = MAJOR.filter((_, i) => i % 3 === 1).map(
-  (s, i) => ({
-    at: pointOn(
-      s,
-      s.from + (s.to - s.from) * 0.3,
-      innerKerb(s) === LAMP_INSET ? s.band.width - 0.3 : 0.3,
-    ),
-    axis: s.axis,
-    tone: i % CAR_TONES,
-  }),
-);

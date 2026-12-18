@@ -344,6 +344,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
           walkMode={walkMode}
           onWalkModeChange={changeWalkMode}
           doorSign={doorHere ? `Enter ${titleOf(doorHere)}` : null}
+          traffic={!reducedMotion}
         />
         <p className="sr-only" aria-live="polite">
           {announcement}
