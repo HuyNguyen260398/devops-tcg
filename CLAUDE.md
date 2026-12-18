@@ -261,9 +261,11 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   card object + one placement line" and the TCG's content-contract test is
   untouched.
 - **One mixed city grid.** Position does not follow district.
-  `data/cityGrid.ts` lays 9×7 cells of 3×3 tiles (a 2×2 plot with lanes on
-  its back and left edges) inside a two-tile ring avenue: a 32×26 world. The
-  middle 3×3 cells are the Town Square and `PARK_CELLS` are parks, which
+  `data/cityGrid.ts` lays 9×7 cells, each a 2×2 plot, inside a two-tile
+  ring avenue: a 32×24 world. `COL_LANES`/`ROW_LANES` give the road before
+  each cell: zero where two plots stand back to back in a downtown block,
+  two lanes between blocks and round the square, one inside the square's
+  rows and columns. The middle 3×3 cells are the Town Square and `PARK_CELLS` are parks, which
   leaves exactly one cell per building. `mixDistricts` fills the cells row
   by row with the district that has the most buildings left and differs
   from the cell's left, upper-left, upper and upper-right neighbours, so no
@@ -318,16 +320,24 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   its own cached page. `deploy-city.yml` publishes `sw.js` last, after the
   invalidation, as `deploy.yml` does; `city/deploy.test.ts` holds that order.
 - **One road network, proven connected.** `data/roads.ts` holds the ring
-  avenue, the Town Square and `SPAWN` at its middle. `lib/roads.ts` paves
-  every lane (each third row and column inside the ring) as a street, and
-  gives every building a door tile. `data/roads.test.ts` is the contract:
-  every door is reachable from `SPAWN`, no plot is paved, and every lane
-  runs from ring to ring. There is no district ground any more: no tints,
+  avenue, the Town Square (the cells between the roads that loop round
+  it), `SPAWN` at its middle and the lane `COL_BANDS`/`ROW_BANDS`.
+  `lib/roads.ts` paves every band as a street and gives every building a
+  door tile (front edges first, then the back, since a block's inner
+  plots face each other). `data/roads.test.ts` is the contract: every door
+  is reachable from `SPAWN`, no plot is paved, every building has a road
+  along an edge, and every band runs from ring to ring. `lib/streets.ts`
+  cuts the roads into segments between crossings for the street dressing:
+  a dashed centre line each, a zebra where one meets a two-lane road or
+  the square, a lamp on each main-road segment's inner kerb and a parked
+  car on every third. Roads draw as asphalt with a sidewalk stroked along
+  every kerb (outline then fill, twice the same path). There is no district ground any more: no tints,
   walls, moat, canal or bay. The pod's caïque floats in a basin drawn on
   its own plot. Roads draw as a few long paths (`lib/roadShapes.ts` merges
   row runs and kerb runs) because panning cost grows with path complexity.
-  The park cells are lots (`lib/lots.ts`). Their trees, and the square's
-  benches, notice board and corner trees, are props (`lib/props.ts`).
+  The park cells are lots (`lib/lots.ts`). Their trees, the lamps and cars,
+  and the square's benches, notice board and corner trees are props
+  (`lib/props.ts`).
   `slotFor` places each prop in the painter's order beside the buildings.
 - **The courier robot walks those roads.** `lib/walk.ts` is pure (path,
   clock, `SPEED` of 4 tiles a second sped up so no trip passes `MAX_TRIP`

@@ -19,7 +19,14 @@
   --accent-ink: #2b3f1d;
 
   /* The town's shared roads and square, and the furniture on them. */
-  --road: #ddd0b9;
+  --road: #b8ab99;
+  --sidewalk: #e9dec9;
+  --lamp-post: #4a3a2a;
+  --lamp-glow: #f6d77a;
+  --car-0: #e0604e;
+  --car-1: #4f7a9e;
+  --car-2: #f0b35a;
+  --car-glass: #cfe0e6;
   --road-line: #fbf6ec;
   --square: #e8dcc6;
   --timber: #9a6a3e;
@@ -192,18 +199,32 @@ body {
   stroke-width: 0.75;
 }
 
-.road-kerb {
+.sidewalk-edge {
   fill: none;
   stroke: var(--outline);
-  stroke-width: 1.25;
-  stroke-linecap: round;
+  stroke-width: 12;
+  stroke-linecap: square;
+}
+
+.sidewalk {
+  fill: none;
+  stroke: var(--sidewalk);
+  stroke-width: 9.5;
+  stroke-linecap: square;
 }
 
 .road-line {
   fill: none;
   stroke: var(--road-line);
-  stroke-width: 2;
-  stroke-dasharray: 10 12;
+  stroke-width: 1.5;
+  stroke-dasharray: 7 7;
+}
+
+.road-zebra {
+  fill: none;
+  stroke: var(--road-line);
+  stroke-width: 7;
+  stroke-dasharray: 2.5 2.5;
 }
 
 .park-lawn {
@@ -213,7 +234,7 @@ body {
 }
 
 .square-flags {
-  stroke: var(--road);
+  stroke: var(--sidewalk);
   stroke-width: 1.25;
 }
 

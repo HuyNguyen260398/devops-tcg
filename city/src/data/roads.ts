@@ -1,10 +1,12 @@
 import type { TilePoint } from "@/lib/iso";
 import {
-  CELL,
   CITY_SIZE,
+  COL_LANES,
+  COL_LANE_AT,
+  ROW_LANES,
+  ROW_LANE_AT,
   RING,
   SQUARE_CELLS,
-  cellCorner,
   type TileRect,
 } from "./cityGrid";
 
@@ -27,11 +29,15 @@ export const AVENUES: readonly TileRect[] = [
   },
 ];
 
-// The Town Square: the middle cells, their lanes included.
+// The Town Square: the middle 3x3 cells and the lanes between them. The
+// roads either side of those cells run round it.
+const sq = SQUARE_CELLS;
+const sqEnd = { col: sq.col + sq.cols, row: sq.row + sq.rows };
 export const TOWN_SQUARE: TileRect = {
-  ...cellCorner(SQUARE_CELLS),
-  cols: SQUARE_CELLS.cols * CELL + 1,
-  rows: SQUARE_CELLS.rows * CELL + 1,
+  col: COL_LANE_AT[sq.col] + COL_LANES[sq.col],
+  row: ROW_LANE_AT[sq.row] + ROW_LANES[sq.row],
+  cols: COL_LANE_AT[sqEnd.col] - COL_LANE_AT[sq.col] - COL_LANES[sq.col],
+  rows: ROW_LANE_AT[sqEnd.row] - ROW_LANE_AT[sq.row] - ROW_LANES[sq.row],
 };
 
 // Where the robot starts: the middle of the square.
@@ -40,6 +46,13 @@ export const SPAWN: TilePoint = {
   row: TOWN_SQUARE.row + Math.floor(TOWN_SQUARE.rows / 2),
 };
 
-// A lane runs every CELL tiles in both directions, between the ring's inner
-// edges.
-export const LANE_EVERY = CELL;
+// Each lane as a band of tiles across one axis, [from, from + width), from
+// ring to ring. A zero-width lane (two plots back to back) has no band.
+export interface Band {
+  readonly from: number;
+  readonly width: number;
+}
+const bands = (at: readonly number[], lanes: readonly number[]): Band[] =>
+  at.map((from, i) => ({ from, width: lanes[i] })).filter((b) => b.width > 0);
+export const COL_BANDS = bands(COL_LANE_AT, COL_LANES);
+export const ROW_BANDS = bands(ROW_LANE_AT, ROW_LANES);

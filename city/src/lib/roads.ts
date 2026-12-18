@@ -1,5 +1,12 @@
 import { placements, type Placement } from "@/data/placements";
-import { AVENUES, LANE_EVERY, TOWN_SQUARE, type TileRect } from "@/data/roads";
+import {
+  AVENUES,
+  COL_BANDS,
+  ROW_BANDS,
+  TOWN_SQUARE,
+  type Band,
+  type TileRect,
+} from "@/data/roads";
 import { CITY_SIZE, RING } from "@/data/cityGrid";
 import type { TilePoint } from "./iso";
 
@@ -33,9 +40,12 @@ const step = (tile: TilePoint, by: TilePoint): TilePoint => ({
   row: tile.row + by.row,
 });
 
-// Inside the ring, a tile is a lane when it lies on a lane column or row.
+// Inside the ring, a tile is a street when it lies in a lane band.
+const inBand = (n: number, band: Band) =>
+  n >= band.from && n < band.from + band.width;
 const isLane = ({ col, row }: TilePoint) =>
-  (col - RING) % LANE_EVERY === 0 || (row - RING) % LANE_EVERY === 0;
+  COL_BANDS.some((b) => inBand(col, b)) ||
+  ROW_BANDS.some((b) => inBand(row, b));
 
 export const buildRoads = (): ReadonlyMap<string, RoadTile> => {
   const roads = new Map<string, RoadTile>();
@@ -67,9 +77,11 @@ export const isRoad = (tile: TilePoint): boolean => ROADS.has(tileKey(tile));
 export const neighbours = (tile: TilePoint): TilePoint[] =>
   STEPS.map((by) => step(tile, by)).filter(isRoad);
 
-// A building's door: the first road tile among the four tiles that face its
-// plot's front, then its sides. Plots are 2x2, so (col+1, row+2) is the lane
-// under its front-left edge and (col+2, row+1) the lane under its front-right.
+// A building's door: the first road tile among the tiles that face its
+// plot's front, then its sides, then its back. Plots are 2x2, so (col+1,
+// row+2) is the road under its front-left edge and (col+2, row+1) the road
+// under its front-right. In a block the back or a side may be the only edge
+// on a road.
 export const doorOf = (placement: Placement): TilePoint | undefined => {
   const { col, row } = placement.tile;
   const { cols, rows } = placement.footprint;

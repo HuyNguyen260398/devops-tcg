@@ -1,4 +1,3 @@
-import { AVENUES } from "@/data/roads";
 import { footprintCorners, toScreen, type TilePoint } from "./iso";
 import { tileKey } from "./roads";
 
@@ -54,19 +53,3 @@ export const kerbPath = (tiles: readonly TilePoint[]): string => {
     ])
     .join("");
 };
-
-// A dashed line down the middle of each avenue, along its long side.
-export const centreLinePath = (): string =>
-  AVENUES.map(({ col, row, cols, rows }) => {
-    const [from, to] =
-      cols >= rows
-        ? [
-            { col, row: row + rows / 2 },
-            { col: col + cols, row: row + rows / 2 },
-          ]
-        : [
-            { col: col + cols / 2, row },
-            { col: col + cols / 2, row: row + rows },
-          ];
-    return `M${pt(toScreen(from))}L${pt(toScreen(to))}`;
-  }).join("");

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { plotOf } from "@/data/cityGrid";
 import { placementFor } from "@/data/placements";
 import { DOORS, doorOf, isRoad, neighbours, route } from "./roads";
 
@@ -51,9 +52,13 @@ describe("doorOf", () => {
   });
 
   it("tries the front-right edge first for a building facing right", () => {
-    const dns = placementFor("dns")!;
-    const left = doorOf(dns)!;
-    const right = doorOf({ ...dns, facing: "right" })!;
+    // A plot beside the square has roads on both of its front edges.
+    const beside = {
+      ...placementFor("dns")!,
+      tile: plotOf({ col: 2, row: 3 }),
+    };
+    const left = doorOf({ ...beside, facing: "left" })!;
+    const right = doorOf({ ...beside, facing: "right" })!;
 
     expect(right).not.toEqual(left);
   });

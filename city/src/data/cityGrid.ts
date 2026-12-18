@@ -1,23 +1,44 @@
 import type { Footprint, TilePoint } from "@/lib/iso";
 import type { DistrictId } from "./districts";
 
-// The city's one street grid. Every building stands on a 2x2 plot inside a
-// 3x3 cell, with a one-tile lane along the cell's back and left edges, so
-// lanes run every three tiles in both directions. A two-tile ring avenue
-// goes round the outside. Districts are topics, not places: their buildings
+// The city's one street grid. Every building stands on a 2x2 plot in a cell
+// of the 9x7 grid, with a lane of its own width before each cell along both
+// axes (see COL_LANES). A two-tile ring avenue goes round the outside. Districts are topics, not places: their buildings
 // are mixed across the cells.
 
 export interface TileRect extends TilePoint, Footprint {}
 
-export const CELL = 3;
 // The ring avenue's width.
 export const RING = 2;
 export const CELLS: Footprint = { cols: 9, rows: 7 };
 
-// The whole world in tiles: ring, cells, the last lane, ring.
+// The width of the lane before each cell, and after the last, per axis.
+// Plots pair up back to back into city blocks (a zero-width lane), and
+// two-lane roads run between the blocks and round the Town Square. The
+// single columns either side of the square, and the square's own rows, make
+// blocks one plot wide.
+export const COL_LANES: readonly number[] = [0, 0, 2, 2, 1, 1, 2, 2, 0, 0];
+export const ROW_LANES: readonly number[] = [0, 0, 2, 1, 1, 2, 0, 0];
+
+// Where each lane starts along an axis (index i: the lane before cell i).
+const starts = (lanes: readonly number[]): number[] => {
+  const out: number[] = [];
+  let at = RING;
+  lanes.forEach((w) => {
+    out.push(at);
+    at += w + 2;
+  });
+  return out;
+};
+export const COL_LANE_AT = starts(COL_LANES);
+export const ROW_LANE_AT = starts(ROW_LANES);
+
+// The whole world in tiles: ring, plots and lanes, ring.
 export const CITY_SIZE: Footprint = {
-  cols: RING * 2 + CELLS.cols * CELL + 1,
-  rows: RING * 2 + CELLS.rows * CELL + 1,
+  cols:
+    COL_LANE_AT[COL_LANES.length - 1] + COL_LANES[COL_LANES.length - 1] + RING,
+  rows:
+    ROW_LANE_AT[ROW_LANES.length - 1] + ROW_LANES[ROW_LANES.length - 1] + RING,
 };
 
 // The Town Square fills the middle 3x3 cells, their lanes included.
@@ -33,15 +54,15 @@ export const PARK_CELLS: readonly TilePoint[] = [
 
 // The tile at a cell's top corner, where its two lanes cross.
 export const cellCorner = ({ col, row }: TilePoint): TilePoint => ({
-  col: RING + col * CELL,
-  row: RING + row * CELL,
+  col: COL_LANE_AT[col],
+  row: ROW_LANE_AT[row],
 });
 
 // The top corner of a cell's plot.
-export const plotOf = (cell: TilePoint): TilePoint => {
-  const corner = cellCorner(cell);
-  return { col: corner.col + 1, row: corner.row + 1 };
-};
+export const plotOf = (cell: TilePoint): TilePoint => ({
+  col: COL_LANE_AT[cell.col] + COL_LANES[cell.col],
+  row: ROW_LANE_AT[cell.row] + ROW_LANES[cell.row],
+});
 
 const inRect = ({ col, row }: TilePoint, rect: TileRect) =>
   col >= rect.col &&
