@@ -1,20 +1,25 @@
 import { ROADS } from "@/lib/roads";
-import { centreLinePath, kerbPath, pavingPath } from "@/lib/roadShapes";
+import { kerbPath, pavingPath } from "@/lib/roadShapes";
+import { centreLinePath, zebraPath } from "@/lib/streets";
 
-// Every road in town (the ring avenue, the lanes between the plots and the
-// Town Square) as one paving path, one kerb and the avenue's centre line,
-// drawn on the bare ground under everything else.
-const town = [...ROADS.values()];
-const TOWN_PAVING = pavingPath(town);
-const TOWN_KERB = kerbPath(town);
-const CENTRE_LINE = centreLinePath();
+// Every road in town as a few paths: asphalt for the carriageways, a pale
+// sidewalk along every kerb (one wide outlined stroke drawn twice, so it
+// edges the plots and the parks as well), dashed centre lines and zebra
+// crossings. The square is paved over by TownSquare.
+const carriageway = [...ROADS.values()].filter((t) => t.kind !== "square");
+const ASPHALT = pavingPath(carriageway);
+const KERB = kerbPath([...ROADS.values()]);
+const CENTRE_LINES = centreLinePath();
+const ZEBRAS = zebraPath();
 
 export function TownRoads() {
   return (
     <g className="town-roads" aria-hidden="true">
-      <path className="road-paving" d={TOWN_PAVING} />
-      <path className="road-kerb" d={TOWN_KERB} />
-      <path className="road-line" d={CENTRE_LINE} />
+      <path className="road-paving" d={ASPHALT} />
+      <path className="sidewalk-edge" d={KERB} />
+      <path className="sidewalk" d={KERB} />
+      <path className="road-line" d={CENTRE_LINES} />
+      <path className="road-zebra" d={ZEBRAS} />
     </g>
   );
 }

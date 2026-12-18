@@ -37,6 +37,63 @@ export const PropArt = memo(function PropArt({ prop }: { prop: Prop }) {
 
   if (kind === "tree") return <Tree u={u} v={v} r={0.36} />;
   if (kind === "square-tree") return <Tree u={u} v={v} r={0.42} />;
+  // A street lamp: a slim post and a lantern with a lit top.
+  if (kind === "lamp") {
+    return (
+      <g className="detail">
+        <Shape
+          d={cylinder(world, { u, v, z: 0, r: 0.03, h: 0.95 }).body}
+          fill="lamp-post"
+          shade="right"
+        />
+        <Solid
+          faces={box(world, {
+            u: u - 0.08,
+            v: v - 0.08,
+            z: 0.95,
+            w: 0.16,
+            d: 0.16,
+            h: 0.12,
+          })}
+          fill="lamp-post"
+          top="lamp-glow"
+        />
+      </g>
+    );
+  }
+  // A parked car, long along its road: a body and a glazed cabin.
+  if (kind === "car") {
+    const along = prop.axis === "row";
+    const [w, d] = along ? [0.44, 0.86] : [0.86, 0.44];
+    const [cw, cd] = along ? [0.38, 0.44] : [0.44, 0.38];
+    return (
+      <g className="detail">
+        <Solid
+          faces={box(world, {
+            u: u - w / 2,
+            v: v - d / 2,
+            z: 0.05,
+            w,
+            d,
+            h: 0.24,
+          })}
+          fill={`car-${prop.tone ?? 0}`}
+        />
+        <Solid
+          faces={box(world, {
+            u: u - cw / 2,
+            v: v - cd / 2,
+            z: 0.29,
+            w: cw,
+            d: cd,
+            h: 0.18,
+          })}
+          fill="car-glass"
+          top={`car-${prop.tone ?? 0}`}
+        />
+      </g>
+    );
+  }
   if (kind === "bench") {
     return (
       <g className="detail">

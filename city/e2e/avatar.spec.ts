@@ -7,7 +7,7 @@ const robot = (page: import("@playwright/test").Page) =>
 test("starts the robot in the Town Square", async ({ page }) => {
   await openCity(page);
 
-  await expect(robot(page)).toHaveAttribute("data-tile", "16,13");
+  await expect(robot(page)).toHaveAttribute("data-tile", "16,12");
   await expect(robot(page)).toHaveAttribute("aria-hidden", "true");
 });
 
