@@ -329,16 +329,28 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   along an edge, and every band runs from ring to ring. `lib/streets.ts`
   cuts the roads into segments between crossings for the street dressing:
   a dashed centre line each, a zebra where one meets a two-lane road or
-  the square, a lamp on each main-road segment's inner kerb and a parked
-  car on every third. Roads draw as asphalt with a sidewalk stroked along
+  the square, and a lamp on each main-road segment's inner kerb. Roads draw as asphalt with a sidewalk stroked along
   every kerb (outline then fill, twice the same path). There is no district ground any more: no tints,
   walls, moat, canal or bay. The pod's caïque floats in a basin drawn on
   its own plot. Roads draw as a few long paths (`lib/roadShapes.ts` merges
   row runs and kerb runs) because panning cost grows with path complexity.
-  The park cells are lots (`lib/lots.ts`). Their trees, the lamps and cars,
-  and the square's benches, notice board and corner trees are props
+  The park cells are lots (`lib/lots.ts`). Their trees, the lamps, and the
+  square's benches, notice board and corner trees are props
   (`lib/props.ts`).
   `slotFor` places each prop in the painter's order beside the buildings.
+- **Traffic drives the two-lane loops.** `lib/traffic.ts` is pure: two
+  `LOOPS` of two lanes (the ring avenue and the roads round the square),
+  inner lane clockwise and outer anticlockwise so cars keep right, evenly
+  spaced `CARS` at one `CAR_SPEED`, so none ever meets another, and `carAt`
+  for a car's place and facing at a time. `traffic.test.ts` holds that they
+  stay on carriageway, never meet and clear the lamps. `useTraffic` (in
+  `CityMap`, on unless reduced motion) runs one `requestAnimationFrame`
+  loop for every car, writing each `<g>`'s transform through a ref and
+  setting state only when a car turns or reaches a new tile, which re-slots
+  it in the painter's order with the robot. `art/town/Car.tsx` draws a car
+  in its own 2×2 frame with wheels on its visible side and head or tail
+  lights on its visible end. The CityShell tests' frame mock drops frames
+  requested more than a few deep, because the traffic never stops asking.
 - **The courier robot walks those roads.** `lib/walk.ts` is pure (path,
   clock, `SPEED` of 4 tiles a second sped up so no trip passes `MAX_TRIP`
   of 3 seconds, the facing per leg, `joinRoute` for replanning mid-walk).
