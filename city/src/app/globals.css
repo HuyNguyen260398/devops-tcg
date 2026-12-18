@@ -186,29 +186,17 @@ body {
   stroke-width: 1;
 }
 
-/* A district is a neighbourhood of one town: its colour tints the ground
-   under its plots, with no border, and paves its streets more deeply. */
-.district-ground {
-  fill-opacity: 0.3;
-  stroke: none;
-}
-
 .road-paving {
   fill: var(--road);
   stroke: var(--road);
   stroke-width: 0.75;
 }
 
-.road-kerb,
-.street-kerb {
+.road-kerb {
   fill: none;
   stroke: var(--outline);
   stroke-width: 1.25;
   stroke-linecap: round;
-}
-
-.street-kerb {
-  stroke-width: 0.9;
 }
 
 .road-line {
@@ -216,12 +204,6 @@ body {
   stroke: var(--road-line);
   stroke-width: 2;
   stroke-dasharray: 10 12;
-}
-
-.street-paving {
-  fill: color-mix(in srgb, var(--street) 70%, var(--road));
-  stroke: color-mix(in srgb, var(--street) 70%, var(--road));
-  stroke-width: 0.75;
 }
 
 .park-lawn {

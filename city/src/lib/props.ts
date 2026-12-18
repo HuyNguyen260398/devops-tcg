@@ -42,7 +42,7 @@ const { cols, rows } = TOWN_SQUARE;
 
 // The board's posts stand in one row of the square, so the robot walking the
 // row in front of it passes in front, and the row behind passes behind.
-export const BOARD = square(3.45, 3.56);
+export const BOARD = square(cols / 2 - 0.55, rows / 2 - 1.44);
 export const BOARD_SIZE = { w: 1.1, d: 0.1 } as const;
 
 export const PROPS: readonly Prop[] = [
@@ -54,7 +54,9 @@ export const PROPS: readonly Prop[] = [
     square(cols - 0.8, rows - 0.8),
   ].map((at) => single("square-tree", at)),
   // Benches sit wholly inside one tile each.
-  ...[square(2.05, 5.6), square(5.05, 5.6)].map((at) => single("bench", at)),
+  ...[square(2.05, rows / 2 + 1.6), square(cols - 3.95, rows / 2 + 1.6)].map(
+    (at) => single("bench", at),
+  ),
   {
     id: "board",
     kind: "board",

@@ -1,4 +1,5 @@
 import type { ConceptCardData } from "@devops/concepts";
+import { CITY_SIZE } from "@/data/cityGrid";
 import { BUILDING_SHAPES, type BuildingShape } from "@/data/buildings";
 import { districts, type District } from "@/data/districts";
 import {
@@ -18,9 +19,8 @@ import {
   type TilePoint,
 } from "./iso";
 
-// The whole ground the city stands on, in tiles. The empty band beyond the
-// lower districts is room for districts added later.
-export const WORLD_SIZE: Footprint = { cols: 46, rows: 30 };
+// The whole ground the city stands on, in tiles.
+export const WORLD_SIZE: Footprint = CITY_SIZE;
 
 // Headroom above the top corner for the tallest roof and its label.
 const SKY = 140;
@@ -74,9 +74,6 @@ export const buildingById = (id: string): WorldBuilding | undefined =>
   worldBuildings.find(({ concept }) => concept.id === id);
 
 export const worldGround = footprintCorners({ col: 0, row: 0 }, WORLD_SIZE);
-
-export const districtGround = (district: District): WorldBuilding["ground"] =>
-  footprintCorners(district.origin, district.size);
 
 const groundBounds = worldBounds(worldGround);
 

@@ -1,26 +1,26 @@
-import { districts } from "@/data/districts";
+import { placements } from "@/data/placements";
 import type { TilePoint } from "./iso";
 import { isRoad, tileKey } from "./roads";
 import { WORLD_SIZE } from "./world";
 
-// The town's leftover ground: every tile that is neither a road nor inside a
-// district, grouped into the blocks the roads cut it into. Each block is
+// The town's leftover ground: every tile that is neither a road nor a
+// building's plot, grouped into the blocks the roads cut it into. Each block is
 // planted as a small park, so no ground in the city is left blank.
 
-const inDistrict = ({ col, row }: TilePoint) =>
-  districts.some(
-    ({ origin, size }) =>
-      col >= origin.col &&
-      col < origin.col + size.cols &&
-      row >= origin.row &&
-      row < origin.row + size.rows,
+const onPlot = ({ col, row }: TilePoint) =>
+  placements.some(
+    ({ tile, footprint }) =>
+      col >= tile.col &&
+      col < tile.col + footprint.cols &&
+      row >= tile.row &&
+      row < tile.row + footprint.rows,
   );
 
 const freeTiles = (): TilePoint[] =>
   Array.from({ length: WORLD_SIZE.cols * WORLD_SIZE.rows }, (_, i) => ({
     col: i % WORLD_SIZE.cols,
     row: Math.floor(i / WORLD_SIZE.cols),
-  })).filter((tile) => !isRoad(tile) && !inDistrict(tile));
+  })).filter((tile) => !isRoad(tile) && !onPlot(tile));
 
 export const findLots = (tiles: readonly TilePoint[]): TilePoint[][] => {
   const free = new Map(tiles.map((tile) => [tileKey(tile), tile]));

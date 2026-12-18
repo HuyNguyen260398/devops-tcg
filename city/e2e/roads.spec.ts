@@ -6,16 +6,21 @@ test("lays one road network through the whole city", async ({ page }) => {
 
   await expect(map.locator(".town-roads .road-paving")).toHaveCount(1);
   await expect(map.locator(".town-square")).toHaveCount(1);
-  await expect(map.locator(".district-streets")).toHaveCount(6);
   await expect(map.locator(".town-parks .park-lawn")).toHaveCount(1);
 });
 
-test("draws districts as neighbourhoods, with no border", async ({ page }) => {
+test("mixes the styles on one grid, with no district ground", async ({
+  page,
+}) => {
   const map = await openCity(page);
-  const strokes = await map
-    .locator(".district-ground")
-    .evaluateAll((grounds) => grounds.map((g) => getComputedStyle(g).stroke));
 
-  expect(strokes).toHaveLength(6);
-  for (const stroke of strokes) expect(stroke).toBe("none");
+  await expect(map.locator(".district-ground")).toHaveCount(0);
+  await expect(map.locator("[data-feature]")).toHaveCount(0);
+  // The first row of the grid holds buildings from more than two districts.
+  const districts = await map
+    .locator("[data-building]")
+    .evaluateAll(
+      (all) => new Set(all.map((b) => b.getAttribute("data-district"))).size,
+    );
+  expect(districts).toBe(6);
 });
