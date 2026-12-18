@@ -61,39 +61,6 @@ export const PropArt = memo(function PropArt({ prop }: { prop: Prop }) {
       </g>
     );
   }
-  // A parked car, long along its road: a body and a glazed cabin.
-  if (kind === "car") {
-    const along = prop.axis === "row";
-    const [w, d] = along ? [0.44, 0.86] : [0.86, 0.44];
-    const [cw, cd] = along ? [0.38, 0.44] : [0.44, 0.38];
-    return (
-      <g className="detail">
-        <Solid
-          faces={box(world, {
-            u: u - w / 2,
-            v: v - d / 2,
-            z: 0.05,
-            w,
-            d,
-            h: 0.24,
-          })}
-          fill={`car-${prop.tone ?? 0}`}
-        />
-        <Solid
-          faces={box(world, {
-            u: u - cw / 2,
-            v: v - cd / 2,
-            z: 0.29,
-            w: cw,
-            d: cd,
-            h: 0.18,
-          })}
-          fill="car-glass"
-          top={`car-${prop.tone ?? 0}`}
-        />
-      </g>
-    );
-  }
   if (kind === "bench") {
     return (
       <g className="detail">

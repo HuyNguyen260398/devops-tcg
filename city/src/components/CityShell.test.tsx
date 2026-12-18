@@ -18,11 +18,19 @@ const setWidth = (width: number) => {
 beforeEach(() => {
   window.history.replaceState(null, "", "/");
   // Each frame lands ten seconds after the last, so a robot's walk ends on
-  // its second frame.
+  // its second frame. The traffic asks for frames for ever, so a frame
+  // requested from inside a frame past a few deep is dropped.
   let now = 0;
+  let depth = 0;
   vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+    if (depth > 4) return 0;
     now += 10_000;
-    callback(now);
+    depth++;
+    try {
+      callback(now);
+    } finally {
+      depth--;
+    }
     return 0;
   });
 });
@@ -253,12 +261,13 @@ describe("the courier robot", () => {
     expect(robot(container)).toHaveAttribute("data-walking", "");
     expect(said()).toBe("Walking to DNS");
 
-    act(() => {
-      frames.shift()?.(1000);
-    });
-    act(() => {
-      frames.shift()?.(60_000);
-    });
+    // Every frame asked for so far runs at once: the cars' and the robot's.
+    const run = (now: number) =>
+      act(() => {
+        frames.splice(0).forEach((frame) => frame(now));
+      });
+    run(1000);
+    run(60_000);
 
     expect(robot(container)).toHaveAttribute(
       "data-tile",

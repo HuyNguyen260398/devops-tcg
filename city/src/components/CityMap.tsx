@@ -10,10 +10,13 @@ import { PropArt } from "@/art/town/Props";
 import { depthKey } from "@/lib/iso";
 import { PROPS, type Prop } from "@/lib/props";
 import { buildingById, slotFor, worldBuildings } from "@/lib/world";
+import { CarArt } from "@/art/town/Car";
+import { CARS } from "@/lib/traffic";
 import { Avatar } from "./Avatar";
 import { BuildingLabel, BuildingShell } from "./BuildingShell";
 import { Ground } from "./Ground";
 import type { CameraControls } from "./useCamera";
+import { useTraffic } from "./useTraffic";
 import type { Walker } from "./useWalker";
 
 interface CityMapProps {
@@ -27,6 +30,8 @@ interface CityMapProps {
   readonly onWalkModeChange?: (on: boolean) => void;
   // Shown over the robot while it stands at a door in walk mode.
   readonly doorSign?: string | null;
+  // Whether the cars drive. Off, they wait where they start.
+  readonly traffic?: boolean;
 }
 
 export function CityMap({
@@ -38,6 +43,7 @@ export function CityMap({
   walkMode = false,
   onWalkModeChange,
   doorSign = null,
+  traffic = false,
 }: CityMapProps) {
   const { ref, camera, flying, handlers, zoomBy, fitAll } = controls;
   const selected = selectedId ? buildingById(selectedId) : undefined;
@@ -51,6 +57,27 @@ export function CityMap({
         node: <Avatar key="avatar" walker={walker} />,
       }
     : null;
+  // The cars go in the same list, and move through it as they drive.
+  const { cars, refFor } = useTraffic(traffic);
+  const movers: Standing[] = [
+    ...cars.map(({ tile, facing }, i) => ({
+      slot: slotFor(tile),
+      depth: depthKey(tile),
+      node: (
+        <g
+          key={CARS[i].id}
+          ref={refFor(i)}
+          className="city-car"
+          aria-hidden="true"
+          data-car={CARS[i].id}
+          data-tile={`${tile.col},${tile.row}`}
+        >
+          <CarArt facing={facing} tone={CARS[i].tone} />
+        </g>
+      ),
+    })),
+    ...(robot ? [robot] : []),
+  ];
   const onClick = (event: MouseEvent<SVGSVGElement>) => {
     if (!camera || !onGround) return;
     if ((event.target as Element).closest("[data-building]")) return;
@@ -98,8 +125,8 @@ export function CityMap({
             <Parks />
             <TownSquare />
             {worldBuildings
-              .map((building, i) => [...standingIn(i, robot), shell(building)])
-              .concat([standingIn(worldBuildings.length, robot)])
+              .map((building, i) => [...standingIn(i, movers), shell(building)])
+              .concat([standingIn(worldBuildings.length, movers)])
               .flat()}
             {selected ? (
               <BuildingLabel building={selected} className="selected-label" />
@@ -174,9 +201,9 @@ const PROP_SLOTS: readonly Standing[] = PROPS.map((prop: Prop) => ({
 }));
 
 // What stands just before building `slot` in the painter's order: its props
-// and, if it is there, the robot, back to front.
-const standingIn = (slot: number, robot: Standing | null): JSX.Element[] =>
-  [...PROP_SLOTS, ...(robot ? [robot] : [])]
+// and whatever moves (the cars, the robot) that is there, back to front.
+const standingIn = (slot: number, movers: readonly Standing[]): JSX.Element[] =>
+  [...PROP_SLOTS, ...movers]
     .filter((item) => item.slot === slot)
     .sort((a, b) => a.depth - b.depth)
     .map(({ node }) => node);

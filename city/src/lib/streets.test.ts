@@ -3,7 +3,6 @@ import { CITY_SIZE } from "@/data/cityGrid";
 import { placements, worldTile } from "@/data/placements";
 import { ROADS, isRoad, tileKey } from "./roads";
 import {
-  CARS,
   LAMPS,
   SEGMENTS,
   centreLinePath,
@@ -66,8 +65,9 @@ describe("street segments", () => {
 });
 
 describe("street furniture", () => {
-  it("stands lamps and cars on the road, inside the town", () => {
-    for (const { at } of [...LAMPS, ...CARS]) {
+  it("stands lamps on the road, inside the town", () => {
+    expect(LAMPS.length).toBeGreaterThan(0);
+    for (const { at } of LAMPS) {
       expect(isRoad(floor(at)), `${at.col},${at.row}`).toBe(true);
       expect(onPlot(at)).toBe(false);
       expect(at.col).toBeGreaterThan(0);
@@ -75,10 +75,5 @@ describe("street furniture", () => {
       expect(at.col).toBeLessThan(CITY_SIZE.cols);
       expect(at.row).toBeLessThan(CITY_SIZE.rows);
     }
-  });
-
-  it("parks a car on every third main-road stretch", () => {
-    expect(LAMPS.length).toBeGreaterThan(0);
-    expect(CARS.length).toBe(Math.floor((LAMPS.length + 1) / 3));
   });
 });
