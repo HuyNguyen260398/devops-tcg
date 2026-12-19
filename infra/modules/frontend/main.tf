@@ -227,6 +227,14 @@ resource "aws_cloudfront_function" "directory_index" {
   comment = "Serve index.html for folder URLs"
   publish = true
   code    = file("${path.module}/directory-index.js")
+
+  # Removing this function also detaches it from the distribution, and
+  # CloudFront refuses to delete a function still in use (FunctionInUse, as
+  # the TCG's redirect hit on 2026-12-19). create_before_destroy makes
+  # Terraform update the distribution first and delete the function after.
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 # A retired site: everything goes to its successor, and an installed copy is
@@ -239,4 +247,12 @@ resource "aws_cloudfront_function" "redirect" {
   comment = "Retire the site: redirect to its successor"
   publish = true
   code    = templatefile("${path.module}/redirect.js.tftpl", { target = var.redirect_to })
+
+  # Removing this function also detaches it from the distribution, and
+  # CloudFront refuses to delete a function still in use (FunctionInUse, as
+  # the TCG's redirect hit on 2026-12-19). create_before_destroy makes
+  # Terraform update the distribution first and delete the function after.
+  lifecycle {
+    create_before_destroy = true
+  }
 }
