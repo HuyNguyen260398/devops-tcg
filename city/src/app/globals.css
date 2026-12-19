@@ -348,6 +348,11 @@ body {
   font-weight: 700;
 }
 
+/* Nor does a tree: a tap on one reaches the building behind it. */
+.city-tree {
+  pointer-events: none;
+}
+
 /* The robot never takes a click: a tap on it reaches the road below. */
 .city-avatar {
   pointer-events: none;

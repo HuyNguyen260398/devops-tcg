@@ -20,7 +20,7 @@ Every shape keeps the `detail` class, so the far-zoom rule that hides detail hid
 
 ## Which tree goes where
 
-- **Park trees** become a new prop kind, `"tree"`, which carries a `species` field (`pine | oak | lollipop`). `lib/props.ts` picks the species from the tree's tile with a fixed hash, so a tree keeps its species on every load and in every test. The hash is chosen so that every park with two or more trees gets at least two species.
+- **Park trees** become a new prop kind, `"tree"`, which carries a `species` field (`pine | oak | lollipop`). `lib/props.ts` gives the trees of each park the species in turn (`(park index + tree index) % 3`), so a tree keeps its species on every load and in every test, and every park with two or more trees gets at least two species. Adding a park reshuffles the species of the parks after it, which is fine.
 - **Square trees** (`"square-tree"`) are always lollipops in a low timber planter box with a lawn top. They stay at the four places they stand today.
 
 ## Park density

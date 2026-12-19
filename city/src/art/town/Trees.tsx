@@ -122,7 +122,7 @@ const SPECIES = { pine: Pine, oak: Oak, lollipop: Lollipop } as const;
 export function Tree({ species, ...at }: TreeAt & { species: TreeSpecies }) {
   const Drawn = SPECIES[species];
   return (
-    <g className="detail">
+    <g className="detail city-tree">
       <Drawn {...at} />
     </g>
   );
@@ -131,7 +131,7 @@ export function Tree({ species, ...at }: TreeAt & { species: TreeSpecies }) {
 // A Town Square tree: a lollipop in a low timber planter with a lawn top.
 export function PlantedTree({ u, v, r }: TreeAt) {
   return (
-    <g className="detail">
+    <g className="detail city-tree">
       <Solid
         faces={box(world, {
           u: u - 0.28,

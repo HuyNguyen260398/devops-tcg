@@ -72,19 +72,22 @@ const middleOf = ({ col, row }: TilePoint): TilePoint => ({
 });
 
 // Where a lot's trees stand: 2 in a small lot, 4 from 5 tiles, 6 from 12,
-// spread evenly through the tiles no lamp hides, one in the middle of each
-// chosen tile.
+// one in the middle of each chosen tile. The tiles no lamp hides are ordered
+// across the screen and the trees spread from one end to the other, so two
+// trees in a 2x2 park stand side by side rather than one behind the other.
 export const treesIn = (
   lot: readonly TilePoint[],
   lamps: readonly TilePoint[] = [],
 ): TilePoint[] => {
   const open = lot
     .map(middleOf)
-    .filter((tree) => !lamps.some((lamp) => hiddenBehind(tree, lamp)));
+    .filter((tree) => !lamps.some((lamp) => hiddenBehind(tree, lamp)))
+    .sort((a, b) => a.col - a.row - (b.col - b.row) || a.row - b.row);
   const wanted = lot.length >= 12 ? 6 : lot.length >= 5 ? 4 : 2;
   const count = Math.min(wanted, open.length);
+  if (count === 1) return [open[Math.floor(open.length / 2)]];
   return Array.from(
     { length: count },
-    (_, i) => open[Math.floor(((i + 0.5) * open.length) / count)],
+    (_, i) => open[Math.round((i * (open.length - 1)) / (count - 1))],
   );
 };

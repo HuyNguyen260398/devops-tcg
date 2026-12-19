@@ -54,6 +54,19 @@ describe("the town's lots", () => {
     }
   });
 
+  it("stands a 2x2 park's two trees side by side on screen", () => {
+    const lot = [
+      { col: 4, row: 6 },
+      { col: 5, row: 6 },
+      { col: 4, row: 7 },
+      { col: 5, row: 7 },
+    ];
+    const [a, b] = treesIn(lot);
+    expect(Math.abs(a.col - a.row - (b.col - b.row))).toBeGreaterThanOrEqual(
+      1.5,
+    );
+  });
+
   it("skips a tile hidden behind a lamp", () => {
     const lot = [
       { col: 0, row: 0 },
