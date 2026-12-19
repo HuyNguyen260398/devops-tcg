@@ -12,7 +12,7 @@ cookie, or browser persistence — and adding one is out of scope by design (see
 
 The repo is a pnpm workspace with a second app beside it: **DevOps City**
 (`city/`), an explorable isometric map of the same concepts at
-https://devops-city.nghuy.link. Both apps read the card data from
+https://city.nghuy.link. Both apps read the card data from
 `packages/concepts` (`@devops/concepts`); see "DevOps City" below.
 
 ## Commands
@@ -386,7 +386,7 @@ separate from `infra/envs/prod/`, which composes `modules/domain` (existing
 (private versioned S3, CloudFront + OAC, security headers, 404 behavior).
 The parent hosted zone is external shared infrastructure — Terraform reads it
 and manages only `tcg.nghuy.link` records. `infra/envs/city-prod/` is a second
-root composing the same two modules for `devops-city.nghuy.link`, with its own
+root composing the same two modules for `city.nghuy.link`, with its own
 state key (`city-prod/terraform.tfstate`) and the modules' `project` input set
 to "DevOps City" for tagging. Buckets are versioned with no `force_destroy`, so
 teardown is a documented manual sequence (`infra/README.md`).

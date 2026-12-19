@@ -2,7 +2,7 @@
 
 Terraform provisions a one-time remote-state backend and two production
 static-site stacks: the TCG (`envs/prod`, `tcg.nghuy.link`) and DevOps City
-(`envs/city-prod`, `devops-city.nghuy.link`). Both read the existing public
+(`envs/city-prod`, `city.nghuy.link`). Both read the existing public
 `nghuy.link.` Route 53 zone; neither owns the zone.
 
 ## Layout
@@ -74,7 +74,7 @@ terraform -chdir=infra/envs/city-prod plan \
   -var="region=ap-southeast-1" \
   -var="site_bucket_name=devops-city-prod-site-123456789012" \
   -var="route53_zone_name=nghuy.link" \
-  -var="site_domain=devops-city.nghuy.link"
+  -var="site_domain=city.nghuy.link"
 ```
 
 Review the plan before applying it. ACM certificates for CloudFront are always
@@ -134,7 +134,7 @@ secrets, state bucket and lock table, and two more repository variables:
 
 - `CITY_SITE_BUCKET_NAME`: the city's site bucket,
   `devops-city-prod-site-<account-id>`.
-- `CITY_SITE_DOMAIN`: `devops-city.nghuy.link`.
+- `CITY_SITE_DOMAIN`: `city.nghuy.link`.
 
 The roles live outside this repository (`devops-tcg-github-deploy` and
 `devops-tcg-github-plan`, one inline policy each). The city needs from the
@@ -152,10 +152,28 @@ deploy role:
 - **CloudFront and ACM (us-east-1):** distributions, origin access controls,
   response-headers policies, invalidations and certificates. Already
   covered:
-  both are granted on every resource. Neither role can delete a certificate,
-  the TCG's included, so replacing or destroying one needs that grant first.
-- **Route 53:** record changes for `devops-city.nghuy.link` and its validation
+  both are granted on every resource. The roles cannot delete a certificate
+  except the city's own: the deploy role's `CityCertificateDelete` statement
+  lets a city domain change replace the city's certificate, and the tag
+  condition keeps the TCG's undeletable.
+
+  ```json
+  {
+    "Sid": "CityCertificateDelete",
+    "Effect": "Allow",
+    "Action": "acm:DeleteCertificate",
+    "Resource": "arn:aws:acm:us-east-1:<account-id>:certificate/*",
+    "Condition": { "StringEquals": { "aws:ResourceTag/Project": "DevOps City" } }
+  }
+  ```
+- **Route 53:** record changes for `city.nghuy.link` and its validation
   records. Already covered: the grant is the whole `nghuy.link` zone.
+
+The city moved from `devops-city.nghuy.link` to `city.nghuy.link` on
+2026-12-19, and the old name was removed rather than redirected. The domain
+comes from `CITY_SITE_DOMAIN`; changing it replaces the certificate, its
+validation record and the A/AAAA aliases, and updates the distribution in
+place, so set the variable just before merging the change that goes with it.
 
 The plan role already reads all of these and the whole state bucket. The OIDC
 trust is unchanged, because the city deploys from this repository's `main`
@@ -206,6 +224,6 @@ destroys the parent `nghuy.link` hosted zone.
 DevOps City tears down on its own, without touching the TCG: empty every
 object and version from the city site bucket, then run
 `terraform -chdir=infra/envs/city-prod destroy` with the city's variables. It
-removes the `devops-city.nghuy.link` records, certificate, distribution and
+removes the `city.nghuy.link` records, certificate, distribution and
 bucket. Destroy both production roots before the bootstrap, which holds both
 state keys.

@@ -42,7 +42,7 @@ run "project_tag_override" {
   variables {
     name_prefix     = "devops-city-test"
     bucket_name     = "devops-city-test-site"
-    aliases         = ["devops-city.nghuy.link"]
+    aliases         = ["city.nghuy.link"]
     certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
     project         = "DevOps City"
   }
@@ -64,7 +64,7 @@ run "directory_index" {
   variables {
     name_prefix     = "devops-city-test"
     bucket_name     = "devops-city-test-site"
-    aliases         = ["devops-city.nghuy.link"]
+    aliases         = ["city.nghuy.link"]
     certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
     directory_index = true
   }
@@ -88,7 +88,7 @@ run "redirect_to" {
     bucket_name     = "devops-tcg-test-site"
     aliases         = ["tcg.nghuy.link"]
     certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
-    redirect_to     = "https://devops-city.nghuy.link/"
+    redirect_to     = "https://city.nghuy.link/"
   }
 
   assert {
@@ -97,7 +97,7 @@ run "redirect_to" {
   }
 
   assert {
-    condition     = strcontains(aws_cloudfront_function.redirect[0].code, "var TARGET = \"https://devops-city.nghuy.link/\";")
+    condition     = strcontains(aws_cloudfront_function.redirect[0].code, "var TARGET = \"https://city.nghuy.link/\";")
     error_message = "The function must redirect to the given URL."
   }
 
@@ -113,7 +113,7 @@ run "redirect_replaces_directory_index" {
   variables {
     name_prefix     = "devops-city-test"
     bucket_name     = "devops-city-test-site"
-    aliases         = ["devops-city.nghuy.link"]
+    aliases         = ["city.nghuy.link"]
     certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
     directory_index = true
     redirect_to     = "https://example.nghuy.link/"
@@ -133,7 +133,7 @@ run "redirect_to_must_be_https" {
     bucket_name     = "devops-tcg-test-site"
     aliases         = ["tcg.nghuy.link"]
     certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
-    redirect_to     = "http://devops-city.nghuy.link"
+    redirect_to     = "http://city.nghuy.link"
   }
 
   expect_failures = [var.redirect_to]

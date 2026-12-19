@@ -62,6 +62,6 @@ variable "redirect_to" {
 
   validation {
     condition     = var.redirect_to == "" || can(regex("^https://[a-z0-9.-]+/$", var.redirect_to))
-    error_message = "redirect_to must be empty or an https origin ending in a slash, such as https://devops-city.nghuy.link/."
+    error_message = "redirect_to must be empty or an https origin ending in a slash, such as https://city.nghuy.link/."
   }
 }
