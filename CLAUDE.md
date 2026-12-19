@@ -337,6 +337,11 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   The park cells are lots (`lib/lots.ts`). Their trees, the lamps, and the
   square's benches, notice board and corner trees are props
   (`lib/props.ts`).
+  Park trees are a fixed mix of pine, oak and lollipop (`lib/props.ts`
+  gives each its species by its place in its park, so every park mixes),
+  planted two to six to a park and never on a tile a lamp stands in front
+  of on screen (`hiddenBehind` in `lib/lots.ts`); the square's four trees
+  stand in planters. `art/town/Trees.tsx` draws them.
   `slotFor` places each prop in the painter's order beside the buildings.
 - **Traffic drives the two-lane loops.** `lib/traffic.ts` is pure: two
   `LOOPS` of two lanes (the ring avenue and the roads round the square),
