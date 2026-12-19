@@ -35,12 +35,38 @@ describe("the town's lots", () => {
   it("plants more trees in a bigger lot, each inside it", () => {
     const lot = Array.from({ length: 12 }, (_, col) => ({ col, row: 0 }));
     const trees = treesIn(lot);
-    expect(trees).toHaveLength(3);
-    expect(treesIn(lot.slice(0, 5))).toHaveLength(2);
+    expect(trees).toHaveLength(6);
+    expect(treesIn(lot.slice(0, 5))).toHaveLength(4);
+    expect(treesIn(lot.slice(0, 4))).toHaveLength(2);
     expect(treesIn(lot.slice(0, 1))).toEqual([{ col: 0.5, row: 0.5 }]);
     for (const tree of trees) {
       expect(tree.col).toBeGreaterThan(0);
       expect(tree.col).toBeLessThan(12);
     }
+  });
+
+  it("never plants two trees on one tile", () => {
+    const lot = Array.from({ length: 12 }, (_, col) => ({ col, row: 0 }));
+    for (const size of [1, 2, 3, 4, 5, 6, 12]) {
+      const trees = treesIn(lot.slice(0, size));
+      const tiles = new Set(trees.map(({ col, row }) => `${col},${row}`));
+      expect(tiles.size).toBe(trees.length);
+    }
+  });
+
+  it("skips a tile hidden behind a lamp", () => {
+    const lot = [
+      { col: 0, row: 0 },
+      { col: 1, row: 0 },
+    ];
+    // Straight in front of tile (1, 0) on screen, on the road beside it.
+    const lamp = { col: 2.14, row: 1.14 };
+    expect(treesIn(lot, [lamp])).toEqual([{ col: 0.5, row: 0.5 }]);
+  });
+
+  it("plants nothing when every tile is hidden", () => {
+    expect(treesIn([{ col: 1, row: 0 }], [{ col: 2.14, row: 1.14 }])).toEqual(
+      [],
+    );
   });
 });

@@ -57,12 +57,34 @@ export const findLots = (tiles: readonly TilePoint[]): TilePoint[][] => {
 
 export const LOTS = findLots(freeTiles());
 
-// Where a lot's trees stand: one for a small lot, more for a larger one,
-// spread evenly through its tiles, in the middle of each chosen tile.
-export const treesIn = (lot: readonly TilePoint[]): TilePoint[] => {
-  const count = lot.length >= 12 ? 3 : lot.length >= 5 ? 2 : 1;
-  return Array.from({ length: count }, (_, i) => {
-    const tile = lot[Math.floor(((i + 0.5) * lot.length) / count)];
-    return { col: tile.col + 0.5, row: tile.row + 0.5 };
-  });
+// A lamp hides a tree when it stands straight in front of it on screen: less
+// than 0.6 tiles to either side, and up to two tiles nearer the viewer. Lamps
+// stand on the road, so this is about drawing, not about the ground.
+export const hiddenBehind = (tree: TilePoint, lamp: TilePoint): boolean => {
+  const across = lamp.col - lamp.row - (tree.col - tree.row);
+  const nearer = lamp.col + lamp.row - (tree.col + tree.row);
+  return Math.abs(across) < 0.6 && nearer > 0 && nearer < 2;
+};
+
+const middleOf = ({ col, row }: TilePoint): TilePoint => ({
+  col: col + 0.5,
+  row: row + 0.5,
+});
+
+// Where a lot's trees stand: 2 in a small lot, 4 from 5 tiles, 6 from 12,
+// spread evenly through the tiles no lamp hides, one in the middle of each
+// chosen tile.
+export const treesIn = (
+  lot: readonly TilePoint[],
+  lamps: readonly TilePoint[] = [],
+): TilePoint[] => {
+  const open = lot
+    .map(middleOf)
+    .filter((tree) => !lamps.some((lamp) => hiddenBehind(tree, lamp)));
+  const wanted = lot.length >= 12 ? 6 : lot.length >= 5 ? 4 : 2;
+  const count = Math.min(wanted, open.length);
+  return Array.from(
+    { length: count },
+    (_, i) => open[Math.floor(((i + 0.5) * open.length) / count)],
+  );
 };
