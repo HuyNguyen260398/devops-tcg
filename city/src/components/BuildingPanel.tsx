@@ -38,10 +38,35 @@ export function BuildingPanel({
 }: BuildingPanelProps) {
   const titleId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
+  // Set by the reader's own Read more, so the sections it adds are scrolled
+  // into view; a card that opens already expanded starts at the top.
+  const readingMore = useRef(false);
+
+  useEffect(() => {
+    if (!expanded || !readingMore.current) return;
+    readingMore.current = false;
+    const body = bodyRef.current;
+    const more = moreRef.current;
+    if (!body || !more) return;
+    const still = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    body.scrollTo?.({
+      top: more.offsetTop - body.offsetTop - 16,
+      behavior: still ? "auto" : "smooth",
+    });
+  }, [expanded]);
 
   useEffect(() => {
     if (focusOnOpen) headingRef.current?.focus();
   }, [concept.id, focusOnOpen]);
+
+  // Another building's card starts from its top.
+  useEffect(() => {
+    bodyRef.current?.scrollTo?.({ top: 0 });
+  }, [concept.id]);
 
   return (
     <article
@@ -81,7 +106,10 @@ export function BuildingPanel({
         </button>
       </header>
 
-      <div className="building-panel-body min-h-0 space-y-5 overflow-y-auto px-5 py-4">
+      <div
+        ref={bodyRef}
+        className="building-panel-body min-h-0 space-y-5 overflow-y-auto px-5 py-4"
+      >
         <p className="text-sm leading-6">{concept.definition}</p>
 
         <section aria-labelledby={`${titleId}-keywords`}>
@@ -101,7 +129,11 @@ export function BuildingPanel({
         </section>
 
         {expanded ? (
-          <div id={`${titleId}-more`} className="panel-more space-y-5">
+          <div
+            ref={moreRef}
+            id={`${titleId}-more`}
+            className="panel-more space-y-5"
+          >
             <SketchPlate key={concept.id} image={concept.image.sketch} />
 
             <section aria-labelledby={`${titleId}-components`}>
@@ -137,7 +169,10 @@ export function BuildingPanel({
           className="sticker-button w-full"
           aria-expanded={expanded}
           aria-controls={`${titleId}-more`}
-          onClick={onToggleExpanded}
+          onClick={() => {
+            readingMore.current = !expanded;
+            onToggleExpanded?.();
+          }}
         >
           {expanded ? "Show less" : "Read more"}
         </button>
