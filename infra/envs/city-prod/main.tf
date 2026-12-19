@@ -1,5 +1,5 @@
 # DevOps City production: the same modules as the TCG (envs/prod), for
-# devops-city.nghuy.link. The nghuy.link zone stays external; this root only
+# city.nghuy.link. The nghuy.link zone stays external; this root only
 # adds the city's certificate validation record and its A/AAAA aliases.
 locals {
   project = "DevOps City"
