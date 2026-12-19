@@ -59,8 +59,9 @@ test("keeps the whole map explorable offline once installed", async ({
   await map.getByRole("button", { name: "DNS" }).focus();
   await page.keyboard.press("Enter");
 
-  // The sketch is precached too, so the panel opens whole.
+  // The sketch is precached too, so the card reads more in full.
   const panel = page.getByRole("article", { name: "DNS" });
+  await panel.getByRole("button", { name: "Read more" }).click();
   const sketch = panel.locator(".sketch-plate img");
   await expect
     .poll(() =>

@@ -110,7 +110,7 @@ test.describe("touch", () => {
 
     const after = await cameraOf(page);
     expect(after.x).toBeLessThan(before.x - 20);
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("article")).toHaveCount(0);
   });
 
   test("zooms with a two-finger pinch", async ({ page }) => {
