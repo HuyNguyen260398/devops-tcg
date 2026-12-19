@@ -33,5 +33,5 @@ variable "route53_zone_name" {
 variable "site_domain" {
   description = "Exact production custom domain."
   type        = string
-  default     = "devops-city.nghuy.link"
+  default     = "city.nghuy.link"
 }

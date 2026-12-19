@@ -280,6 +280,26 @@ jobs:
           --retry 12 --retry-all-errors --retry-delay 10
           "${{ steps.tf.outputs.site_url }}"
 
+      # The check above follows redirects, so it would pass with the TCG still
+      # redirected to the city (as it was 2026-12-17 to 2026-12-19). This one
+      # fails unless / answers the deck itself.
+      - name: Verify the deck is served, not redirected
+        env:
+          SITE_URL: ${{ steps.tf.outputs.site_url }}
+        run: |
+          # A command substitution, not `read < <(...)`: curl's --write-out ends
+          # with no newline, so read returns 1 and the default `bash -e` shell
+          # would stop the step silently whatever the answer was.
+          out=$(curl --silent --show-error --output /dev/null \
+            --retry 12 --retry-all-errors --retry-delay 10 \
+            --write-out '%{http_code} %{redirect_url}' "$SITE_URL/")
+          read -r code location <<< "$out"
+          if [ "$code" != "200" ] || [ -n "$location" ]; then
+            echo "Expected 200 with no redirect from $SITE_URL/, got $code $location" >&2
+            exit 1
+          fi
+          echo "OK $SITE_URL/ serves the deck"
+
   # The report stage. It runs whatever the stages above did, so the roll-up
   # names the stage that broke rather than leaving Slack to guess, and it never
   # fails the run on its own: a Slack outage must not turn a green deploy red.

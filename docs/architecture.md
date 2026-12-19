@@ -46,7 +46,7 @@ the final publish sequence after infrastructure is available.
 | `infra/modules/domain/` | Existing public-zone lookup, exact-domain ACM certificate, and DNS validation records |
 | `infra/modules/frontend/` | Private/versioned site bucket, OAC, bucket policy, CloudFront caching, HTTPS, headers, and 404 behavior |
 | `infra/envs/prod/` | Regional providers, module composition, `tcg.nghuy.link` A/AAAA aliases, and deploy outputs |
-| `infra/envs/city-prod/` | The same composition for `devops-city.nghuy.link` (see "DevOps City") |
+| `infra/envs/city-prod/` | The same composition for `city.nghuy.link` (see "DevOps City") |
 | `.github/workflows/quality.yml` | Frontend gates, offline infrastructure checks, and conditional OIDC plan |
 | `.github/workflows/deploy.yml` | Staged pipeline: configuration preflight, pnpm gate, protected OIDC apply with static publish, invalidation and HTTPS smoke check, then the run report and Slack notification |
 
@@ -105,7 +105,7 @@ DevOps City (`city/`) is a second static export in the same pnpm workspace: an
 explorable isometric map where each concept is a building in one of six
 culture districts, opening a panel with the same definition, keywords,
 components and steps the TCG card shows. It is served at
-`devops-city.nghuy.link` by the same architecture as the TCG, built from the
+`city.nghuy.link` by the same architecture as the TCG, built from the
 same modules.
 
 ```mermaid
@@ -114,14 +114,14 @@ flowchart LR
     Data --> City[city/<br/>isometric map]
     Place[city/src/data<br/>districts + placements] --> City
     TCG --> TCGsite[tcg.nghuy.link<br/>envs/prod]
-    City --> Citysite[devops-city.nghuy.link<br/>envs/city-prod]
+    City --> Citysite[city.nghuy.link<br/>envs/city-prod]
 ```
 
 | Path | Responsibility |
 | --- | --- |
 | `packages/concepts/` | The card data, its types and `filterCards`, shared by both apps as `@devops/concepts` |
 | `city/` | The map: iso projection, painter's order, camera, building panel, directory search, one static page per building at `/b/<id>/` |
-| `infra/envs/city-prod/` | The same `domain` and `frontend` modules for `devops-city.nghuy.link`, with state key `city-prod/terraform.tfstate` |
+| `infra/envs/city-prod/` | The same `domain` and `frontend` modules for `city.nghuy.link`, with state key `city-prod/terraform.tfstate` |
 | `.github/workflows/deploy-city.yml` | The city's staged deploy: preflight, city gate, protected OIDC apply, sync, invalidation, and an HTTPS smoke check of `/` and `/b/dns/` |
 
 A push to `main` deploys whichever site it touches: `deploy.yml` ignores

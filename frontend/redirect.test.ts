@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 // The CloudFront Function that retires this site (infra/modules/frontend,
 // `redirect_to`). It runs in CloudFront's own JavaScript runtime, so its
 // behaviour is checked here, rendered the way Terraform renders it.
-const TARGET = "https://devops-city.nghuy.link/";
+const TARGET = "https://city.nghuy.link/";
 
 interface Response {
   statusCode: number;
