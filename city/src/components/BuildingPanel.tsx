@@ -15,6 +15,9 @@ interface BuildingPanelProps {
   readonly onClose: () => void;
   readonly onPrevious: () => void;
   readonly onNext: () => void;
+  // A peek (definition and keywords) until the reader asks to read more.
+  readonly expanded?: boolean;
+  readonly onToggleExpanded?: () => void;
   // Move focus to the heading when the panel opens or changes building, so a
   // screen reader starts reading it. The phone's sheet leaves this to Dialog.
   readonly focusOnOpen?: boolean;
@@ -29,18 +32,45 @@ export function BuildingPanel({
   onClose,
   onPrevious,
   onNext,
+  expanded = false,
+  onToggleExpanded,
   focusOnOpen = false,
 }: BuildingPanelProps) {
   const titleId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
+  // Set by the reader's own Read more, so the sections it adds are scrolled
+  // into view; a card that opens already expanded starts at the top.
+  const readingMore = useRef(false);
+
+  useEffect(() => {
+    if (!expanded || !readingMore.current) return;
+    readingMore.current = false;
+    const body = bodyRef.current;
+    const more = moreRef.current;
+    if (!body || !more) return;
+    const still = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    body.scrollTo?.({
+      top: more.offsetTop - body.offsetTop - 16,
+      behavior: still ? "auto" : "smooth",
+    });
+  }, [expanded]);
 
   useEffect(() => {
     if (focusOnOpen) headingRef.current?.focus();
   }, [concept.id, focusOnOpen]);
 
+  // Another building's card starts from its top.
+  useEffect(() => {
+    bodyRef.current?.scrollTo?.({ top: 0 });
+  }, [concept.id]);
+
   return (
     <article
-      className="building-panel flex h-full flex-col"
+      className="building-panel flex min-h-0 flex-col"
       aria-labelledby={titleId}
       data-concept={concept.id}
     >
@@ -76,8 +106,10 @@ export function BuildingPanel({
         </button>
       </header>
 
-      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
-        <SketchPlate key={concept.id} image={concept.image.sketch} />
+      <div
+        ref={bodyRef}
+        className="building-panel-body min-h-0 space-y-5 overflow-y-auto px-5 py-4"
+      >
         <p className="text-sm leading-6">{concept.definition}</p>
 
         <section aria-labelledby={`${titleId}-keywords`}>
@@ -96,31 +128,54 @@ export function BuildingPanel({
           </ul>
         </section>
 
-        <section aria-labelledby={`${titleId}-components`}>
-          <h3 id={`${titleId}-components`} className="panel-heading">
-            Components
-          </h3>
-          <dl className="space-y-2">
-            {concept.components.map((component) => (
-              <div
-                key={component.name}
-                className="rounded-xl border-chunky border-outline bg-paper px-3 py-2"
-              >
-                <dt className="text-sm font-bold">{component.name}</dt>
-                <dd className="mt-0.5 text-xs leading-5 text-ink-soft">
-                  {component.description}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        {expanded ? (
+          <div
+            ref={moreRef}
+            id={`${titleId}-more`}
+            className="panel-more space-y-5"
+          >
+            <SketchPlate key={concept.id} image={concept.image.sketch} />
 
-        <section aria-labelledby={`${titleId}-flow`}>
-          <h3 id={`${titleId}-flow`} className="panel-heading">
-            How it works
-          </h3>
-          <HowItWorksStepper key={concept.id} steps={concept.howItWorks} />
-        </section>
+            <section aria-labelledby={`${titleId}-components`}>
+              <h3 id={`${titleId}-components`} className="panel-heading">
+                Components
+              </h3>
+              <dl className="space-y-2">
+                {concept.components.map((component) => (
+                  <div
+                    key={component.name}
+                    className="rounded-xl border-chunky border-outline bg-paper px-3 py-2"
+                  >
+                    <dt className="text-sm font-bold">{component.name}</dt>
+                    <dd className="mt-0.5 text-xs leading-5 text-ink-soft">
+                      {component.description}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            <section aria-labelledby={`${titleId}-flow`}>
+              <h3 id={`${titleId}-flow`} className="panel-heading">
+                How it works
+              </h3>
+              <HowItWorksStepper key={concept.id} steps={concept.howItWorks} />
+            </section>
+          </div>
+        ) : null}
+
+        <button
+          type="button"
+          className="sticker-button w-full"
+          aria-expanded={expanded}
+          aria-controls={`${titleId}-more`}
+          onClick={() => {
+            readingMore.current = !expanded;
+            onToggleExpanded?.();
+          }}
+        >
+          {expanded ? "Show less" : "Read more"}
+        </button>
       </div>
 
       <nav

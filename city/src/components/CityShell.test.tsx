@@ -38,15 +38,71 @@ beforeEach(() => {
 describe("city shell on a wide screen", () => {
   beforeEach(() => setWidth(1440));
 
-  it("opens a building's panel beside the map", () => {
+  it("opens a building's card over the map, not beside it", () => {
     render(<CityShell />);
 
     fireEvent.click(building("DNS"));
 
     const panel = screen.getByRole("article", { name: "DNS" });
-    expect(panel.closest("aside")).not.toBeNull();
+    expect(panel.closest(".building-popover")).not.toBeNull();
+    expect(panel.closest("aside")).toBeNull();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(building("DNS")).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("heading", { level: 2, name: "DNS" }),
+    ).toHaveFocus();
+  });
+
+  it("opens as a peek and reads more on request", () => {
+    render(<CityShell />);
+    fireEvent.click(building("DNS"));
+    const panel = () => screen.getByRole("article", { name: "DNS" });
+
+    expect(
+      within(panel()).queryByRole("region", { name: "Components" }),
+    ).toBeNull();
+
+    fireEvent.click(within(panel()).getByRole("button", { name: "Read more" }));
+
+    expect(
+      within(panel()).getByRole("region", { name: "Components" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps reading more along the district, and folds for a new pick", () => {
+    render(<CityShell />);
+    fireEvent.click(building("DNS"));
+    fireEvent.click(screen.getByRole("button", { name: "Read more" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Proxy →" }));
+    expect(
+      within(screen.getByRole("article", { name: "Proxy" })).getByRole(
+        "button",
+        { name: "Show less" },
+      ),
+    ).toBeInTheDocument();
+
+    fireEvent.click(building("Kafka"));
+    expect(
+      within(screen.getByRole("article", { name: "Kafka" })).getByRole(
+        "button",
+        { name: "Read more" },
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("flies the camera to a picked building", () => {
+    render(<CityShell />);
+    const world = () =>
+      document.querySelector<SVGGElement>(".city-world")?.style.transform;
+    const before = world();
+
+    fireEvent.click(building("Kafka"));
+
+    expect(world()).not.toBe(before);
+    expect(
+      document.querySelector(".city-world")?.hasAttribute("data-flying"),
+    ).toBe(true);
   });
 
   it("walks the district and wraps at both ends", () => {
@@ -92,25 +148,24 @@ describe("city shell on a wide screen", () => {
 describe("city shell on a phone", () => {
   beforeEach(() => setWidth(320));
 
-  it("opens a building in a bottom sheet", () => {
+  it("opens a building's card over the map, not in a sheet", () => {
     render(<CityShell />);
 
     fireEvent.click(building("DNS"));
 
-    const sheet = screen.getByRole("dialog", { name: "DNS" });
-    expect(
-      within(sheet).getByRole("article", { name: "DNS" }),
-    ).toBeInTheDocument();
+    const panel = screen.getByRole("article", { name: "DNS" });
+    expect(panel.closest(".building-popover")).not.toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("closes the sheet on Escape", () => {
+  it("closes the card on Escape and hands focus back to the building", () => {
     render(<CityShell />);
     act(() => building("DNS").focus());
     fireEvent.click(building("DNS"));
 
     fireEvent.keyDown(document, { key: "Escape" });
 
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("article")).toBeNull();
     expect(building("DNS")).toHaveFocus();
   });
 });
@@ -208,7 +263,7 @@ describe("all buildings", () => {
     fireEvent.click(within(sheet).getByRole("link", { name: /^Kafka/ }));
 
     expect(screen.queryByRole("dialog", { name: "All buildings" })).toBeNull();
-    expect(screen.getByRole("dialog", { name: "Kafka" })).toBeInTheDocument();
+    expect(screen.getByRole("article", { name: "Kafka" })).toBeInTheDocument();
   });
 
   it("closes the phone sheet from its button", () => {

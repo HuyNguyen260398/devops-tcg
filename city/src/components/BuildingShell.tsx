@@ -1,5 +1,5 @@
 import { memo, type KeyboardEvent } from "react";
-import { pointsAttr } from "@/lib/iso";
+import { pointsAttr, type ScreenPoint } from "@/lib/iso";
 import { DOORS } from "@/lib/roads";
 import type { WorldBuilding } from "@/lib/world";
 import { artFor } from "@/art/registry";
@@ -55,6 +55,20 @@ export const BuildingShell = memo(function BuildingShell({
   );
 });
 
+// The top middle of the building's name pill, in world coordinates: what an
+// open building's card points its tail at.
+export function labelAnchor(building: WorldBuilding): ScreenPoint {
+  const { concept, ground } = building;
+  const roofTop =
+    Math.min(ground[0].y, ground[1].y, ground[3].y) -
+    artFor(concept.id).top(building);
+  return { x: (ground[1].x + ground[3].x) / 2, y: roofTop - 14 - LABEL_FONT };
+}
+
+// The lowest point of the building's plot, in world coordinates.
+export const groundBottom = ({ ground }: WorldBuilding): number =>
+  Math.max(...ground.map((corner) => corner.y));
+
 // The building's name in a pill above its roof. It sits inside the
 // building's group (shown on hover and focus) and, for the open building, again
 // in a layer above the whole city so nothing nearer hides it.
@@ -65,18 +79,14 @@ export function BuildingLabel({
   readonly building: WorldBuilding;
   readonly className?: string;
 }) {
-  const { concept, ground } = building;
-  const label = concept.title;
+  const label = building.concept.title;
   const width = label.length * CHAR_W + 18;
-  const roofTop =
-    Math.min(ground[0].y, ground[1].y, ground[3].y) -
-    artFor(concept.id).top(building);
-  const x = (ground[1].x + ground[3].x) / 2;
+  const { x, y } = labelAnchor(building);
 
   return (
     <g
       className={className}
-      transform={`translate(${x} ${roofTop - 14})`}
+      transform={`translate(${x} ${y + LABEL_FONT})`}
       aria-hidden="true"
     >
       <rect

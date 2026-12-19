@@ -181,6 +181,17 @@ describe("useCamera", () => {
     expect(controls.flying).toBe(true);
   });
 
+  it("flies a point to a chosen spot on screen", () => {
+    render(<Harness />);
+
+    act(() => controls.flyToAt({ x: 100, y: 200 }, { x: 300, y: 500 }));
+
+    const camera = current();
+    expect(100 * camera.zoom + camera.x).toBeCloseTo(300);
+    expect(200 * camera.zoom + camera.y).toBeCloseTo(500);
+    expect(controls.flying).toBe(true);
+  });
+
   it("zooms by buttons up to the limit", () => {
     render(<Harness />);
 

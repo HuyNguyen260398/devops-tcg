@@ -18,6 +18,7 @@ const renderDns = (
     onClose: vi.fn(),
     onPrevious: vi.fn(),
     onNext: vi.fn(),
+    onToggleExpanded: vi.fn(),
   };
   const placement = placementFor("dns");
   if (!placement) throw new Error("dns not placed");
@@ -37,8 +38,8 @@ const renderDns = (
 };
 
 describe("building panel", () => {
-  it("shows every part of the concept", () => {
-    renderDns();
+  it("shows every part of the concept once expanded", () => {
+    renderDns({ expanded: true });
     const dns = card("dns");
     const panel = screen.getByRole("article", { name: "DNS" });
 
@@ -64,6 +65,53 @@ describe("building panel", () => {
     expect(within(flow).getAllByRole("listitem")).toHaveLength(
       dns.howItWorks.length,
     );
+  });
+
+  it("opens as a peek: the definition and keywords, nothing more", () => {
+    renderDns();
+    const panel = screen.getByRole("article", { name: "DNS" });
+
+    expect(within(panel).getByText(card("dns").definition)).toBeInTheDocument();
+    expect(
+      within(panel).getByRole("region", { name: "Keywords" }),
+    ).toBeInTheDocument();
+    expect(within(panel).queryByRole("figure")).not.toBeInTheDocument();
+    expect(
+      within(panel).queryByRole("region", { name: "Components" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(panel).queryByRole("region", { name: "How it works" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("offers to read more, and says what it would open", () => {
+    const { onToggleExpanded } = renderDns();
+    const more = screen.getByRole("button", { name: "Read more" });
+
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    expect(more).toHaveAttribute("aria-controls");
+
+    fireEvent.click(more);
+    expect(onToggleExpanded).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers to show less once expanded", () => {
+    const { onToggleExpanded } = renderDns({ expanded: true });
+    const less = screen.getByRole("button", { name: "Show less" });
+
+    expect(less).toHaveAttribute("aria-expanded", "true");
+    const controlled = document.getElementById(
+      less.getAttribute("aria-controls") ?? "",
+    );
+    expect(controlled).not.toBeNull();
+    expect(
+      within(controlled as HTMLElement).getByRole("region", {
+        name: "Components",
+      }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(less);
+    expect(onToggleExpanded).toHaveBeenCalledTimes(1);
   });
 
   it("closes from its button", () => {
@@ -103,8 +151,8 @@ describe("building panel", () => {
     ).not.toHaveFocus();
   });
 
-  it("opens with the concept's sketch", () => {
-    renderDns();
+  it("shows the concept's sketch once expanded", () => {
+    renderDns({ expanded: true });
     const sketch = card("dns").image.sketch;
     const image = screen.getByRole("img", { name: sketch.alt });
 
@@ -112,7 +160,7 @@ describe("building panel", () => {
   });
 
   it("drops the sketch's frame when the drawing fails to load", () => {
-    renderDns();
+    renderDns({ expanded: true });
     const sketch = card("dns").image.sketch;
 
     fireEvent.error(screen.getByRole("img", { name: sketch.alt }));

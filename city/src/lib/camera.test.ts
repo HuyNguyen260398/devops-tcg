@@ -9,6 +9,7 @@ import {
   clampZoom,
   fit,
   focus,
+  focusAt,
   isClick,
   panBy,
   transformAttr,
@@ -136,6 +137,32 @@ describe("focus", () => {
 
   it("keeps a closer zoom the reader already chose", () => {
     expect(focus({ x: 0, y: 0, zoom: 2 }, { x: 0, y: 0 }, phone).zoom).toBe(2);
+  });
+});
+
+describe("focusAt", () => {
+  it("puts a world point on a chosen spot on screen", () => {
+    const camera = focusAt(
+      { x: 0, y: 0, zoom: 0.5 },
+      { x: 200, y: 300 },
+      desktop,
+      { x: 720, y: 600 },
+    );
+    const at = toScreen(camera, { x: 200, y: 300 });
+
+    expect(camera.zoom).toBe(FOCUS_ZOOM);
+    expect(at.x).toBeCloseTo(720);
+    expect(at.y).toBeCloseTo(600);
+  });
+
+  it("keeps a closer zoom the reader already chose", () => {
+    const camera = focusAt({ x: 0, y: 0, zoom: 2 }, { x: 10, y: 10 }, phone, {
+      x: 160,
+      y: 500,
+    });
+
+    expect(camera.zoom).toBe(2);
+    expect(toScreen(camera, { x: 10, y: 10 }).y).toBeCloseTo(500);
   });
 });
 
