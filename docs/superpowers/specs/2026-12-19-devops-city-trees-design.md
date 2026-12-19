@@ -27,11 +27,11 @@ Every shape keeps the `detail` class, so the far-zoom rule that hides detail hid
 
 `treesIn` in `lib/lots.ts` plants more trees: 2 in a lot under 5 tiles, 4 from 5 tiles, and 6 from 12 tiles, never more than the lot has tiles. Each tree still sits in the middle of its own tile.
 
-**Lamps.** A park tree skips any tile within 0.6 tiles of a street lamp (`LAMPS` in `lib/streets.ts`), moving to the next free tile. Today one lamp stands right in front of a park tree. If a lot has no other free tile, it gets one tree fewer.
+**Lamps.** A park tree skips any tile that a street lamp (`LAMPS` in `lib/streets.ts`) stands in front of on screen: the tile's middle is within 0.6 tiles of the lamp across the screen (`|Δ(col−row)| < 0.6`) and 0 to 2 tiles behind it (`0 < Δ(col+row) < 2`). Lamps stand on the road, so a tree is never close to one on the ground; the problem today is a lamp drawn over a tree. If a lot runs out of usable tiles, it gets fewer trees.
 
 ## Contracts
 
-- `lots.test.ts`: the new counts, every tree inside its lot, no two trees on one tile, and no tree within 0.6 tiles of a lamp.
+- `lots.test.ts`: the new counts, every tree inside its lot, no two trees on one tile, and no tree hidden behind a lamp.
 - `props.test.ts` (or the existing props tests): species are deterministic, and every park with two or more trees mixes at least two species.
 - `CityMap.test.tsx`: the 8,000-element budget for the whole map still holds with the denser parks.
 - The e2e perf spec (30fps panning on a throttled phone) still passes.
