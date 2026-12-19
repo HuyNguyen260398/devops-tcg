@@ -34,6 +34,9 @@
   --square: #e8dcc6;
   --timber: #9a6a3e;
   --leaf: #8fb57a;
+  --leaf-light: #b5d39b;
+  --pine: #5f9467;
+  --oak: #7faa5e;
   --lawn: #dbe6c4;
   /* The courier robot. */
   --robot-shell: #f0b35a;
@@ -343,6 +346,11 @@ body {
   fill: var(--accent-ink);
   font-family: var(--font-mono);
   font-weight: 700;
+}
+
+/* Nor does a tree: a tap on one reaches the building behind it. */
+.city-tree {
+  pointer-events: none;
 }
 
 /* The robot never takes a click: a tap on it reaches the road below. */

@@ -7,6 +7,8 @@ import { LAMPS } from "./streets";
 // lamps, the Town Square's benches and its notice board. Each is drawn in the painter's
 // order with the buildings and the robot, so a tree in front of a building
 // covers it and one behind is covered. Ground (paving, lawns) is not a prop.
+export type TreeSpecies = "pine" | "oak" | "lollipop";
+
 export type PropKind = "tree" | "square-tree" | "bench" | "board" | "lamp";
 
 export interface Prop {
@@ -17,6 +19,8 @@ export interface Prop {
   // The tiles it covers, for the painter's order.
   readonly tile: TilePoint;
   readonly size: Footprint;
+  // A park tree's kind; other props have none.
+  readonly species?: TreeSpecies;
 }
 
 const ONE: Footprint = { cols: 1, rows: 1 };
@@ -46,9 +50,23 @@ const { cols, rows } = TOWN_SQUARE;
 export const BOARD = square(cols / 2 - 0.55, rows / 2 - 1.44);
 export const BOARD_SIZE = { w: 1.1, d: 0.1 } as const;
 
+// Each park's trees take the species in turn, starting one further along in
+// each park, so every park mixes them and each tree keeps its kind on every load.
+const SPECIES: readonly TreeSpecies[] = ["pine", "oak", "lollipop"];
+
+const LAMP_POINTS = LAMPS.map(({ at }) => at);
+
+const parkTrees = (): Prop[] =>
+  LOTS.flatMap((lot, lotIndex) =>
+    treesIn(lot, LAMP_POINTS).map((at, i) => ({
+      ...single("tree", at),
+      species: SPECIES[(lotIndex + i) % SPECIES.length],
+    })),
+  );
+
 export const PROPS: readonly Prop[] = [
   ...LAMPS.map(({ at }) => single("lamp", at)),
-  ...LOTS.flatMap(treesIn).map((at) => single("tree", at)),
+  ...parkTrees(),
   ...[
     square(0.8, 0.8),
     square(cols - 0.8, 0.8),

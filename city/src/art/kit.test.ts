@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { footprintCorners, worldBounds, type ScreenPoint } from "@/lib/iso";
 import {
   awning,
+  ball,
   box,
   cylinder,
   dome,
@@ -207,6 +208,22 @@ describe("round shapes", () => {
       OutOfPlotError,
     );
     expect(ring(frame, tower)).toMatch(/^M .* Z$/);
+  });
+});
+
+describe("balls", () => {
+  it("draws a ball as a closed circle and refuses one off the plot", () => {
+    const at = { u: 1, v: 1, z: 1, r: 0.4 };
+    const d = ball(frame, at);
+    const centre = project(frame, at);
+    const radius = (0.4 * 64) / Math.SQRT2;
+
+    expect(d).toMatch(/^M .* Z$/);
+    expect(d).toContain(`A ${radius} ${radius} 0 1 0`);
+    expect(pathPoints(d)[0].x).toBeCloseTo(centre.x - radius);
+    expect(() => ball(frame, { u: 0.2, v: 1, z: 0, r: 0.5 })).toThrow(
+      OutOfPlotError,
+    );
   });
 });
 
