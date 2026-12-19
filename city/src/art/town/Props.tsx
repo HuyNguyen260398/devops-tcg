@@ -1,33 +1,9 @@
 import { memo } from "react";
-import { footprintCorners } from "@/lib/iso";
 import { BOARD_SIZE, type Prop } from "@/lib/props";
-import { WORLD_SIZE } from "@/lib/world";
-import { box, cylinder, frameOf, ring } from "../kit";
+import { box, cylinder } from "../kit";
 import { Shape, Solid } from "../Kit";
-
-const world = frameOf(
-  footprintCorners({ col: 0, row: 0 }, WORLD_SIZE),
-  WORLD_SIZE,
-);
-
-// A round-crowned tree: a trunk and two tiers of leaves.
-function Tree({ u, v, r }: { u: number; v: number; r: number }) {
-  return (
-    <g className="detail">
-      <Shape
-        d={cylinder(world, { u, v, z: 0, r: 0.06, h: 0.4 }).body}
-        fill="timber"
-        shade="right"
-      />
-      <Shape d={ring(world, { u, v, z: 0.45, r })} fill="leaf" shade="left" />
-      <Shape
-        d={ring(world, { u, v, z: 0.62, r: r * (2 / 3) })}
-        fill="leaf"
-        shade="top"
-      />
-    </g>
-  );
-}
+import { world } from "./frame";
+import { PlantedTree, Tree } from "./Trees";
 
 // One standing prop, drawn in world tiles.
 export const PropArt = memo(function PropArt({ prop }: { prop: Prop }) {
@@ -35,8 +11,10 @@ export const PropArt = memo(function PropArt({ prop }: { prop: Prop }) {
   const u = at.col;
   const v = at.row;
 
-  if (kind === "tree") return <Tree u={u} v={v} r={0.36} />;
-  if (kind === "square-tree") return <Tree u={u} v={v} r={0.42} />;
+  if (kind === "tree") {
+    return <Tree u={u} v={v} r={0.36} species={prop.species ?? "lollipop"} />;
+  }
+  if (kind === "square-tree") return <PlantedTree u={u} v={v} r={0.38} />;
   // A street lamp: a slim post and a lantern with a lit top.
   if (kind === "lamp") {
     return (

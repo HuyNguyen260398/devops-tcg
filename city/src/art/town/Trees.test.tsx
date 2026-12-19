@@ -45,7 +45,7 @@ describe("tree art", () => {
         <PlantedTree u={10.5} v={10.5} r={0.38} />
       </svg>,
     );
-    const planter = container.querySelectorAll("polygon.art-face");
+    const planter = container.querySelectorAll<SVGElement>("polygon.art-face");
     expect(planter).toHaveLength(3);
     expect(planter[0].style.getPropertyValue("--fill")).toBe("var(--timber)");
     expect(planter[2].style.getPropertyValue("--fill")).toBe("var(--lawn)");
