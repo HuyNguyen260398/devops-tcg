@@ -62,11 +62,15 @@ over the map, with a tail pointing down at the building.
 
 ## The camera
 
-Picking a building flies the camera so the building sits low in the view and
-the peek has room above it. `Inset` gains a `top`; `insetFor` reserves the
-peek's room (`POPOVER_RESERVE`: 360px from 1024px up, 55% of the map's height
-below it) at the top and nothing at the right or bottom. Expanding does not
-move the camera. The robot-follow margin in walk mode uses the same inset.
+Picking a building flies the camera so the building sits low in the view with
+the peek fitting just above it. The card measures its own natural height
+first, and the camera flies once that is known, with a new pure
+`focusAt(camera, point, viewport, at)` that puts a world point on a chosen
+screen spot: the label anchor goes to the map's middle across, and down to
+`12 + card height + 18` px from the map's top, or higher if the building would
+otherwise run off the bottom. Expanding does not move the camera. With no side
+panel or sheet any more, the robot-follow margin in walk mode uses the whole
+map.
 
 ## Phone
 
@@ -89,8 +93,9 @@ The popover is non-modal on every width, as the desktop panel is today:
 
 ## Motion
 
-The card fades and rises 8px into place (150ms), and expanding animates its
-height. Under `prefers-reduced-motion` both are instant. The flip below/above
+The card fades and rises 8px into place (150ms), and the sections that
+`Read more` adds fade in (150ms). While the camera flies, the card moves with
+the same transition as the map, so it travels with its building. Under `prefers-reduced-motion` both are instant. The flip below/above
 is not animated.
 
 ## Unchanged
