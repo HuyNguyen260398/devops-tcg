@@ -287,11 +287,15 @@ jobs:
         env:
           SITE_URL: ${{ steps.tf.outputs.site_url }}
         run: |
-          read -r code location < <(curl --silent --show-error --output /dev/null \
+          # A command substitution, not `read < <(...)`: curl's --write-out ends
+          # with no newline, so read returns 1 and the default `bash -e` shell
+          # would stop the step silently whatever the answer was.
+          out=$(curl --silent --show-error --output /dev/null \
             --retry 12 --retry-all-errors --retry-delay 10 \
             --write-out '%{http_code} %{redirect_url}' "$SITE_URL/")
+          read -r code location <<< "$out"
           if [ "$code" != "200" ] || [ -n "$location" ]; then
-            echo "Expected 200 with no redirect from $SITE_URL/, got $code ${location:-}" >&2
+            echo "Expected 200 with no redirect from $SITE_URL/, got $code $location" >&2
             exit 1
           fi
           echo "OK $SITE_URL/ serves the deck"
