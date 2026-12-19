@@ -60,7 +60,10 @@ export const LOTS = findLots(freeTiles());
 // Where a lot's trees stand: one for a small lot, more for a larger one,
 // spread evenly through its tiles, in the middle of each chosen tile.
 export const treesIn = (lot: readonly TilePoint[]): TilePoint[] => {
-  const count = lot.length >= 12 ? 3 : lot.length >= 5 ? 2 : 1;
+  const dense = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tree") === "e";
+  const count = dense
+    ? Math.min(lot.length, lot.length >= 12 ? 6 : lot.length >= 5 ? 4 : 2)
+    : lot.length >= 12 ? 3 : lot.length >= 5 ? 2 : 1;
   return Array.from({ length: count }, (_, i) => {
     const tile = lot[Math.floor(((i + 0.5) * lot.length) / count)];
     return { col: tile.col + 0.5, row: tile.row + 0.5 };
