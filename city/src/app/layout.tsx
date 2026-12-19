@@ -5,7 +5,7 @@ import { PAPER } from "@/lib/paper";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://devops-city.nghuy.link"),
+  metadataBase: new URL("https://city.nghuy.link"),
   title: "DevOps City",
   description:
     "Explore DevOps concepts as buildings in an open-world city, one district per topic.",

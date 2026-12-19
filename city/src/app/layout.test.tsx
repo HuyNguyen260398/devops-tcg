@@ -5,7 +5,7 @@ import RootLayout, { metadata, viewport } from "./layout";
 describe("root layout", () => {
   it("names the site and its home", () => {
     expect(metadata.title).toBe("DevOps City");
-    expect(metadata.metadataBase?.href).toBe("https://devops-city.nghuy.link/");
+    expect(metadata.metadataBase?.href).toBe("https://city.nghuy.link/");
   });
 
   it("keeps pinch zoom available", () => {

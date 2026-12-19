@@ -5,7 +5,7 @@ import vm from "node:vm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderServiceWorker } from "./build-sw.mjs";
 
-const ORIGIN = "https://devops-city.nghuy.link";
+const ORIGIN = "https://city.nghuy.link";
 
 interface FakeRequest {
   readonly method: string;
