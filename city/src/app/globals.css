@@ -512,8 +512,8 @@ body {
 /* -------------------------------------------------------------- panel --- */
 
 /* The card's sketch: a framed plate on raised paper, never wider than its
-   drawing's own 278×220 frame so the line weight stays as drawn. The phone's
-   sheet takes a smaller plate so the definition starts above the fold. */
+   drawing's own 278×220 frame so the line weight stays as drawn. A phone
+   takes a smaller plate so the card stays short. */
 .sketch-plate {
   margin: 0 auto;
   max-width: 220px;
@@ -604,11 +604,79 @@ body {
   background: var(--scrim);
 }
 
-.panel-sheet {
-  height: 60dvh;
-  max-height: 60dvh;
-  padding-bottom: env(safe-area-inset-bottom);
-  border-bottom: 0;
+/* The open building's card, hung over the map above its building. The outer
+   box is placed with a transform from the camera and glides with the map
+   when the camera flies; the card inside clips and caps the content, and
+   the tail is a turned square outside that clip, over the card's edge. */
+.building-popover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  will-change: transform;
+}
+
+.building-popover[data-flying] {
+  transition: transform var(--fly) cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.building-popover-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--outline-width) solid var(--outline);
+  border-radius: 1rem;
+  background: var(--paper-raised);
+  box-shadow: var(--sticker-shadow);
+  animation: popover-in 150ms ease-out;
+}
+
+.building-popover-tail {
+  position: absolute;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  border-right: var(--outline-width) solid var(--outline);
+  border-bottom: var(--outline-width) solid var(--outline);
+  border-bottom-right-radius: 4px;
+  background: var(--paper-raised);
+  animation: popover-in 150ms ease-out;
+}
+
+.building-popover[data-side="above"] .building-popover-tail {
+  top: calc(100% - 16px);
+  transform: rotate(45deg);
+}
+
+.building-popover[data-side="below"] .building-popover-tail {
+  bottom: calc(100% - 16px);
+  transform: rotate(225deg);
+}
+
+.panel-more {
+  animation: fade-in 150ms ease-out;
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .building-popover-card,
+  .building-popover-tail,
+  .panel-more {
+    animation: none;
+  }
 }
 
 :root {

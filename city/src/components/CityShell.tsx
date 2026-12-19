@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -16,12 +17,15 @@ import {
   placementsIn,
 } from "@/data/placements";
 import { SPAWN } from "@/data/roads";
-import { NO_INSET, type Inset } from "@/lib/camera";
-import { toScreen, type TilePoint } from "@/lib/iso";
+import { FOCUS_ZOOM, NO_INSET, clampZoom } from "@/lib/camera";
+import { toScreen, type ScreenPoint, type TilePoint } from "@/lib/iso";
+import { POPOVER_GAP, POPOVER_MARGIN, POPOVER_TOP } from "@/lib/popover";
 import { DOORS, buildingsAtDoor, isRoad } from "@/lib/roads";
 import type { Facing } from "@/lib/walk";
-import { WORLD_BOUNDS, buildingById, type WorldBuilding } from "@/lib/world";
+import { WORLD_BOUNDS, buildingById } from "@/lib/world";
 import { BuildingPanel } from "./BuildingPanel";
+import { BuildingPopover } from "./BuildingPopover";
+import { groundBottom, labelAnchor } from "./BuildingShell";
 import { CityMap } from "./CityMap";
 import { Dialog } from "./Dialog";
 import { Directory } from "./Directory";
@@ -34,22 +38,16 @@ interface CityShellProps {
   readonly initialSelectedId?: string | null;
 }
 
-// Width of the desktop panel, which floats over the map's right edge.
-export const PANEL_WIDTH = 420;
 // Width of the desktop directory, which floats over the map's left edge.
 const DIRECTORY_WIDTH = 300;
-// Share of the screen the phone's sheet covers.
-const SHEET_SHARE = 0.6;
 
-const insetFor = (wide: boolean): Inset =>
-  wide
-    ? { right: PANEL_WIDTH + 16, bottom: 0 }
-    : { right: 0, bottom: window.innerHeight * SHEET_SHARE };
-
-// Aim at the middle of the building, not its ground, so its roof shows too.
-const aimAt = (building: WorldBuilding) => ({
-  x: building.centre.x,
-  y: building.centre.y - building.shape.height / 2,
+// A world point where the camera has it on screen.
+const onScreen = (
+  point: ScreenPoint,
+  camera: { x: number; y: number; zoom: number },
+): ScreenPoint => ({
+  x: point.x * camera.zoom + camera.x,
+  y: point.y * camera.zoom + camera.y,
 });
 
 const BASE_TITLE = "DevOps City";
@@ -89,11 +87,17 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     initialSelectedId,
   );
   const [directoryOpen, setDirectoryOpen] = useState(false);
-  const { flyTo, camera, viewport } = controls;
+  const { flyTo, flyToAt, camera, viewport, flying } = controls;
   const measured = camera !== null && wide !== null;
   const reducedMotion = useReducedMotion();
   const [walkMode, setWalkMode] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+  // The card shows only its peek until the reader asks to read more.
+  const [expanded, setExpanded] = useState(false);
+  // The open card's content height, measured before the camera flies to it.
+  const [card, setCard] = useState<{ id: string; height: number } | null>(null);
+  // The building the camera last flew to, so a pick flies once.
+  const [flownTo, setFlownTo] = useState<string | null>(null);
   // The building the robot is walking to, to say so when it gets there.
   const heading = useRef<string | null>(null);
 
@@ -121,17 +125,18 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   const following = useRef(false);
 
   const select = useCallback(
-    (id: string) => {
+    (id: string, { keepExpanded = false } = {}) => {
       const building = buildingById(id);
       if (!building) return;
 
       setSelectedId(id);
+      setFlownTo(null);
+      if (!keepExpanded) setExpanded(false);
       if (window.location.pathname !== pathFor(id)) {
         window.history.pushState(null, "", pathFor(id));
       }
-      if (wide !== null) flyTo(aimAt(building), insetFor(wide));
-
-      // The panel is already open; the robot sets off for the door.
+      // The card is already open; the camera flies once it has been measured,
+      // and the robot sets off for the door.
       const door = DOORS.get(id);
       following.current = false;
       if (door) {
@@ -142,7 +147,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
         if (!walkTo(door)) heading.current = null;
       }
     },
-    [flyTo, wide, walkTo],
+    [walkTo],
   );
 
   const walkOnGround = useCallback(
@@ -160,7 +165,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   useEffect(() => {
     if (!following.current || !camera || !viewport) return;
     const point = tileCentre(robotTile);
-    const inset = selectedId && wide !== null ? insetFor(wide) : NO_INSET;
+    const inset = NO_INSET;
     const x = point.x * camera.zoom + camera.x;
     const y = point.y * camera.zoom + camera.y;
     const width = viewport.width - inset.right;
@@ -226,6 +231,8 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     const onPopState = () => {
       const id = idFromPath(window.location.pathname);
       setSelectedId(id && buildingById(id) ? id : null);
+      setFlownTo(null);
+      setExpanded(false);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -237,36 +244,60 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     document.title = title ? `${title} · ${BASE_TITLE}` : BASE_TITLE;
   }, [selectedId]);
 
-  // A building chosen before the map was measured (a deep link) is flown to
-  // once it has been.
-  const [flownTo, setFlownTo] = useState<string | null>(null);
-  useEffect(() => {
-    if (!measured || !selectedId || flownTo === selectedId) return;
+  // A picked building is flown to once its card has been measured: the label
+  // goes to the middle of the map, low enough for the card to fit above it,
+  // unless that would push the building off the bottom. A deep link waits for
+  // the map to be measured too. Expanding the card never moves the camera.
+  const directoryBeside = directoryOpen && wide === true;
+  useLayoutEffect(() => {
+    if (!measured || !camera || !viewport || !selectedId) return;
+    if (flownTo === selectedId || card?.id !== selectedId) return;
     const building = buildingById(selectedId);
-    if (building) flyTo(aimAt(building), insetFor(wide === true));
+    if (!building) return;
+
+    const anchor = labelAnchor(building);
+    const zoom = clampZoom(Math.max(camera.zoom, FOCUS_ZOOM));
+    const below = (groundBottom(building) - anchor.y) * zoom;
+    const left = directoryBeside ? DIRECTORY_WIDTH + 12 : 0;
+    flyToAt(anchor, {
+      x: (left + viewport.width) / 2,
+      y: Math.min(
+        POPOVER_TOP + card.height + POPOVER_GAP,
+        viewport.height - below - POPOVER_MARGIN,
+      ),
+    });
     setFlownTo(selectedId);
-  }, [measured, selectedId, flownTo, flyTo, wide]);
+  }, [
+    measured,
+    camera,
+    viewport,
+    selectedId,
+    flownTo,
+    card,
+    flyToAt,
+    directoryBeside,
+  ]);
 
   const close = useCallback(() => {
     const id = selectedId;
     setSelectedId(null);
+    setExpanded(false);
     if (window.location.pathname !== "/") {
       window.history.pushState(null, "", "/");
     }
-    // The sheet's Dialog hands focus back itself; the side panel does not.
-    if (id && wide) requestAnimationFrame(() => focusBuilding(id));
-  }, [selectedId, wide]);
+    if (id) requestAnimationFrame(() => focusBuilding(id));
+  }, [selectedId]);
 
-  // Escape closes the side panel. The phone's sheet is a Dialog, which
-  // handles its own Escape.
+  // Escape closes the card. A sheet open over it (the phone's directory) is a
+  // Dialog, which takes its own Escape first.
   useEffect(() => {
-    if (!selectedId || !wide) return;
+    if (!selectedId) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [selectedId, wide, close]);
+  }, [selectedId, close]);
 
   const panel = useMemo(() => {
     const building = selectedId ? buildingById(selectedId) : undefined;
@@ -305,11 +336,46 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
       previous={conceptFor(panel.previous)}
       next={conceptFor(panel.next)}
       onClose={close}
-      onPrevious={() => select(panel.previous.conceptId)}
-      onNext={() => select(panel.next.conceptId)}
-      focusOnOpen={wide === true}
+      onPrevious={() =>
+        select(panel.previous.conceptId, { keepExpanded: true })
+      }
+      onNext={() => select(panel.next.conceptId, { keepExpanded: true })}
+      expanded={expanded}
+      onToggleExpanded={() => setExpanded((open) => !open)}
+      focusOnOpen
     />
   ) : null;
+
+  const measureCard = useCallback(
+    (height: number) => {
+      if (!selectedId) return;
+      setCard((current) =>
+        current?.id === selectedId && current.height === height
+          ? current
+          : { id: selectedId, height },
+      );
+    },
+    [selectedId],
+  );
+
+  const popover =
+    panel && panelBody && camera && viewport && wide !== null ? (
+      <BuildingPopover
+        anchor={onScreen(labelAnchor(panel.building), camera)}
+        ground={onScreen(
+          { x: panel.building.centre.x, y: groundBottom(panel.building) },
+          camera,
+        )}
+        map={viewport}
+        wide={wide}
+        flying={flying}
+        contentKey={`${panel.building.concept.id}:${expanded}`}
+        natural={card?.id === selectedId ? card.height : 0}
+        onMeasure={measureCard}
+      >
+        {panelBody}
+      </BuildingPopover>
+    ) : null;
 
   return (
     <div className="flex h-dvh flex-col">
@@ -358,14 +424,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
             <Directory selectedId={selectedId} onChoose={chooseFromDirectory} />
           </aside>
         ) : null}
-        {panelBody && wide ? (
-          <aside
-            className="panel-surface absolute bottom-3 right-3 top-3 overflow-hidden rounded-2xl border-chunky border-outline bg-paper-raised shadow-sticker"
-            style={{ width: PANEL_WIDTH }}
-          >
-            {panelBody}
-          </aside>
-        ) : null}
+        {popover}
       </main>
       {directoryOpen && wide === false ? (
         <Dialog
@@ -392,23 +451,6 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
             onChoose={chooseFromDirectory}
             autoFocusSearch
           />
-        </Dialog>
-      ) : null}
-      {panelBody && wide === false ? (
-        <Dialog
-          label={panel?.building.concept.title ?? ""}
-          onClose={close}
-          placement="bottom"
-          className="panel-sheet rounded-t-2xl border-chunky border-outline bg-paper-raised"
-          fallbackFocus={() =>
-            selectedId
-              ? document.querySelector<HTMLElement>(
-                  `[data-building="${CSS.escape(selectedId)}"]`,
-                )
-              : null
-          }
-        >
-          {panelBody}
         </Dialog>
       ) : null}
     </div>

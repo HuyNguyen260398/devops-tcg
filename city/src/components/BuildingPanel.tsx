@@ -45,7 +45,7 @@ export function BuildingPanel({
 
   return (
     <article
-      className="building-panel flex max-h-full min-h-0 flex-col"
+      className="building-panel flex min-h-0 flex-col"
       aria-labelledby={titleId}
       data-concept={concept.id}
     >
@@ -81,7 +81,7 @@ export function BuildingPanel({
         </button>
       </header>
 
-      <div className="building-panel-body min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
+      <div className="building-panel-body min-h-0 space-y-5 overflow-y-auto px-5 py-4">
         <p className="text-sm leading-6">{concept.definition}</p>
 
         <section aria-labelledby={`${titleId}-keywords`}>
