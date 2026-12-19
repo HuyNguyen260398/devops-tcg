@@ -43,7 +43,7 @@ run "city_on_city_nghuy_link" {
 
   assert {
     condition     = var.site_domain == "city.nghuy.link"
-    error_message = "The default domain, and so the certificate, must be city.nghuy.link."
+    error_message = "site_domain, which names the certificate, must default to city.nghuy.link."
   }
 
   assert {

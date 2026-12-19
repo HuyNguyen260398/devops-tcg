@@ -155,7 +155,8 @@ deploy role:
   both are granted on every resource. The roles cannot delete a certificate
   except the city's own: the deploy role's `CityCertificateDelete` statement
   lets a city domain change replace the city's certificate, and the tag
-  condition keeps the TCG's undeletable.
+  condition keeps the TCG's undeletable (applied 2026-12-19; the policy
+  simulator allows the city's certificate and denies the TCG's).
 
   ```json
   {
