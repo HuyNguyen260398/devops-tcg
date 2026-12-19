@@ -300,18 +300,32 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   cover it; districts have no name panels on the map.
 - **Deep links are static pages.** `app/b/[id]/page.tsx` exports one page per
   card (`trailingSlash: true`, so `/b/dns/`), which opens with that building's
-  panel. In the app, selecting a building `pushState`s `pathFor(id)` and
+  card. In the app, selecting a building `pushState`s `pathFor(id)` and
   `popstate` restores it; `idFromPath` is the inverse. CloudFront's S3
   origin has no index documents, so `city-prod` sets the frontend module's
   `directory_index`, a viewer-request CloudFront Function that maps `/b/dns/`
   to `/b/dns/index.html`. Local e2e cannot catch its absence — `serve` resolves
-  folders itself — which is why `deploy-city.yml` smoke-checks `/b/dns/`. The panel is the
-  shared `Dialog` on a phone and a side panel from 1024px (`useIsWide`).
+  folders itself — which is why `deploy-city.yml` smoke-checks `/b/dns/`.
+- **A building's card hangs above the building.** At every width the open
+  building's `BuildingPanel` renders inside `BuildingPopover`, over the map,
+  with a tail pointing down at the label pill (`labelAnchor` in
+  `BuildingShell.tsx`). It opens as a peek (definition and keywords);
+  `Read more` adds the sketch, components and how it works, and stays on
+  through Previous/Next but not for a new pick. `lib/popover.ts` is pure: it
+  places the card above, or below when there is no room above, caps its
+  height to that room and keeps it inside the map, dropping the tail when it
+  cannot reach the building. The card is placed from the camera state, so it
+  follows pans and zooms, and while the camera flies it glides on the map's
+  own `--fly` curve. The camera does not fly on the click: the card measures
+  its natural height first, and `CityShell` then `flyToAt`s the label to the
+  map's middle, just low enough for that height to fit above it. The card is
+  non-modal (no `Dialog`): opening focuses its heading, Escape closes it and
+  refocuses the building. The directory keeps its side panel and sheet.
 - **Artwork is copied in, never committed twice.** The card art lives in
   `packages/concepts/images/`; each app's `dev` and `build` start with
   `pnpm images` (`packages/concepts/scripts/copy-images.mjs`), which replaces
   its git-ignored `public/images/` — everything for the TCG, only the
-  `*-sketch.svg` drawings for the city, whose panel opens on the sketch.
+  `*-sketch.svg` drawings for the city, whose card shows the sketch under Read more.
 - **Installable and offline, like the TCG.** `city/scripts/build-sw.mjs`
   writes `out/sw.js` (caches prefixed `devops-city-`) after `next build`.
   Each page is precached under its folder (`/b/dns/`), with path segments
