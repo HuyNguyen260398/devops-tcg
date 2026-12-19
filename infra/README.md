@@ -161,21 +161,26 @@ The plan role already reads all of these and the whole state bucket. The OIDC
 trust is unchanged, because the city deploys from this repository's `main`
 through the same `production` environment.
 
-### Retiring the TCG
+### Retiring a site
 
-`infra/envs/prod` sets the frontend module's `redirect_to`, a viewer-request
-CloudFront Function (`devops-tcg-prod-redirect`) that answers every request to
-`tcg.nghuy.link` with a 302 to `https://devops-city.nghuy.link/`, except
-`/sw.js`. That path is answered in place with a last service worker that
-deletes the TCG's caches, unregisters itself and reloads its windows, because
-a browser refuses a worker script that redirects and an installed TCG would
-otherwise keep its cached deck indefinitely. Rolling back is removing the
-`redirect_to` line and letting `deploy.yml` apply.
+The frontend module's `redirect_to` retires a site. It attaches a
+viewer-request CloudFront Function (`<name_prefix>-redirect`) that answers
+every request with a 302 to the given successor, except `/sw.js`. That path is
+answered in place with a last service worker that deletes the old app's
+caches, unregisters itself and reloads its windows, because a browser refuses
+a worker script that redirects and an installed copy would otherwise keep its
+cached pages indefinitely. Rolling back is removing the `redirect_to` line.
 
-It needs the same CloudFront Function grants the city has, on the TCG's names:
-the deploy role's `TcgRedirectFunction` statement allows Create, Describe,
-Get, Update, Publish and Delete on `function/devops-tcg-prod-*`, and the plan
-role's `TcgRedirectFunctionRead` allows `DescribeFunction` on the same names.
+It needs CloudFront Function grants on the retired site's names: Create,
+Describe, Get, Update, Publish and Delete on `function/<name_prefix>-*` for
+the deploy role, and `DescribeFunction` on the same names for the plan role.
+The TCG's are the `TcgRedirectFunction` and `TcgRedirectFunctionRead`
+statements.
+
+The TCG was retired this way on 2026-12-17 and restored on 2026-12-19 by
+removing the line, so `tcg.nghuy.link` serves the deck again and
+`redirect_to` is unused. `deploy.yml` fails if `/` ever answers with a
+redirect.
 
 ## Safe Teardown
 
