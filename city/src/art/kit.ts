@@ -489,6 +489,20 @@ export const ring = (
   return `M ${c.x - rx} ${c.y} A ${rx} ${ry} 0 1 0 ${c.x + rx} ${c.y} A ${rx} ${ry} 0 1 0 ${c.x - rx} ${c.y} Z`;
 };
 
+// A round crown seen from anywhere: a circle on screen, as wide as a ring of
+// the same radius, centred at height `z`.
+export const ball = (
+  frame: Frame,
+  { u, v, z = 0, r }: Point3 & { r: number },
+): string => {
+  project(frame, { u: u - r, v: v - r, z });
+  project(frame, { u: u + r, v: v + r, z });
+  const c = project(frame, { u, v, z });
+  const radius = (r * TILE_W) / Math.SQRT2;
+
+  return `M ${c.x - radius} ${c.y} A ${radius} ${radius} 0 1 0 ${c.x + radius} ${c.y} A ${radius} ${radius} 0 1 0 ${c.x - radius} ${c.y} Z`;
+};
+
 // A Dutch house front rising above its roof on the visible "left" face
 // (far v): a stepped gable climbs in `steps` risers to a flat cap, and a
 // neck gable has sloping shoulders, an upright neck and a small pediment.
