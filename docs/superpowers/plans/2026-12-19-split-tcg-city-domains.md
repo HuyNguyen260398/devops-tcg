@@ -26,7 +26,14 @@ GitHub Actions, Next.js 14 static export, vitest, Playwright.
   - PR 1 is Tasks 1–2. PR 2 is Tasks 3–5.
   - Reset the branch from `origin/main` after PR 1 merges.
   - Huy merges each PR. Merging deploys.
-- **Commits.** One conventional commit per task (`fix:`, `ci:`, `docs:`).
+- **One commit per task, made when the task is done.**
+  - Every task ends with a commit step that adds only that task's files and
+    pushes the branch.
+  - A task is not done until its checks pass and that commit is pushed.
+  - Never fold two tasks into one commit, and never start the next task with
+    uncommitted changes.
+  - Messages are conventional (`fix:`, `ci:`, `docs:`) and end with the
+    session's `Co-Authored-By` trailer.
 - **New domain.** `city.nghuy.link`. Old domain: `devops-city.nghuy.link`.
   There is no redirect, alias or SAN for the old name.
 - **Unchanged names.**
@@ -116,8 +123,17 @@ GitHub Actions, Next.js 14 static export, vitest, Playwright.
     `frontend/redirect.test.ts`.
 - [ ] **Step 4: Format check.** Run `terraform fmt -check -recursive infra`.
   Expected: exit 0.
-- [ ] **Step 5: Commit.**
-  `fix(infra): serve the TCG at tcg.nghuy.link again`
+- [ ] **Step 5: Commit the task and push.** Commit only this task's files,
+  then push so the PR shows the task done:
+
+  ```bash
+  git add -- infra/envs/prod/main.tf infra/README.md CLAUDE.md docs/architecture.md
+  git commit -m "fix(infra): serve the TCG at tcg.nghuy.link again" -- infra/envs/prod/main.tf infra/README.md CLAUDE.md docs/architecture.md
+  git push -u origin claude/project-thread-pfojmy
+  ```
+
+  Expected: `git status --short` prints nothing, and `git log -1 --stat`
+  lists only the files above.
 
 ### Task 2: Fail the TCG deploy on a redirect
 
@@ -151,8 +167,20 @@ GitHub Actions, Next.js 14 static export, vitest, Playwright.
     `302` and a `Location` header. Expect exit 1.
 - [ ] **Step 3: Lint.** Run `actionlint .github/workflows/deploy.yml`.
   Expected: no output.
-- [ ] **Step 4: Commit.** `ci: fail the TCG deploy if / redirects`
-- [ ] **Step 5: Open PR 1.**
+- [ ] **Step 4: Commit the task and push.** Commit only this task's files,
+  then push so the PR shows the task done:
+
+  ```bash
+  git add -- .github/workflows/deploy.yml
+  git commit -m "ci: fail the TCG deploy if / redirects" -- .github/workflows/deploy.yml
+  git push -u origin claude/project-thread-pfojmy
+  ```
+
+  Expected: `git status --short` prints nothing, and `git log -1 --stat`
+  lists only the files above.
+### After Task 2: open PR 1
+
+- [ ] **Open PR 1.**
   - Confirm the PR's Terraform plan job lists only two changes:
     - `module.frontend.aws_cloudfront_distribution.site`, updated in place;
     - `module.frontend.aws_cloudfront_function.redirect[0]`, destroyed.
@@ -211,7 +239,17 @@ GitHub Actions, Next.js 14 static export, vitest, Playwright.
 - [ ] **Step 4: Run the test and see it pass.** Run the same command.
   Expected: `Success! 1 passed, 0 failed.` Then run the rest of the offline
   checks from Global Constraints.
-- [ ] **Step 5: Commit.** `fix(city): move DevOps City to city.nghuy.link`
+- [ ] **Step 5: Commit the task and push.** Commit only this task's files,
+  then push so the PR shows the task done:
+
+  ```bash
+  git add -- infra/envs/city-prod
+  git commit -m "fix(city): move DevOps City to city.nghuy.link" -- infra/envs/city-prod
+  git push -u origin claude/project-thread-pfojmy
+  ```
+
+  Expected: `git status --short` prints nothing, and `git log -1 --stat`
+  lists only the files above.
 
 ### Task 4: City app origin
 
@@ -240,7 +278,17 @@ GitHub Actions, Next.js 14 static export, vitest, Playwright.
 
   Expected: everything passes. `perf.spec.ts` is noisy in the container; on
   a miss, re-run only that spec.
-- [ ] **Step 5: Commit.** `fix(city): use city.nghuy.link as the app's origin`
+- [ ] **Step 5: Commit the task and push.** Commit only this task's files,
+  then push so the PR shows the task done:
+
+  ```bash
+  git add -- city/src/app/layout.tsx city/src/app/layout.test.tsx city/scripts/sw-template.test.ts
+  git commit -m "fix(city): use city.nghuy.link as the app's origin" -- city/src/app/layout.tsx city/src/app/layout.test.tsx city/scripts/sw-template.test.ts
+  git push -u origin claude/project-thread-pfojmy
+  ```
+
+  Expected: `git status --short` prints nothing, and `git log -1 --stat`
+  lists only the files above.
 
 ### Task 5: Docs, example URLs and the PR
 
@@ -290,8 +338,20 @@ GitHub Actions, Next.js 14 static export, vitest, Playwright.
   - Expected: matches only in prose that tells the history, such as
     "moved from devops-city.nghuy.link on 2026-12-19".
   - Any other match is a missed edit.
-- [ ] **Step 5: Commit.** `docs: DevOps City lives at city.nghuy.link`
-- [ ] **Step 6: Open PR 2.** The body lists Huy's three blockers, in order:
+- [ ] **Step 5: Commit the task and push.** Commit only this task's files,
+  then push so the PR shows the task done:
+
+  ```bash
+  git add -- README.md infra/README.md docs/architecture.md CLAUDE.md infra/modules/frontend frontend/redirect.test.ts
+  git commit -m "docs: DevOps City lives at city.nghuy.link" -- README.md infra/README.md docs/architecture.md CLAUDE.md infra/modules/frontend frontend/redirect.test.ts
+  git push -u origin claude/project-thread-pfojmy
+  ```
+
+  Expected: `git status --short` prints nothing, and `git log -1 --stat`
+  lists only the files above.
+### After Task 5: open PR 2
+
+- [ ] **Open PR 2.** The body lists Huy's three blockers, in order:
   1. Apply `CityCertificateDelete` to `devops-tcg-deploy`, saving the old
      policy first.
   2. Confirm the `nghuy.link` zone has no `city` record.
