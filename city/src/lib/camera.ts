@@ -14,7 +14,7 @@ export interface Viewport {
   readonly height: number;
 }
 
-// Room a side panel or bottom sheet takes from the visible map.
+// Room taken from the visible map on the right and at the bottom.
 export interface Inset {
   readonly right: number;
   readonly bottom: number;
@@ -121,24 +121,30 @@ export const fit = (
   };
 };
 
-// Centre a world point in the part of the viewport a panel leaves visible,
-// coming in at least to FOCUS_ZOOM so its label shows.
+// Put a world point on a chosen spot on screen, coming in at least to
+// FOCUS_ZOOM so its label shows.
+export const focusAt = (
+  camera: Camera,
+  point: ScreenPoint,
+  _viewport: Viewport,
+  at: ScreenPoint,
+): Camera => {
+  const zoom = clampZoom(Math.max(camera.zoom, FOCUS_ZOOM));
+
+  return { x: at.x - point.x * zoom, y: at.y - point.y * zoom, zoom };
+};
+
+// Centre a world point in the part of the viewport an inset leaves visible.
 export const focus = (
   camera: Camera,
   point: ScreenPoint,
   viewport: Viewport,
   inset: Inset = NO_INSET,
-): Camera => {
-  const zoom = clampZoom(Math.max(camera.zoom, FOCUS_ZOOM));
-  const centreX = Math.max(0, viewport.width - inset.right) / 2;
-  const centreY = Math.max(0, viewport.height - inset.bottom) / 2;
-
-  return {
-    x: centreX - point.x * zoom,
-    y: centreY - point.y * zoom,
-    zoom,
-  };
-};
+): Camera =>
+  focusAt(camera, point, viewport, {
+    x: Math.max(0, viewport.width - inset.right) / 2,
+    y: Math.max(0, viewport.height - inset.bottom) / 2,
+  });
 
 export const isClick = (down: ScreenPoint, up: ScreenPoint): boolean =>
   Math.hypot(up.x - down.x, up.y - down.y) <= CLICK_SLOP;

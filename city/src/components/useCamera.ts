@@ -13,6 +13,7 @@ import {
   NO_INSET,
   fit,
   focus,
+  focusAt,
   isClick,
   panBy,
   zoomAt,
@@ -44,6 +45,8 @@ export interface CameraControls {
     readonly onKeyDown: (event: KeyboardEvent<SVGSVGElement>) => void;
   };
   readonly flyTo: (point: ScreenPoint, inset?: Inset) => void;
+  // Glide so a world point lands on a chosen spot on screen.
+  readonly flyToAt: (point: ScreenPoint, at: ScreenPoint) => void;
   readonly fitAll: () => void;
   readonly zoomBy: (factor: number) => void;
 }
@@ -251,6 +254,14 @@ export function useCamera(bounds: Bounds): CameraControls {
     [update],
   );
 
+  const flyToAt = useCallback(
+    (point: ScreenPoint, at: ScreenPoint) => {
+      setFlying(true);
+      update((current, view) => focusAt(current, point, view, at));
+    },
+    [update],
+  );
+
   const onKeyDown = useCallback(
     (event: KeyboardEvent<SVGSVGElement>) => {
       const pan: Record<string, [number, number]> = {
@@ -294,6 +305,7 @@ export function useCamera(bounds: Bounds): CameraControls {
       onKeyDown,
     },
     flyTo,
+    flyToAt,
     fitAll,
     zoomBy,
   };
