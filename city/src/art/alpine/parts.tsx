@@ -1,4 +1,4 @@
-import { pointsAttr } from "@/lib/iso";
+import { pointsAttr, type ScreenPoint } from "@/lib/iso";
 import {
   box,
   hip,
@@ -23,6 +23,8 @@ interface ChaletOptions {
   readonly overhang?: number;
   // Height of the stone ground floor.
   readonly stone?: number;
+  // How many stones hold the roof down.
+  readonly weights?: number;
 }
 
 export interface Chalet {
@@ -43,7 +45,7 @@ const SNOW = 0.42;
 export const chalet = (
   frame: Frame,
   block: Block,
-  { rise, axis, overhang = 0.16, stone = 0.22 }: ChaletOptions,
+  { rise, axis, overhang = 0.16, stone = 0.22, weights = 3 }: ChaletOptions,
 ): Chalet => {
   const z = block.z ?? 0;
   const head = z + block.h;
@@ -114,7 +116,9 @@ export const chalet = (
       ],
     ],
     snow: [plane(-1, 0, reach * SNOW), plane(1, 0, reach * SNOW)],
-    stones: [0.2, 0.5, 0.8].map((t) => stoneAt(back + (front - back) * t)),
+    stones: Array.from({ length: weights }, (_, i) =>
+      stoneAt(back + ((front - back) * (i + 0.6)) / (weights + 0.2)),
+    ),
   };
 };
 
@@ -125,12 +129,14 @@ export function ChaletParts({
   axis,
   wall = "alpine-larch",
   roof = "alpine-shingle",
+  snow = "alpine-snow",
   children,
 }: {
   readonly part: Chalet;
   readonly axis: "u" | "v";
   readonly wall?: Token;
   readonly roof?: Token;
+  readonly snow?: Token;
   readonly children?: React.ReactNode;
 }) {
   const gableFace = axis === "v" ? "left" : "right";
@@ -147,7 +153,7 @@ export function ChaletParts({
         <Shape
           key={i}
           points={points}
-          fill="alpine-snow"
+          fill={snow}
           shade={i === 0 ? "top" : eaveFace}
         />
       ))}
@@ -167,6 +173,31 @@ export function ChaletParts({
     </>
   );
 }
+
+// A round thing standing upright against a visible face: a clock's dial, a
+// mill's wheel. `u`, `v`, `z` is its centre; `spoke` finds a point on it, with
+// 0 at the top and turning clockwise.
+export const disc = (
+  frame: Frame,
+  face: "left" | "right",
+  { u, v, z, r }: { u: number; v: number; z: number; r: number },
+) => {
+  const spoke = (turn: number, reach = 1) => {
+    const across = Math.sin(turn * Math.PI * 2) * r * reach;
+    // Along the right face, v falls from left to right.
+    return project(frame, {
+      u: face === "left" ? u + across : u,
+      v: face === "left" ? v : v - across,
+      z: z + Math.cos(turn * Math.PI * 2) * r * reach,
+    });
+  };
+  const rim = (reach = 1): Poly =>
+    Array.from({ length: 20 }, (_, i) => spoke(i / 20, reach));
+  return { rim, spoke };
+};
+
+export const lineTo = (a: ScreenPoint, b: ScreenPoint) =>
+  `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
 
 // A tower's pointed roof, its upper half white with snow.
 export const spire = (frame: Frame, block: Block, rise: number) => ({

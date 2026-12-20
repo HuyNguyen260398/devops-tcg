@@ -140,7 +140,7 @@ test("draws every castle building rather than a grey block", async ({
   }
 });
 
-const ALPINE = ["high-availability", "fault-tolerance"];
+const ALPINE = ["high-availability", "fault-tolerance", "redundancy"];
 
 test("draws every alpine building rather than a grey block", async ({
   page,

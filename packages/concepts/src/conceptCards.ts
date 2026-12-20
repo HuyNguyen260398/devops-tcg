@@ -3012,4 +3012,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "redundancy",
+    cardNumber: "#052",
+    type: "RELIABILITY",
+    title: "Redundancy",
+    image: {
+      src: "/images/redundancy-thumbnail.webp",
+      alt: "A request arriving at the top and splitting between two identical servers side by side, the left one broken and dark, the right one carrying the whole load down to the answer below; both are plugged into one shared power socket, ringed as a warning, while off to one side a lone server with no twin stands struck through",
+      sketch: {
+        src: "/images/redundancy-sketch.svg",
+        alt: "Line drawing of a request splitting to twin server boxes, one crossed out and one ticked, joining again at a result box, with both servers' cables running to a single circled socket",
+      },
+    },
+    definition:
+      "Redundancy means running duplicates of a part, so no single failure stops the system. Ask of every part: if this one thing dies, what breaks?",
+    keywords: [
+      "single point of failure",
+      "SPOF",
+      "active-active",
+      "active-passive",
+      "N+1",
+      "shared dependency",
+    ],
+    components: [
+      {
+        name: "Single point of failure",
+        description:
+          "Any part with no duplicate that everything relies on: one NAT gateway (#033), one database, one person with the password.",
+      },
+      {
+        name: "Active-active",
+        description:
+          "Every copy takes traffic, so the spares are proven all day. Each needs headroom to absorb a lost neighbour’s share.",
+      },
+      {
+        name: "Active-passive",
+        description:
+          "A standby waits for the primary to fail. It is simpler for stateful parts, but an untested standby may not start.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Trace a request from DNS (#006) to the database and mark every part that has only one copy.",
+      },
+      {
+        step: 2,
+        description:
+          "Duplicate the marked parts, starting with those whose failure would stop the most.",
+      },
+      {
+        step: 3,
+        description:
+          "Check what the copies share. Two servers in one zone, or behind one config push, share a dependency and fail together.",
+      },
+      {
+        step: 4,
+        description:
+          "Switch a copy off on purpose. Redundancy counts only once the system has run without it.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

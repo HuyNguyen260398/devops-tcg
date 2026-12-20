@@ -217,6 +217,10 @@ const images = [
     "A writer at the top sending one write down to six storage disks, two in each of three Availability Zones: the two disks in the middle zone are struck out, the other four have each acknowledged it with a tick, and the six lamps in the row below show four lit, enough for the write to succeed, while the user to one side sees an unbroken steady line",
     "/images/fault-tolerance-thumbnail.webp",
   ],
+  [
+    "A request arriving at the top and splitting between two identical servers side by side, the left one broken and dark, the right one carrying the whole load down to the answer below; both are plugged into one shared power socket, ringed as a warning, while off to one side a lone server with no twin stands struck through",
+    "/images/redundancy-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <!-- the twin that takes over is the point of having two, so it takes the highlighter -->
+  <path d="M152 72 L210 71 L211 122 L153 123 Z" fill="#fff2c4" />
+  <path d="M116 142 L162 141 L163 164 L117 165 Z" fill="#dbe7ff" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- one request, two ways through -->
+    <path d="M112 24 L166 23 L167 46 L113 47 Z" />
+    <path d="M122 35 L152 35 M146 30 L152 35 L146 40" />
+    <path d="M124 50 L100 68" stroke-dasharray="5 5" />
+    <path d="M154 50 L178 68 M168 67 L178 68 L176 59" />
+
+    <!-- the twins -->
+    <path d="M68 72 L126 71 L127 122 L69 123 Z" />
+    <path d="M77 83 L117 82 M77 93 L117 92 M77 103 L98 103 M104 101 L117 114 M117 101 L104 114" />
+    <path d="M152 72 L210 71 L211 122 L153 123 Z" />
+    <path d="M161 83 L201 82 M161 93 L201 92 M161 103 L178 103 M184 107 L191 114 L203 100" />
+
+    <!-- the same answer either way -->
+    <path d="M100 126 L116 139" stroke-dasharray="5 5" />
+    <path d="M180 126 L162 139 M172 139 L162 139 L164 129" />
+    <path d="M116 142 L162 141 L163 164 L117 165 Z" />
+    <path d="M130 153 L137 159 L149 147" />
+
+    <!-- and the one socket both still hang from -->
+    <path d="M68 112 L56 112 L56 188 L124 188 M210 112 L222 112 L222 188 L154 188" stroke-dasharray="4 5" />
+    <circle cx="139" cy="186" r="13" />
+    <path d="M135 182 L135 190 M143 182 L143 190" />
+  </g>
+  </g>
+</svg>

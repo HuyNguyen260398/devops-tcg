@@ -19,7 +19,7 @@ test("reaches every building by keyboard alone", async ({ page }) => {
     if (href) reached.add(href);
   }
 
-  expect(reached.size).toBe(51);
+  expect(reached.size).toBe(52);
 });
 
 test("filters as you type and opens the choice", async ({ page }) => {
@@ -27,7 +27,7 @@ test("filters as you type and opens the choice", async ({ page }) => {
   await page.getByRole("button", { name: "All buildings" }).click();
 
   await page.getByRole("searchbox", { name: "Find a building" }).fill("kafka");
-  await expect(page.getByText("1 of 51 buildings")).toBeVisible();
+  await expect(page.getByText("1 of 52 buildings")).toBeVisible();
   await page.getByRole("link", { name: /^Kafka/ }).click();
 
   await expect(page.getByRole("article", { name: "Kafka" })).toBeVisible();

@@ -169,6 +169,7 @@ const expectedCards = [
     "Fault Tolerance",
     "/images/fault-tolerance-thumbnail.webp",
   ],
+  ["redundancy", "#052", "Redundancy", "/images/redundancy-thumbnail.webp"],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -241,7 +242,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all fifty-one concepts in the approved order", () => {
+  it("contains all fifty-two concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1387,5 +1388,21 @@ describe("conceptCards", () => {
     expect(ft?.howItWorks[1]?.description).toMatch(/Four acknowledgements/);
     // The payload: tolerance belongs to a layer, not to the whole database.
     expect(ft?.howItWorks[3]?.description).toMatch(/still fails over/);
+  });
+
+  it("makes redundancy a question about what the copies still share", () => {
+    const spare = conceptCards.find(({ id }) => id === "redundancy");
+
+    expect(spare?.cardNumber).toBe("#052");
+    expect(spare?.type).toBe("RELIABILITY");
+    expect(spare?.definition).toMatch(/duplicates/);
+    expect(spare?.definition).toMatch(/what breaks/);
+    expect(spare?.keywords).toContain("single point of failure");
+    expect(spare?.components[0]?.description).toMatch(/#033/);
+    expect(spare?.components[1]?.description).toMatch(/headroom/);
+    expect(spare?.components[2]?.description).toMatch(/untested standby/);
+    // Two copies behind one dependency are still one point of failure.
+    expect(spare?.howItWorks[2]?.description).toMatch(/share a dependency/);
+    expect(spare?.howItWorks[3]?.description).toMatch(/on purpose/);
   });
 });
