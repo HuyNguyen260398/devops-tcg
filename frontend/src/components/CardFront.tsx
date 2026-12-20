@@ -72,7 +72,7 @@ export function CardFront({ card }: CardFrontProps) {
 
       <div className="relative z-10 flex flex-col px-5 pb-6 pt-4 sm:px-6 sm:pb-7">
         <div className="mb-4 border-b border-rule pb-4">
-          <h2 className="font-display text-[2rem] font-black leading-tight min-[400px]:text-4xl tracking-[-0.04em] text-ink">
+          <h2 className="font-display text-[1.75rem] font-black leading-tight min-[400px]:text-4xl tracking-[-0.04em] text-ink">
             {card.title}
           </h2>
         </div>

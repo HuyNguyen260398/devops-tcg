@@ -1,3 +1,4 @@
+import { conceptCards } from "@devops/concepts";
 import { expect, test } from "@playwright/test";
 import { arrive } from "./arrive";
 
@@ -1484,4 +1485,33 @@ test("removes transition for reduced motion", async ({ page }) => {
         .evaluate((node) => getComputedStyle(node).transitionDelay.trim()),
     )
     .toBe("0s");
+});
+
+// A long word cannot wrap, so on the narrowest phone it is the title's size
+// that keeps it inside the card's padding.
+test("fits every title's longest word inside a 320px card", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "phone only");
+
+  await arrive(page);
+  await page.evaluate(() => document.fonts.ready);
+
+  const tooWide = await page
+    .locator('[data-slot="0"] h2')
+    .first()
+    .evaluate(
+      (heading, titles) => {
+        const own = heading.textContent;
+        const wide = titles.filter((title) => {
+          heading.textContent = title;
+          return heading.scrollWidth > heading.clientWidth;
+        });
+        heading.textContent = own;
+        return wide;
+      },
+      conceptCards.map(({ title }) => title),
+    );
+
+  expect(tooWide).toEqual([]);
 });
