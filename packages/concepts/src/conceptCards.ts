@@ -2949,4 +2949,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "fault-tolerance",
+    cardNumber: "#051",
+    type: "RELIABILITY",
+    title: "Fault Tolerance",
+    image: {
+      src: "/images/fault-tolerance-thumbnail.webp",
+      alt: "A writer at the top sending one write down to six storage disks, two in each of three Availability Zones: the two disks in the middle zone are struck out, the other four have each acknowledged it with a tick, and the six lamps in the row below show four lit, enough for the write to succeed, while the user to one side sees an unbroken steady line",
+      sketch: {
+        src: "/images/fault-tolerance-sketch.svg",
+        alt: "Line drawing of one box sending arrows to three dashed zones of two disks each, the middle pair crossed out and the outer four ticked, over a row of six lamps with four filled in",
+      },
+    },
+    definition:
+      "Fault tolerance keeps a system working correctly while a part of it is broken, with no visible interruption. It asks more than high availability (#050), which allows a short failover.",
+    keywords: [
+      "no interruption",
+      "replication",
+      "quorum",
+      "S3",
+      "DynamoDB",
+      "Aurora",
+    ],
+    components: [
+      {
+        name: "Working spares",
+        description:
+          "Enough copies are already working that losing one changes nothing. There is no standby to wake and no gap to wait out.",
+      },
+      {
+        name: "Quorum",
+        description:
+          "A write succeeds once most copies have it, so a slow or dead copy cannot block it or lose acknowledged data.",
+      },
+      {
+        name: "Managed examples",
+        description:
+          "S3 Standard spans at least three AZs, DynamoDB replicates across three, and Aurora storage keeps six copies in three.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Aurora sends each write to six storage nodes, two in each of three Availability Zones.",
+      },
+      {
+        step: 2,
+        description:
+          "Four acknowledgements complete the write, so losing a whole zone still leaves enough copies to keep writing.",
+      },
+      {
+        step: 3,
+        description:
+          "The storage rebuilds the lost copies from the healthy ones while reads and writes carry on.",
+      },
+      {
+        step: 4,
+        description:
+          "Only that layer is covered: if Aurora’s writer instance fails, it still fails over, with a brief interruption.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

@@ -163,6 +163,12 @@ const expectedCards = [
     "High Availability",
     "/images/high-availability-thumbnail.webp",
   ],
+  [
+    "fault-tolerance",
+    "#051",
+    "Fault Tolerance",
+    "/images/fault-tolerance-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -235,7 +241,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all fifty concepts in the approved order", () => {
+  it("contains all fifty-one concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1365,5 +1371,21 @@ describe("conceptCards", () => {
     expect(ha?.howItWorks[2]?.description).toMatch(/reconnect/);
     // The payload: the gap is the line between this and fault tolerance.
     expect(ha?.howItWorks[3]?.description).toMatch(/fault tolerance/);
+  });
+
+  it("sets fault tolerance above availability: nothing is seen to fail", () => {
+    const ft = conceptCards.find(({ id }) => id === "fault-tolerance");
+
+    expect(ft?.cardNumber).toBe("#051");
+    expect(ft?.type).toBe("RELIABILITY");
+    expect(ft?.definition).toMatch(/no visible interruption/);
+    expect(ft?.definition).toMatch(/#050/);
+    expect(ft?.keywords).toContain("quorum");
+    // The copies are already working; there is nothing to wake.
+    expect(ft?.components[0]?.description).toMatch(/no standby to wake/);
+    expect(ft?.components[2]?.description).toMatch(/six copies in three/);
+    expect(ft?.howItWorks[1]?.description).toMatch(/Four acknowledgements/);
+    // The payload: tolerance belongs to a layer, not to the whole database.
+    expect(ft?.howItWorks[3]?.description).toMatch(/still fails over/);
   });
 });

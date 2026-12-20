@@ -213,6 +213,10 @@ const images = [
     "A load balancer sending requests down to two Availability Zones: the server in the left zone has failed and its line is broken, so every request now flows to the healthy server in the right zone, which carries a tick, while a clock to one side marks the few seconds the switch took and a row of nines to the other marks the uptime kept",
     "/images/high-availability-thumbnail.webp",
   ],
+  [
+    "A writer at the top sending one write down to six storage disks, two in each of three Availability Zones: the two disks in the middle zone are struck out, the other four have each acknowledged it with a tick, and the six lamps in the row below show four lit, enough for the write to succeed, while the user to one side sees an unbroken steady line",
+    "/images/fault-tolerance-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

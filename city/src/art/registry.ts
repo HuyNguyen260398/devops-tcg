@@ -55,6 +55,7 @@ import { SHOP_ROW } from "./quay/ShopRow";
 import { TRADING_HOUSE } from "./quay/TradingHouse";
 import { WINDMILL } from "./quay/Windmill";
 import { WATCH_HOUSE } from "./alpine/WatchHouse";
+import { STILT_GRANARY } from "./alpine/StiltGranary";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -110,6 +111,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "aws-security-group": GUARD_POST,
   "aws-network-acl": MOAT_BRIDGE,
   "high-availability": WATCH_HOUSE,
+  "fault-tolerance": STILT_GRANARY,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;
