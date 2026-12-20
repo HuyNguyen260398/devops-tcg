@@ -191,6 +191,7 @@ describe("city layout contract", () => {
     ["quay", 9],
     ["harbour", 5],
     ["village", 3],
+    ["alpine", 1],
   ] as const)("houses the spec's number of concepts in %s", (id, count) => {
     expect(placementsIn(id)).toHaveLength(count);
   });
@@ -202,6 +203,7 @@ describe("city layout contract", () => {
       PLATFORM: ["quay"],
       K8S: ["harbour"],
       COMPUTE: ["village"],
+      RELIABILITY: ["alpine"],
     };
 
     for (const placement of placements) {

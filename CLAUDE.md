@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-DevOps TCG is a read-only concept study deck (forty-nine hardcoded cards) built
+DevOps TCG is a read-only concept study deck (fifty hardcoded cards) built
 as a Next.js 14 static export and served from a private S3 bucket behind
 CloudFront at https://tcg.nghuy.link. There is no backend, API, database, auth,
 cookie, or browser persistence — and adding one is out of scope by design (see
@@ -165,9 +165,9 @@ Non-obvious mechanisms worth knowing before editing `ConceptDeck.tsx`:
   the data — with one caveat the chip strip itself imposes: it hides its
   scrollbar (a visible one under four chips reads as a broken layout), so
   anything past its edge on a wide screen is invisible rather than merely out of
-  reach, and `AppHeader`'s `lg:max-w-xl` search column is sized for the row the
-  chips make rather than for the field above them. A sixth category has to be
-  measured against that width; `card-explorer.spec.ts` asserts the strip does
+  reach, and `AppHeader`'s `lg:max-w-[38.5rem]` search column is sized for the row the
+  chips make rather than for the field above them. A seventh category has to be
+  measured against that width, at 1024px too; `card-explorer.spec.ts` asserts the strip does
   not overflow. The
   filtered array must stay memoised — `ConceptDeck` re-deals its order whenever
   its `cards` prop changes identity, so a fresh array per render would reshuffle

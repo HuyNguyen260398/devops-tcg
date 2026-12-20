@@ -209,6 +209,10 @@ const images = [
     "An identity provider at the top holding the one session cookie it set, with three application windows in a row beneath it, each joined to it by a line ending in a tick — the first marked with the single password prompt the user answered, the other two let straight in — while off to one side the user holds one key, and to the other a stack of separate passwords lies struck through",
     "/images/sso-thumbnail.webp",
   ],
+  [
+    "A load balancer sending requests down to two Availability Zones: the server in the left zone has failed and its line is broken, so every request now flows to the healthy server in the right zone, which carries a tick, while a clock to one side marks the few seconds the switch took and a row of nines to the other marks the uptime kept",
+    "/images/high-availability-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

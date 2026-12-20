@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <!-- the copy still serving is what the uptime rests on, so it takes the highlighter -->
+  <path d="M153 98 L219 97 L220 164 L154 165 Z" fill="#fff2c4" />
+  <path d="M103 26 L175 25 L176 58 L104 59 Z" fill="#dbe7ff" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the load balancer, one way in and two ways out -->
+    <path d="M103 26 L175 25 L176 58 L104 59 Z" />
+    <circle cx="116" cy="42" r="4" />
+    <path d="M124 42 L138 42 L148 34 L166 34 M138 42 L148 50 L166 50" />
+
+    <!-- the zone that went dark, and the line nobody follows now -->
+    <path d="M58 98 L124 97 L125 164 L59 165 Z" stroke-dasharray="5 5" />
+    <path d="M122 62 L96 92" stroke-dasharray="5 5" />
+    <path d="M70 108 L113 107 L113 121 L70 122 Z M70 127 L113 126 L113 140 L70 141 Z" />
+    <path d="M84 147 L98 159 M98 147 L84 159" />
+
+    <!-- the zone that carries on -->
+    <path d="M153 98 L219 97 L220 164 L154 165 Z" stroke-dasharray="5 5" />
+    <path d="M157 62 L183 92 M173 90 L183 92 L184 81" />
+    <path d="M165 108 L208 107 L208 121 L165 122 Z M165 127 L208 126 L208 140 L165 141 Z" />
+    <path d="M171 115 L172 115 M179 115 L201 114 M171 134 L172 134 M179 134 L201 133" />
+    <path d="M178 152 L185 159 L197 146" />
+
+    <!-- the service line: one short dip, then steady -->
+    <path d="M58 186 L96 186 L102 197 L108 186 L174 186" />
+    <circle cx="206" cy="186" r="12" />
+    <path d="M206 179 L206 186 L211 189" />
+  </g>
+  </g>
+</svg>

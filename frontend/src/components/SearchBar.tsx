@@ -93,7 +93,7 @@ export function SearchBar({
 
       {/* A strip rather than a wrap: at 320px four chips would otherwise take
           two rows out of a layout that has no rows to spare. */}
-      <div className="search-chips flex w-full gap-2 overflow-x-auto">
+      <div className="search-chips flex w-full gap-2 overflow-x-auto lg:gap-1.5">
         <button
           type="button"
           aria-label="All categories"

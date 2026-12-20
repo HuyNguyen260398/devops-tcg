@@ -109,6 +109,9 @@ const listed: readonly Listed[] = [
     ["aws-lambda", "stall", "Pop-up stall"],
     ["lambda-throttle", "gate", "Queue gate in front of the stalls"],
   ]),
+  ...district("alpine", [
+    ["high-availability", "tower", "Watch-house whose lamp never goes out"],
+  ]),
 ];
 
 // The styles are mixed across the city grid: each building cell takes a

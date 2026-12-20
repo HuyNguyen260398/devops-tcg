@@ -157,6 +157,12 @@ const expectedCards = [
   ["saml", "#047", "SAML", "/images/saml-thumbnail.webp"],
   ["grpc", "#048", "gRPC", "/images/grpc-thumbnail.webp"],
   ["sso", "#049", "SSO", "/images/sso-thumbnail.webp"],
+  [
+    "high-availability",
+    "#050",
+    "High Availability",
+    "/images/high-availability-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -229,7 +235,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all forty-nine concepts in the approved order", () => {
+  it("contains all fifty concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1341,5 +1347,23 @@ describe("conceptCards", () => {
     expect(sso?.howItWorks[2]?.description).toMatch(/no prompt/);
     // The payload: revoking at the provider does not end live app sessions.
     expect(sso?.howItWorks[3]?.description).toMatch(/until it expires/);
+  });
+
+  it("makes high availability an uptime target that allows a brief failover", () => {
+    const ha = conceptCards.find(({ id }) => id === "high-availability");
+
+    expect(ha?.cardNumber).toBe("#050");
+    expect(ha?.type).toBe("RELIABILITY");
+    // The thesis: it is measured, and a short gap is part of the bargain.
+    expect(ha?.definition).toMatch(/uptime/);
+    expect(ha?.definition).toMatch(/99\.99%/);
+    expect(ha?.definition).toMatch(/brief failover/);
+    expect(ha?.keywords).toContain("Multi-AZ");
+    expect(ha?.components[1]?.description).toMatch(/#027/);
+    expect(ha?.components[2]?.description).toMatch(/synchronous standby/);
+    // A failover moves the name, not the connections already open.
+    expect(ha?.howItWorks[2]?.description).toMatch(/reconnect/);
+    // The payload: the gap is the line between this and fault tolerance.
+    expect(ha?.howItWorks[3]?.description).toMatch(/fault tolerance/);
   });
 });

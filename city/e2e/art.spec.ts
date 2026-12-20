@@ -140,6 +140,21 @@ test("draws every castle building rather than a grey block", async ({
   }
 });
 
+const ALPINE = ["high-availability"];
+
+test("draws every alpine building rather than a grey block", async ({
+  page,
+}) => {
+  const map = await openCity(page, "/b/high-availability/");
+
+  for (const id of ALPINE) {
+    const parts = await map
+      .locator(`[data-building="${id}"] .building-art *`)
+      .count();
+    expect(parts, id).toBeGreaterThan(12);
+  }
+});
+
 test("leaves no grey building anywhere in the city", async ({ page }) => {
   const map = await openCity(page);
 

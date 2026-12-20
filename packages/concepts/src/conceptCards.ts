@@ -2886,4 +2886,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "high-availability",
+    cardNumber: "#050",
+    type: "RELIABILITY",
+    title: "High Availability",
+    image: {
+      src: "/images/high-availability-thumbnail.webp",
+      alt: "A load balancer sending requests down to two Availability Zones: the server in the left zone has failed and its line is broken, so every request now flows to the healthy server in the right zone, which carries a tick, while a clock to one side marks the few seconds the switch took and a row of nines to the other marks the uptime kept",
+      sketch: {
+        src: "/images/high-availability-sketch.svg",
+        alt: "Line drawing of a load balancer box over two dashed zones, the left holding a crossed-out server on a broken line, the right holding a ticked server on a solid arrow, with a small clock marking the short gap and a steady pulse line beneath",
+      },
+    },
+    definition:
+      "High availability keeps a system up with minimal downtime, measured as uptime: four nines, 99.99%, allows about 53 minutes a year. A brief failover is expected.",
+    keywords: [
+      "uptime",
+      "Multi-AZ",
+      "failover",
+      "nines",
+      "health check",
+      "Auto Scaling",
+    ],
+    components: [
+      {
+        name: "Uptime target",
+        description:
+          "The share of time the system works. Each extra nine cuts the allowed downtime to a tenth, and costs more to reach.",
+      },
+      {
+        name: "Multi-AZ",
+        description:
+          "Copies run in separate Availability Zones, so losing one leaves the rest serving. An ALB (#027) spreads requests across them.",
+      },
+      {
+        name: "Failover",
+        description:
+          "Traffic moves to a healthy copy. An RDS Multi-AZ instance promotes its synchronous standby, typically in 60–120 seconds.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Run at least two copies of each part in different Availability Zones, with room for the survivors to carry the load.",
+      },
+      {
+        step: 2,
+        description:
+          "Health checks watch every copy. The load balancer stops sending requests to one that fails.",
+      },
+      {
+        step: 3,
+        description:
+          "A stateful part fails over: RDS points its DNS name at the standby, and clients must reconnect.",
+      },
+      {
+        step: 4,
+        description:
+          "An Auto Scaling group launches a replacement. That short gap is what separates this from fault tolerance.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

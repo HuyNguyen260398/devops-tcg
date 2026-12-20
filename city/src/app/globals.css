@@ -52,6 +52,7 @@
   --district-quay: #c7dcae;
   --district-harbour: #a7d4e2;
   --district-village: #d7bce3;
+  --district-alpine: #efb3c4;
 
   /* Helmsman Harbour: Cycladic whitewash, painted trim, quay stone, sea. */
   --harbour-wall: #f8f4ec;
@@ -101,6 +102,17 @@
   --castle-water: #8fc3d6;
   --castle-indigo: #6f86c2;
   --castle-pine: #7fae7a;
+
+  /* Alpine Refuge: field stone, dark larch, shingles, snow, lamplight. */
+  --alpine-stone: #cfc8bc;
+  --alpine-larch: #a9744a;
+  --alpine-timber: #7c5236;
+  --alpine-shingle: #8d7f74;
+  --alpine-snow: #fbfcfd;
+  --alpine-lamp: #f6cf63;
+  --alpine-red: #cf5a4c;
+  --alpine-water: #8fc9dc;
+  --alpine-moss: #8fb57a;
 
   --outline-width: 2px;
   --sticker-shadow: 0 3px 0 0 var(--outline);

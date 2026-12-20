@@ -24,6 +24,7 @@ export default {
         "district-quay": "var(--district-quay)",
         "district-harbour": "var(--district-harbour)",
         "district-village": "var(--district-village)",
+        "district-alpine": "var(--district-alpine)",
       },
       fontFamily: {
         mono: "var(--font-mono)",
