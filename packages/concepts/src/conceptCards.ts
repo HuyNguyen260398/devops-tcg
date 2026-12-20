@@ -3201,4 +3201,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "graceful-degradation",
+    cardNumber: "#055",
+    type: "RELIABILITY",
+    title: "Graceful Degradation",
+    image: {
+      src: "/images/graceful-degradation-thumbnail.webp",
+      alt: "A web page that is still open for business: its main panel and checkout button are lit and ticked, while one side panel shows only a dashed placeholder kept from the cache; below, a healthy service feeds the main panel, and the switch on the line to a second, broken service has been opened so the page no longer waits for it",
+      sketch: {
+        src: "/images/graceful-degradation-sketch.svg",
+        alt: "Line drawing of a browser window with a ticked main panel and button and a dashed side panel, joined by a solid line to a working service and by an open switch to a crossed-out one",
+      },
+    },
+    definition:
+      "Graceful degradation keeps the core of a system serving when a part fails: users get a reduced experience instead of an error page.",
+    keywords: [
+      "fallback",
+      "circuit breaker",
+      "timeout",
+      "cached data",
+      "load shedding",
+      "feature flag",
+    ],
+    components: [
+      {
+        name: "Timeout",
+        description:
+          "A slow dependency can hurt more than a dead one: each waiting call holds a thread until the caller runs out too.",
+      },
+      {
+        name: "Circuit breaker",
+        description:
+          "After repeated failures it stops calling the dependency for a while, then lets a trial request through to test it.",
+      },
+      {
+        name: "Fallback",
+        description:
+          "What the user gets instead: cached data, a default list or a hidden panel. It must not rely on what just failed.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Sort the features: what must work, such as checkout, and what may go missing, such as recommendations.",
+      },
+      {
+        step: 2,
+        description:
+          "The recommendations service stops answering. The call times out fast instead of holding up the page.",
+      },
+      {
+        step: 3,
+        description:
+          "The breaker opens, and the page shows suggestions cached in Redis (#019), or none. Checkout never notices.",
+      },
+      {
+        step: 4,
+        description:
+          "Alert on it. A fallback that works quietly can hide a broken service for weeks.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

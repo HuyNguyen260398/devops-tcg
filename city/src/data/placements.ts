@@ -115,6 +115,7 @@ const listed: readonly Listed[] = [
     ["redundancy", "house", "Twin watermills sharing one job"],
     ["disaster-recovery", "hall", "Mountain rescue station"],
     ["rto-rpo", "tower", "Clock tower with two dials"],
+    ["graceful-degradation", "house", "Inn serving a short menu by lantern"],
   ]),
 ];
 

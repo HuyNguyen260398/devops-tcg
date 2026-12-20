@@ -229,6 +229,10 @@ const images = [
     "A timeline with a lightning strike at its centre: an arrow runs backwards from the strike to the last saved disk, under a blue dial measuring how much work is lost, and another runs forwards from it to a server that is back up, under a gold dial measuring how long the wait was",
     "/images/rto-rpo-thumbnail.webp",
   ],
+  [
+    "A web page that is still open for business: its main panel and checkout button are lit and ticked, while one side panel shows only a dashed placeholder kept from the cache; below, a healthy service feeds the main panel, and the switch on the line to a second, broken service has been opened so the page no longer waits for it",
+    "/images/graceful-degradation-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

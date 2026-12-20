@@ -177,6 +177,12 @@ const expectedCards = [
     "/images/disaster-recovery-thumbnail.webp",
   ],
   ["rto-rpo", "#054", "RTO / RPO", "/images/rto-rpo-thumbnail.webp"],
+  [
+    "graceful-degradation",
+    "#055",
+    "Graceful Degradation",
+    "/images/graceful-degradation-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -249,7 +255,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all fifty-four concepts in the approved order", () => {
+  it("contains all fifty-five concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1442,5 +1448,22 @@ describe("conceptCards", () => {
     expect(goals?.howItWorks[1]?.description).toMatch(/24 hours/);
     expect(goals?.howItWorks[2]?.description).toMatch(/#053/);
     expect(goals?.howItWorks[3]?.description).toMatch(/deciding to act/);
+  });
+
+  it("makes degradation a smaller service, not an error page", () => {
+    const less = conceptCards.find(({ id }) => id === "graceful-degradation");
+
+    expect(less?.cardNumber).toBe("#055");
+    expect(less?.type).toBe("RELIABILITY");
+    expect(less?.definition).toMatch(/reduced experience/);
+    expect(less?.definition).toMatch(/error page/);
+    expect(less?.keywords).toContain("circuit breaker");
+    // Slow spreads further than dead.
+    expect(less?.components[0]?.description).toMatch(/slow dependency/);
+    expect(less?.components[1]?.description).toMatch(/trial request/);
+    expect(less?.components[2]?.description).toMatch(/what just failed/);
+    expect(less?.howItWorks[2]?.description).toMatch(/#019/);
+    // The payload: a good fallback hides its own cause.
+    expect(less?.howItWorks[3]?.description).toMatch(/hide a broken service/);
   });
 });

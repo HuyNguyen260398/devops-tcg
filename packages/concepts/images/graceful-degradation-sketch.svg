@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <!-- what still works is the point, so it takes the highlighter -->
+  <path d="M68 48 L148 47 L149 88 L69 89 Z" fill="#fff2c4" />
+  <path d="M64 152 L120 151 L121 182 L65 183 Z" fill="#dbe7ff" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the page, still open -->
+    <path d="M58 24 L220 23 L221 116 L59 117 Z" />
+    <path d="M58 38 L220 37 M66 31 L67 31 M73 31 L74 31 M80 31 L81 31" />
+    <path d="M68 48 L148 47 L149 88 L69 89 Z" />
+    <path d="M94 68 L104 78 L123 57" />
+    <path d="M70 96 L112 95 C120 95 120 108 112 108 L70 109 C62 109 62 96 70 96 Z M78 102 L104 102" />
+
+    <!-- the panel it can do without -->
+    <path d="M160 48 L210 47 L211 108 L161 109 Z" stroke-dasharray="5 5" />
+    <path d="M168 59 L196 59 M168 69 L202 69 M168 79 L190 79" stroke-dasharray="4 5" />
+    <circle cx="198" cy="95" r="8" />
+    <path d="M198 90 L198 95 L202 97" />
+
+    <!-- one service answering -->
+    <path d="M92 149 L92 120" />
+    <path d="M64 152 L120 151 L121 182 L65 183 Z M75 167 L76 167 M84 167 L110 166" />
+
+    <!-- one cut off at the breaker, so nobody waits for it -->
+    <path d="M186 120 L186 126 M186 149 L186 143 M186 142 L198 127" />
+    <circle cx="186" cy="127" r="1.6" />
+    <circle cx="186" cy="142" r="1.6" />
+    <path d="M158 152 L214 151 L215 182 L159 183 Z M178 159 L194 175 M194 159 L178 175" />
+    <path d="M70 194 L208 194" stroke-dasharray="3 6" />
+  </g>
+  </g>
+</svg>
