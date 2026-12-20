@@ -148,6 +148,7 @@ const ALPINE = [
   "rto-rpo",
   "graceful-degradation",
   "self-healing",
+  "blast-radius",
 ];
 
 test("draws every alpine building rather than a grey block", async ({

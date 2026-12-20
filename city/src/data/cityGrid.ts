@@ -44,10 +44,8 @@ export const CITY_SIZE: Footprint = {
 
 // The Town Square fills the middle 3x3 cells, their lanes included.
 export const SQUARE_CELLS: TileRect = { col: 4, row: 2, cols: 3, rows: 3 };
-// Cells waiting for a building, in the order they are built on. This order
-// keeps neighbouring buildings in different styles after each one.
-const SPARE_CELLS: readonly TilePoint[] = [{ col: 2, row: 5 }];
-// Cells left as parks: the ones that stay, then the spare ones.
+// Cells left as parks. Building on one can put two buildings of a style side
+// by side, since it deals the whole city again: layout.test.ts says if it does.
 export const PARK_CELLS: readonly TilePoint[] = [
   { col: 1, row: 1 },
   { col: 9, row: 1 },
@@ -60,7 +58,6 @@ export const PARK_CELLS: readonly TilePoint[] = [
   { col: 0, row: 3 },
   { col: 10, row: 3 },
   { col: 7, row: 0 },
-  ...SPARE_CELLS,
 ];
 
 // The tile at a cell's top corner, where its two lanes cross.

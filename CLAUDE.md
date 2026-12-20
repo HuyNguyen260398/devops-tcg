@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-DevOps TCG is a read-only concept study deck (fifty-six hardcoded cards) built
+DevOps TCG is a read-only concept study deck (fifty-seven hardcoded cards) built
 as a Next.js 14 static export and served from a private S3 bucket behind
 CloudFront at https://tcg.nghuy.link. There is no backend, API, database, auth,
 cookie, or browser persistence — and adding one is out of scope by design (see
@@ -266,8 +266,8 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   each cell: zero where two plots stand back to back in a downtown block,
   two lanes between blocks and round the square, one inside the square's
   rows and columns. The middle 3×3 cells are the Town Square and `PARK_CELLS` are parks, which
-  leaves exactly one cell per building. `SPARE_CELLS` are the parks to build
-  on next, in an order that keeps neighbours' styles apart at every step. `mixDistricts` fills the cells row
+  leaves exactly one cell per building. Building on a park
+  deals the whole city again, so the layout test may ask for a different one. `mixDistricts` fills the cells row
   by row with the district that has the most buildings left and differs
   from the cell's left, upper-left, upper and upper-right neighbours, so no
   two adjacent buildings share a style. It is deterministic, so a deep

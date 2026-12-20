@@ -3327,4 +3327,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "blast-radius",
+    cardNumber: "#057",
+    type: "RELIABILITY",
+    title: "Blast Radius",
+    image: {
+      src: "/images/blast-radius-thumbnail.webp",
+      alt: "Four walled cells in a square, each running its own complete copy of the system: an explosion in the top left one fills that cell and stops at its walls, while the other three carry on with a tick, and to one side a single pipe that would have joined all four lies cut",
+      sketch: {
+        src: "/images/blast-radius-sketch.svg",
+        alt: "Line drawing of four walled cells in a square, a jagged burst contained inside the first and a tick in each of the other three, with thick double walls between them",
+      },
+    },
+    definition:
+      "Blast radius is how much breaks when one thing goes wrong. Isolation keeps it small: separate accounts, cells and Availability Zones stop a failure from spreading.",
+    keywords: [
+      "isolation",
+      "cell-based architecture",
+      "AWS account",
+      "Availability Zone",
+      "bulkhead",
+      "staged rollout",
+    ],
+    components: [
+      {
+        name: "Account",
+        description:
+          "The hardest wall in AWS. A leaked key or an exhausted quota in the test account stays out of production by default.",
+      },
+      {
+        name: "Cell",
+        description:
+          "A complete copy of the workload serving a share of the users, with no state shared. A bad release stops at one cell.",
+      },
+      {
+        name: "Availability Zone",
+        description:
+          "Separate power and networking. A zone that can serve alone keeps a fault in its neighbour from reaching it.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Ask what one mistake could reach: a bad deploy, a leaked role (#015), a full database.",
+      },
+      {
+        step: 2,
+        description:
+          "Split along that line: accounts by environment, cells by customer, capacity by zone.",
+      },
+      {
+        step: 3,
+        description:
+          "Release to one cell or zone first, watch it, then carry on. A bad change is caught while it is still small.",
+      },
+      {
+        step: 4,
+        description:
+          "Look for what is still shared. One router, database or pipeline used by every cell brings the full radius back.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

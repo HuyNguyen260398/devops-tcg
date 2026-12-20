@@ -189,6 +189,12 @@ const expectedCards = [
     "Self-Healing",
     "/images/self-healing-thumbnail.webp",
   ],
+  [
+    "blast-radius",
+    "#057",
+    "Blast Radius",
+    "/images/blast-radius-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -261,7 +267,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all fifty-six concepts in the approved order", () => {
+  it("contains all fifty-seven concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1487,5 +1493,23 @@ describe("conceptCards", () => {
     expect(heal?.howItWorks[0]?.description).toMatch(/load balancer health/);
     // The payload: the loop can bury the fault it keeps answering.
     expect(heal?.howItWorks[3]?.description).toMatch(/hides a recurring fault/);
+  });
+
+  it("measures blast radius by what is still shared", () => {
+    const blast = conceptCards.find(({ id }) => id === "blast-radius");
+
+    expect(blast?.cardNumber).toBe("#057");
+    expect(blast?.type).toBe("RELIABILITY");
+    expect(blast?.definition).toMatch(/how much breaks/);
+    expect(blast?.components.map(({ name }) => name)).toEqual([
+      "Account",
+      "Cell",
+      "Availability Zone",
+    ]);
+    expect(blast?.components[1]?.description).toMatch(/no state shared/);
+    expect(blast?.howItWorks[0]?.description).toMatch(/#015/);
+    expect(blast?.howItWorks[2]?.description).toMatch(/one cell or zone first/);
+    // The payload: one common dependency joins the cells back up.
+    expect(blast?.howItWorks[3]?.description).toMatch(/still shared/);
   });
 });

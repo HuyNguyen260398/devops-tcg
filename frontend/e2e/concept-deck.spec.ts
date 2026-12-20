@@ -237,6 +237,10 @@ const images = [
     "Three server slots inside a loop of two arrows: the first and last servers are healthy, the one in the middle has failed its check and been thrown out below, crossed and dashed, and a new one marked with a plus is sliding into the gap, while to one side a tally counts how many times this has happened",
     "/images/self-healing-thumbnail.webp",
   ],
+  [
+    "Four walled cells in a square, each running its own complete copy of the system: an explosion in the top left one fills that cell and stops at its walls, while the other three carry on with a tick, and to one side a single pipe that would have joined all four lies cut",
+    "/images/blast-radius-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>
