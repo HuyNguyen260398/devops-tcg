@@ -429,7 +429,7 @@ describe("ConceptExplorer intro", () => {
     act(() => vi.advanceTimersByTime(950));
     expect(wheel()).toBeInTheDocument();
 
-    act(() => vi.advanceTimersByTime(57));
+    act(() => vi.advanceTimersByTime(50));
     expect(wheel()).not.toBeInTheDocument();
   });
 
