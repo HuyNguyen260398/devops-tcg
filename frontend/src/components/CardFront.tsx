@@ -20,10 +20,10 @@ export function CardFront({ card }: CardFrontProps) {
     // padding box and leaves the last line sitting on the card's bottom edge.
     <article className="relative min-h-full">
       <header className="flex items-center justify-between px-4 pb-3 pt-4 text-[0.65rem] font-bold tracking-[0.18em] text-chip-ink">
-        <span className="rounded-full border border-chip-border bg-chip px-3 py-1.5">
+        <span className="rounded-full border border-chip-border bg-chip px-2 py-1.5 min-[400px]:px-3">
           {card.cardNumber}
         </span>
-        <span className="rounded-full border border-type-chip-border bg-type-chip px-3 py-1.5 text-type-chip-ink">
+        <span className="rounded-full border border-type-chip-border bg-type-chip px-2 py-1.5 min-[400px]:px-3 text-type-chip-ink">
           {card.type}
         </span>
       </header>
@@ -72,7 +72,7 @@ export function CardFront({ card }: CardFrontProps) {
 
       <div className="relative z-10 flex flex-col px-5 pb-6 pt-4 sm:px-6 sm:pb-7">
         <div className="mb-4 border-b border-rule pb-4">
-          <h2 className="font-display text-4xl font-black tracking-[-0.04em] text-ink">
+          <h2 className="font-display text-[clamp(1.5rem,15vw_-_1.5rem,2.25rem)] font-black leading-tight tracking-[-0.04em] text-ink">
             {card.title}
           </h2>
         </div>

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-DevOps TCG is a read-only concept study deck (forty-nine hardcoded cards) built
+DevOps TCG is a read-only concept study deck (fifty-seven hardcoded cards) built
 as a Next.js 14 static export and served from a private S3 bucket behind
 CloudFront at https://tcg.nghuy.link. There is no backend, API, database, auth,
 cookie, or browser persistence — and adding one is out of scope by design (see
@@ -165,9 +165,9 @@ Non-obvious mechanisms worth knowing before editing `ConceptDeck.tsx`:
   the data — with one caveat the chip strip itself imposes: it hides its
   scrollbar (a visible one under four chips reads as a broken layout), so
   anything past its edge on a wide screen is invisible rather than merely out of
-  reach, and `AppHeader`'s `lg:max-w-xl` search column is sized for the row the
-  chips make rather than for the field above them. A sixth category has to be
-  measured against that width; `card-explorer.spec.ts` asserts the strip does
+  reach, and `AppHeader`'s `lg:max-w-[38.5rem]` search column is sized for the row the
+  chips make rather than for the field above them. A seventh category has to be
+  measured against that width, at 1024px too; `card-explorer.spec.ts` asserts the strip does
   not overflow. The
   filtered array must stay memoised — `ConceptDeck` re-deals its order whenever
   its `cards` prop changes identity, so a fresh array per render would reshuffle
@@ -261,12 +261,13 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   card object + one placement line" and the TCG's content-contract test is
   untouched.
 - **One mixed city grid.** Position does not follow district.
-  `data/cityGrid.ts` lays 9×7 cells, each a 2×2 plot, inside a two-tile
-  ring avenue: a 32×24 world. `COL_LANES`/`ROW_LANES` give the road before
+  `data/cityGrid.ts` lays 11×7 cells, each a 2×2 plot, inside a two-tile
+  ring avenue: a 36×24 world. `COL_LANES`/`ROW_LANES` give the road before
   each cell: zero where two plots stand back to back in a downtown block,
   two lanes between blocks and round the square, one inside the square's
   rows and columns. The middle 3×3 cells are the Town Square and `PARK_CELLS` are parks, which
-  leaves exactly one cell per building. `mixDistricts` fills the cells row
+  leaves exactly one cell per building. Building on a park
+  deals the whole city again, so the layout test may ask for a different one. `mixDistricts` fills the cells row
   by row with the district that has the most buildings left and differs
   from the cell's left, upper-left, upper and upper-right neighbours, so no
   two adjacent buildings share a style. It is deterministic, so a deep

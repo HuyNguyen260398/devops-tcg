@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <!-- the three cells that never noticed are the point, so they take the highlighter -->
+  <g fill="#fff2c4">
+    <path d="M148 28 L212 27 L213 98 L149 99 Z" />
+    <path d="M66 122 L130 121 L131 192 L67 193 Z" />
+    <path d="M148 122 L212 121 L213 192 L149 193 Z" />
+  </g>
+  <path d="M66 28 L130 27 L131 98 L67 99 Z" fill="#dbe7ff" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the cell it happened in -->
+    <path d="M66 28 L130 27 L131 98 L67 99 Z" />
+    <path d="M98 35 L103 49 L115 41 L111 55 L125 58 L113 65 L121 78 L107 75 L106 90 L97 79 L87 89 L87 75 L73 77 L81 65 L70 57 L84 54 L81 40 L93 49 Z" />
+    <path d="M94 58 L103 70 M103 58 L94 70" />
+
+    <!-- the cells that carried on -->
+    <path d="M148 28 L212 27 L213 98 L149 99 Z M158 41 L186 41 M158 51 L176 51 M174 74 L184 84 L202 62" />
+    <path d="M66 122 L130 121 L131 192 L67 193 Z M76 135 L104 135 M76 145 L94 145 M92 168 L102 178 L120 156" />
+    <path d="M148 122 L212 121 L213 192 L149 193 Z M158 135 L186 135 M158 145 L176 145 M174 168 L184 178 L202 156" />
+
+    <!-- and the walls between them, doubled because they are what matters -->
+    <path d="M137 24 L137 196 M142 24 L142 196" />
+    <path d="M60 108 L134 107 M60 113 L134 112 M145 107 L218 106 M145 112 L218 111" />
+  </g>
+  </g>
+</svg>

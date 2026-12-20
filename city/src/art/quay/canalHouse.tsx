@@ -9,7 +9,7 @@ import {
   type Frame,
   type Poly,
 } from "../kit";
-import { Shape, Solid } from "../Kit";
+import { Shape, Solid } from "../KitShapes";
 
 // The quay's shared building: a narrow brick canal house whose front (the
 // "left" face) rises above its roof as a Dutch gable, with white-framed

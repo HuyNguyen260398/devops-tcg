@@ -9,8 +9,8 @@ import {
   type Block,
   type Frame,
 } from "../kit";
-import { Shape, Solid } from "../Kit";
-import type { Token } from "../Kit";
+import { Shape, Solid } from "../KitShapes";
+import type { Token } from "../KitShapes";
 import type { ArtEntry, ArtProps } from "../types";
 
 // Kubernetes ReplicaSet: a boatyard that keeps N boats afloat. Three

@@ -54,6 +54,14 @@ import { MARKET_STALLS } from "./quay/MarketStalls";
 import { SHOP_ROW } from "./quay/ShopRow";
 import { TRADING_HOUSE } from "./quay/TradingHouse";
 import { WINDMILL } from "./quay/Windmill";
+import { WATCH_HOUSE } from "./alpine/WatchHouse";
+import { STILT_GRANARY } from "./alpine/StiltGranary";
+import { TWIN_MILLS } from "./alpine/TwinMills";
+import { RESCUE_STATION } from "./alpine/RescueStation";
+import { DIAL_TOWER } from "./alpine/DialTower";
+import { LANTERN_INN } from "./alpine/LanternInn";
+import { ROOF_MENDER } from "./alpine/RoofMender";
+import { SPACED_BARNS } from "./alpine/SpacedBarns";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -108,18 +116,27 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   rbac: GUILD_HALL,
   "aws-security-group": GUARD_POST,
   "aws-network-acl": MOAT_BRIDGE,
+  "high-availability": WATCH_HOUSE,
+  "fault-tolerance": STILT_GRANARY,
+  redundancy: TWIN_MILLS,
+  "disaster-recovery": RESCUE_STATION,
+  "rto-rpo": DIAL_TOWER,
+  "graceful-degradation": LANTERN_INN,
+  "self-healing": ROOF_MENDER,
+  "blast-radius": SPACED_BARNS,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;
 
 // Districts whose every building is drawn. The layout contract holds each
 // of their concepts to an entry in BUILDING_ART, so a district joins this
-// list in the commit that draws its last building. When all six are here,
+// list in the commit that draws its last building. When all seven are here,
 // GreyArt is dead and goes.
 export const DRAWN_DISTRICTS: readonly DistrictId[] = [
   "harbour",
   "village",
   "quay",
+  "alpine",
 ];
 
 // The art half of the layout contract, as functions so a test can feed them

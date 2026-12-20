@@ -157,6 +157,44 @@ const expectedCards = [
   ["saml", "#047", "SAML", "/images/saml-thumbnail.webp"],
   ["grpc", "#048", "gRPC", "/images/grpc-thumbnail.webp"],
   ["sso", "#049", "SSO", "/images/sso-thumbnail.webp"],
+  [
+    "high-availability",
+    "#050",
+    "High Availability",
+    "/images/high-availability-thumbnail.webp",
+  ],
+  [
+    "fault-tolerance",
+    "#051",
+    "Fault Tolerance",
+    "/images/fault-tolerance-thumbnail.webp",
+  ],
+  ["redundancy", "#052", "Redundancy", "/images/redundancy-thumbnail.webp"],
+  [
+    "disaster-recovery",
+    "#053",
+    "Disaster Recovery",
+    "/images/disaster-recovery-thumbnail.webp",
+  ],
+  ["rto-rpo", "#054", "RTO / RPO", "/images/rto-rpo-thumbnail.webp"],
+  [
+    "graceful-degradation",
+    "#055",
+    "Graceful Degradation",
+    "/images/graceful-degradation-thumbnail.webp",
+  ],
+  [
+    "self-healing",
+    "#056",
+    "Self-Healing",
+    "/images/self-healing-thumbnail.webp",
+  ],
+  [
+    "blast-radius",
+    "#057",
+    "Blast Radius",
+    "/images/blast-radius-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -229,7 +267,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all forty-nine concepts in the approved order", () => {
+  it("contains all fifty-seven concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1341,5 +1379,137 @@ describe("conceptCards", () => {
     expect(sso?.howItWorks[2]?.description).toMatch(/no prompt/);
     // The payload: revoking at the provider does not end live app sessions.
     expect(sso?.howItWorks[3]?.description).toMatch(/until it expires/);
+  });
+
+  it("makes high availability an uptime target that allows a brief failover", () => {
+    const ha = conceptCards.find(({ id }) => id === "high-availability");
+
+    expect(ha?.cardNumber).toBe("#050");
+    expect(ha?.type).toBe("RELIABILITY");
+    // The thesis: it is measured, and a short gap is part of the bargain.
+    expect(ha?.definition).toMatch(/uptime/);
+    expect(ha?.definition).toMatch(/99\.99%/);
+    expect(ha?.definition).toMatch(/brief failover/);
+    expect(ha?.keywords).toContain("Multi-AZ");
+    expect(ha?.components[1]?.description).toMatch(/#027/);
+    expect(ha?.components[2]?.description).toMatch(/synchronous standby/);
+    // A failover moves the name, not the connections already open.
+    expect(ha?.howItWorks[2]?.description).toMatch(/reconnect/);
+    // The payload: the gap is the line between this and fault tolerance.
+    expect(ha?.howItWorks[3]?.description).toMatch(/fault tolerance/);
+  });
+
+  it("sets fault tolerance above availability: nothing is seen to fail", () => {
+    const ft = conceptCards.find(({ id }) => id === "fault-tolerance");
+
+    expect(ft?.cardNumber).toBe("#051");
+    expect(ft?.type).toBe("RELIABILITY");
+    expect(ft?.definition).toMatch(/no visible interruption/);
+    expect(ft?.definition).toMatch(/#050/);
+    expect(ft?.keywords).toContain("quorum");
+    // The copies are already working; there is nothing to wake.
+    expect(ft?.components[0]?.description).toMatch(/no standby to wake/);
+    expect(ft?.components[2]?.description).toMatch(/six copies in three/);
+    expect(ft?.howItWorks[1]?.description).toMatch(/Four acknowledgements/);
+    // The payload: tolerance belongs to a layer, not to the whole database.
+    expect(ft?.howItWorks[3]?.description).toMatch(/still fails over/);
+  });
+
+  it("makes redundancy a question about what the copies still share", () => {
+    const spare = conceptCards.find(({ id }) => id === "redundancy");
+
+    expect(spare?.cardNumber).toBe("#052");
+    expect(spare?.type).toBe("RELIABILITY");
+    expect(spare?.definition).toMatch(/duplicates/);
+    expect(spare?.definition).toMatch(/what breaks/);
+    expect(spare?.keywords).toContain("single point of failure");
+    expect(spare?.components[0]?.description).toMatch(/#033/);
+    expect(spare?.components[1]?.description).toMatch(/headroom/);
+    expect(spare?.components[2]?.description).toMatch(/untested standby/);
+    // Two copies behind one dependency are still one point of failure.
+    expect(spare?.howItWorks[2]?.description).toMatch(/share a dependency/);
+    expect(spare?.howItWorks[3]?.description).toMatch(/on purpose/);
+  });
+
+  it("orders the recovery strategies from cheapest to fastest", () => {
+    const dr = conceptCards.find(({ id }) => id === "disaster-recovery");
+
+    expect(dr?.cardNumber).toBe("#053");
+    expect(dr?.type).toBe("RELIABILITY");
+    expect(dr?.definition).toMatch(/Four strategies/);
+    expect(dr?.components.map(({ name }) => name).join(", ")).toMatch(
+      /Backup & Restore.*Pilot Light.*Warm Standby.*Active\/Active/,
+    );
+    expect(dr?.components[0]?.description).toMatch(/cheapest and slowest/);
+    expect(dr?.components[1]?.description).toMatch(/switched on first/);
+    // Replication is not a backup: it copies the damage too.
+    expect(dr?.howItWorks[1]?.description).toMatch(/copies corruption/);
+    expect(dr?.howItWorks[3]?.description).toMatch(/restore test/);
+  });
+
+  it("keeps RTO and RPO apart: one is waiting, the other is losing", () => {
+    const goals = conceptCards.find(({ id }) => id === "rto-rpo");
+
+    expect(goals?.cardNumber).toBe("#054");
+    expect(goals?.type).toBe("RELIABILITY");
+    expect(goals?.definition).toMatch(/Recovery Time Objective.*down/);
+    expect(goals?.definition).toMatch(/Recovery Point Objective.*data/);
+    // They point opposite ways from the same moment.
+    expect(goals?.components[0]?.description).toMatch(/forward/);
+    expect(goals?.components[1]?.description).toMatch(/back/);
+    expect(goals?.howItWorks[1]?.description).toMatch(/24 hours/);
+    expect(goals?.howItWorks[2]?.description).toMatch(/#053/);
+    expect(goals?.howItWorks[3]?.description).toMatch(/deciding to act/);
+  });
+
+  it("makes degradation a smaller service, not an error page", () => {
+    const less = conceptCards.find(({ id }) => id === "graceful-degradation");
+
+    expect(less?.cardNumber).toBe("#055");
+    expect(less?.type).toBe("RELIABILITY");
+    expect(less?.definition).toMatch(/reduced experience/);
+    expect(less?.definition).toMatch(/error page/);
+    expect(less?.keywords).toContain("circuit breaker");
+    // Slow spreads further than dead.
+    expect(less?.components[0]?.description).toMatch(/slow dependency/);
+    expect(less?.components[1]?.description).toMatch(/trial request/);
+    expect(less?.components[2]?.description).toMatch(/what just failed/);
+    expect(less?.howItWorks[2]?.description).toMatch(/#019/);
+    // The payload: a good fallback hides its own cause.
+    expect(less?.howItWorks[3]?.description).toMatch(/hide a broken service/);
+  });
+
+  it("makes self-healing a replacement, never a cure", () => {
+    const heal = conceptCards.find(({ id }) => id === "self-healing");
+
+    expect(heal?.cardNumber).toBe("#056");
+    expect(heal?.type).toBe("RELIABILITY");
+    expect(heal?.definition).toMatch(/replaces it automatically/);
+    expect(heal?.definition).toMatch(/does not fix the cause/);
+    expect(heal?.components[0]?.name).toBe("Health check");
+    expect(heal?.components[1]?.description).toMatch(/#046/);
+    expect(heal?.components[2]?.description).toMatch(/#044/);
+    // An EC2 status check cannot see a hung app.
+    expect(heal?.howItWorks[0]?.description).toMatch(/load balancer health/);
+    // The payload: the loop can bury the fault it keeps answering.
+    expect(heal?.howItWorks[3]?.description).toMatch(/hides a recurring fault/);
+  });
+
+  it("measures blast radius by what is still shared", () => {
+    const blast = conceptCards.find(({ id }) => id === "blast-radius");
+
+    expect(blast?.cardNumber).toBe("#057");
+    expect(blast?.type).toBe("RELIABILITY");
+    expect(blast?.definition).toMatch(/how much breaks/);
+    expect(blast?.components.map(({ name }) => name)).toEqual([
+      "Account",
+      "Cell",
+      "Availability Zone",
+    ]);
+    expect(blast?.components[1]?.description).toMatch(/no state shared/);
+    expect(blast?.howItWorks[0]?.description).toMatch(/#015/);
+    expect(blast?.howItWorks[2]?.description).toMatch(/one cell or zone first/);
+    // The payload: one common dependency joins the cells back up.
+    expect(blast?.howItWorks[3]?.description).toMatch(/still shared/);
   });
 });

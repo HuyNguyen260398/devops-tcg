@@ -1,6 +1,6 @@
 import { STEP, type Facing } from "@/lib/walk";
 import { box, cylinder, opening, type Block, type Frame } from "../kit";
-import { Shape, Solid } from "../Kit";
+import { Shape, Solid } from "../KitShapes";
 
 // The courier robot: the city's only walker. A boxy little robot with a
 // parcel on its back, a lamp on an antenna and two wheels, drawn on one

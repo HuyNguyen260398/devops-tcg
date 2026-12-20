@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <!-- the copies that answered are what carry the write, so they take the highlighter -->
+  <path d="M58 88 L104 87 L105 170 L59 171 Z" fill="#fff2c4" />
+  <path d="M174 88 L220 87 L221 170 L175 171 Z" fill="#fff2c4" />
+  <path d="M108 24 L170 23 L171 56 L109 57 Z" fill="#dbe7ff" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the one write -->
+    <path d="M108 24 L170 23 L171 56 L109 57 Z" />
+    <path d="M118 36 L140 36 M118 45 L148 45" />
+    <path d="M155 32 L161 38 L152 47 L146 48 L147 42 Z" />
+    <path d="M118 60 L86 82 M96 81 L86 82 L89 73" />
+    <path d="M139 60 L139 83" stroke-dasharray="4 5" />
+    <path d="M160 60 L192 82 M182 81 L192 82 L189 73" />
+
+    <!-- three zones, two disks in each -->
+    <path d="M58 88 L104 87 L105 170 L59 171 Z" stroke-dasharray="5 5" />
+    <path d="M116 88 L162 87 L163 170 L117 171 Z" stroke-dasharray="5 5" />
+    <path d="M174 88 L220 87 L221 170 L175 171 Z" stroke-dasharray="5 5" />
+    <path d="M67 99 a14 4 0 0 0 28 0 a14 4 0 0 0 -28 0 v22 a14 4 0 0 0 28 0 v-22 M67 137 a14 4 0 0 0 28 0 a14 4 0 0 0 -28 0 v22 a14 4 0 0 0 28 0 v-22" />
+    <path d="M125 99 a14 4 0 0 0 28 0 a14 4 0 0 0 -28 0 v22 a14 4 0 0 0 28 0 v-22 M125 137 a14 4 0 0 0 28 0 a14 4 0 0 0 -28 0 v22 a14 4 0 0 0 28 0 v-22" />
+    <path d="M183 99 a14 4 0 0 0 28 0 a14 4 0 0 0 -28 0 v22 a14 4 0 0 0 28 0 v-22 M183 137 a14 4 0 0 0 28 0 a14 4 0 0 0 -28 0 v22 a14 4 0 0 0 28 0 v-22" />
+    <path d="M76 112 L80 117 L87 108 M76 150 L80 155 L87 146 M192 112 L196 117 L203 108 M192 150 L196 155 L203 146" />
+    <path d="M132 106 L146 120 M146 106 L132 120 M132 144 L146 158 M146 144 L132 158" />
+
+    <!-- four of six is enough -->
+    <circle cx="94" cy="188" r="6" fill="#1d1d1b" />
+    <circle cx="112" cy="188" r="6" fill="#1d1d1b" />
+    <circle cx="130" cy="188" r="6" />
+    <circle cx="148" cy="188" r="6" />
+    <circle cx="166" cy="188" r="6" fill="#1d1d1b" />
+    <circle cx="184" cy="188" r="6" fill="#1d1d1b" />
+  </g>
+  </g>
+</svg>

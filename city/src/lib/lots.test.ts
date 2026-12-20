@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PARK_CELLS, plotOf } from "@/data/cityGrid";
 import { placements } from "@/data/placements";
 import { LOTS, findLots, treesIn } from "./lots";
 import { isRoad } from "./roads";
@@ -18,9 +19,15 @@ describe("the town's lots", () => {
     }
   });
 
-  it("are the park cells, one 2x2 lot each", () => {
-    expect(LOTS).toHaveLength(5);
-    for (const lot of LOTS) expect(lot).toHaveLength(4);
+  it("are exactly the park cells' plots, where back-to-back parks join", () => {
+    const key = ({ col, row }: { col: number; row: number }) => `${col},${row}`;
+    const parks = PARK_CELLS.map(plotOf).flatMap(({ col, row }) => [
+      key({ col, row }),
+      key({ col: col + 1, row }),
+      key({ col, row: row + 1 }),
+      key({ col: col + 1, row: row + 1 }),
+    ]);
+    expect(LOTS.flat().map(key).sort()).toEqual(parks.sort());
   });
 
   it("splits ground the roads cut apart", () => {

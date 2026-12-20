@@ -20,6 +20,7 @@ import {
   placementsIn,
   worldTile,
 } from "./placements";
+import { SPAWN } from "./roads";
 
 interface Rect {
   readonly col: number;
@@ -94,24 +95,38 @@ describe("city layout contract", () => {
     expect(BUILDING_CELLS).toHaveLength(placements.length);
   });
 
+  it("grows to eleven by seven cells with the square in the middle", () => {
+    expect(CITY_SIZE).toEqual({ cols: 36, rows: 24 });
+    expect(SPAWN).toEqual({ col: 18, row: 12 });
+  });
+
   it("mixes the styles: no two neighbouring buildings share a district", () => {
-    const byPlot = new Map(
-      placements.map((p) => [`${p.tile.col},${p.tile.row}`, p]),
-    );
-    for (const p of placements) {
+    const at = (cell: { col: number; row: number }) => {
+      const plot = plotOf(cell);
+      return placements.find(
+        ({ tile }) => tile.col === plot.col && tile.row === plot.row,
+      );
+    };
+    for (const cell of BUILDING_CELLS) {
+      const here = at(cell)!;
       for (const [dc, dr] of [
-        [3, 0],
-        [0, 3],
-        [3, 3],
-        [3, -3],
+        [1, 0],
+        [0, 1],
+        [1, 1],
+        [1, -1],
       ]) {
-        const next = byPlot.get(`${p.tile.col + dc},${p.tile.row + dr}`);
-        if (next) {
-          expect(
-            next.district,
-            `${p.conceptId} beside ${next.conceptId}`,
-          ).not.toBe(p.district);
-        }
+        const beside = { col: cell.col + dc, row: cell.row + dr };
+        if (
+          !BUILDING_CELLS.some(
+            (c) => c.col === beside.col && c.row === beside.row,
+          )
+        )
+          continue;
+        const next = at(beside)!;
+        expect(
+          next.district,
+          `${here.conceptId} beside ${next.conceptId}`,
+        ).not.toBe(here.district);
       }
     }
   });
@@ -176,6 +191,7 @@ describe("city layout contract", () => {
     ["quay", 9],
     ["harbour", 5],
     ["village", 3],
+    ["alpine", 8],
   ] as const)("houses the spec's number of concepts in %s", (id, count) => {
     expect(placementsIn(id)).toHaveLength(count);
   });
@@ -187,6 +203,7 @@ describe("city layout contract", () => {
       PLATFORM: ["quay"],
       K8S: ["harbour"],
       COMPUTE: ["village"],
+      RELIABILITY: ["alpine"],
     };
 
     for (const placement of placements) {

@@ -56,18 +56,19 @@ describe("cardTypes", () => {
     ]);
   });
 
-  it("derives the shipped deck's five categories from the data", () => {
+  it("derives the shipped deck's six categories from the data", () => {
     expect([...cardTypes(conceptCards)].sort()).toEqual([
       "COMPUTE",
       "K8S",
       "NETWORK",
       "PLATFORM",
+      "RELIABILITY",
       "SECURITY",
     ]);
   });
 
   // The chip row is first-appearance order, so a category introduced later in
-  // the deck joins the end of the row rather than displacing the four before it.
+  // the deck joins the end of the row rather than displacing the five before it.
   it("puts the newest category last in the chip row", () => {
     expect(cardTypes(conceptCards)).toEqual([
       "NETWORK",
@@ -75,6 +76,7 @@ describe("cardTypes", () => {
       "SECURITY",
       "COMPUTE",
       "K8S",
+      "RELIABILITY",
     ]);
   });
 });

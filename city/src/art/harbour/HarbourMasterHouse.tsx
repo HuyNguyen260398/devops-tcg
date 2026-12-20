@@ -10,7 +10,7 @@ import {
   type Block,
   type Frame,
 } from "../kit";
-import { Line, Shape, Solid } from "../Kit";
+import { Line, Shape, Solid } from "../KitShapes";
 import type { ArtEntry, ArtProps } from "../types";
 
 // Kubernetes Cluster: the harbour master's house, the tallest building on

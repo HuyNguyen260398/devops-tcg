@@ -109,6 +109,16 @@ const listed: readonly Listed[] = [
     ["aws-lambda", "stall", "Pop-up stall"],
     ["lambda-throttle", "gate", "Queue gate in front of the stalls"],
   ]),
+  ...district("alpine", [
+    ["high-availability", "tower", "Watch-house whose lamp never goes out"],
+    ["fault-tolerance", "warehouse", "Granary that stands if a stilt fails"],
+    ["redundancy", "house", "Twin watermills sharing one job"],
+    ["disaster-recovery", "hall", "Mountain rescue station"],
+    ["rto-rpo", "tower", "Clock tower with two dials"],
+    ["graceful-degradation", "house", "Inn serving a short menu by lantern"],
+    ["self-healing", "house", "Roof-mender's workshop"],
+    ["blast-radius", "warehouse", "Barns set apart so fire can't spread"],
+  ]),
 ];
 
 // The styles are mixed across the city grid: each building cell takes a

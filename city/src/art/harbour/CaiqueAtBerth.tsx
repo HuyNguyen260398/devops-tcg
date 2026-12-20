@@ -1,6 +1,6 @@
 import type { WorldBuilding } from "@/lib/world";
 import { box, hull, plotFrame, riseOf, type Block, type Frame } from "../kit";
-import { Line, Shape, Solid } from "../Kit";
+import { Line, Shape, Solid } from "../KitShapes";
 import type { ArtEntry, ArtProps } from "../types";
 
 // Kubernetes Pod: a caïque made fast stern-first in its basin. One small

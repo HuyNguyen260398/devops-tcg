@@ -2886,4 +2886,508 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "high-availability",
+    cardNumber: "#050",
+    type: "RELIABILITY",
+    title: "High Availability",
+    image: {
+      src: "/images/high-availability-thumbnail.webp",
+      alt: "A load balancer sending requests down to two Availability Zones: the server in the left zone has failed and its line is broken, so every request now flows to the healthy server in the right zone, which carries a tick, while a clock to one side marks the few seconds the switch took and a row of nines to the other marks the uptime kept",
+      sketch: {
+        src: "/images/high-availability-sketch.svg",
+        alt: "Line drawing of a load balancer box over two dashed zones, the left holding a crossed-out server on a broken line, the right holding a ticked server on a solid arrow, with a small clock marking the short gap and a steady pulse line beneath",
+      },
+    },
+    definition:
+      "High availability keeps a system up with minimal downtime, measured as uptime: four nines, 99.99%, allows about 53 minutes a year. A brief failover is expected.",
+    keywords: [
+      "uptime",
+      "Multi-AZ",
+      "failover",
+      "nines",
+      "health check",
+      "Auto Scaling",
+    ],
+    components: [
+      {
+        name: "Uptime target",
+        description:
+          "The share of time the system works. Each extra nine cuts the allowed downtime to a tenth, and costs more to reach.",
+      },
+      {
+        name: "Multi-AZ",
+        description:
+          "Copies run in separate Availability Zones, so losing one leaves the rest serving. An ALB (#027) spreads requests across them.",
+      },
+      {
+        name: "Failover",
+        description:
+          "Traffic moves to a healthy copy. An RDS Multi-AZ instance promotes its synchronous standby, typically in 60–120 seconds.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Run at least two copies of each part in different Availability Zones, with room for the survivors to carry the load.",
+      },
+      {
+        step: 2,
+        description:
+          "Health checks watch every copy. The load balancer stops sending requests to one that fails.",
+      },
+      {
+        step: 3,
+        description:
+          "A stateful part fails over: RDS points its DNS name at the standby, and clients must reconnect.",
+      },
+      {
+        step: 4,
+        description:
+          "An Auto Scaling group launches a replacement. That short gap is what separates this from fault tolerance.",
+      },
+    ],
+  },
+  {
+    id: "fault-tolerance",
+    cardNumber: "#051",
+    type: "RELIABILITY",
+    title: "Fault Tolerance",
+    image: {
+      src: "/images/fault-tolerance-thumbnail.webp",
+      alt: "A writer at the top sending one write down to six storage disks, two in each of three Availability Zones: the two disks in the middle zone are struck out, the other four have each acknowledged it with a tick, and the six lamps in the row below show four lit, enough for the write to succeed, while the user to one side sees an unbroken steady line",
+      sketch: {
+        src: "/images/fault-tolerance-sketch.svg",
+        alt: "Line drawing of one box sending arrows to three dashed zones of two disks each, the middle pair crossed out and the outer four ticked, over a row of six lamps with four filled in",
+      },
+    },
+    definition:
+      "Fault tolerance keeps a system working correctly while a part of it is broken, with no visible interruption. It asks more than high availability (#050), which allows a short failover.",
+    keywords: [
+      "no interruption",
+      "replication",
+      "quorum",
+      "S3",
+      "DynamoDB",
+      "Aurora",
+    ],
+    components: [
+      {
+        name: "Working spares",
+        description:
+          "Enough copies are already working that losing one changes nothing. There is no standby to wake and no gap to wait out.",
+      },
+      {
+        name: "Quorum",
+        description:
+          "A write succeeds once most copies have it, so a slow or dead copy cannot block it or lose acknowledged data.",
+      },
+      {
+        name: "Managed examples",
+        description:
+          "S3 Standard spans at least three AZs, DynamoDB replicates across three, and Aurora storage keeps six copies in three.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Aurora sends each write to six storage nodes, two in each of three Availability Zones.",
+      },
+      {
+        step: 2,
+        description:
+          "Four acknowledgements complete the write, so losing a whole zone still leaves enough copies to keep writing.",
+      },
+      {
+        step: 3,
+        description:
+          "The storage rebuilds the lost copies from the healthy ones while reads and writes carry on.",
+      },
+      {
+        step: 4,
+        description:
+          "Only that layer is covered: if Aurora’s writer instance fails, it still fails over, with a brief interruption.",
+      },
+    ],
+  },
+  {
+    id: "redundancy",
+    cardNumber: "#052",
+    type: "RELIABILITY",
+    title: "Redundancy",
+    image: {
+      src: "/images/redundancy-thumbnail.webp",
+      alt: "A request arriving at the top and splitting between two identical servers side by side, the left one broken and dark, the right one carrying the whole load down to the answer below; both are plugged into one shared power socket, ringed as a warning, while off to one side a lone server with no twin stands struck through",
+      sketch: {
+        src: "/images/redundancy-sketch.svg",
+        alt: "Line drawing of a request splitting to twin server boxes, one crossed out and one ticked, joining again at a result box, with both servers' cables running to a single circled socket",
+      },
+    },
+    definition:
+      "Redundancy means running duplicates of a part, so no single failure stops the system. Ask of every part: if this one thing dies, what breaks?",
+    keywords: [
+      "single point of failure",
+      "SPOF",
+      "active-active",
+      "active-passive",
+      "N+1",
+      "shared dependency",
+    ],
+    components: [
+      {
+        name: "Single point of failure",
+        description:
+          "Any part with no duplicate that everything relies on: one NAT gateway (#033), one database, one person with the password.",
+      },
+      {
+        name: "Active-active",
+        description:
+          "Every copy takes traffic, so the spares are proven all day. Each needs headroom to absorb a lost neighbour’s share.",
+      },
+      {
+        name: "Active-passive",
+        description:
+          "A standby waits for the primary to fail. It is simpler for stateful parts, but an untested standby may not start.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Trace a request from DNS (#006) to the database and mark every part that has only one copy.",
+      },
+      {
+        step: 2,
+        description:
+          "Duplicate the marked parts, starting with those whose failure would stop the most.",
+      },
+      {
+        step: 3,
+        description:
+          "Check what the copies share. Two servers in one zone, or behind one config push, share a dependency and fail together.",
+      },
+      {
+        step: 4,
+        description:
+          "Switch a copy off on purpose. Redundancy counts only once the system has run without it.",
+      },
+    ],
+  },
+  {
+    id: "disaster-recovery",
+    cardNumber: "#053",
+    type: "RELIABILITY",
+    title: "Disaster Recovery",
+    image: {
+      src: "/images/disaster-recovery-thumbnail.webp",
+      alt: "A region on the left split by a crack, with a path leading to a second region on the right that is taking over; beneath them four steps climb from left to right, the first holding a backup disk, the second a small pilot flame, the third one running server and the last a full stack, each step costing more and recovering sooner",
+      sketch: {
+        src: "/images/disaster-recovery-sketch.svg",
+        alt: "Line drawing of a cracked region box with an arrow to a second, ticked region, above a staircase of four rising steps holding a disk, a small flame, one server and a stack of three servers",
+      },
+    },
+    definition:
+      "Disaster recovery restores a system after a large failure, such as a lost region or corrupted data. Four strategies trade cost against how fast you are back.",
+    keywords: [
+      "backup and restore",
+      "pilot light",
+      "warm standby",
+      "active/active",
+      "region outage",
+      "restore test",
+    ],
+    components: [
+      {
+        name: "Backup & Restore",
+        description:
+          "The cheapest and slowest. Data is backed up to another region, and everything else is rebuilt from code when needed.",
+      },
+      {
+        name: "Pilot Light, then Warm Standby",
+        description:
+          "Both keep live data in a second region. A pilot light must be switched on first; a warm standby serves at once, but small.",
+      },
+      {
+        name: "Multi-site Active/Active",
+        description:
+          "Every region serves users all the time. It is the fastest to recover and the most costly and complex to run.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Agree how long you can be down and how much data you can lose, then pick the cheapest strategy that meets both.",
+      },
+      {
+        step: 2,
+        description:
+          "Copy data to the second region, and keep point-in-time backups too: replication copies corruption just as faithfully.",
+      },
+      {
+        step: 3,
+        description:
+          "When disaster strikes, bring the second region up to full scale and move traffic to it, usually through DNS (#006).",
+      },
+      {
+        step: 4,
+        description:
+          "Run a restore test. A backup nobody has restored and a failover nobody has run are hopes, not plans.",
+      },
+    ],
+  },
+  {
+    id: "rto-rpo",
+    cardNumber: "#054",
+    type: "RELIABILITY",
+    title: "RTO / RPO",
+    image: {
+      src: "/images/rto-rpo-thumbnail.webp",
+      alt: "A timeline with a lightning strike at its centre: an arrow runs backwards from the strike to the last saved disk, under a blue dial measuring how much work is lost, and another runs forwards from it to a server that is back up, under a gold dial measuring how long the wait was",
+      sketch: {
+        src: "/images/rto-rpo-sketch.svg",
+        alt: "Line drawing of a timeline struck by lightning in the middle, with an arrow back to a disk beneath one clock and an arrow forward to a ticked server beneath another clock",
+      },
+    },
+    definition:
+      "Recovery Time Objective is how long you can be down. Recovery Point Objective is how much data you can lose, measured in time. Together they drive every recovery decision.",
+    keywords: [
+      "RTO",
+      "RPO",
+      "downtime",
+      "data loss",
+      "backup interval",
+      "recovery drill",
+    ],
+    components: [
+      {
+        name: "RTO",
+        description:
+          "Looks forward from the failure: the longest acceptable wait until service is back. Automation and standby capacity shorten it.",
+      },
+      {
+        name: "RPO",
+        description:
+          "Looks back from the failure: the oldest acceptable last good copy. More frequent backups, or replication, shorten it.",
+      },
+      {
+        name: "The price of zero",
+        description:
+          "Getting both near zero means running a second live site. Set the numbers per workload, by what an outage costs.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Ask the business, not only the engineers, what an hour of downtime and an hour of lost data would each cost.",
+      },
+      {
+        step: 2,
+        description:
+          "Turn the RPO into a schedule: with backups every 24 hours, you can lose up to 24 hours of work.",
+      },
+      {
+        step: 3,
+        description:
+          "Turn the RTO into a strategy (#053): hours may allow Backup & Restore; minutes need a Warm Standby.",
+      },
+      {
+        step: 4,
+        description:
+          "Measure both in a drill. Time spent noticing the failure and deciding to act counts against the RTO too.",
+      },
+    ],
+  },
+  {
+    id: "graceful-degradation",
+    cardNumber: "#055",
+    type: "RELIABILITY",
+    title: "Graceful Degradation",
+    image: {
+      src: "/images/graceful-degradation-thumbnail.webp",
+      alt: "A web page that is still open for business: its main panel and checkout button are lit and ticked, while one side panel shows only a dashed placeholder kept from the cache; below, a healthy service feeds the main panel, and the switch on the line to a second, broken service has been opened so the page no longer waits for it",
+      sketch: {
+        src: "/images/graceful-degradation-sketch.svg",
+        alt: "Line drawing of a browser window with a ticked main panel and button and a dashed side panel, joined by a solid line to a working service and by an open switch to a crossed-out one",
+      },
+    },
+    definition:
+      "Graceful degradation keeps the core of a system serving when a part fails: users get a reduced experience instead of an error page.",
+    keywords: [
+      "fallback",
+      "circuit breaker",
+      "timeout",
+      "cached data",
+      "load shedding",
+      "feature flag",
+    ],
+    components: [
+      {
+        name: "Timeout",
+        description:
+          "A slow dependency can hurt more than a dead one: each waiting call holds a thread until the caller runs out too.",
+      },
+      {
+        name: "Circuit breaker",
+        description:
+          "After repeated failures it stops calling the dependency for a while, then lets a trial request through to test it.",
+      },
+      {
+        name: "Fallback",
+        description:
+          "What the user gets instead: cached data, a default list or a hidden panel. It must not rely on what just failed.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Sort the features: what must work, such as checkout, and what may go missing, such as recommendations.",
+      },
+      {
+        step: 2,
+        description:
+          "The recommendations service stops answering. The call times out fast instead of holding up the page.",
+      },
+      {
+        step: 3,
+        description:
+          "The breaker opens, and the page shows suggestions cached in Redis (#019), or none. Checkout never notices.",
+      },
+      {
+        step: 4,
+        description:
+          "Alert on it. A fallback that works quietly can hide a broken service for weeks.",
+      },
+    ],
+  },
+  {
+    id: "self-healing",
+    cardNumber: "#056",
+    type: "RELIABILITY",
+    title: "Self-Healing",
+    image: {
+      src: "/images/self-healing-thumbnail.webp",
+      alt: "Three server slots inside a loop of two arrows: the first and last servers are healthy, the one in the middle has failed its check and been thrown out below, crossed and dashed, and a new one marked with a plus is sliding into the gap, while to one side a tally counts how many times this has happened",
+      sketch: {
+        src: "/images/self-healing-sketch.svg",
+        alt: "Line drawing of a looping pair of arrows around three server slots, the outer two ticked and the middle one filled by a new server with a plus, and a crossed-out dashed server dropped below",
+      },
+    },
+    definition:
+      "A self-healing system detects a failed part and replaces it automatically, without waiting for a person. It restores the declared state; it does not fix the cause.",
+    keywords: [
+      "health check",
+      "desired capacity",
+      "Auto Scaling group",
+      "ECS service",
+      "replacement",
+      "reconciliation",
+    ],
+    components: [
+      {
+        name: "Health check",
+        description:
+          "Decides what counts as broken. Too shallow and it misses a hung app; too deep and one bad database fails every server.",
+      },
+      {
+        name: "Desired state",
+        description:
+          "The count that should be running. An Auto Scaling group, an ECS service and a ReplicaSet (#046) each keep to one.",
+      },
+      {
+        name: "Replacement",
+        description:
+          "The broken copy is thrown away, not repaired, so nothing that matters may live only on it (#044).",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "An app hangs while its EC2 instance looks fine. The group notices only if load balancer health checks are turned on.",
+      },
+      {
+        step: 2,
+        description:
+          "Once the grace period for starting up has passed, a failed check marks the instance unhealthy.",
+      },
+      {
+        step: 3,
+        description:
+          "The group terminates it and launches a new one from its template, back to the desired capacity.",
+      },
+      {
+        step: 4,
+        description:
+          "Count the replacements. A memory leak healed every hour looks healthy while it hides a recurring fault.",
+      },
+    ],
+  },
+  {
+    id: "blast-radius",
+    cardNumber: "#057",
+    type: "RELIABILITY",
+    title: "Blast Radius",
+    image: {
+      src: "/images/blast-radius-thumbnail.webp",
+      alt: "Four walled cells in a square, each running its own complete copy of the system: an explosion in the top left one fills that cell and stops at its walls, while the other three carry on with a tick, and to one side a single pipe that would have joined all four lies cut",
+      sketch: {
+        src: "/images/blast-radius-sketch.svg",
+        alt: "Line drawing of four walled cells in a square, a jagged burst contained inside the first and a tick in each of the other three, with thick double walls between them",
+      },
+    },
+    definition:
+      "Blast radius is how much breaks when one thing goes wrong. Isolation keeps it small: separate accounts, cells and Availability Zones stop a failure from spreading.",
+    keywords: [
+      "isolation",
+      "cell-based architecture",
+      "AWS account",
+      "Availability Zone",
+      "bulkhead",
+      "staged rollout",
+    ],
+    components: [
+      {
+        name: "Account",
+        description:
+          "The hardest wall in AWS. A leaked key or an exhausted quota in the test account stays out of production by default.",
+      },
+      {
+        name: "Cell",
+        description:
+          "A complete copy of the workload serving a share of the users, with no state shared. A bad release stops at one cell.",
+      },
+      {
+        name: "Availability Zone",
+        description:
+          "Separate power and networking. A zone that can serve alone keeps a fault in its neighbour from reaching it.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Ask what one mistake could reach: a bad deploy, a leaked role (#015), a full database.",
+      },
+      {
+        step: 2,
+        description:
+          "Split along that line: accounts by environment, cells by customer, capacity by zone.",
+      },
+      {
+        step: 3,
+        description:
+          "Release to one cell or zone first, watch it, then carry on. A bad change is caught while it is still small.",
+      },
+      {
+        step: 4,
+        description:
+          "Look for what is still shared. One router, database or pipeline used by every cell brings the full radius back.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

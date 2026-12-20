@@ -37,7 +37,9 @@ export function AppHeader({
           derived from the data, so the column is sized for the row they make
           rather than for the field above them. */}
       {children !== undefined && (
-        <div className="flex w-full justify-center lg:max-w-xl">{children}</div>
+        <div className="flex w-full justify-center lg:max-w-[38.5rem]">
+          {children}
+        </div>
       )}
 
       <div className="flex shrink-0 items-center gap-2">

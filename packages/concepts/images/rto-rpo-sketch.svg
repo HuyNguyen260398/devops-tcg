@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <!-- two separate measures, so each dial gets its own colour -->
+  <circle cx="90" cy="58" r="26" fill="#dbe7ff" />
+  <circle cx="188" cy="58" r="26" fill="#fff2c4" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the dial that looks back, and the one that looks forward -->
+    <circle cx="90" cy="58" r="26" />
+    <path d="M90 58 L90 41 M90 58 L78 66 M90 36 L90 37 M112 58 L111 58 M90 80 L90 79 M68 58 L69 58" />
+    <path d="M80 24 C69 28 62 35 58 45 M65 41 L58 45 L56 37" />
+    <circle cx="188" cy="58" r="26" />
+    <path d="M188 58 L188 41 M188 58 L200 66 M188 36 L188 37 M210 58 L209 58 M188 80 L188 79 M166 58 L167 58" />
+    <path d="M198 24 C209 28 216 35 220 45 M213 41 L220 45 L222 37" />
+
+    <!-- the moment it broke -->
+    <path d="M143 62 L127 104 L138 104 L132 140 L152 94 L141 94 L152 62 Z" />
+
+    <!-- back to the last good copy, forward to the first good minute -->
+    <path d="M126 140 L92 140 M100 134 L92 140 L100 146" />
+    <path d="M148 140 L184 140 M176 134 L184 140 L176 146" />
+    <path d="M60 131 a13 4 0 0 0 26 0 a13 4 0 0 0 -26 0 v18 a13 4 0 0 0 26 0 v-18" />
+    <path d="M190 126 L220 125 L221 154 L191 155 Z M198 140 L204 147 L214 133" />
+
+    <!-- what each one measures -->
+    <path d="M73 164 L73 176 L134 176 L134 164" />
+    <path d="M142 164 L142 176 L206 176 L206 164" />
+    <path d="M92 188 L116 188 M162 188 L188 188" />
+  </g>
+  </g>
+</svg>

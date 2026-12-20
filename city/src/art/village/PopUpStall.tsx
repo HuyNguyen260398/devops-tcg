@@ -10,7 +10,7 @@ import {
   type Block,
   type Frame,
 } from "../kit";
-import { Line, Shape, Solid } from "../Kit";
+import { Line, Shape, Solid } from "../KitShapes";
 import type { ArtEntry, ArtProps } from "../types";
 
 // AWS Lambda: a pop-up market stall on the village square. A light timber

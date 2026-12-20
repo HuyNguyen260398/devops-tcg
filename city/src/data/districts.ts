@@ -5,6 +5,7 @@ export const DISTRICT_IDS = [
   "quay",
   "harbour",
   "village",
+  "alpine",
 ] as const;
 
 export type DistrictId = (typeof DISTRICT_IDS)[number];
@@ -20,7 +21,7 @@ export interface District {
   readonly colorToken: `district-${DistrictId}`;
 }
 
-// The six topics. Each is drawn in one world culture's style, but their
+// The seven topics. Each is drawn in one world culture's style, but their
 // buildings are mixed across the city (cityGrid.ts), not grouped.
 export const districts: readonly District[] = [
   {
@@ -76,6 +77,15 @@ export const districts: readonly District[] = [
     blurb:
       "A round house shelters many families inside one wall, like processes in a container; a stall that opens per customer is serverless.",
     colorToken: "district-village",
+  },
+  {
+    id: "alpine",
+    title: "Alpine Refuge",
+    topic: "Reliability",
+    culture: "Alpine mountain villages",
+    blurb:
+      "Mountain villages are built to outlast avalanches, fire and winter: spare mills, rescue posts, barns set well apart.",
+    colorToken: "district-alpine",
   },
 ];
 

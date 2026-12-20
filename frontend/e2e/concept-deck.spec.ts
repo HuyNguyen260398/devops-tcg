@@ -1,3 +1,4 @@
+import { conceptCards } from "@devops/concepts";
 import { expect, test } from "@playwright/test";
 import { arrive } from "./arrive";
 
@@ -208,6 +209,38 @@ const images = [
   [
     "An identity provider at the top holding the one session cookie it set, with three application windows in a row beneath it, each joined to it by a line ending in a tick — the first marked with the single password prompt the user answered, the other two let straight in — while off to one side the user holds one key, and to the other a stack of separate passwords lies struck through",
     "/images/sso-thumbnail.webp",
+  ],
+  [
+    "A load balancer sending requests down to two Availability Zones: the server in the left zone has failed and its line is broken, so every request now flows to the healthy server in the right zone, which carries a tick, while a clock to one side marks the few seconds the switch took and a row of nines to the other marks the uptime kept",
+    "/images/high-availability-thumbnail.webp",
+  ],
+  [
+    "A writer at the top sending one write down to six storage disks, two in each of three Availability Zones: the two disks in the middle zone are struck out, the other four have each acknowledged it with a tick, and the six lamps in the row below show four lit, enough for the write to succeed, while the user to one side sees an unbroken steady line",
+    "/images/fault-tolerance-thumbnail.webp",
+  ],
+  [
+    "A request arriving at the top and splitting between two identical servers side by side, the left one broken and dark, the right one carrying the whole load down to the answer below; both are plugged into one shared power socket, ringed as a warning, while off to one side a lone server with no twin stands struck through",
+    "/images/redundancy-thumbnail.webp",
+  ],
+  [
+    "A region on the left split by a crack, with a path leading to a second region on the right that is taking over; beneath them four steps climb from left to right, the first holding a backup disk, the second a small pilot flame, the third one running server and the last a full stack, each step costing more and recovering sooner",
+    "/images/disaster-recovery-thumbnail.webp",
+  ],
+  [
+    "A timeline with a lightning strike at its centre: an arrow runs backwards from the strike to the last saved disk, under a blue dial measuring how much work is lost, and another runs forwards from it to a server that is back up, under a gold dial measuring how long the wait was",
+    "/images/rto-rpo-thumbnail.webp",
+  ],
+  [
+    "A web page that is still open for business: its main panel and checkout button are lit and ticked, while one side panel shows only a dashed placeholder kept from the cache; below, a healthy service feeds the main panel, and the switch on the line to a second, broken service has been opened so the page no longer waits for it",
+    "/images/graceful-degradation-thumbnail.webp",
+  ],
+  [
+    "Three server slots inside a loop of two arrows: the first and last servers are healthy, the one in the middle has failed its check and been thrown out below, crossed and dashed, and a new one marked with a plus is sliding into the gap, while to one side a tally counts how many times this has happened",
+    "/images/self-healing-thumbnail.webp",
+  ],
+  [
+    "Four walled cells in a square, each running its own complete copy of the system: an explosion in the top left one fills that cell and stops at its walls, while the other three carry on with a tick, and to one side a single pipe that would have joined all four lies cut",
+    "/images/blast-radius-thumbnail.webp",
   ],
 ] as const;
 
@@ -1452,4 +1485,40 @@ test("removes transition for reduced motion", async ({ page }) => {
         .evaluate((node) => getComputedStyle(node).transitionDelay.trim()),
     )
     .toBe("0s");
+});
+
+// A long word cannot wrap, so on a narrow phone it is the title's size that
+// keeps it inside the card's padding. The neon title uses the device's own
+// font, so this measures with a wide one as well as whatever is installed here.
+test("fits every title's longest word inside a narrow card", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "phone only");
+
+  await arrive(page);
+  await page.evaluate(() => document.fonts.ready);
+  const heading = page.locator('[data-slot="0"] h2').first();
+
+  for (const width of [320, 360, 400]) {
+    await page.setViewportSize({ width, height: 700 });
+
+    for (const font of ["", 'Verdana, "DejaVu Sans", sans-serif']) {
+      const tooWide = await heading.evaluate(
+        (h2, { titles, font }) => {
+          const own = h2.textContent;
+          h2.style.fontFamily = font;
+          const wide = titles.filter((title) => {
+            h2.textContent = title;
+            return h2.scrollWidth > h2.clientWidth;
+          });
+          h2.textContent = own;
+          h2.style.fontFamily = "";
+          return wide;
+        },
+        { titles: conceptCards.map(({ title }) => title), font },
+      );
+
+      expect(tooWide, `${width}px, ${font || "own font"}`).toEqual([]);
+    }
+  }
 });
