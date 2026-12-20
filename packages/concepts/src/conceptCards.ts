@@ -3075,4 +3075,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "disaster-recovery",
+    cardNumber: "#053",
+    type: "RELIABILITY",
+    title: "Disaster Recovery",
+    image: {
+      src: "/images/disaster-recovery-thumbnail.webp",
+      alt: "A region on the left split by a crack, with a path leading to a second region on the right that is taking over; beneath them four steps climb from left to right, the first holding a backup disk, the second a small pilot flame, the third one running server and the last a full stack, each step costing more and recovering sooner",
+      sketch: {
+        src: "/images/disaster-recovery-sketch.svg",
+        alt: "Line drawing of a cracked region box with an arrow to a second, ticked region, above a staircase of four rising steps holding a disk, a small flame, one server and a stack of three servers",
+      },
+    },
+    definition:
+      "Disaster recovery restores a system after a large failure, such as a lost region or corrupted data. Four strategies trade cost against how fast you are back.",
+    keywords: [
+      "backup and restore",
+      "pilot light",
+      "warm standby",
+      "active/active",
+      "region outage",
+      "restore test",
+    ],
+    components: [
+      {
+        name: "Backup & Restore",
+        description:
+          "The cheapest and slowest. Data is backed up to another region, and everything else is rebuilt from code when needed.",
+      },
+      {
+        name: "Pilot Light, then Warm Standby",
+        description:
+          "Both keep live data in a second region. A pilot light must be switched on first; a warm standby serves at once, but small.",
+      },
+      {
+        name: "Multi-site Active/Active",
+        description:
+          "Every region serves users all the time. It is the fastest to recover and the most costly and complex to run.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Agree how long you can be down and how much data you can lose, then pick the cheapest strategy that meets both.",
+      },
+      {
+        step: 2,
+        description:
+          "Copy data to the second region, and keep point-in-time backups too: replication copies corruption just as faithfully.",
+      },
+      {
+        step: 3,
+        description:
+          "When disaster strikes, bring the second region up to full scale and move traffic to it, usually through DNS (#006).",
+      },
+      {
+        step: 4,
+        description:
+          "Run a restore test. A backup nobody has restored and a failover nobody has run are hopes, not plans.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

@@ -43,7 +43,8 @@ OpenAI image generation on 2026-08-15 and are stored locally:
 `sso-thumbnail.webp` on 2026-10-27, and
 `high-availability-thumbnail.webp` on 2026-12-20, and
 `fault-tolerance-thumbnail.webp` on 2026-12-20, and
-`redundancy-thumbnail.webp` on 2026-12-20, each as
+`redundancy-thumbnail.webp` on 2026-12-20, and
+`disaster-recovery-thumbnail.webp` on 2026-12-20, each as
 an isometric SVG scene composed in-repo and rendered to WebP with headless
 Chromium. They contain no
 third-party artwork.
@@ -53,7 +54,7 @@ thumbnail in the deck that was neither drawn for it nor 16:9.
 
 ## Sketch-theme drawings
 
-The fifty-two `*-sketch.svg` files are original hand-authored SVG line
+The fifty-three `*-sketch.svg` files are original hand-authored SVG line
 drawings made for DevOps TCG on 2026-08-19, on 2026-08-20 for the two
 certificate authority cards, on 2026-08-21 for JWT, on 2026-08-23 for AWS
 Lambda, on 2026-08-24 for the two IAM cards, on 2026-08-25 for OIDC, on
@@ -68,7 +69,8 @@ Stateless Services and AWS Stateful Services, on 2026-09-21 for Kubernetes
 ReplicaSet, on 2026-09-27 for SAML, on 2026-10-27 for gRPC and SSO, and on
 2026-12-20 for High Availability,
 Fault Tolerance,
-Redundancy. Their line work is
+Redundancy,
+Disaster Recovery. Their line work is
 plain `<path>` geometry — no tracing of any third-party image, no generator,
 and no external asset — and they are the artwork the sketch theme shows in
 place of the photographs above.
@@ -270,6 +272,11 @@ pair struck out and the row of six lamps were all drawn for DevOps TCG on
 The request, the twin servers, the answer they share, the one socket both are
 plugged into and the lone server struck through were all drawn for DevOps TCG
 on 2026-12-20.
+
+`disaster-recovery-thumbnail.webp` and `disaster-recovery-sketch.svg` carry no
+vendor mark. The cracked region, the one taking over, the four steps with their
+disk, flame, server and full stack, the clock and the signpost were all drawn
+for DevOps TCG on 2026-12-20.
 
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its

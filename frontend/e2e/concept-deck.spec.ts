@@ -221,6 +221,10 @@ const images = [
     "A request arriving at the top and splitting between two identical servers side by side, the left one broken and dark, the right one carrying the whole load down to the answer below; both are plugged into one shared power socket, ringed as a warning, while off to one side a lone server with no twin stands struck through",
     "/images/redundancy-thumbnail.webp",
   ],
+  [
+    "A region on the left split by a crack, with a path leading to a second region on the right that is taking over; beneath them four steps climb from left to right, the first holding a backup disk, the second a small pilot flame, the third one running server and the last a full stack, each step costing more and recovering sooner",
+    "/images/disaster-recovery-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

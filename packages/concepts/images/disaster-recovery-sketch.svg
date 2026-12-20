@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <!-- the region taking over is the recovery, so it takes the highlighter -->
+  <path d="M162 24 L216 23 L217 68 L163 69 Z" fill="#fff2c4" />
+  <path d="M54 196 L54 172 L96 172 L96 160 L138 160 L138 148 L180 148 L180 136 L224 136 L224 196 Z" fill="#dbe7ff" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the region that went, and the one standing in -->
+    <path d="M62 24 L116 23 L117 68 L63 69 Z" />
+    <path d="M91 24 L85 37 L94 44 L86 54 L92 68" />
+    <path d="M124 46 L154 46 M146 40 L154 46 L146 52" />
+    <path d="M162 24 L216 23 L217 68 L163 69 Z" />
+    <path d="M177 46 L186 55 L203 36" />
+
+    <!-- four strategies, each dearer and quicker than the last -->
+    <path d="M54 196 L54 172 L96 172 L96 160 L138 160 L138 148 L180 148 L180 136 L224 136 L224 196 Z" />
+    <path d="M63 149 a12 4 0 0 0 24 0 a12 4 0 0 0 -24 0 v14 a12 4 0 0 0 24 0 v-14" />
+    <path d="M117 153 C109 146 111 139 117 130 C123 139 125 146 117 153 Z" />
+    <path d="M145 127 L173 126 L173 140 L145 141 Z M151 134 L152 134 M157 134 L167 133" />
+    <path d="M188 90 L216 89 L216 101 L188 102 Z M188 104 L216 103 L216 115 L188 116 Z M188 118 L216 117 L216 129 L188 130 Z" />
+    <path d="M194 96 L195 96 M200 96 L210 95 M194 110 L195 110 M200 110 L210 109 M194 124 L195 124 M200 124 L210 123" />
+  </g>
+  </g>
+</svg>

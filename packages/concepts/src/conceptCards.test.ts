@@ -170,6 +170,12 @@ const expectedCards = [
     "/images/fault-tolerance-thumbnail.webp",
   ],
   ["redundancy", "#052", "Redundancy", "/images/redundancy-thumbnail.webp"],
+  [
+    "disaster-recovery",
+    "#053",
+    "Disaster Recovery",
+    "/images/disaster-recovery-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -242,7 +248,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all fifty-two concepts in the approved order", () => {
+  it("contains all fifty-three concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1404,5 +1410,21 @@ describe("conceptCards", () => {
     // Two copies behind one dependency are still one point of failure.
     expect(spare?.howItWorks[2]?.description).toMatch(/share a dependency/);
     expect(spare?.howItWorks[3]?.description).toMatch(/on purpose/);
+  });
+
+  it("orders the recovery strategies from cheapest to fastest", () => {
+    const dr = conceptCards.find(({ id }) => id === "disaster-recovery");
+
+    expect(dr?.cardNumber).toBe("#053");
+    expect(dr?.type).toBe("RELIABILITY");
+    expect(dr?.definition).toMatch(/Four strategies/);
+    expect(dr?.components.map(({ name }) => name).join(", ")).toMatch(
+      /Backup & Restore.*Pilot Light.*Warm Standby.*Active\/Active/,
+    );
+    expect(dr?.components[0]?.description).toMatch(/cheapest and slowest/);
+    expect(dr?.components[1]?.description).toMatch(/switched on first/);
+    // Replication is not a backup: it copies the damage too.
+    expect(dr?.howItWorks[1]?.description).toMatch(/copies corruption/);
+    expect(dr?.howItWorks[3]?.description).toMatch(/restore test/);
   });
 });
