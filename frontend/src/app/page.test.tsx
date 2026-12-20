@@ -15,12 +15,12 @@ describe("Home", () => {
       () =>
         expect(
           screen.getAllByRole("button", { name: /^Open the .* card$/ }),
-        ).toHaveLength(61),
+        ).toHaveLength(62),
       // Home runs the real entrance: a one-second wheel before the grid.
       { timeout: 3000 },
     );
 
-    expect(screen.getByText("61 / 61")).toBeInTheDocument();
+    expect(screen.getByText("62 / 62")).toBeInTheDocument();
     expect(
       screen.getByRole("searchbox", { name: "Search cards" }),
     ).toBeInTheDocument();

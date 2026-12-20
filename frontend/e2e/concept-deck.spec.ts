@@ -258,6 +258,10 @@ const images = [
     "Requests reaching one balancer, which deals them out evenly along two bright lines to healthy servers and skips a third server that has failed its check, its line dashed and dark",
     "/images/load-balancing-thumbnail.webp",
   ],
+  [
+    "A reader getting an answer at once from a small bright store close by, while the long dashed road on to the big database behind it is used only now and then, and a clock on the store counts down until its copy expires",
+    "/images/caching-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

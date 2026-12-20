@@ -3642,4 +3642,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "caching",
+    cardNumber: "#062",
+    type: "SCALING",
+    title: "Caching",
+    image: {
+      src: "/images/caching-thumbnail.webp",
+      alt: "A reader getting an answer at once from a small bright store close by, while the long dashed road on to the big database behind it is used only now and then, and a clock on the store counts down until its copy expires",
+      sketch: {
+        src: "/images/caching-sketch.svg",
+        alt: "Line drawing of a short double arrow between a person and a small store with a clock, and a long dashed path on to a large database",
+      },
+    },
+    definition:
+      "Caching keeps a copy of a slow or costly answer in fast storage, so repeated reads skip the original. The price: a copy can be out of date.",
+    keywords: [
+      "cache hit",
+      "cache miss",
+      "TTL",
+      "invalidation",
+      "ElastiCache",
+      "DAX",
+    ],
+    components: [
+      {
+        name: "Where it sits",
+        description:
+          "CloudFront caches near the user (#002), ElastiCache near the app (#019), and DAX in front of DynamoDB.",
+      },
+      {
+        name: "Hit ratio",
+        description:
+          "The share of reads the cache answers. Data that is rarely asked for twice takes up memory and saves nothing.",
+      },
+      {
+        name: "TTL",
+        description:
+          "How long a copy lives. A long one gives more hits and staler data; a short one gives fresher data and more load.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "The app asks the cache first. On a hit it answers at once, and the database does no work.",
+      },
+      {
+        step: 2,
+        description:
+          "On a miss it reads the database, stores the result with a TTL and returns it.",
+      },
+      {
+        step: 3,
+        description:
+          "When the data changes, delete or replace the cached copy. Miss one and users see old data until its TTL ends.",
+      },
+      {
+        step: 4,
+        description:
+          "Beware a stampede: a popular key expires and every request hits the database at once. Let one refill it, and vary the TTLs.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

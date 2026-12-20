@@ -169,6 +169,7 @@ const AQUEDUCT = [
   "vertical-vs-horizontal-scaling",
   "elasticity",
   "load-balancing",
+  "caching",
 ];
 
 test("draws every aqueduct building rather than a grey block", async ({

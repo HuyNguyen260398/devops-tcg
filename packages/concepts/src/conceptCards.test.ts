@@ -209,6 +209,7 @@ const expectedCards = [
     "Load Balancing",
     "/images/load-balancing-thumbnail.webp",
   ],
+  ["caching", "#062", "Caching", "/images/caching-thumbnail.webp"],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -281,7 +282,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all sixty-one concepts in the approved order", () => {
+  it("contains all sixty-two concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1577,5 +1578,17 @@ describe("conceptCards", () => {
     expect(fair?.components[2]?.description).toMatch(/#027.*#028/);
     expect(fair?.howItWorks[2]?.description).toMatch(/room for its share/);
     expect(fair?.howItWorks[3]?.description).toMatch(/Sticky sessions/);
+  });
+
+  it("makes caching a trade of freshness for speed", () => {
+    const copy = conceptCards.find(({ id }) => id === "caching");
+
+    expect(copy?.cardNumber).toBe("#062");
+    expect(copy?.type).toBe("SCALING");
+    expect(copy?.definition).toMatch(/out of date/);
+    expect(copy?.components[0]?.description).toMatch(/#002.*#019/);
+    expect(copy?.components[2]?.description).toMatch(/staler data/);
+    expect(copy?.howItWorks[1]?.description).toMatch(/On a miss/);
+    expect(copy?.howItWorks[3]?.description).toMatch(/stampede/);
   });
 });
