@@ -1487,31 +1487,38 @@ test("removes transition for reduced motion", async ({ page }) => {
     .toBe("0s");
 });
 
-// A long word cannot wrap, so on the narrowest phone it is the title's size
-// that keeps it inside the card's padding.
-test("fits every title's longest word inside a 320px card", async ({
+// A long word cannot wrap, so on a narrow phone it is the title's size that
+// keeps it inside the card's padding. The neon title uses the device's own
+// font, so this measures with a wide one as well as whatever is installed here.
+test("fits every title's longest word inside a narrow card", async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile", "phone only");
 
   await arrive(page);
   await page.evaluate(() => document.fonts.ready);
+  const heading = page.locator('[data-slot="0"] h2').first();
 
-  const tooWide = await page
-    .locator('[data-slot="0"] h2')
-    .first()
-    .evaluate(
-      (heading, titles) => {
-        const own = heading.textContent;
-        const wide = titles.filter((title) => {
-          heading.textContent = title;
-          return heading.scrollWidth > heading.clientWidth;
-        });
-        heading.textContent = own;
-        return wide;
-      },
-      conceptCards.map(({ title }) => title),
-    );
+  for (const width of [320, 360, 400]) {
+    await page.setViewportSize({ width, height: 700 });
 
-  expect(tooWide).toEqual([]);
+    for (const font of ["", 'Verdana, "DejaVu Sans", sans-serif']) {
+      const tooWide = await heading.evaluate(
+        (h2, { titles, font }) => {
+          const own = h2.textContent;
+          h2.style.fontFamily = font;
+          const wide = titles.filter((title) => {
+            h2.textContent = title;
+            return h2.scrollWidth > h2.clientWidth;
+          });
+          h2.textContent = own;
+          h2.style.fontFamily = "";
+          return wide;
+        },
+        { titles: conceptCards.map(({ title }) => title), font },
+      );
+
+      expect(tooWide, `${width}px, ${font || "own font"}`).toEqual([]);
+    }
+  }
 });
