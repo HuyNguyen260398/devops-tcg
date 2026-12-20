@@ -54,7 +54,7 @@ const STREET_ROW: readonly TilePoint[] = Array.from(
 // Its plots that are built on, in tour order. They belong to one district, so
 // its buildings stand side by side instead of being mixed in with the rest.
 export const STREET_DISTRICT: DistrictId = "aqueduct";
-export const STREET_CELLS: readonly TilePoint[] = STREET_ROW.slice(3, 9);
+export const STREET_CELLS: readonly TilePoint[] = STREET_ROW.slice(3, 10);
 
 // Cells left as parks. Building on one can put two buildings of a style side
 // by side, since it deals the whole city again: layout.test.ts says if it does.

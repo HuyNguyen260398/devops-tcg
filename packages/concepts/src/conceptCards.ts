@@ -3768,4 +3768,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "backpressure-throttling",
+    cardNumber: "#064",
+    type: "SCALING",
+    title: "Backpressure and Throttling",
+    image: {
+      src: "/images/backpressure-throttling-thumbnail.webp",
+      alt: "A crowd of requests arriving at a gate that lets a steady few through to a small database and turns the rest away at once, each refused one curving back to wait longer before it tries again",
+      sketch: {
+        src: "/images/backpressure-throttling-sketch.svg",
+        alt: "Line drawing of many arrows meeting a gate, two passing through to a database and one curving back",
+      },
+    },
+    definition:
+      "Backpressure tells a sender to slow down; throttling refuses whatever is over a limit. Both protect a system from more work than it can finish.",
+    keywords: [
+      "rate limit",
+      "429",
+      "token bucket",
+      "backoff",
+      "jitter",
+      "reserved concurrency",
+    ],
+    components: [
+      {
+        name: "Throttling",
+        description:
+          "API Gateway allows a steady rate and a short burst, then answers 429 Too Many Requests, so the caller knows at once.",
+      },
+      {
+        name: "Buffering",
+        description:
+          "An SQS queue absorbs a spike while workers pull at their own pace. It delays work; it does not add capacity.",
+      },
+      {
+        name: "Concurrency limit",
+        description:
+          "Lambda reserved concurrency caps how many copies of a function run (#010), which protects the database behind it.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Find what the weakest part can take, such as a database’s connections, and set the limit below it.",
+      },
+      {
+        step: 2,
+        description:
+          "A spike arrives. Requests within the limit are served; the rest get a quick refusal instead of a slow timeout.",
+      },
+      {
+        step: 3,
+        description:
+          "Callers retry with exponential backoff and jitter. If they all retried at once, they would cause the next spike.",
+      },
+      {
+        step: 4,
+        description:
+          "Watch the age of the oldest queued message. If it keeps growing, you need more capacity, not a longer queue.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

@@ -140,6 +140,7 @@ const listed: readonly Listed[] = [
       "warehouse",
       "Jar depot between the potter and the ship",
     ],
+    ["backpressure-throttling", "gate", "Sluice gate holding back the flood"],
   ]),
 ];
 

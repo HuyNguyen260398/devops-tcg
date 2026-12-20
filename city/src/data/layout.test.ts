@@ -218,7 +218,7 @@ describe("city layout contract", () => {
     ["harbour", 5],
     ["village", 3],
     ["alpine", 8],
-    ["aqueduct", 6],
+    ["aqueduct", 7],
   ] as const)("houses the spec's number of concepts in %s", (id, count) => {
     expect(placementsIn(id)).toHaveLength(count);
   });

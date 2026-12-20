@@ -54,7 +54,8 @@ OpenAI image generation on 2026-08-15 and are stored locally:
 `elasticity-thumbnail.webp` on 2026-12-20, and
 `load-balancing-thumbnail.webp` on 2026-12-20, and
 `caching-thumbnail.webp` on 2026-12-20, and
-`loose-coupling-thumbnail.webp` on 2026-12-20, each as
+`loose-coupling-thumbnail.webp` on 2026-12-20, and
+`backpressure-throttling-thumbnail.webp` on 2026-12-20, each as
 an isometric SVG scene composed in-repo and rendered to WebP with headless
 Chromium. They contain no
 third-party artwork.
@@ -64,7 +65,7 @@ thumbnail in the deck that was neither drawn for it nor 16:9.
 
 ## Sketch-theme drawings
 
-The sixty-three `*-sketch.svg` files are original hand-authored SVG line
+The sixty-four `*-sketch.svg` files are original hand-authored SVG line
 drawings made for DevOps TCG on 2026-08-19, on 2026-08-20 for the two
 certificate authority cards, on 2026-08-21 for JWT, on 2026-08-23 for AWS
 Lambda, on 2026-08-24 for the two IAM cards, on 2026-08-25 for OIDC, on
@@ -90,7 +91,8 @@ Vertical vs Horizontal Scaling,
 Elasticity,
 Load Balancing,
 Caching,
-Loose Coupling. Their line work is
+Loose Coupling,
+Backpressure and Throttling. Their line work is
 plain `<path>` geometry — no tracing of any third-party image, no generator,
 and no external asset — and they are the artwork the sketch theme shows in
 place of the photographs above.
@@ -339,6 +341,10 @@ drawn for DevOps TCG on 2026-12-20.
 `loose-coupling-thumbnail.webp` and `loose-coupling-sketch.svg` carry no vendor mark.
 The sender, the waiting envelopes, the stopped worker and the cut wire were
 drawn for DevOps TCG on 2026-12-20.
+
+`backpressure-throttling-thumbnail.webp` and `backpressure-throttling-sketch.svg` carry no vendor mark.
+The crowd of requests, the gate, the database it protects and the refused ones
+curving back were drawn for DevOps TCG on 2026-12-20.
 
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its

@@ -216,6 +216,12 @@ const expectedCards = [
     "Loose Coupling",
     "/images/loose-coupling-thumbnail.webp",
   ],
+  [
+    "backpressure-throttling",
+    "#064",
+    "Backpressure and Throttling",
+    "/images/backpressure-throttling-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -288,7 +294,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all sixty-three concepts in the approved order", () => {
+  it("contains all sixty-four concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1609,5 +1615,19 @@ describe("conceptCards", () => {
     expect(loose?.components[2]?.description).toMatch(/#018/);
     expect(loose?.howItWorks[1]?.description).toMatch(/14 days/);
     expect(loose?.howItWorks[3]?.description).toMatch(/idempotent/);
+  });
+
+  it("refuses work quickly instead of failing slowly", () => {
+    const limit = conceptCards.find(
+      ({ id }) => id === "backpressure-throttling",
+    );
+
+    expect(limit?.cardNumber).toBe("#064");
+    expect(limit?.type).toBe("SCALING");
+    expect(limit?.definition).toMatch(/slow down.*refuses/);
+    expect(limit?.components[0]?.description).toMatch(/429 Too Many Requests/);
+    expect(limit?.components[1]?.description).toMatch(/does not add capacity/);
+    expect(limit?.components[2]?.description).toMatch(/#010/);
+    expect(limit?.howItWorks[2]?.description).toMatch(/backoff and jitter/);
   });
 });

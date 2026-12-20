@@ -171,6 +171,7 @@ const AQUEDUCT = [
   "load-balancing",
   "caching",
   "loose-coupling",
+  "backpressure-throttling",
 ];
 
 test("draws every aqueduct building rather than a grey block", async ({
