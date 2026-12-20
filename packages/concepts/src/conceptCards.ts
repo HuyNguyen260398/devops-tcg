@@ -3705,4 +3705,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "loose-coupling",
+    cardNumber: "#063",
+    type: "SCALING",
+    title: "Loose Coupling",
+    image: {
+      src: "/images/loose-coupling-thumbnail.webp",
+      alt: "A shop on the left dropping envelopes into a queue and carrying on, while the worker on the right that should collect them is down; the envelopes wait safely in the middle, and the direct wire that once joined the two is cut",
+      sketch: {
+        src: "/images/loose-coupling-sketch.svg",
+        alt: "Line drawing of a ticked box and a crossed box with a queue of envelopes between them, and a cut wire underneath",
+      },
+    },
+    definition:
+      "Loosely coupled parts talk through queues or events instead of calling each other directly, so one slow or failed part does not take down the rest.",
+    keywords: [
+      "SQS",
+      "SNS",
+      "EventBridge",
+      "Kinesis",
+      "idempotent",
+      "dead-letter queue",
+    ],
+    components: [
+      {
+        name: "Queue",
+        description:
+          "SQS holds a message until a consumer has processed and deleted it. If the consumer stops, work waits instead of failing.",
+      },
+      {
+        name: "Publish/subscribe",
+        description:
+          "SNS and EventBridge send one event to many subscribers. The sender does not need to know who is listening.",
+      },
+      {
+        name: "Stream",
+        description:
+          "Kinesis and Kafka (#018) keep an ordered log per shard or partition. Several consumers can read it, and read it again.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Checkout saves the order, puts a message on a queue and answers the customer. It does not wait for the email service.",
+      },
+      {
+        step: 2,
+        description:
+          "The email service goes down for an hour. Messages wait in the queue, which can keep them for up to 14 days.",
+      },
+      {
+        step: 3,
+        description:
+          "It comes back and works through the backlog at its own pace. Customers only see a late email.",
+      },
+      {
+        step: 4,
+        description:
+          "A standard queue can deliver twice, so make consumers idempotent. Move messages that keep failing to a dead-letter queue.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

@@ -135,6 +135,11 @@ const listed: readonly Listed[] = [
     ["elasticity", "hall", "Theatre awning that stretches with the crowd"],
     ["load-balancing", "tower", "Water tower feeding three pipes evenly"],
     ["caching", "stall", "Street cistern that saves the walk to the spring"],
+    [
+      "loose-coupling",
+      "warehouse",
+      "Jar depot between the potter and the ship",
+    ],
   ]),
 ];
 

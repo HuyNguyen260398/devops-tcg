@@ -341,10 +341,10 @@ describe("ConceptDeck", () => {
 
     expect(
       screen.getByRole("button", {
-        name: "Caching card, front shown",
+        name: "Loose Coupling card, front shown",
       }),
     ).toBeInTheDocument();
-    expect(slotOf("caching")).toBe("0");
+    expect(slotOf("loose-coupling")).toBe("0");
   });
 
   it("ignores a drag too short to be a swipe", () => {
@@ -390,7 +390,7 @@ describe("ConceptDeck", () => {
 
     expect(slotOf("proxy")).toBe("0");
     expect(slotOf("cdn")).toBe("1");
-    expect(slotOf("caching")).toBe("-1");
+    expect(slotOf("loose-coupling")).toBe("-1");
   });
 
   it("stages the rank beyond the spread so no card can pop in", () => {
@@ -398,7 +398,7 @@ describe("ConceptDeck", () => {
     render(<ConceptDeck cards={conceptCards} random={() => 0.999999} />);
 
     expect(slotOf("nginx")).toBe("2");
-    expect(slotOf("load-balancing")).toBe("-2");
+    expect(slotOf("caching")).toBe("-2");
     expect(slot("nginx")).toHaveAttribute("data-staged", "true");
     expect(slot("cdn")).not.toHaveAttribute("data-staged");
     expect(slot("reverse-proxy")).toBeNull();
@@ -444,9 +444,9 @@ describe("ConceptDeck", () => {
 
     expect(depthAndSide("proxy")).toEqual(["0", "0"]);
     expect(depthAndSide("cdn")).toEqual(["1", "1"]);
-    expect(depthAndSide("caching")).toEqual(["1", "-1"]);
+    expect(depthAndSide("loose-coupling")).toEqual(["1", "-1"]);
     expect(depthAndSide("nginx")).toEqual(["2", "1"]);
-    expect(depthAndSide("load-balancing")).toEqual(["2", "-1"]);
+    expect(depthAndSide("caching")).toEqual(["2", "-1"]);
   });
 
   it("moves the same card element between slots instead of remounting it", async () => {
@@ -478,7 +478,7 @@ describe("ConceptDeck", () => {
   it("hides every off-centre slot from assistive technology and focus", () => {
     render(<ConceptDeck cards={conceptCards} random={() => 0.999999} />);
 
-    for (const id of ["cdn", "nginx", "caching", "load-balancing"]) {
+    for (const id of ["cdn", "nginx", "loose-coupling", "caching"]) {
       const card = slot(id)!.querySelector(".concept-card")!;
       expect(card).toHaveAttribute("aria-hidden", "true");
       expect(card).not.toHaveAttribute("tabindex");
@@ -593,10 +593,10 @@ describe("ConceptDeck", () => {
     await user.click(previous);
     expect(
       screen.getByRole("button", {
-        name: "Caching card, front shown",
+        name: "Loose Coupling card, front shown",
       }),
     ).toBeInTheDocument();
-    expect(slotOf("caching")).toBe("0");
+    expect(slotOf("loose-coupling")).toBe("0");
 
     await user.click(next);
     expect(
@@ -625,14 +625,14 @@ describe("ConceptDeck", () => {
 
     expect(
       screen.getByRole("button", {
-        name: "Caching card, front shown",
+        name: "Loose Coupling card, front shown",
       }),
     ).toHaveFocus();
     expect(screen.getByTestId("deck-track")).toHaveAttribute(
       "data-direction",
       "previous",
     );
-    expect(slotOf("caching")).toBe("0");
+    expect(slotOf("loose-coupling")).toBe("0");
 
     await user.keyboard("{ArrowRight}");
     expect(

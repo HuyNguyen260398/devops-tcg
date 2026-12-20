@@ -210,6 +210,12 @@ const expectedCards = [
     "/images/load-balancing-thumbnail.webp",
   ],
   ["caching", "#062", "Caching", "/images/caching-thumbnail.webp"],
+  [
+    "loose-coupling",
+    "#063",
+    "Loose Coupling",
+    "/images/loose-coupling-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -282,7 +288,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all sixty-two concepts in the approved order", () => {
+  it("contains all sixty-three concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1590,5 +1596,18 @@ describe("conceptCards", () => {
     expect(copy?.components[2]?.description).toMatch(/staler data/);
     expect(copy?.howItWorks[1]?.description).toMatch(/On a miss/);
     expect(copy?.howItWorks[3]?.description).toMatch(/stampede/);
+  });
+
+  it("lets work wait when a consumer stops", () => {
+    const loose = conceptCards.find(({ id }) => id === "loose-coupling");
+
+    expect(loose?.cardNumber).toBe("#063");
+    expect(loose?.type).toBe("SCALING");
+    expect(loose?.definition).toMatch(/queues or events/);
+    expect(loose?.components[0]?.description).toMatch(/processed and deleted/);
+    expect(loose?.components[1]?.description).toMatch(/many subscribers/);
+    expect(loose?.components[2]?.description).toMatch(/#018/);
+    expect(loose?.howItWorks[1]?.description).toMatch(/14 days/);
+    expect(loose?.howItWorks[3]?.description).toMatch(/idempotent/);
   });
 });

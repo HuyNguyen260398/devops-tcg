@@ -67,6 +67,7 @@ import { INSULAE } from "./aqueduct/Insulae";
 import { AWNING_THEATRE } from "./aqueduct/AwningTheatre";
 import { PIPE_TOWER } from "./aqueduct/PipeTower";
 import { CISTERN } from "./aqueduct/Cistern";
+import { JAR_DEPOT } from "./aqueduct/JarDepot";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -134,6 +135,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   elasticity: AWNING_THEATRE,
   "load-balancing": PIPE_TOWER,
   caching: CISTERN,
+  "loose-coupling": JAR_DEPOT,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;
