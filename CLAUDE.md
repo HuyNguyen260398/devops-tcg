@@ -261,11 +261,12 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   card object + one placement line" and the TCG's content-contract test is
   untouched.
 - **One mixed city grid.** Position does not follow district.
-  `data/cityGrid.ts` lays 11×7 cells, each a 2×2 plot, inside a two-tile
-  ring avenue: a 36×24 world. `COL_LANES`/`ROW_LANES` give the road before
+  `data/cityGrid.ts` lays 11×8 cells, each a 2×2 plot, inside a two-tile
+  ring avenue: a 36×28 world. `COL_LANES`/`ROW_LANES` give the road before
   each cell: zero where two plots stand back to back in a downtown block,
   two lanes between blocks and round the square, one inside the square's
-  rows and columns. The middle 3×3 cells are the Town Square and `PARK_CELLS` are parks, which
+  rows and columns. Row 0 is a street of its own along the city's top-right edge, so the
+  3×3 Town Square sits one row off the middle. `PARK_CELLS` are parks, which
   leaves exactly one cell per building. Building on a park
   deals the whole city again, so the layout test may ask for a different one. `mixDistricts` fills the cells row
   by row with the district that has the most buildings left and differs

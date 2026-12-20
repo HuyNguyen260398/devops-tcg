@@ -7,7 +7,7 @@ const robot = (page: import("@playwright/test").Page) =>
 test("starts the robot in the Town Square", async ({ page }) => {
   await openCity(page);
 
-  await expect(robot(page)).toHaveAttribute("data-tile", "18,12");
+  await expect(robot(page)).toHaveAttribute("data-tile", "18,16");
   await expect(robot(page)).toHaveAttribute("aria-hidden", "true");
 });
 
@@ -50,12 +50,12 @@ test("starts the robot at the door of a building opened by its address", async (
 
 test("walks to a road tile that is clicked", async ({ page }) => {
   await openCity(page);
-  const target = { col: 20, row: 16 };
+  const target = { col: 20, row: 20 };
   const { x, y } = await tileOnScreen(page, target);
 
   await page.mouse.click(x, y);
 
-  await expect(robot(page)).toHaveAttribute("data-tile", "20,16", {
+  await expect(robot(page)).toHaveAttribute("data-tile", "20,20", {
     timeout: 4000,
   });
   await expect(page.getByRole("article")).toHaveCount(0);

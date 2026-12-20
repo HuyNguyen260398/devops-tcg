@@ -2,7 +2,7 @@ import type { Footprint, TilePoint } from "@/lib/iso";
 import type { DistrictId } from "./districts";
 
 // The city's one street grid. Every building stands on a 2x2 plot in a cell
-// of the 11x7 grid, with a lane of its own width before each cell along both
+// of the 11x8 grid, with a lane of its own width before each cell along both
 // axes (see COL_LANES). A two-tile ring avenue goes round the outside. Districts are topics, not places: their buildings
 // are mixed across the cells.
 
@@ -10,7 +10,7 @@ export interface TileRect extends TilePoint, Footprint {}
 
 // The ring avenue's width.
 export const RING = 2;
-export const CELLS: Footprint = { cols: 11, rows: 7 };
+export const CELLS: Footprint = { cols: 11, rows: 8 };
 
 // The width of the lane before each cell, and after the last, per axis.
 // Plots pair up back to back into city blocks (a zero-width lane), and
@@ -19,7 +19,7 @@ export const CELLS: Footprint = { cols: 11, rows: 7 };
 export const COL_LANES: readonly number[] = [
   0, 0, 2, 0, 2, 1, 1, 2, 0, 2, 0, 0,
 ];
-export const ROW_LANES: readonly number[] = [0, 0, 2, 1, 1, 2, 0, 0];
+export const ROW_LANES: readonly number[] = [0, 2, 0, 2, 1, 1, 2, 0, 0];
 
 // Where each lane starts along an axis (index i: the lane before cell i).
 const starts = (lanes: readonly number[]): number[] => {
@@ -42,22 +42,31 @@ export const CITY_SIZE: Footprint = {
     ROW_LANE_AT[ROW_LANES.length - 1] + ROW_LANES[ROW_LANES.length - 1] + RING,
 };
 
-// The Town Square fills the middle 3x3 cells, their lanes included.
-export const SQUARE_CELLS: TileRect = { col: 4, row: 2, cols: 3, rows: 3 };
+// The Town Square fills 3x3 cells, their lanes included: the middle of the
+// city before the street was added along one side.
+export const SQUARE_CELLS: TileRect = { col: 4, row: 3, cols: 3, rows: 3 };
+// The street along the city's top-right edge, between the ring avenue and a
+// road of its own.
+const STREET_ROW: readonly TilePoint[] = Array.from(
+  { length: CELLS.cols },
+  (_, col) => ({ col, row: 0 }),
+);
+
 // Cells left as parks. Building on one can put two buildings of a style side
 // by side, since it deals the whole city again: layout.test.ts says if it does.
 export const PARK_CELLS: readonly TilePoint[] = [
-  { col: 1, row: 1 },
-  { col: 9, row: 1 },
-  { col: 1, row: 5 },
-  { col: 9, row: 5 },
-  { col: 5, row: 0 },
-  { col: 5, row: 6 },
-  { col: 3, row: 3 },
-  { col: 7, row: 3 },
-  { col: 0, row: 3 },
-  { col: 10, row: 3 },
-  { col: 7, row: 0 },
+  { col: 1, row: 2 },
+  { col: 9, row: 2 },
+  { col: 1, row: 6 },
+  { col: 9, row: 6 },
+  { col: 5, row: 1 },
+  { col: 5, row: 7 },
+  { col: 3, row: 4 },
+  { col: 7, row: 4 },
+  { col: 0, row: 4 },
+  { col: 10, row: 4 },
+  { col: 7, row: 1 },
+  ...STREET_ROW,
 ];
 
 // The tile at a cell's top corner, where its two lanes cross.
