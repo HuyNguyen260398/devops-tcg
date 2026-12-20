@@ -250,6 +250,10 @@ const images = [
     "Two ways to grow side by side: on the left a single server drawn taller and taller until it meets a hard ceiling, on the right a row of small identical servers with an arrow pointing out to a dashed space for the next one",
     "/images/vertical-vs-horizontal-scaling-thumbnail.webp",
   ],
+  [
+    "A day of demand drawn as a wave, with stacks of servers beneath it rising to meet the peak and falling away again after it, kept between a dashed floor and a dashed ceiling, while a thermostat dial decides when to add or remove one",
+    "/images/elasticity-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

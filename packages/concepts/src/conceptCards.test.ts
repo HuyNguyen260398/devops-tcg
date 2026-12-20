@@ -202,6 +202,7 @@ const expectedCards = [
     "Vertical vs Horizontal Scaling",
     "/images/vertical-vs-horizontal-scaling-thumbnail.webp",
   ],
+  ["elasticity", "#060", "Elasticity", "/images/elasticity-thumbnail.webp"],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -274,7 +275,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all fifty-nine concepts in the approved order", () => {
+  it("contains all sixty concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1545,5 +1546,18 @@ describe("conceptCards", () => {
     expect(ways?.components[2]?.description).toMatch(/replicas/);
     expect(ways?.howItWorks[2]?.description).toMatch(/#044.*#027/);
     expect(ways?.howItWorks[3]?.description).toMatch(/#057/);
+  });
+
+  it("makes elasticity scale back in as well as out", () => {
+    const flex = conceptCards.find(({ id }) => id === "elasticity");
+
+    expect(flex?.cardNumber).toBe("#060");
+    expect(flex?.type).toBe("SCALING");
+    expect(flex?.definition).toMatch(/out and back in/);
+    expect(flex?.definition).toMatch(/#058/);
+    expect(flex?.components[0]?.description).toMatch(/thermostat/);
+    expect(flex?.components[2]?.description).toMatch(/daily and weekly/);
+    expect(flex?.howItWorks[0]?.description).toMatch(/maximum/);
+    expect(flex?.howItWorks[2]?.description).toMatch(/more gradually/);
   });
 });

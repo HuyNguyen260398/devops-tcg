@@ -3516,4 +3516,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "elasticity",
+    cardNumber: "#060",
+    type: "SCALING",
+    title: "Elasticity",
+    image: {
+      src: "/images/elasticity-thumbnail.webp",
+      alt: "A day of demand drawn as a wave, with stacks of servers beneath it rising to meet the peak and falling away again after it, kept between a dashed floor and a dashed ceiling, while a thermostat dial decides when to add or remove one",
+      sketch: {
+        src: "/images/elasticity-sketch.svg",
+        alt: "Line drawing of a wave of demand over columns of boxes that rise and fall with it, between two dashed limits, with a thermostat dial above",
+      },
+    },
+    definition:
+      "Elasticity is scaling out and back in automatically as demand changes, so you pay for what you use. Scalability (#058) means you can grow; elasticity does it on time.",
+    keywords: [
+      "Auto Scaling",
+      "target tracking",
+      "scheduled scaling",
+      "predictive scaling",
+      "scale in",
+      "cost",
+    ],
+    components: [
+      {
+        name: "Target tracking",
+        description:
+          "Works like a thermostat: choose a metric and a value, such as 50% average CPU, and the group adds or removes instances.",
+      },
+      {
+        name: "Step and scheduled",
+        description:
+          "Step scaling reacts more strongly the further a metric overshoots. Scheduled scaling prepares for a rush you know about.",
+      },
+      {
+        name: "Predictive",
+        description:
+          "Learns daily and weekly patterns and adds capacity ahead of them. It suits apps that are slow to start.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Set a minimum that survives losing a zone, and a maximum that protects the bill.",
+      },
+      {
+        step: 2,
+        description:
+          "Load rises and the metric passes its target. New instances launch, but they need time to boot and warm up.",
+      },
+      {
+        step: 3,
+        description:
+          "Load falls and the group scales in, more gradually, so a short dip does not remove servers it is about to need.",
+      },
+      {
+        step: 4,
+        description:
+          "Before an instance goes, the load balancer lets its open requests finish. Nothing that matters may live only on it.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

@@ -64,6 +64,7 @@ import { ROOF_MENDER } from "./alpine/RoofMender";
 import { SPACED_BARNS } from "./alpine/SpacedBarns";
 import { AQUEDUCT } from "./aqueduct/Aqueduct";
 import { INSULAE } from "./aqueduct/Insulae";
+import { AWNING_THEATRE } from "./aqueduct/AwningTheatre";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -128,6 +129,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "blast-radius": SPACED_BARNS,
   scalability: AQUEDUCT,
   "vertical-vs-horizontal-scaling": INSULAE,
+  elasticity: AWNING_THEATRE,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;

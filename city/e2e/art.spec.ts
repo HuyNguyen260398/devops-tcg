@@ -164,7 +164,11 @@ test("draws every alpine building rather than a grey block", async ({
   }
 });
 
-const AQUEDUCT = ["scalability", "vertical-vs-horizontal-scaling"];
+const AQUEDUCT = [
+  "scalability",
+  "vertical-vs-horizontal-scaling",
+  "elasticity",
+];
 
 test("draws every aqueduct building rather than a grey block", async ({
   page,

@@ -14,7 +14,7 @@ describe("directory", () => {
     expect(within(nav()).getAllByRole("link")).toHaveLength(
       conceptCards.length,
     );
-    expect(screen.getByText("59 buildings")).toBeInTheDocument();
+    expect(screen.getByText("60 buildings")).toBeInTheDocument();
   });
 
   it("links each building to its own address", () => {
@@ -35,9 +35,9 @@ describe("directory", () => {
     const links = within(nav()).getAllByRole("link");
     expect(links.length).toBeGreaterThan(0);
     expect(links.length).toBeLessThan(conceptCards.length);
-    const count = screen.getByText(/of 59 buildings/);
+    const count = screen.getByText(/of 60 buildings/);
     expect(count).toHaveAttribute("aria-live", "polite");
-    expect(count).toHaveTextContent(`${links.length} of 59 buildings`);
+    expect(count).toHaveTextContent(`${links.length} of 60 buildings`);
   });
 
   it("says so when nothing matches", () => {

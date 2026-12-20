@@ -50,7 +50,8 @@ OpenAI image generation on 2026-08-15 and are stored locally:
 `self-healing-thumbnail.webp` on 2026-12-20, and
 `blast-radius-thumbnail.webp` on 2026-12-20, and
 `scalability-thumbnail.webp` on 2026-12-20, and
-`vertical-vs-horizontal-scaling-thumbnail.webp` on 2026-12-20, each as
+`vertical-vs-horizontal-scaling-thumbnail.webp` on 2026-12-20, and
+`elasticity-thumbnail.webp` on 2026-12-20, each as
 an isometric SVG scene composed in-repo and rendered to WebP with headless
 Chromium. They contain no
 third-party artwork.
@@ -60,7 +61,7 @@ thumbnail in the deck that was neither drawn for it nor 16:9.
 
 ## Sketch-theme drawings
 
-The fifty-nine `*-sketch.svg` files are original hand-authored SVG line
+The sixty `*-sketch.svg` files are original hand-authored SVG line
 drawings made for DevOps TCG on 2026-08-19, on 2026-08-20 for the two
 certificate authority cards, on 2026-08-21 for JWT, on 2026-08-23 for AWS
 Lambda, on 2026-08-24 for the two IAM cards, on 2026-08-25 for OIDC, on
@@ -82,7 +83,8 @@ Graceful Degradation,
 Self-Healing,
 Blast Radius,
 Scalability,
-Vertical vs Horizontal Scaling. Their line work is
+Vertical vs Horizontal Scaling,
+Elasticity. Their line work is
 plain `<path>` geometry — no tracing of any third-party image, no generator,
 and no external asset — and they are the artwork the sketch theme shows in
 place of the photographs above.
@@ -315,6 +317,10 @@ all drawn for DevOps TCG on 2026-12-20.
 `vertical-vs-horizontal-scaling-thumbnail.webp` and `vertical-vs-horizontal-scaling-sketch.svg` carry no vendor mark.
 The tall server under its ceiling and the row of small ones were drawn for
 DevOps TCG on 2026-12-20.
+
+`elasticity-thumbnail.webp` and `elasticity-sketch.svg` carry no vendor mark.
+The wave of demand, the servers rising and falling with it and the thermostat
+were drawn for DevOps TCG on 2026-12-20.
 
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its

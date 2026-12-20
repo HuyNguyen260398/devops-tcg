@@ -132,6 +132,7 @@ const listed: readonly Listed[] = [
       "tower",
       "One tall block beside a row of small ones",
     ],
+    ["elasticity", "hall", "Theatre awning that stretches with the crowd"],
   ]),
 ];
 
