@@ -4,7 +4,7 @@ import type { DistrictId } from "./districts";
 // The city's one street grid. Every building stands on a 2x2 plot in a cell
 // of the 11x8 grid, with a lane of its own width before each cell along both
 // axes (see COL_LANES). A two-tile ring avenue goes round the outside. Districts are topics, not places: their buildings
-// are mixed across the cells.
+// are mixed across the cells, except on the street along the top-right edge.
 
 export interface TileRect extends TilePoint, Footprint {}
 
@@ -51,6 +51,10 @@ const STREET_ROW: readonly TilePoint[] = Array.from(
   { length: CELLS.cols },
   (_, col) => ({ col, row: 0 }),
 );
+// Its plots that are built on, in tour order. They belong to one district, so
+// its buildings stand side by side instead of being mixed in with the rest.
+export const STREET_DISTRICT: DistrictId = "aqueduct";
+export const STREET_CELLS: readonly TilePoint[] = STREET_ROW.slice(3, 4);
 
 // Cells left as parks. Building on one can put two buildings of a style side
 // by side, since it deals the whole city again: layout.test.ts says if it does.
@@ -66,7 +70,7 @@ export const PARK_CELLS: readonly TilePoint[] = [
   { col: 0, row: 4 },
   { col: 10, row: 4 },
   { col: 7, row: 1 },
-  ...STREET_ROW,
+  ...STREET_ROW.filter((cell) => !STREET_CELLS.includes(cell)),
 ];
 
 // The tile at a cell's top corner, where its two lanes cross.
@@ -98,7 +102,13 @@ export const BUILDING_CELLS: readonly TilePoint[] = Array.from(
     !inRect(cell, SQUARE_CELLS) && !PARK_CELLS.some((park) => same(park, cell)),
 );
 
-// Which district each building cell takes. Row by row, a cell takes the
+// The cells every other district is mixed over. The street is left out, so
+// building on it moves nothing else.
+export const MIXED_CELLS: readonly TilePoint[] = BUILDING_CELLS.filter(
+  (cell) => !STREET_CELLS.some((street) => same(street, cell)),
+);
+
+// Which district each mixed cell takes. Row by row, a cell takes the
 // district with the most buildings still to place that differs from the
 // cells already filled around it (left, up-left, up and up-right), so no
 // two neighbours, side by side or corner to corner, share a style. Ties
@@ -106,7 +116,7 @@ export const BUILDING_CELLS: readonly TilePoint[] = Array.from(
 // is relaxed to the left and upper neighbours, then dropped.
 export const mixDistricts = (
   counts: ReadonlyArray<readonly [DistrictId, number]>,
-  cells: readonly TilePoint[] = BUILDING_CELLS,
+  cells: readonly TilePoint[] = MIXED_CELLS,
 ): DistrictId[] => {
   const left = new Map(counts.map(([id, n]) => [id, n]));
   const placed = new Map<string, DistrictId>();

@@ -53,6 +53,7 @@
   --district-harbour: #a7d4e2;
   --district-village: #d7bce3;
   --district-alpine: #efb3c4;
+  --district-aqueduct: #9fdcc8;
 
   /* Helmsman Harbour: Cycladic whitewash, painted trim, quay stone, sea. */
   --harbour-wall: #f8f4ec;
@@ -114,6 +115,17 @@
   --alpine-water: #8fc9dc;
   --alpine-moss: #8fb57a;
   --alpine-char: #5d5550;
+
+  /* Aqueduct Street: travertine, terracotta, brick, bronze, linen, water. */
+  --aqueduct-travertine: #ece0c8;
+  --aqueduct-tile: #d0704e;
+  --aqueduct-brick: #c98f6c;
+  --aqueduct-bronze: #cf9f4c;
+  --aqueduct-linen: #f8f1e2;
+  --aqueduct-awning: #c8574b;
+  --aqueduct-water: #84c9dd;
+  --aqueduct-timber: #96683f;
+  --aqueduct-shade: #7d6c5b;
 
   --outline-width: 2px;
   --sticker-shadow: 0 3px 0 0 var(--outline);

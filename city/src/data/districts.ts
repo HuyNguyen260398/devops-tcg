@@ -6,6 +6,7 @@ export const DISTRICT_IDS = [
   "harbour",
   "village",
   "alpine",
+  "aqueduct",
 ] as const;
 
 export type DistrictId = (typeof DISTRICT_IDS)[number];
@@ -21,8 +22,9 @@ export interface District {
   readonly colorToken: `district-${DistrictId}`;
 }
 
-// The seven topics. Each is drawn in one world culture's style, but their
-// buildings are mixed across the city (cityGrid.ts), not grouped.
+// The eight topics. Each is drawn in one world culture's style, but their
+// buildings are mixed across the city (cityGrid.ts), not grouped, but for
+// Aqueduct Street, which has the city's top-right edge to itself.
 export const districts: readonly District[] = [
   {
     id: "relay",
@@ -86,6 +88,15 @@ export const districts: readonly District[] = [
     blurb:
       "Mountain villages are built to outlast avalanches, fire and winter: spare mills, rescue posts, barns set well apart.",
     colorToken: "district-alpine",
+  },
+  {
+    id: "aqueduct",
+    title: "Aqueduct Street",
+    topic: "Scaling",
+    culture: "Roman water towns",
+    blurb:
+      "Roman towns grew with their water: more arches, even pipes, cisterns close by and sluices against the flood.",
+    colorToken: "district-aqueduct",
   },
 ];
 

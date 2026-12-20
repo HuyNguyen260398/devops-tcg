@@ -9,6 +9,8 @@ import {
   CITY_SIZE,
   PARK_CELLS,
   SQUARE_CELLS,
+  STREET_CELLS,
+  STREET_DISTRICT,
   mixDistricts,
   plotOf,
 } from "./cityGrid";
@@ -100,7 +102,26 @@ describe("city layout contract", () => {
     expect(SPAWN).toEqual({ col: 18, row: 16 });
   });
 
-  it("mixes the styles: no two neighbouring buildings share a district", () => {
+  it("lines the street with its own district, in tour order", () => {
+    expect(placementsIn(STREET_DISTRICT).map(({ tile }) => tile)).toEqual(
+      STREET_CELLS.map(plotOf),
+    );
+    expect(STREET_CELLS.every(({ row }) => row === 0)).toBe(true);
+  });
+
+  // Where these stood before the street had a building on it.
+  it("moves no other building when the street fills", () => {
+    expect(placementFor("ssl")?.tile).toEqual(plotOf({ col: 0, row: 1 }));
+    expect(placementFor("jwt")?.tile).toEqual(plotOf({ col: 10, row: 1 }));
+    expect(placementFor("prometheus")?.tile).toEqual(
+      plotOf({ col: 7, row: 5 }),
+    );
+    expect(placementFor("blast-radius")?.tile).toEqual(
+      plotOf({ col: 10, row: 7 }),
+    );
+  });
+
+  it("mixes the styles: off the street, no two neighbours share a district", () => {
     const at = (cell: { col: number; row: number }) => {
       const plot = plotOf(cell);
       return placements.find(
@@ -123,6 +144,11 @@ describe("city layout contract", () => {
         )
           continue;
         const next = at(beside)!;
+        if (
+          here.district === STREET_DISTRICT &&
+          next.district === STREET_DISTRICT
+        )
+          continue;
         expect(
           next.district,
           `${here.conceptId} beside ${next.conceptId}`,
@@ -192,6 +218,7 @@ describe("city layout contract", () => {
     ["harbour", 5],
     ["village", 3],
     ["alpine", 8],
+    ["aqueduct", 1],
   ] as const)("houses the spec's number of concepts in %s", (id, count) => {
     expect(placementsIn(id)).toHaveLength(count);
   });
@@ -204,6 +231,7 @@ describe("city layout contract", () => {
       K8S: ["harbour"],
       COMPUTE: ["village"],
       RELIABILITY: ["alpine"],
+      SCALING: ["aqueduct"],
     };
 
     for (const placement of placements) {

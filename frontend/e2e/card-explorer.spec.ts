@@ -15,15 +15,15 @@ test("opens on a grid of every card", async ({ page }, testInfo) => {
 
   await arrive(page);
 
-  await expect(tiles(page)).toHaveCount(57);
-  await expect(page.getByText("57 / 57")).toBeVisible();
+  await expect(tiles(page)).toHaveCount(58);
+  await expect(page.getByText("58 / 58")).toBeVisible();
 });
 
 test("filters the grid on every keystroke", async ({ page }, testInfo) => {
   wideOnly(testInfo);
 
   await arrive(page);
-  await expect(tiles(page)).toHaveCount(57);
+  await expect(tiles(page)).toHaveCount(58);
 
   const field = page.getByRole("searchbox", { name: "Search cards" });
 
@@ -38,10 +38,10 @@ test("filters the grid on every keystroke", async ({ page }, testInfo) => {
   await expect(
     page.getByRole("button", { name: "Open the Kafka card" }),
   ).toBeVisible();
-  await expect(page.getByText("1 / 57")).toBeVisible();
+  await expect(page.getByText("1 / 58")).toBeVisible();
 
   await field.fill("");
-  await expect(tiles(page)).toHaveCount(57);
+  await expect(tiles(page)).toHaveCount(58);
 });
 
 test("finds a card by its category and by a keyword", async ({
@@ -77,8 +77,16 @@ test("stands every category chip on one row on a wide screen", async ({
 
   const strip = page.locator(".search-chips");
 
-  // 1024px is the narrowest screen that gets this layout.
-  for (const width of [1280, 1024]) {
+  // 1024px is the narrowest screen that gets this layout, and the sketch
+  // theme letters its chips in another font.
+  for (const [width, theme] of [
+    [1280, "neon"],
+    [1024, "neon"],
+    [1024, "sketch"],
+  ] as const) {
+    await page.evaluate((name) => {
+      document.documentElement.dataset.theme = name;
+    }, theme);
     await page.setViewportSize({ width, height: 720 });
     await expect(strip).toBeVisible();
 
@@ -87,7 +95,9 @@ test("stands every category chip on one row on a wide screen", async ({
       clientWidth: el.clientWidth,
     }));
 
-    expect(scrollWidth, `at ${width}px`).toBeLessThanOrEqual(clientWidth);
+    expect(scrollWidth, `${theme} at ${width}px`).toBeLessThanOrEqual(
+      clientWidth,
+    );
   }
 });
 
@@ -126,7 +136,7 @@ test("deals every tile the same height, whatever the filter", async ({
   wideOnly(testInfo);
 
   await arrive(page);
-  await expect(tiles(page)).toHaveCount(57);
+  await expect(tiles(page)).toHaveCount(58);
 
   const heights = () =>
     page.$$eval("button[aria-label^='Open the']", (els) => [
@@ -144,7 +154,7 @@ test("deals every tile the same height, whatever the filter", async ({
   // which is what used to stretch them.
   for (const query of ["aws", "redis", "terraform state"]) {
     await page.getByRole("searchbox", { name: "Search cards" }).fill(query);
-    await expect(tiles(page)).not.toHaveCount(57);
+    await expect(tiles(page)).not.toHaveCount(58);
     expect(await heights()).toEqual([unfiltered]);
   }
 });
@@ -160,7 +170,7 @@ test("offers a way back when nothing matches", async ({ page }, testInfo) => {
 
   await page.getByRole("button", { name: "Clear the filters" }).click();
 
-  await expect(tiles(page)).toHaveCount(57);
+  await expect(tiles(page)).toHaveCount(58);
 });
 
 test("opens a tile as a flippable card and returns focus on Escape", async ({
@@ -294,7 +304,7 @@ test("filters the deck from the sheet and keeps the filter once dismissed", asyn
   const field = page.getByRole("searchbox", { name: "Search cards" });
 
   await field.pressSequentially("redis");
-  await expect(page.getByText("2 / 57")).toBeVisible();
+  await expect(page.getByText("2 / 58")).toBeVisible();
 
   await page.getByTestId("dialog-backdrop").click();
 
@@ -355,7 +365,7 @@ test("scrolls the grid inside the shell rather than scrolling the page", async (
   wideOnly(testInfo);
 
   await arrive(page);
-  await expect(tiles(page)).toHaveCount(57);
+  await expect(tiles(page)).toHaveCount(58);
 
   const documentOverflow = await page.evaluate(
     () =>

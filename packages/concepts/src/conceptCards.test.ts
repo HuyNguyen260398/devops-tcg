@@ -195,6 +195,7 @@ const expectedCards = [
     "Blast Radius",
     "/images/blast-radius-thumbnail.webp",
   ],
+  ["scalability", "#058", "Scalability", "/images/scalability-thumbnail.webp"],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -267,7 +268,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all fifty-seven concepts in the approved order", () => {
+  it("contains all fifty-eight concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1511,5 +1512,17 @@ describe("conceptCards", () => {
     expect(blast?.howItWorks[2]?.description).toMatch(/one cell or zone first/);
     // The payload: one common dependency joins the cells back up.
     expect(blast?.howItWorks[3]?.description).toMatch(/still shared/);
+  });
+
+  it("makes scalability about the part that fills up first", () => {
+    const grow = conceptCards.find(({ id }) => id === "scalability");
+
+    expect(grow?.cardNumber).toBe("#058");
+    expect(grow?.type).toBe("SCALING");
+    expect(grow?.definition).toMatch(/growing load by adding resources/);
+    expect(grow?.components[0]?.description).toMatch(/fills up first/);
+    expect(grow?.components[1]?.description).toMatch(/#044/);
+    // Doubling the machines is the claim; sharing is why it falls short.
+    expect(grow?.howItWorks[3]?.description).toMatch(/less than double/);
   });
 });

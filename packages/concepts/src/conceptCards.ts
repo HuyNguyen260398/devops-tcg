@@ -3390,4 +3390,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "scalability",
+    cardNumber: "#058",
+    type: "SCALING",
+    title: "Scalability",
+    image: {
+      src: "/images/scalability-thumbnail.webp",
+      alt: "A row of server stacks growing from one unit to two to four, under a load line that climbs at the same pace, with dashed outlines showing where the next units will go and one shared database beneath them all ringed as the limit",
+      sketch: {
+        src: "/images/scalability-sketch.svg",
+        alt: "Line drawing of three server stacks of one, two and four boxes under a rising arrow, with a circled database below them",
+      },
+    },
+    definition:
+      "Scalability is a system’s ability to handle growing load by adding resources. In a scalable design, twice the machines do close to twice the work.",
+    keywords: [
+      "growth",
+      "bottleneck",
+      "shared state",
+      "service quotas",
+      "load test",
+      "capacity",
+    ],
+    components: [
+      {
+        name: "Bottleneck",
+        description:
+          "The part that fills up first and limits everything else. More web servers in front of a full database only make a longer queue.",
+      },
+      {
+        name: "Shared state",
+        description:
+          "Whatever every server must agree on. Keep sessions and files off the servers (#044) so any copy can take any request.",
+      },
+      {
+        name: "Quotas",
+        description:
+          "A limit you may meet before the hardware does. AWS caps many resources per account, so ask for more before launch day.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Measure one unit: how many requests a second can one server take before it slows down?",
+      },
+      {
+        step: 2,
+        description:
+          "Load-test past today’s peak to find the bottleneck. It is often the database, not the web servers.",
+      },
+      {
+        step: 3,
+        description:
+          "Relieve it: cache reads, split the data or add copies. The limit then moves to the next part.",
+      },
+      {
+        step: 4,
+        description:
+          "Test again. Twice the servers do less than double the work when they all wait on something shared.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

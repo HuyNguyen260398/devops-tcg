@@ -242,6 +242,10 @@ const images = [
     "Four walled cells in a square, each running its own complete copy of the system: an explosion in the top left one fills that cell and stops at its walls, while the other three carry on with a tick, and to one side a single pipe that would have joined all four lies cut",
     "/images/blast-radius-thumbnail.webp",
   ],
+  [
+    "A row of server stacks growing from one unit to two to four, under a load line that climbs at the same pace, with dashed outlines showing where the next units will go and one shared database beneath them all ringed as the limit",
+    "/images/scalability-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>
