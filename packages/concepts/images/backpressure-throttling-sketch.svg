@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <path d="M124 49 L142 48 L143 100 L125 101 Z" fill="#dbe7ff" />
+  <path d="M124 123 L142 122 L143 174 L125 175 Z" fill="#dbe7ff" />
+  <path d="M188 90 L236 90 L236 134 Q212 144 188 134 Z" fill="#fff2c4" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- more than can be served -->
+    <path d="M48 76 L112 75 M104 69 L112 75 L104 81" />
+    <path d="M48 94 L112 93 M104 87 L112 93 L104 99" />
+    <path d="M48 112 L112 111 M104 105 L112 111 L104 117" />
+    <path d="M48 130 L112 129 M104 123 L112 129 L104 135" />
+    <path d="M48 148 L112 147 M104 141 L112 147 L104 153" />
+    <!-- the gate, and what it lets by -->
+    <path d="M124 49 L142 48 L143 100 L125 101 Z" />
+    <path d="M124 123 L142 122 L143 174 L125 175 Z" />
+    <path d="M148 107 L180 106 M172 100 L180 106 L172 112 M148 117 L180 116 M172 110 L180 116 L172 122" />
+    <path d="M188 92 L188 134 Q212.0 143 236 134 L236 92 M188 92 Q212.0 84 236 92 Q212.0 100 188 92" />
+    <path d="M205 120 L210 126 L219 113" />
+    <!-- the rest wait, and come back later -->
+    <path d="M116 56 Q92 18 56 36 Q44 44 46 60 M39 51 L46 60 L54 53" />
+    <path d="M116 166 Q92 204 56 188 Q44 180 46 166 M39 175 L46 166 L54 173" />
+    <path d="M160 190 L168 190 M176 190 L192 190 M200 190 L228 189" />
+  </g>
+  </g>
+</svg>

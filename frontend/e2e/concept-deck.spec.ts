@@ -242,6 +242,34 @@ const images = [
     "Four walled cells in a square, each running its own complete copy of the system: an explosion in the top left one fills that cell and stops at its walls, while the other three carry on with a tick, and to one side a single pipe that would have joined all four lies cut",
     "/images/blast-radius-thumbnail.webp",
   ],
+  [
+    "A row of server stacks growing from one unit to two to four, under a load line that climbs at the same pace, with dashed outlines showing where the next units will go and one shared database beneath them all ringed as the limit",
+    "/images/scalability-thumbnail.webp",
+  ],
+  [
+    "Two ways to grow side by side: on the left a single server drawn taller and taller until it meets a hard ceiling, on the right a row of small identical servers with an arrow pointing out to a dashed space for the next one",
+    "/images/vertical-vs-horizontal-scaling-thumbnail.webp",
+  ],
+  [
+    "A day of demand drawn as a wave, with stacks of servers beneath it rising to meet the peak and falling away again after it, kept between a dashed floor and a dashed ceiling, while a thermostat dial decides when to add or remove one",
+    "/images/elasticity-thumbnail.webp",
+  ],
+  [
+    "Requests reaching one balancer, which deals them out evenly along two bright lines to healthy servers and skips a third server that has failed its check, its line dashed and dark",
+    "/images/load-balancing-thumbnail.webp",
+  ],
+  [
+    "A reader getting an answer at once from a small bright store close by, while the long dashed road on to the big database behind it is used only now and then, and a clock on the store counts down until its copy expires",
+    "/images/caching-thumbnail.webp",
+  ],
+  [
+    "A shop on the left dropping envelopes into a queue and carrying on, while the worker on the right that should collect them is down; the envelopes wait safely in the middle, and the direct wire that once joined the two is cut",
+    "/images/loose-coupling-thumbnail.webp",
+  ],
+  [
+    "A crowd of requests arriving at a gate that lets a steady few through to a small database and turns the rest away at once, each refused one curving back to wait longer before it tries again",
+    "/images/backpressure-throttling-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

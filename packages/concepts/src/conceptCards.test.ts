@@ -195,6 +195,33 @@ const expectedCards = [
     "Blast Radius",
     "/images/blast-radius-thumbnail.webp",
   ],
+  ["scalability", "#058", "Scalability", "/images/scalability-thumbnail.webp"],
+  [
+    "vertical-vs-horizontal-scaling",
+    "#059",
+    "Vertical vs Horizontal Scaling",
+    "/images/vertical-vs-horizontal-scaling-thumbnail.webp",
+  ],
+  ["elasticity", "#060", "Elasticity", "/images/elasticity-thumbnail.webp"],
+  [
+    "load-balancing",
+    "#061",
+    "Load Balancing",
+    "/images/load-balancing-thumbnail.webp",
+  ],
+  ["caching", "#062", "Caching", "/images/caching-thumbnail.webp"],
+  [
+    "loose-coupling",
+    "#063",
+    "Loose Coupling",
+    "/images/loose-coupling-thumbnail.webp",
+  ],
+  [
+    "backpressure-throttling",
+    "#064",
+    "Backpressure and Throttling",
+    "/images/backpressure-throttling-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -267,7 +294,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all fifty-seven concepts in the approved order", () => {
+  it("contains all sixty-four concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1511,5 +1538,96 @@ describe("conceptCards", () => {
     expect(blast?.howItWorks[2]?.description).toMatch(/one cell or zone first/);
     // The payload: one common dependency joins the cells back up.
     expect(blast?.howItWorks[3]?.description).toMatch(/still shared/);
+  });
+
+  it("makes scalability about the part that fills up first", () => {
+    const grow = conceptCards.find(({ id }) => id === "scalability");
+
+    expect(grow?.cardNumber).toBe("#058");
+    expect(grow?.type).toBe("SCALING");
+    expect(grow?.definition).toMatch(/growing load by adding resources/);
+    expect(grow?.components[0]?.description).toMatch(/fills up first/);
+    expect(grow?.components[1]?.description).toMatch(/#044/);
+    // Doubling the machines is the claim; sharing is why it falls short.
+    expect(grow?.howItWorks[3]?.description).toMatch(/less than double/);
+  });
+
+  it("weighs a bigger machine against more machines", () => {
+    const ways = conceptCards.find(
+      ({ id }) => id === "vertical-vs-horizontal-scaling",
+    );
+
+    expect(ways?.cardNumber).toBe("#059");
+    expect(ways?.type).toBe("SCALING");
+    expect(ways?.definition).toMatch(/bigger machine.*more machines/);
+    expect(ways?.definition).toMatch(/largest size/);
+    expect(ways?.components[0]?.description).toMatch(/must stop first/);
+    expect(ways?.components[2]?.description).toMatch(/replicas/);
+    expect(ways?.howItWorks[2]?.description).toMatch(/#044.*#027/);
+    expect(ways?.howItWorks[3]?.description).toMatch(/#057/);
+  });
+
+  it("makes elasticity scale back in as well as out", () => {
+    const flex = conceptCards.find(({ id }) => id === "elasticity");
+
+    expect(flex?.cardNumber).toBe("#060");
+    expect(flex?.type).toBe("SCALING");
+    expect(flex?.definition).toMatch(/out and back in/);
+    expect(flex?.definition).toMatch(/#058/);
+    expect(flex?.components[0]?.description).toMatch(/thermostat/);
+    expect(flex?.components[2]?.description).toMatch(/daily and weekly/);
+    expect(flex?.howItWorks[0]?.description).toMatch(/maximum/);
+    expect(flex?.howItWorks[2]?.description).toMatch(/more gradually/);
+  });
+
+  it("sends traffic only to targets that pass their checks", () => {
+    const fair = conceptCards.find(({ id }) => id === "load-balancing");
+
+    expect(fair?.cardNumber).toBe("#061");
+    expect(fair?.type).toBe("SCALING");
+    expect(fair?.definition).toMatch(/healthy targets/);
+    expect(fair?.components[1]?.description).toMatch(/Round robin/);
+    expect(fair?.components[2]?.description).toMatch(/#027.*#028/);
+    expect(fair?.howItWorks[2]?.description).toMatch(/room for its share/);
+    expect(fair?.howItWorks[3]?.description).toMatch(/Sticky sessions/);
+  });
+
+  it("makes caching a trade of freshness for speed", () => {
+    const copy = conceptCards.find(({ id }) => id === "caching");
+
+    expect(copy?.cardNumber).toBe("#062");
+    expect(copy?.type).toBe("SCALING");
+    expect(copy?.definition).toMatch(/out of date/);
+    expect(copy?.components[0]?.description).toMatch(/#002.*#019/);
+    expect(copy?.components[2]?.description).toMatch(/staler data/);
+    expect(copy?.howItWorks[1]?.description).toMatch(/On a miss/);
+    expect(copy?.howItWorks[3]?.description).toMatch(/stampede/);
+  });
+
+  it("lets work wait when a consumer stops", () => {
+    const loose = conceptCards.find(({ id }) => id === "loose-coupling");
+
+    expect(loose?.cardNumber).toBe("#063");
+    expect(loose?.type).toBe("SCALING");
+    expect(loose?.definition).toMatch(/queues or events/);
+    expect(loose?.components[0]?.description).toMatch(/processed and deleted/);
+    expect(loose?.components[1]?.description).toMatch(/many subscribers/);
+    expect(loose?.components[2]?.description).toMatch(/#018/);
+    expect(loose?.howItWorks[1]?.description).toMatch(/14 days/);
+    expect(loose?.howItWorks[3]?.description).toMatch(/idempotent/);
+  });
+
+  it("refuses work quickly instead of failing slowly", () => {
+    const limit = conceptCards.find(
+      ({ id }) => id === "backpressure-throttling",
+    );
+
+    expect(limit?.cardNumber).toBe("#064");
+    expect(limit?.type).toBe("SCALING");
+    expect(limit?.definition).toMatch(/slow down.*refuses/);
+    expect(limit?.components[0]?.description).toMatch(/429 Too Many Requests/);
+    expect(limit?.components[1]?.description).toMatch(/does not add capacity/);
+    expect(limit?.components[2]?.description).toMatch(/#010/);
+    expect(limit?.howItWorks[2]?.description).toMatch(/backoff and jitter/);
   });
 });

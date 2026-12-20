@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <path d="M50 155 L74 154 L75 187 L51 188 Z" fill="#dbe7ff" />
+  <path d="M81 137 L105 136 L106 187 L82 188 Z" fill="#dbe7ff" />
+  <path d="M112 101 L136 100 L137 187 L113 188 Z" fill="#fff2c4" />
+  <path d="M143 101 L167 100 L168 187 L144 188 Z" fill="#fff2c4" />
+  <path d="M174 137 L198 136 L199 187 L175 188 Z" fill="#dbe7ff" />
+  <path d="M205 155 L229 154 L230 187 L206 188 Z" fill="#dbe7ff" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- capacity follows demand up, and back down -->
+    <path d="M50 173 L74 172 L75 186 L51 187 Z" />
+    <path d="M50 155 L74 154 L75 168 L51 169 Z" />
+    <path d="M81 173 L105 172 L106 186 L82 187 Z" />
+    <path d="M81 155 L105 154 L106 168 L82 169 Z" />
+    <path d="M81 137 L105 136 L106 150 L82 151 Z" />
+    <path d="M112 173 L136 172 L137 186 L113 187 Z" />
+    <path d="M112 155 L136 154 L137 168 L113 169 Z" />
+    <path d="M112 137 L136 136 L137 150 L113 151 Z" />
+    <path d="M112 119 L136 118 L137 132 L113 133 Z" />
+    <path d="M112 101 L136 100 L137 114 L113 115 Z" />
+    <path d="M143 173 L167 172 L168 186 L144 187 Z" />
+    <path d="M143 155 L167 154 L168 168 L144 169 Z" />
+    <path d="M143 137 L167 136 L168 150 L144 151 Z" />
+    <path d="M143 119 L167 118 L168 132 L144 133 Z" />
+    <path d="M143 101 L167 100 L168 114 L144 115 Z" />
+    <path d="M174 173 L198 172 L199 186 L175 187 Z" />
+    <path d="M174 155 L198 154 L199 168 L175 169 Z" />
+    <path d="M174 137 L198 136 L199 150 L175 151 Z" />
+    <path d="M205 173 L229 172 L230 186 L206 187 Z" />
+    <path d="M205 155 L229 154 L230 168 L206 169 Z" />
+    <path d="M44 134 Q84 130 104 92 Q140 62 174 92 Q196 130 240 134" />
+    <path d="M42 72 L88 72 M190 72 L240 72" stroke-dasharray="6 5" />
+    <path d="M42 197 L240 196" stroke-dasharray="6 5" />
+    <!-- the thermostat that decides -->
+    <path d="M117 40 Q117 18 139 18 Q162 18 162 40 Q162 62 139 62 Q117 62 117 40 M139 40 L150 29 M123 40 L127 40 M139 24 L139 28 M152 40 L156 40" />
+  </g>
+  </g>
+</svg>

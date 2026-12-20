@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <path d="M52 51 L108 50 L109 184 L53 185 Z" fill="#dbe7ff" />
+  <path d="M146 141 L172 140 L173 184 L147 185 Z" fill="#fff2c4" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- one machine, as big as they come -->
+    <path d="M52 51 L108 50 L109 184 L53 185 Z" />
+    <path d="M62 66 L63 66 M72 66 L98 65" />
+    <path d="M62 86 L63 86 M72 86 L98 85" />
+    <path d="M62 106 L63 106 M72 106 L98 105" />
+    <path d="M62 126 L63 126 M72 126 L98 125" />
+    <path d="M62 146 L63 146 M72 146 L98 145" />
+    <path d="M62 166 L63 166 M72 166 L98 165" />
+    <path d="M40 36 L120 35 M46 35 L52 27 M62 35 L68 27 M78 35 L84 27 M94 35 L100 27 M110 35 L116 27" />
+    <path d="M38 178 L38 60 M32 70 L38 60 L44 70" />
+    <path d="M127 46 L127 188" stroke-dasharray="5 6" />
+    <!-- or more of them -->
+    <path d="M146 141 L172 140 L173 184 L147 185 Z" />
+    <path d="M178 141 L204 140 L205 184 L179 185 Z" />
+    <path d="M210 141 L236 140 L237 184 L211 185 Z" stroke-dasharray="4 4" />
+    <path d="M152 152 L166 152 M152 162 L166 162 M184 152 L198 152 M184 162 L198 162" />
+    <path d="M146 122 L232 121 M222 115 L232 121 L222 128" />
+    <path d="M176 67 L206 66 L207 88 L177 89 Z" />
+    <path d="M191 89 L191 100 M160 112 L160 100 L222 100 L222 112" />
+  </g>
+  </g>
+</svg>

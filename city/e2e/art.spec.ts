@@ -164,6 +164,29 @@ test("draws every alpine building rather than a grey block", async ({
   }
 });
 
+const AQUEDUCT = [
+  "scalability",
+  "vertical-vs-horizontal-scaling",
+  "elasticity",
+  "load-balancing",
+  "caching",
+  "loose-coupling",
+  "backpressure-throttling",
+];
+
+test("draws every aqueduct building rather than a grey block", async ({
+  page,
+}) => {
+  const map = await openCity(page, "/b/scalability/");
+
+  for (const id of AQUEDUCT) {
+    const parts = await map
+      .locator(`[data-building="${id}"] .building-art *`)
+      .count();
+    expect(parts, id).toBeGreaterThan(12);
+  }
+});
+
 test("leaves no grey building anywhere in the city", async ({ page }) => {
   const map = await openCity(page);
 

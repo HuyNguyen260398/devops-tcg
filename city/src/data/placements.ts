@@ -1,7 +1,13 @@
 import { conceptCards, type ConceptCardData } from "@devops/concepts";
 import type { Footprint, TilePoint } from "@/lib/iso";
 import type { BuildingKind } from "./buildings";
-import { BUILDING_CELLS, mixDistricts, plotOf } from "./cityGrid";
+import {
+  MIXED_CELLS,
+  mixDistricts,
+  plotOf,
+  STREET_CELLS,
+  STREET_DISTRICT,
+} from "./cityGrid";
 import { DISTRICT_IDS, type DistrictId } from "./districts";
 
 export interface Placement {
@@ -119,21 +125,44 @@ const listed: readonly Listed[] = [
     ["self-healing", "house", "Roof-mender's workshop"],
     ["blast-radius", "warehouse", "Barns set apart so fire can't spread"],
   ]),
+  ...district("aqueduct", [
+    ["scalability", "gate", "Aqueduct with room for more arches"],
+    [
+      "vertical-vs-horizontal-scaling",
+      "tower",
+      "One tall block beside a row of small ones",
+    ],
+    ["elasticity", "hall", "Theatre awning that stretches with the crowd"],
+    ["load-balancing", "tower", "Water tower feeding three pipes evenly"],
+    ["caching", "stall", "Street cistern that saves the walk to the spring"],
+    [
+      "loose-coupling",
+      "warehouse",
+      "Jar depot between the potter and the ship",
+    ],
+    ["backpressure-throttling", "gate", "Sluice gate holding back the flood"],
+  ]),
 ];
 
 // The styles are mixed across the city grid: each building cell takes a
 // district (cityGrid.ts), and that district's next building in tour order.
+// The street's own district takes the street, in the same order.
 const mixed = (): Placement[] => {
   const queues = new Map<DistrictId, Listed[]>(
     DISTRICT_IDS.map((id) => [id, listed.filter((l) => l.district === id)]),
   );
   const order = mixDistricts(
-    DISTRICT_IDS.map((id) => [id, queues.get(id)!.length] as const),
+    DISTRICT_IDS.filter((id) => id !== STREET_DISTRICT).map(
+      (id) => [id, queues.get(id)!.length] as const,
+    ),
   );
   const cellOf = new Map<string, TilePoint>();
   order.forEach((id, i) => {
     const next = queues.get(id)!.shift()!;
-    cellOf.set(next.conceptId, BUILDING_CELLS[i]);
+    cellOf.set(next.conceptId, MIXED_CELLS[i]);
+  });
+  queues.get(STREET_DISTRICT)!.forEach(({ conceptId }, i) => {
+    cellOf.set(conceptId, STREET_CELLS[i]);
   });
   // Listed order, so placementsIn() still walks each district's tour.
   return listed.map((entry) => ({

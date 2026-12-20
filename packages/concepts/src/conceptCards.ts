@@ -3390,4 +3390,445 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "scalability",
+    cardNumber: "#058",
+    type: "SCALING",
+    title: "Scalability",
+    image: {
+      src: "/images/scalability-thumbnail.webp",
+      alt: "A row of server stacks growing from one unit to two to four, under a load line that climbs at the same pace, with dashed outlines showing where the next units will go and one shared database beneath them all ringed as the limit",
+      sketch: {
+        src: "/images/scalability-sketch.svg",
+        alt: "Line drawing of three server stacks of one, two and four boxes under a rising arrow, with a circled database below them",
+      },
+    },
+    definition:
+      "Scalability is a system’s ability to handle growing load by adding resources. In a scalable design, twice the machines do close to twice the work.",
+    keywords: [
+      "growth",
+      "bottleneck",
+      "shared state",
+      "service quotas",
+      "load test",
+      "capacity",
+    ],
+    components: [
+      {
+        name: "Bottleneck",
+        description:
+          "The part that fills up first and limits everything else. More web servers in front of a full database only make a longer queue.",
+      },
+      {
+        name: "Shared state",
+        description:
+          "Whatever every server must agree on. Keep sessions and files off the servers (#044) so any copy can take any request.",
+      },
+      {
+        name: "Quotas",
+        description:
+          "A limit you may meet before the hardware does. AWS caps many resources per account, so ask for more before launch day.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Measure one unit: how many requests a second can one server take before it slows down?",
+      },
+      {
+        step: 2,
+        description:
+          "Load-test past today’s peak to find the bottleneck. It is often the database, not the web servers.",
+      },
+      {
+        step: 3,
+        description:
+          "Relieve it: cache reads, split the data or add copies. The limit then moves to the next part.",
+      },
+      {
+        step: 4,
+        description:
+          "Test again. Twice the servers do less than double the work when they all wait on something shared.",
+      },
+    ],
+  },
+  {
+    id: "vertical-vs-horizontal-scaling",
+    cardNumber: "#059",
+    type: "SCALING",
+    title: "Vertical vs Horizontal Scaling",
+    image: {
+      src: "/images/vertical-vs-horizontal-scaling-thumbnail.webp",
+      alt: "Two ways to grow side by side: on the left a single server drawn taller and taller until it meets a hard ceiling, on the right a row of small identical servers with an arrow pointing out to a dashed space for the next one",
+      sketch: {
+        src: "/images/vertical-vs-horizontal-scaling-sketch.svg",
+        alt: "Line drawing of one tall server under a ceiling line with an up arrow, beside a row of small servers with an arrow to the right",
+      },
+    },
+    definition:
+      "Scaling up means a bigger machine; scaling out means more machines. Cloud-native design prefers out: one machine has a largest size, and it can fail.",
+    keywords: [
+      "scale up",
+      "scale out",
+      "instance type",
+      "read replica",
+      "stateless",
+      "instance size",
+    ],
+    components: [
+      {
+        name: "Scale up",
+        description:
+          "Move to a larger instance type. The code need not change, but an EBS-backed instance must stop first, and sizes run out.",
+      },
+      {
+        name: "Scale out",
+        description:
+          "Add instances behind a load balancer. It grows in small steps and can lose one, but any copy must take any request.",
+      },
+      {
+        name: "Which one fits",
+        description:
+          "Stateless web servers scale out easily. A relational database often scales up for writes and out for reads, with replicas.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "A server is at its limit. First check what is full: CPU, memory, disk or connections.",
+      },
+      {
+        step: 2,
+        description:
+          "Scaling up buys time: stop the instance, pick a larger type, start it. Users see a gap unless another copy is serving.",
+      },
+      {
+        step: 3,
+        description:
+          "To scale out, move sessions and uploads off the server (#044), then run several copies behind an ALB (#027).",
+      },
+      {
+        step: 4,
+        description:
+          "Small instances also shrink the blast radius (#057): losing one of ten costs a tenth, not everything.",
+      },
+    ],
+  },
+  {
+    id: "elasticity",
+    cardNumber: "#060",
+    type: "SCALING",
+    title: "Elasticity",
+    image: {
+      src: "/images/elasticity-thumbnail.webp",
+      alt: "A day of demand drawn as a wave, with stacks of servers beneath it rising to meet the peak and falling away again after it, kept between a dashed floor and a dashed ceiling, while a thermostat dial decides when to add or remove one",
+      sketch: {
+        src: "/images/elasticity-sketch.svg",
+        alt: "Line drawing of a wave of demand over columns of boxes that rise and fall with it, between two dashed limits, with a thermostat dial above",
+      },
+    },
+    definition:
+      "Elasticity is scaling out and back in automatically as demand changes, so you pay for what you use. Scalability (#058) means you can grow; elasticity does it on time.",
+    keywords: [
+      "Auto Scaling",
+      "target tracking",
+      "scheduled scaling",
+      "predictive scaling",
+      "scale in",
+      "cost",
+    ],
+    components: [
+      {
+        name: "Target tracking",
+        description:
+          "Works like a thermostat: choose a metric and a value, such as 50% average CPU, and the group adds or removes instances.",
+      },
+      {
+        name: "Step and scheduled",
+        description:
+          "Step scaling reacts more strongly the further a metric overshoots. Scheduled scaling prepares for a rush you know about.",
+      },
+      {
+        name: "Predictive",
+        description:
+          "Learns daily and weekly patterns and adds capacity ahead of them. It suits apps that are slow to start.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Set a minimum that survives losing a zone, and a maximum that protects the bill.",
+      },
+      {
+        step: 2,
+        description:
+          "Load rises and the metric passes its target. New instances launch, but they need time to boot and warm up.",
+      },
+      {
+        step: 3,
+        description:
+          "Load falls and the group scales in, more gradually, so a short dip does not remove servers it is about to need.",
+      },
+      {
+        step: 4,
+        description:
+          "Before an instance goes, the load balancer lets its open requests finish. Nothing that matters may live only on it.",
+      },
+    ],
+  },
+  {
+    id: "load-balancing",
+    cardNumber: "#061",
+    type: "SCALING",
+    title: "Load Balancing",
+    image: {
+      src: "/images/load-balancing-thumbnail.webp",
+      alt: "Requests reaching one balancer, which deals them out evenly along two bright lines to healthy servers and skips a third server that has failed its check, its line dashed and dark",
+      sketch: {
+        src: "/images/load-balancing-sketch.svg",
+        alt: "Line drawing of a balancer sending arrows to two ticked servers, with a dashed line to a crossed-out third",
+      },
+    },
+    definition:
+      "Load balancing spreads requests across healthy targets, so no server is swamped and a failed one is skipped. Clients see a single address.",
+    keywords: [
+      "health check",
+      "round robin",
+      "target group",
+      "sticky sessions",
+      "ALB",
+      "NLB",
+    ],
+    components: [
+      {
+        name: "Health check",
+        description:
+          "The balancer tests every target on a schedule and normally sends traffic only to the ones that pass.",
+      },
+      {
+        name: "Algorithm",
+        description:
+          "Round robin takes turns. Least outstanding requests picks the least busy target, which helps when some requests are slow.",
+      },
+      {
+        name: "Layer",
+        description:
+          "An ALB (#027) reads HTTP and routes by path or host. An NLB (#028) forwards TCP and UDP. A GWLB feeds firewalls.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "A client looks up the balancer’s DNS name and connects to the balancer, not to a server.",
+      },
+      {
+        step: 2,
+        description:
+          "The balancer picks a healthy target and forwards the request. An ALB passes on the client’s IP address in X-Forwarded-For.",
+      },
+      {
+        step: 3,
+        description:
+          "A target fails its checks. New requests go to the others, which need room for its share.",
+      },
+      {
+        step: 4,
+        description:
+          "Sticky sessions tie a user to one target, so load can become uneven. Keep sessions off the servers (#044) instead.",
+      },
+    ],
+  },
+  {
+    id: "caching",
+    cardNumber: "#062",
+    type: "SCALING",
+    title: "Caching",
+    image: {
+      src: "/images/caching-thumbnail.webp",
+      alt: "A reader getting an answer at once from a small bright store close by, while the long dashed road on to the big database behind it is used only now and then, and a clock on the store counts down until its copy expires",
+      sketch: {
+        src: "/images/caching-sketch.svg",
+        alt: "Line drawing of a short double arrow between a person and a small store with a clock, and a long dashed path on to a large database",
+      },
+    },
+    definition:
+      "Caching keeps a copy of a slow or costly answer in fast storage, so repeated reads skip the original. The price: a copy can be out of date.",
+    keywords: [
+      "cache hit",
+      "cache miss",
+      "TTL",
+      "invalidation",
+      "ElastiCache",
+      "DAX",
+    ],
+    components: [
+      {
+        name: "Where it sits",
+        description:
+          "CloudFront caches near the user (#002), ElastiCache near the app (#019), and DAX in front of DynamoDB.",
+      },
+      {
+        name: "Hit ratio",
+        description:
+          "The share of reads the cache answers. Data that is rarely asked for twice takes up memory and saves nothing.",
+      },
+      {
+        name: "TTL",
+        description:
+          "How long a copy lives. A long one gives more hits and staler data; a short one gives fresher data and more load.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "The app asks the cache first. On a hit it answers at once, and the database does no work.",
+      },
+      {
+        step: 2,
+        description:
+          "On a miss it reads the database, stores the result with a TTL and returns it.",
+      },
+      {
+        step: 3,
+        description:
+          "When the data changes, delete or replace the cached copy. Miss one and users see old data until its TTL ends.",
+      },
+      {
+        step: 4,
+        description:
+          "Beware a stampede: a popular key expires and every request hits the database at once. Let one refill it, and vary the TTLs.",
+      },
+    ],
+  },
+  {
+    id: "loose-coupling",
+    cardNumber: "#063",
+    type: "SCALING",
+    title: "Loose Coupling",
+    image: {
+      src: "/images/loose-coupling-thumbnail.webp",
+      alt: "A shop on the left dropping envelopes into a queue and carrying on, while the worker on the right that should collect them is down; the envelopes wait safely in the middle, and the direct wire that once joined the two is cut",
+      sketch: {
+        src: "/images/loose-coupling-sketch.svg",
+        alt: "Line drawing of a ticked box and a crossed box with a queue of envelopes between them, and a cut wire underneath",
+      },
+    },
+    definition:
+      "Loosely coupled parts talk through queues or events instead of calling each other directly, so one slow or failed part does not take down the rest.",
+    keywords: [
+      "SQS",
+      "SNS",
+      "EventBridge",
+      "Kinesis",
+      "idempotent",
+      "dead-letter queue",
+    ],
+    components: [
+      {
+        name: "Queue",
+        description:
+          "SQS holds a message until a consumer has processed and deleted it. If the consumer stops, work waits instead of failing.",
+      },
+      {
+        name: "Publish/subscribe",
+        description:
+          "SNS and EventBridge send one event to many subscribers. The sender does not need to know who is listening.",
+      },
+      {
+        name: "Stream",
+        description:
+          "Kinesis and Kafka (#018) keep an ordered log per shard or partition. Several consumers can read it, and read it again.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Checkout saves the order, puts a message on a queue and answers the customer. It does not wait for the email service.",
+      },
+      {
+        step: 2,
+        description:
+          "The email service goes down for an hour. Messages wait in the queue, which can keep them for up to 14 days.",
+      },
+      {
+        step: 3,
+        description:
+          "It comes back and works through the backlog at its own pace. Customers only see a late email.",
+      },
+      {
+        step: 4,
+        description:
+          "A standard queue can deliver twice, so make consumers idempotent. Move messages that keep failing to a dead-letter queue.",
+      },
+    ],
+  },
+  {
+    id: "backpressure-throttling",
+    cardNumber: "#064",
+    type: "SCALING",
+    title: "Backpressure and Throttling",
+    image: {
+      src: "/images/backpressure-throttling-thumbnail.webp",
+      alt: "A crowd of requests arriving at a gate that lets a steady few through to a small database and turns the rest away at once, each refused one curving back to wait longer before it tries again",
+      sketch: {
+        src: "/images/backpressure-throttling-sketch.svg",
+        alt: "Line drawing of many arrows meeting a gate, two passing through to a database and one curving back",
+      },
+    },
+    definition:
+      "Backpressure tells a sender to slow down; throttling refuses whatever is over a limit. Both protect a system from more work than it can finish.",
+    keywords: [
+      "rate limit",
+      "429",
+      "token bucket",
+      "backoff",
+      "jitter",
+      "reserved concurrency",
+    ],
+    components: [
+      {
+        name: "Throttling",
+        description:
+          "API Gateway allows a steady rate and a short burst, then answers 429 Too Many Requests, so the caller knows at once.",
+      },
+      {
+        name: "Buffering",
+        description:
+          "An SQS queue absorbs a spike while workers pull at their own pace. It delays work; it does not add capacity.",
+      },
+      {
+        name: "Concurrency limit",
+        description:
+          "Lambda reserved concurrency caps how many copies of a function run (#010), which protects the database behind it.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Find what the weakest part can take, such as a database’s connections, and set the limit below it.",
+      },
+      {
+        step: 2,
+        description:
+          "A spike arrives. Requests within the limit are served; the rest get a quick refusal instead of a slow timeout.",
+      },
+      {
+        step: 3,
+        description:
+          "Callers retry with exponential backoff and jitter. If they all retried at once, they would cause the next spike.",
+      },
+      {
+        step: 4,
+        description:
+          "Watch the age of the oldest queued message. If it keeps growing, you need more capacity, not a longer queue.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

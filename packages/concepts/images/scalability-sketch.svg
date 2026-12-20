@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <path d="M176 53 L228 52 L229 76 L177 77 Z" fill="#fff2c4" />
+  <path d="M118 178 L160 178 L160 200 L118 200 Z" fill="#dbe7ff" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- one, two, four -->
+    <path d="M50 125 L102 124 L103 148 L51 149 Z" />
+    <path d="M113 125 L165 124 L166 148 L114 149 Z" />
+    <path d="M113 97 L165 96 L166 120 L114 121 Z" />
+    <path d="M176 137 L228 136 L229 160 L177 161 Z" />
+    <path d="M176 109 L228 108 L229 132 L177 133 Z" />
+    <path d="M176 81 L228 80 L229 104 L177 105 Z" />
+    <path d="M176 53 L228 52 L229 76 L177 77 Z" />
+    <!-- the load they grow with -->
+    <path d="M46 108 L150 36 M138 38 L150 36 L145 47" />
+    <path d="M40 166 L238 165" />
+    <!-- and the part they all share -->
+    <path d="M120 180 L120 198 Q139.0 207 158 198 L158 180 M120 180 Q139.0 172 158 180 Q139.0 188 120 180" />
+    <path d="M139 166 L139 175" />
+    <path d="M108 190 Q108 170 139 169 Q171 170 171 190 Q170 209 139 210 Q108 209 108 190" stroke-dasharray="5 5" />
+  </g>
+  </g>
+</svg>

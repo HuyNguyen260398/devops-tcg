@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <path d="M42 75 L90 74 L91 130 L43 131 Z" fill="#dbe7ff" />
+  <path d="M102 93 L123 92 L124 109 L103 110 Z" fill="#fff2c4" />
+  <path d="M127 93 L148 92 L149 109 L128 110 Z" fill="#fff2c4" />
+  <path d="M152 93 L173 92 L174 109 L153 110 Z" fill="#fff2c4" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the sender has moved on -->
+    <path d="M42 75 L90 74 L91 130 L43 131 Z" />
+    <path d="M51 86 L81 85 M51 95 L81 94" />
+    <path d="M59 114 L64 120 L73 107" />
+    <!-- the work waits its turn -->
+    <path d="M98 78 L180 77 M98 124 L180 123" />
+    <path d="M102 93 L123 92 L124 109 L103 110 Z M102 94 L112 102 L123 93" />
+    <path d="M127 93 L148 92 L149 109 L128 110 Z M127 94 L137 102 L148 93" />
+    <path d="M152 93 L173 92 L174 109 L153 110 Z M152 94 L162 102 L173 93" />
+    <path d="M188 75 L236 74 L237 130 L189 131 Z" />
+    <path d="M197 86 L227 85 M197 95 L227 94" />
+    <path d="M206 108 L218 120 M218 108 L206 120" />
+    <!-- the wire they no longer need -->
+    <path d="M66 134 L66 170 L126 169 M212 134 L212 170 L152 169" />
+    <path d="M132 160 L138 178 M142 160 L148 178" />
+    <path d="M139 62 L139 44 M131 52 L139 62 L147 52" />
+  </g>
+  </g>
+</svg>

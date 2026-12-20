@@ -73,7 +73,7 @@ describe("the road network", () => {
 
   it("puts two-lane roads between the blocks and round the square", () => {
     expect(COL_BANDS.map((b) => b.width)).toEqual([2, 2, 1, 1, 2, 2]);
-    expect(ROW_BANDS.map((b) => b.width)).toEqual([2, 1, 1, 2]);
+    expect(ROW_BANDS.map((b) => b.width)).toEqual([2, 2, 1, 1, 2]);
   });
 
   it("gives every building a road along at least one edge", () => {
