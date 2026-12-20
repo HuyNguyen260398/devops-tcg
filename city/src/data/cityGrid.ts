@@ -2,7 +2,7 @@ import type { Footprint, TilePoint } from "@/lib/iso";
 import type { DistrictId } from "./districts";
 
 // The city's one street grid. Every building stands on a 2x2 plot in a cell
-// of the 9x7 grid, with a lane of its own width before each cell along both
+// of the 11x7 grid, with a lane of its own width before each cell along both
 // axes (see COL_LANES). A two-tile ring avenue goes round the outside. Districts are topics, not places: their buildings
 // are mixed across the cells.
 
@@ -10,14 +10,15 @@ export interface TileRect extends TilePoint, Footprint {}
 
 // The ring avenue's width.
 export const RING = 2;
-export const CELLS: Footprint = { cols: 9, rows: 7 };
+export const CELLS: Footprint = { cols: 11, rows: 7 };
 
 // The width of the lane before each cell, and after the last, per axis.
 // Plots pair up back to back into city blocks (a zero-width lane), and
 // two-lane roads run between the blocks and round the Town Square. The
-// single columns either side of the square, and the square's own rows, make
-// blocks one plot wide.
-export const COL_LANES: readonly number[] = [0, 0, 2, 2, 1, 1, 2, 2, 0, 0];
+// square's own columns make blocks one plot wide.
+export const COL_LANES: readonly number[] = [
+  0, 0, 2, 0, 2, 1, 1, 2, 0, 2, 0, 0,
+];
 export const ROW_LANES: readonly number[] = [0, 0, 2, 1, 1, 2, 0, 0];
 
 // Where each lane starts along an axis (index i: the lane before cell i).
@@ -42,14 +43,33 @@ export const CITY_SIZE: Footprint = {
 };
 
 // The Town Square fills the middle 3x3 cells, their lanes included.
-export const SQUARE_CELLS: TileRect = { col: 3, row: 2, cols: 3, rows: 3 };
-// Cells left as parks.
+export const SQUARE_CELLS: TileRect = { col: 4, row: 2, cols: 3, rows: 3 };
+// Cells waiting for a building, in the order they are built on. This order
+// keeps neighbouring buildings in different styles after each one.
+const SPARE_CELLS: readonly TilePoint[] = [
+  { col: 5, row: 1 },
+  { col: 8, row: 3 },
+  { col: 4, row: 5 },
+  { col: 8, row: 5 },
+  { col: 2, row: 3 },
+  { col: 6, row: 1 },
+  { col: 6, row: 5 },
+  { col: 2, row: 5 },
+];
+// Cells left as parks: the ones that stay, then the spare ones.
 export const PARK_CELLS: readonly TilePoint[] = [
   { col: 1, row: 1 },
-  { col: 7, row: 1 },
+  { col: 9, row: 1 },
   { col: 1, row: 5 },
-  { col: 7, row: 5 },
-  { col: 4, row: 6 },
+  { col: 9, row: 5 },
+  { col: 5, row: 0 },
+  { col: 5, row: 6 },
+  { col: 3, row: 3 },
+  { col: 7, row: 3 },
+  { col: 0, row: 3 },
+  { col: 10, row: 3 },
+  { col: 7, row: 0 },
+  ...SPARE_CELLS,
 ];
 
 // The tile at a cell's top corner, where its two lanes cross.

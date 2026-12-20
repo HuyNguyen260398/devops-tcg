@@ -55,7 +55,7 @@ describe("doorOf", () => {
     // A plot beside the square has roads on both of its front edges.
     const beside = {
       ...placementFor("dns")!,
-      tile: plotOf({ col: 2, row: 3 }),
+      tile: plotOf({ col: 3, row: 3 }),
     };
     const left = doorOf({ ...beside, facing: "left" })!;
     const right = doorOf({ ...beside, facing: "right" })!;

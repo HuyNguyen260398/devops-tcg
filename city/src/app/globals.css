@@ -255,9 +255,12 @@ body {
   outline: none;
 }
 
+/* The whole plot takes the tap, so one that lands in the gap of an open gate
+   or under a stall's canopy still opens that building. */
 .building-ring {
   fill: none;
   stroke: none;
+  pointer-events: all;
 }
 
 .building-shadow {
