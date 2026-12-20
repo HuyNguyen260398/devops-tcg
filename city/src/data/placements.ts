@@ -127,6 +127,11 @@ const listed: readonly Listed[] = [
   ]),
   ...district("aqueduct", [
     ["scalability", "gate", "Aqueduct with room for more arches"],
+    [
+      "vertical-vs-horizontal-scaling",
+      "tower",
+      "One tall block beside a row of small ones",
+    ],
   ]),
 ];
 

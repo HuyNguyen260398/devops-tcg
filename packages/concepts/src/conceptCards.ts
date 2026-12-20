@@ -3453,4 +3453,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "vertical-vs-horizontal-scaling",
+    cardNumber: "#059",
+    type: "SCALING",
+    title: "Vertical vs Horizontal Scaling",
+    image: {
+      src: "/images/vertical-vs-horizontal-scaling-thumbnail.webp",
+      alt: "Two ways to grow side by side: on the left a single server drawn taller and taller until it meets a hard ceiling, on the right a row of small identical servers with an arrow pointing out to a dashed space for the next one",
+      sketch: {
+        src: "/images/vertical-vs-horizontal-scaling-sketch.svg",
+        alt: "Line drawing of one tall server under a ceiling line with an up arrow, beside a row of small servers with an arrow to the right",
+      },
+    },
+    definition:
+      "Scaling up means a bigger machine; scaling out means more machines. Cloud-native design prefers out: one machine has a largest size, and it can fail.",
+    keywords: [
+      "scale up",
+      "scale out",
+      "instance type",
+      "read replica",
+      "stateless",
+      "instance size",
+    ],
+    components: [
+      {
+        name: "Scale up",
+        description:
+          "Move to a larger instance type. The code need not change, but an EBS-backed instance must stop first, and sizes run out.",
+      },
+      {
+        name: "Scale out",
+        description:
+          "Add instances behind a load balancer. It grows in small steps and can lose one, but any copy must take any request.",
+      },
+      {
+        name: "Which one fits",
+        description:
+          "Stateless web servers scale out easily. A relational database often scales up for writes and out for reads, with replicas.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "A server is at its limit. First check what is full: CPU, memory, disk or connections.",
+      },
+      {
+        step: 2,
+        description:
+          "Scaling up buys time: stop the instance, pick a larger type, start it. Users see a gap unless another copy is serving.",
+      },
+      {
+        step: 3,
+        description:
+          "To scale out, move sessions and uploads off the server (#044), then run several copies behind an ALB (#027).",
+      },
+      {
+        step: 4,
+        description:
+          "Small instances also shrink the blast radius (#057): losing one of ten costs a tenth, not everything.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

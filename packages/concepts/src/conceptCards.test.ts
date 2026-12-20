@@ -196,6 +196,12 @@ const expectedCards = [
     "/images/blast-radius-thumbnail.webp",
   ],
   ["scalability", "#058", "Scalability", "/images/scalability-thumbnail.webp"],
+  [
+    "vertical-vs-horizontal-scaling",
+    "#059",
+    "Vertical vs Horizontal Scaling",
+    "/images/vertical-vs-horizontal-scaling-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -268,7 +274,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all fifty-eight concepts in the approved order", () => {
+  it("contains all fifty-nine concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1524,5 +1530,20 @@ describe("conceptCards", () => {
     expect(grow?.components[1]?.description).toMatch(/#044/);
     // Doubling the machines is the claim; sharing is why it falls short.
     expect(grow?.howItWorks[3]?.description).toMatch(/less than double/);
+  });
+
+  it("weighs a bigger machine against more machines", () => {
+    const ways = conceptCards.find(
+      ({ id }) => id === "vertical-vs-horizontal-scaling",
+    );
+
+    expect(ways?.cardNumber).toBe("#059");
+    expect(ways?.type).toBe("SCALING");
+    expect(ways?.definition).toMatch(/bigger machine.*more machines/);
+    expect(ways?.definition).toMatch(/largest size/);
+    expect(ways?.components[0]?.description).toMatch(/must stop first/);
+    expect(ways?.components[2]?.description).toMatch(/replicas/);
+    expect(ways?.howItWorks[2]?.description).toMatch(/#044.*#027/);
+    expect(ways?.howItWorks[3]?.description).toMatch(/#057/);
   });
 });
