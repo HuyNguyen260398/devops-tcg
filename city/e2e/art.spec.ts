@@ -145,6 +145,7 @@ const ALPINE = [
   "fault-tolerance",
   "redundancy",
   "disaster-recovery",
+  "rto-rpo",
 ];
 
 test("draws every alpine building rather than a grey block", async ({

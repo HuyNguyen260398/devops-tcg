@@ -225,6 +225,10 @@ const images = [
     "A region on the left split by a crack, with a path leading to a second region on the right that is taking over; beneath them four steps climb from left to right, the first holding a backup disk, the second a small pilot flame, the third one running server and the last a full stack, each step costing more and recovering sooner",
     "/images/disaster-recovery-thumbnail.webp",
   ],
+  [
+    "A timeline with a lightning strike at its centre: an arrow runs backwards from the strike to the last saved disk, under a blue dial measuring how much work is lost, and another runs forwards from it to a server that is back up, under a gold dial measuring how long the wait was",
+    "/images/rto-rpo-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

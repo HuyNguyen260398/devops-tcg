@@ -47,7 +47,6 @@ export const SQUARE_CELLS: TileRect = { col: 4, row: 2, cols: 3, rows: 3 };
 // Cells waiting for a building, in the order they are built on. This order
 // keeps neighbouring buildings in different styles after each one.
 const SPARE_CELLS: readonly TilePoint[] = [
-  { col: 2, row: 3 },
   { col: 6, row: 1 },
   { col: 6, row: 5 },
   { col: 2, row: 5 },

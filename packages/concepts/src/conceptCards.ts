@@ -3138,4 +3138,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "rto-rpo",
+    cardNumber: "#054",
+    type: "RELIABILITY",
+    title: "RTO / RPO",
+    image: {
+      src: "/images/rto-rpo-thumbnail.webp",
+      alt: "A timeline with a lightning strike at its centre: an arrow runs backwards from the strike to the last saved disk, under a blue dial measuring how much work is lost, and another runs forwards from it to a server that is back up, under a gold dial measuring how long the wait was",
+      sketch: {
+        src: "/images/rto-rpo-sketch.svg",
+        alt: "Line drawing of a timeline struck by lightning in the middle, with an arrow back to a disk beneath one clock and an arrow forward to a ticked server beneath another clock",
+      },
+    },
+    definition:
+      "Recovery Time Objective is how long you can be down. Recovery Point Objective is how much data you can lose, measured in time. Together they drive every recovery decision.",
+    keywords: [
+      "RTO",
+      "RPO",
+      "downtime",
+      "data loss",
+      "backup interval",
+      "recovery drill",
+    ],
+    components: [
+      {
+        name: "RTO",
+        description:
+          "Looks forward from the failure: the longest acceptable wait until service is back. Automation and standby capacity shorten it.",
+      },
+      {
+        name: "RPO",
+        description:
+          "Looks back from the failure: the oldest acceptable last good copy. More frequent backups, or replication, shorten it.",
+      },
+      {
+        name: "The price of zero",
+        description:
+          "Getting both near zero means running a second live site. Set the numbers per workload, by what an outage costs.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Ask the business, not only the engineers, what an hour of downtime and an hour of lost data would each cost.",
+      },
+      {
+        step: 2,
+        description:
+          "Turn the RPO into a schedule: with backups every 24 hours, you can lose up to 24 hours of work.",
+      },
+      {
+        step: 3,
+        description:
+          "Turn the RTO into a strategy (#053): hours may allow Backup & Restore; minutes need a Warm Standby.",
+      },
+      {
+        step: 4,
+        description:
+          "Measure both in a drill. Time spent noticing the failure and deciding to act counts against the RTO too.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

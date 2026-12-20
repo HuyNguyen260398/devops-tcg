@@ -176,6 +176,7 @@ const expectedCards = [
     "Disaster Recovery",
     "/images/disaster-recovery-thumbnail.webp",
   ],
+  ["rto-rpo", "#054", "RTO / RPO", "/images/rto-rpo-thumbnail.webp"],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -248,7 +249,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all fifty-three concepts in the approved order", () => {
+  it("contains all fifty-four concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1426,5 +1427,20 @@ describe("conceptCards", () => {
     // Replication is not a backup: it copies the damage too.
     expect(dr?.howItWorks[1]?.description).toMatch(/copies corruption/);
     expect(dr?.howItWorks[3]?.description).toMatch(/restore test/);
+  });
+
+  it("keeps RTO and RPO apart: one is waiting, the other is losing", () => {
+    const goals = conceptCards.find(({ id }) => id === "rto-rpo");
+
+    expect(goals?.cardNumber).toBe("#054");
+    expect(goals?.type).toBe("RELIABILITY");
+    expect(goals?.definition).toMatch(/Recovery Time Objective.*down/);
+    expect(goals?.definition).toMatch(/Recovery Point Objective.*data/);
+    // They point opposite ways from the same moment.
+    expect(goals?.components[0]?.description).toMatch(/forward/);
+    expect(goals?.components[1]?.description).toMatch(/back/);
+    expect(goals?.howItWorks[1]?.description).toMatch(/24 hours/);
+    expect(goals?.howItWorks[2]?.description).toMatch(/#053/);
+    expect(goals?.howItWorks[3]?.description).toMatch(/deciding to act/);
   });
 });
