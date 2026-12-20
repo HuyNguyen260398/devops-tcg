@@ -12,7 +12,7 @@ import {
   type Frame,
   type Poly,
 } from "../kit";
-import { Line, Shape } from "../Kit";
+import { Line, Shape } from "../KitShapes";
 import type { ArtEntry, ArtProps } from "../types";
 
 // Prometheus: the windmill lookout. A Dutch smock mill on a brick base,

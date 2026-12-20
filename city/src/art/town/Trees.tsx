@@ -1,7 +1,7 @@
 import { TILE_H, TILE_W } from "@/lib/iso";
 import type { TreeSpecies } from "@/lib/props";
 import { ball, box, cylinder, dome, taper } from "../kit";
-import { Shape, Solid } from "../Kit";
+import { Shape, Solid } from "../KitShapes";
 import { world } from "./frame";
 
 export type { TreeSpecies };

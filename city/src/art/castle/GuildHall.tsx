@@ -8,7 +8,7 @@ import {
   type Block,
   type Frame,
 } from "../kit";
-import { Shape } from "../Kit";
+import { Shape } from "../KitShapes";
 import type { ArtEntry, ArtProps } from "../types";
 import {
   Banner,

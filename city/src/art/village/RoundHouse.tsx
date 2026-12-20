@@ -7,7 +7,7 @@ import {
   type Frame,
   Z_UNIT,
 } from "../kit";
-import { Shape } from "../Kit";
+import { Shape } from "../KitShapes";
 import type { ScreenPoint } from "@/lib/iso";
 import type { WorldBuilding } from "@/lib/world";
 import type { ArtEntry, ArtProps } from "../types";

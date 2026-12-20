@@ -9,7 +9,7 @@ import {
   type Frame,
   type Poly,
 } from "../kit";
-import { Shape, Solid } from "../Kit";
+import { Shape, Solid } from "../KitShapes";
 
 // Shared pieces of the castle town: white-plastered houses on a dark base
 // under wide grey tile roofs, shop-door curtains, signboards and banners.

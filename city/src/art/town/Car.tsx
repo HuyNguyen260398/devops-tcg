@@ -2,7 +2,7 @@ import { memo } from "react";
 import { footprintCorners, type Footprint } from "@/lib/iso";
 import type { Facing } from "@/lib/walk";
 import { box, frameOf, project, type Frame, type Poly } from "../kit";
-import { Shape, Solid } from "../Kit";
+import { Shape, Solid } from "../KitShapes";
 
 // A small town car, drawn in its own 2x2 frame round the centre (1, 1) and
 // moved into place by a transform, so driving never re-renders it. Of a

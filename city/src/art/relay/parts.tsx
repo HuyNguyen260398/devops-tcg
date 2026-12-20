@@ -9,7 +9,7 @@ import {
   type Frame,
   type Poly,
 } from "../kit";
-import { Shape, Solid } from "../Kit";
+import { Shape, Solid } from "../KitShapes";
 
 // Shared pieces of the bazaar: flat-roofed adobe blocks behind a low
 // parapet, iwans (tiled portals round a pointed-arch recess), domes and

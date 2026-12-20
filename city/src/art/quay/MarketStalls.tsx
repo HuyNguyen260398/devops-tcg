@@ -1,7 +1,7 @@
 import { pointsAttr } from "@/lib/iso";
 import type { WorldBuilding } from "@/lib/world";
 import { box, plotFrame, project, riseOf, type Frame } from "../kit";
-import { Line, Shape, Solid } from "../Kit";
+import { Line, Shape, Solid } from "../KitShapes";
 import type { ArtEntry, ArtProps } from "../types";
 
 // AWS Stateless Services: market stalls anyone can staff. Two identical

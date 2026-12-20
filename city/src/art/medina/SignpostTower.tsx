@@ -10,7 +10,7 @@ import {
   type Frame,
   type Poly,
 } from "../kit";
-import { Shape, Solid } from "../Kit";
+import { Shape, Solid } from "../KitShapes";
 import type { ArtEntry, ArtProps } from "../types";
 import {
   flatBlock,

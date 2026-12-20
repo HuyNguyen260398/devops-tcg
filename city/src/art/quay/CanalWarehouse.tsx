@@ -8,7 +8,7 @@ import {
   type Frame,
   type Point3,
 } from "../kit";
-import { Line, Shape, Solid } from "../Kit";
+import { Line, Shape, Solid } from "../KitShapes";
 import type { ArtEntry, ArtProps } from "../types";
 import { canalHouse, CanalHouseParts, shadowOf } from "./canalHouse";
 

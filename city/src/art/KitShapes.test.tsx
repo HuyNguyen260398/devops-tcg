@@ -2,7 +2,7 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { footprintCorners } from "@/lib/iso";
 import { box } from "./kit";
-import { Line, Shape, Solid } from "./Kit";
+import { Line, Shape, Solid } from "./KitShapes";
 
 const ground = footprintCorners({ col: 0, row: 0 }, { cols: 2, rows: 2 });
 const frame = { origin: ground[0], size: { cols: 2, rows: 2 } };

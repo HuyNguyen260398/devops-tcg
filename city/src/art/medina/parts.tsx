@@ -9,7 +9,7 @@ import {
   type Frame,
   type Poly,
 } from "../kit";
-import { Shape, Solid } from "../Kit";
+import { Shape, Solid } from "../KitShapes";
 
 // Shared pieces of the medina: plastered flat-roofed blocks, square
 // merlons along a wall head, tiled horseshoe-arched gates, and green

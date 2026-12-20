@@ -1,7 +1,7 @@
 import { TOWN_SQUARE } from "@/data/roads";
 import { footprintCorners } from "@/lib/iso";
 import { box, frameOf } from "../kit";
-import { Line, Shape } from "../Kit";
+import { Line, Shape } from "../KitShapes";
 
 // The Town Square: where every avenue meets and the courier robot sets out.
 // Large flags underfoot; its notice board, benches and corner trees are

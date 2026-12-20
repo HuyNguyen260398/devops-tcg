@@ -9,7 +9,7 @@ import {
   type Block,
   type Frame,
 } from "../kit";
-import { Line, Shape, Solid } from "../Kit";
+import { Line, Shape, Solid } from "../KitShapes";
 import type { ArtEntry, ArtProps } from "../types";
 import { flatBlock, FlatBlockParts, gate, GateParts, Shadow } from "./parts";
 

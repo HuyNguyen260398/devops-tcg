@@ -7,7 +7,7 @@ import {
   type Block,
   type Frame,
 } from "../kit";
-import { Solid } from "../Kit";
+import { Solid } from "../KitShapes";
 import type { ArtEntry, ArtProps } from "../types";
 import {
   flatBlock,

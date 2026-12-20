@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { BOARD_SIZE, type Prop } from "@/lib/props";
 import { box, cylinder } from "../kit";
-import { Shape, Solid } from "../Kit";
+import { Shape, Solid } from "../KitShapes";
 import { world } from "./frame";
 import { PlantedTree, Tree } from "./Trees";
 
