@@ -3579,4 +3579,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "load-balancing",
+    cardNumber: "#061",
+    type: "SCALING",
+    title: "Load Balancing",
+    image: {
+      src: "/images/load-balancing-thumbnail.webp",
+      alt: "Requests reaching one balancer, which deals them out evenly along two bright lines to healthy servers and skips a third server that has failed its check, its line dashed and dark",
+      sketch: {
+        src: "/images/load-balancing-sketch.svg",
+        alt: "Line drawing of a balancer sending arrows to two ticked servers, with a dashed line to a crossed-out third",
+      },
+    },
+    definition:
+      "Load balancing spreads requests across healthy targets, so no server is swamped and a failed one is skipped. Clients see a single address.",
+    keywords: [
+      "health check",
+      "round robin",
+      "target group",
+      "sticky sessions",
+      "ALB",
+      "NLB",
+    ],
+    components: [
+      {
+        name: "Health check",
+        description:
+          "The balancer tests every target on a schedule and normally sends traffic only to the ones that pass.",
+      },
+      {
+        name: "Algorithm",
+        description:
+          "Round robin takes turns. Least outstanding requests picks the least busy target, which helps when some requests are slow.",
+      },
+      {
+        name: "Layer",
+        description:
+          "An ALB (#027) reads HTTP and routes by path or host. An NLB (#028) forwards TCP and UDP. A GWLB feeds firewalls.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "A client looks up the balancer’s DNS name and connects to the balancer, not to a server.",
+      },
+      {
+        step: 2,
+        description:
+          "The balancer picks a healthy target and forwards the request. An ALB passes on the client’s IP address in X-Forwarded-For.",
+      },
+      {
+        step: 3,
+        description:
+          "A target fails its checks. New requests go to the others, which need room for its share.",
+      },
+      {
+        step: 4,
+        description:
+          "Sticky sessions tie a user to one target, so load can become uneven. Keep sessions off the servers (#044) instead.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

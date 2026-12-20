@@ -7,7 +7,7 @@ interface BuildingPageProps {
   readonly params: { readonly id: string };
 }
 
-// Only the 60 buildings exist; any other /b/<id>/ is the static 404.
+// Only the 61 buildings exist; any other /b/<id>/ is the static 404.
 export const dynamicParams = false;
 
 export const generateStaticParams = () =>

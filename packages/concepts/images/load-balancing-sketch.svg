@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <path d="M88 67 L190 66 L191 98 L89 99 Z" fill="#dbe7ff" />
+  <path d="M50 147 L100 146 L101 190 L51 191 Z" fill="#fff2c4" />
+  <path d="M114 147 L164 146 L165 190 L115 191 Z" fill="#fff2c4" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- one address for everybody -->
+    <path d="M112 24 L126 56 M118 51 L126 56 L128 46 M139 20 L139 56 M133 47 L139 56 L145 47 M166 24 L152 56 M150 46 L152 56 L160 51" />
+    <path d="M88 67 L190 66 L191 98 L89 99 Z" />
+    <path d="M104 82 L174 81 M112 75 L104 82 L112 89 M166 74 L174 81 L166 88" />
+    <!-- two fair shares, and one server skipped -->
+    <path d="M112 102 L78 138 M80 127 L78 138 L89 135 M139 102 L139 138 M133 129 L139 138 L145 129" />
+    <path d="M166 102 L202 140" stroke-dasharray="5 5" />
+    <path d="M50 147 L100 146 L101 190 L51 191 Z" />
+    <path d="M114 147 L164 146 L165 190 L115 191 Z" />
+    <path d="M178 147 L228 146 L229 190 L179 191 Z" />
+    <path d="M60 157 L90 156 M124 157 L154 156 M188 157 L218 156" />
+    <path d="M68 175 L73 181 L82 168" />
+    <path d="M132 175 L137 181 L146 168" />
+    <path d="M197 168 L209 180 M209 168 L197 180" />
+  </g>
+  </g>
+</svg>

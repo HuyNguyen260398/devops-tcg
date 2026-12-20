@@ -203,6 +203,12 @@ const expectedCards = [
     "/images/vertical-vs-horizontal-scaling-thumbnail.webp",
   ],
   ["elasticity", "#060", "Elasticity", "/images/elasticity-thumbnail.webp"],
+  [
+    "load-balancing",
+    "#061",
+    "Load Balancing",
+    "/images/load-balancing-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -275,7 +281,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all sixty concepts in the approved order", () => {
+  it("contains all sixty-one concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1559,5 +1565,17 @@ describe("conceptCards", () => {
     expect(flex?.components[2]?.description).toMatch(/daily and weekly/);
     expect(flex?.howItWorks[0]?.description).toMatch(/maximum/);
     expect(flex?.howItWorks[2]?.description).toMatch(/more gradually/);
+  });
+
+  it("sends traffic only to targets that pass their checks", () => {
+    const fair = conceptCards.find(({ id }) => id === "load-balancing");
+
+    expect(fair?.cardNumber).toBe("#061");
+    expect(fair?.type).toBe("SCALING");
+    expect(fair?.definition).toMatch(/healthy targets/);
+    expect(fair?.components[1]?.description).toMatch(/Round robin/);
+    expect(fair?.components[2]?.description).toMatch(/#027.*#028/);
+    expect(fair?.howItWorks[2]?.description).toMatch(/room for its share/);
+    expect(fair?.howItWorks[3]?.description).toMatch(/Sticky sessions/);
   });
 });
