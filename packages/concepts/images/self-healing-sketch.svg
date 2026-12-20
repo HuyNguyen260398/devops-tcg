@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <!-- the replacement is what makes it healing, so it takes the highlighter -->
+  <path d="M116 44 L162 43 L163 74 L117 75 Z" fill="#fff2c4" />
+  <g fill="#dbe7ff">
+    <path d="M62 94 L106 93 L107 126 L63 127 Z" />
+    <path d="M172 94 L216 93 L217 126 L173 127 Z" />
+  </g>
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the loop that keeps counting -->
+    <path d="M60 82 C66 44 96 24 139 23 C182 24 208 42 217 76 M207 70 L217 76 L221 65" />
+    <path d="M216 136 C208 160 194 174 172 182 M106 182 C84 174 70 160 62 138 M58 149 L62 138 L72 144" />
+
+    <!-- two still well -->
+    <path d="M62 94 L106 93 L107 126 L63 127 Z M75 110 L82 117 L95 102" />
+    <path d="M172 94 L216 93 L217 126 L173 127 Z M185 110 L192 117 L205 102" />
+
+    <!-- the new one, on its way to the gap -->
+    <path d="M116 44 L162 43 L163 74 L117 75 Z M139 51 L139 67 M131 59 L147 59" />
+    <path d="M139 79 L139 92 M133 87 L139 92 L145 87" />
+    <path d="M117 97 L162 96 L163 126 L118 127 Z" stroke-dasharray="4 5" />
+
+    <!-- and the old one, not mended but thrown out -->
+    <path d="M139 132 L139 148" stroke-dasharray="4 5" />
+    <path d="M116 154 L162 153 L163 184 L117 185 Z" stroke-dasharray="5 5" />
+    <path d="M130 160 L149 179 M149 160 L130 179" />
+    <path d="M112 197 L166 197" />
+  </g>
+  </g>
+</svg>

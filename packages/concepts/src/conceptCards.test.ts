@@ -183,6 +183,12 @@ const expectedCards = [
     "Graceful Degradation",
     "/images/graceful-degradation-thumbnail.webp",
   ],
+  [
+    "self-healing",
+    "#056",
+    "Self-Healing",
+    "/images/self-healing-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -255,7 +261,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all fifty-five concepts in the approved order", () => {
+  it("contains all fifty-six concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1465,5 +1471,21 @@ describe("conceptCards", () => {
     expect(less?.howItWorks[2]?.description).toMatch(/#019/);
     // The payload: a good fallback hides its own cause.
     expect(less?.howItWorks[3]?.description).toMatch(/hide a broken service/);
+  });
+
+  it("makes self-healing a replacement, never a cure", () => {
+    const heal = conceptCards.find(({ id }) => id === "self-healing");
+
+    expect(heal?.cardNumber).toBe("#056");
+    expect(heal?.type).toBe("RELIABILITY");
+    expect(heal?.definition).toMatch(/replaces it automatically/);
+    expect(heal?.definition).toMatch(/does not fix the cause/);
+    expect(heal?.components[0]?.name).toBe("Health check");
+    expect(heal?.components[1]?.description).toMatch(/#046/);
+    expect(heal?.components[2]?.description).toMatch(/#044/);
+    // An EC2 status check cannot see a hung app.
+    expect(heal?.howItWorks[0]?.description).toMatch(/load balancer health/);
+    // The payload: the loop can bury the fault it keeps answering.
+    expect(heal?.howItWorks[3]?.description).toMatch(/hides a recurring fault/);
   });
 });

@@ -147,6 +147,7 @@ const ALPINE = [
   "disaster-recovery",
   "rto-rpo",
   "graceful-degradation",
+  "self-healing",
 ];
 
 test("draws every alpine building rather than a grey block", async ({

@@ -233,6 +233,10 @@ const images = [
     "A web page that is still open for business: its main panel and checkout button are lit and ticked, while one side panel shows only a dashed placeholder kept from the cache; below, a healthy service feeds the main panel, and the switch on the line to a second, broken service has been opened so the page no longer waits for it",
     "/images/graceful-degradation-thumbnail.webp",
   ],
+  [
+    "Three server slots inside a loop of two arrows: the first and last servers are healthy, the one in the middle has failed its check and been thrown out below, crossed and dashed, and a new one marked with a plus is sliding into the gap, while to one side a tally counts how many times this has happened",
+    "/images/self-healing-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

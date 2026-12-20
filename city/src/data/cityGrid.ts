@@ -46,10 +46,7 @@ export const CITY_SIZE: Footprint = {
 export const SQUARE_CELLS: TileRect = { col: 4, row: 2, cols: 3, rows: 3 };
 // Cells waiting for a building, in the order they are built on. This order
 // keeps neighbouring buildings in different styles after each one.
-const SPARE_CELLS: readonly TilePoint[] = [
-  { col: 6, row: 5 },
-  { col: 2, row: 5 },
-];
+const SPARE_CELLS: readonly TilePoint[] = [{ col: 2, row: 5 }];
 // Cells left as parks: the ones that stay, then the spare ones.
 export const PARK_CELLS: readonly TilePoint[] = [
   { col: 1, row: 1 },

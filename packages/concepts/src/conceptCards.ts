@@ -3264,4 +3264,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "self-healing",
+    cardNumber: "#056",
+    type: "RELIABILITY",
+    title: "Self-Healing",
+    image: {
+      src: "/images/self-healing-thumbnail.webp",
+      alt: "Three server slots inside a loop of two arrows: the first and last servers are healthy, the one in the middle has failed its check and been thrown out below, crossed and dashed, and a new one marked with a plus is sliding into the gap, while to one side a tally counts how many times this has happened",
+      sketch: {
+        src: "/images/self-healing-sketch.svg",
+        alt: "Line drawing of a looping pair of arrows around three server slots, the outer two ticked and the middle one filled by a new server with a plus, and a crossed-out dashed server dropped below",
+      },
+    },
+    definition:
+      "A self-healing system detects a failed part and replaces it automatically, without waiting for a person. It restores the declared state; it does not fix the cause.",
+    keywords: [
+      "health check",
+      "desired capacity",
+      "Auto Scaling group",
+      "ECS service",
+      "replacement",
+      "reconciliation",
+    ],
+    components: [
+      {
+        name: "Health check",
+        description:
+          "Decides what counts as broken. Too shallow and it misses a hung app; too deep and one bad database fails every server.",
+      },
+      {
+        name: "Desired state",
+        description:
+          "The count that should be running. An Auto Scaling group, an ECS service and a ReplicaSet (#046) each keep to one.",
+      },
+      {
+        name: "Replacement",
+        description:
+          "The broken copy is thrown away, not repaired, so nothing that matters may live only on it (#044).",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "An app hangs while its EC2 instance looks fine. The group notices only if load balancer health checks are turned on.",
+      },
+      {
+        step: 2,
+        description:
+          "Once the grace period for starting up has passed, a failed check marks the instance unhealthy.",
+      },
+      {
+        step: 3,
+        description:
+          "The group terminates it and launches a new one from its template, back to the desired capacity.",
+      },
+      {
+        step: 4,
+        description:
+          "Count the replacements. A memory leak healed every hour looks healthy while it hides a recurring fault.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];
