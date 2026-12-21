@@ -260,7 +260,9 @@ const FRONT_FORMS = LANDFORMS.filter((f) => f.front);
 const BACK_SCRUB = SCRUB.filter((s) => !isFront(s.tile));
 const FRONT_SCRUB = SCRUB.filter((s) => isFront(s.tile));
 
-export function DesertBehind() {
+// Memoised: the map re-renders as the robot and the cars move, and the
+// desert never changes.
+export const DesertBehind = memo(function DesertBehind() {
   return (
     <g className="desert" aria-hidden="true">
       <Highway />
@@ -278,9 +280,9 @@ export function DesertBehind() {
       ))}
     </g>
   );
-}
+});
 
-export function DesertInFront() {
+export const DesertInFront = memo(function DesertInFront() {
   return (
     <g className="desert" aria-hidden="true">
       <g>
@@ -296,4 +298,4 @@ export function DesertInFront() {
       ))}
     </g>
   );
-}
+});
