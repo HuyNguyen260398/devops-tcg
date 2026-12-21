@@ -19,10 +19,6 @@ export function Ground() {
           />
         </pattern>
       </defs>
-      <polygon
-        className="ground-slab"
-        points={pointsAttr(worldGround.map(({ x, y }) => ({ x, y: y + 14 })))}
-      />
       <polygon className="ground-top" points={pointsAttr(worldGround)} />
       <polygon
         points={pointsAttr(worldGround)}

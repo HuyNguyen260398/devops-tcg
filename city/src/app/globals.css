@@ -38,6 +38,16 @@
   --pine: #5f9467;
   --oak: #7faa5e;
   --lawn: #dbe6c4;
+  /* The desert round the city. */
+  --sand: #eed8ae;
+  --shrub: #a9ad6b;
+  --desert-rock: #cfa47c;
+  --mesa: #d9875c;
+  --mesa-band: #e7a274;
+  --mesa-top: #efc18f;
+  --range: #c99a86;
+  --road-yellow: #e9b440;
+  --welcome-board: #8fcfc0;
   /* The courier robot. */
   --robot-shell: #f0b35a;
   --robot-trim: #4f7a9e;
@@ -200,18 +210,67 @@ body {
   transition: transform var(--fly) cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-.ground-slab {
-  fill: var(--shadow);
-  stroke: var(--outline);
-  stroke-width: var(--outline-width);
-  stroke-linejoin: round;
-}
-
 .ground-top {
   fill: var(--paper-raised);
   stroke: var(--outline);
   stroke-width: var(--outline-width);
   stroke-linejoin: round;
+}
+
+.city-map {
+  background: var(--sand);
+}
+
+.desert {
+  pointer-events: none;
+}
+
+.highway-shoulder {
+  fill: none;
+  stroke: var(--desert-rock);
+  stroke-width: 6;
+}
+
+.highway-edge {
+  fill: none;
+  stroke: var(--road-line);
+  stroke-width: 1.2;
+}
+
+.highway-centre {
+  fill: none;
+  stroke: var(--road-yellow);
+  stroke-width: 1.4;
+}
+
+.shrub {
+  fill: var(--shrub);
+  stroke: var(--outline);
+  stroke-width: 1;
+}
+
+.desert-rock {
+  fill: var(--desert-rock);
+  stroke: var(--outline);
+  stroke-width: 1;
+}
+
+.telegraph-pole {
+  fill: none;
+  stroke: var(--lamp-post);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.welcome-text {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.welcome-text .welcome-name {
+  font-size: 13px;
 }
 
 .ground-grid {
