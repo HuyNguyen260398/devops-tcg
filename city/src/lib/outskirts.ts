@@ -117,11 +117,12 @@ export const LANDFORMS: readonly Landform[] = (() => {
     );
 
   // Ranges: chains of overlapping peaks on the far side of the city.
-  for (let n = 0; n < 9; n++) {
+  for (let n = 0; n < 14; n++) {
     const along = random();
-    // Behind the city: a band round its top half, 30 to 55 tiles out.
-    const out = 30 + random() * 25;
-    const angle = Math.PI * (0.95 + along * 1.6);
+    // Behind the city, from the left of the screen over the top to the
+    // right, 26 to 48 tiles out.
+    const out = 26 + random() * 22;
+    const angle = Math.PI * (0.7 + along * 1.1);
     let at = {
       col: W / 2 + Math.cos(angle) * (W / 2 + out),
       row: H / 2 + Math.sin(angle) * (H / 2 + out),
@@ -131,14 +132,15 @@ export const LANDFORMS: readonly Landform[] = (() => {
     for (let i = 0; i < count; i++) {
       const radius = 3.5 + random() * 3.5;
       const base = blob(random, at, radius, 7, 1);
-      if (!standsClear(base) || isFront(at) || outside(at) < 28) break;
-      placed.push({
-        kind: "peak",
-        base,
-        centre: at,
-        height: 5 + random() * 7,
-        front: false,
-      });
+      if (standsClear(base) && !isFront(at) && outside(at) >= 24) {
+        placed.push({
+          kind: "peak",
+          base,
+          centre: at,
+          height: 6 + random() * 7,
+          front: false,
+        });
+      }
       const step = radius * (1 + random() * 0.4);
       at = {
         col: at.col + Math.cos(heading) * step,
@@ -149,7 +151,8 @@ export const LANDFORMS: readonly Landform[] = (() => {
 
   // Mesas and buttes, scattered from near the ring avenue outwards.
   const span = 60;
-  for (let tries = 0; tries < 6000 && placed.length < 80; tries++) {
+  const ranges = placed.length;
+  for (let tries = 0; tries < 6000 && placed.length < ranges + 60; tries++) {
     const centre = {
       col: -span + random() * (W + span * 2),
       row: -span + random() * (H + span * 2),

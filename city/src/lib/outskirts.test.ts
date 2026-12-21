@@ -100,7 +100,7 @@ describe("the desert", () => {
 
   it("puts the ranges far out behind the city", () => {
     for (const form of LANDFORMS.filter(({ kind }) => kind === "peak")) {
-      expect(outside(form.centre)).toBeGreaterThanOrEqual(28);
+      expect(outside(form.centre)).toBeGreaterThanOrEqual(24);
       expect(form.front).toBe(false);
     }
   });
