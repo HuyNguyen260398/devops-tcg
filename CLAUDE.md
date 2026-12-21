@@ -394,6 +394,22 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   `aria-hidden`; a polite live region in `CityShell` says "Walking to…" and
   "Arrived at…". Shell unit tests mock `requestAnimationFrame` to jump ten
   seconds a frame, so a walk ends on its second frame.
+- **The town stands in a desert.** `lib/outskirts.ts` is pure: one
+  `HIGHWAY` carries the street along the Town Square's north-east side
+  (row lane 3) out of both sides of the ring avenue, 400 tiles each way,
+  so the town has one road in from the north-west and one out to the
+  south-east, and `EXITS` opens the ring's kerb there (`kerbPath`'s
+  `alsoPaved`). `LANDFORMS` (mountain ranges behind the city, mesas and
+  buttes nearer in), `SCRUB` and `POLES` come from fixed seeds, so the
+  desert is the same on every load; `outskirts.test.ts` holds that none
+  of it touches the city or the highway and that nothing in front of the
+  city stands taller than 1.8 tiles, so no building is ever hidden.
+  `art/town/Outskirts.tsx` draws it in two memoised passes, `DesertBehind`
+  under the city's ground and `DesertInFront` after the buildings; memo
+  matters, since the map re-renders as the robot and cars move, and
+  without it `perf.spec.ts` drops under 30fps. The map's background is
+  `--sand`, so there is no blank paper at any zoom. It is scenery only:
+  not walkable, no traffic, `pointer-events: none`.
 - **Two deploys from one `main`.** `deploy-city.yml` gates, builds and
   publishes the city through `infra/envs/city-prod`; `deploy.yml` ignores
   paths only the city uses. `packages/**`, the lockfile and `infra/modules/**`

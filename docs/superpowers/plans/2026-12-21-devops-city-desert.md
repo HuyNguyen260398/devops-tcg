@@ -14,7 +14,7 @@
 
 - Highway: row lane 3 (rows 10–11), 400 tiles past each side of the ring.
 - Landforms in front of the city: height ≤ 1.8 tiles. Landforms keep 3 tiles clear of the highway; scrub 0.6.
-- Mountain ranges 30–55 tiles out behind the city; mesas and buttes from 8 tiles out.
+- Mountain ranges at least 24 tiles out behind the city; mesas and buttes from 8 tiles out.
 - Fixed seeds: the desert is identical on every load.
 - Whole map ≤ 8,000 elements. Theme tokens only, no literal colours in components. No new dependencies.
 

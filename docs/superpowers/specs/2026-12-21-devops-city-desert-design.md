@@ -23,8 +23,9 @@ highway) are in the project files under `devops-city/outskirts-draft/`.
   tiles, and a "Welcome to DevOps City" board by it as it comes in from the
   north-west.
 - The ring avenue's sidewalk opens where the highway meets it.
-- Mountain ranges (chains of peaks) on the far side of the city, 30–55
-  tiles out, mesas and buttes scattered from 8 tiles out, sagebrush and
+- Mountain ranges (chains of peaks) on the far side of the city, at least
+  24 tiles out (placed 26–48), mesas and buttes scattered from 8 tiles out
+  with every point of their outline at least 6 tiles clear of the city, sagebrush and
   stones on the sand. All of it from a fixed seed, so it is the same on
   every load.
 - Nothing tall in front of the city: a landform nearer the viewer than the
