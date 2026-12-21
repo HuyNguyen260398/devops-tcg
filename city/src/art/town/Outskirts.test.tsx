@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { LANDFORMS, POLES, SCRUB } from "@/lib/outskirts";
+import { LANDFORMS, POLES } from "@/lib/outskirts";
+import { HABITATS, SCRUB_CLEAR, inFront } from "@/lib/wildlife";
 import { DesertBehind, DesertInFront } from "./Outskirts";
 
 const both = () =>
@@ -43,9 +44,10 @@ describe("the desert art", () => {
     expect(container.querySelectorAll(".landform")).toHaveLength(
       LANDFORMS.length,
     );
-    expect(container.querySelectorAll(".shrub, .desert-rock")).toHaveLength(
-      SCRUB.length,
-    );
+    const scrub = [
+      ...container.querySelectorAll(".shrub, .desert-rock"),
+    ].filter((el) => !el.closest(".habitat"));
+    expect(scrub).toHaveLength(SCRUB_CLEAR.length);
     expect(container.querySelectorAll(".telegraph-pole")).toHaveLength(
       POLES.length,
     );
@@ -66,5 +68,55 @@ describe("the desert art", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
     expect(css).toMatch(/\.desert\s*\{\s*pointer-events:\s*none;/);
     expect(css).toMatch(/\.city-map\s*\{\s*background:\s*var\(--sand\);/);
+  });
+
+  it("draws each habitat once, in the pass it stands in", () => {
+    const pass = (front: boolean) =>
+      render(<svg>{front ? <DesertInFront /> : <DesertBehind />}</svg>)
+        .container;
+    for (const h of HABITATS) {
+      expect(
+        pass(inFront(h)).querySelectorAll(`[data-habitat="${h.kind}"]`),
+      ).toHaveLength(1);
+      expect(
+        pass(!inFront(h)).querySelectorAll(`[data-habitat="${h.kind}"]`),
+      ).toHaveLength(0);
+    }
+  });
+
+  it("sorts habitats among the rocks, back to front", () => {
+    for (const front of [false, true]) {
+      const { container } = render(
+        <svg>{front ? <DesertInFront /> : <DesertBehind />}</svg>,
+      );
+      const drawn = [
+        ...container.querySelectorAll(".landform, [data-habitat]"),
+      ].map((el) => el.getAttribute("data-habitat") ?? "rock");
+      const expected = [
+        ...LANDFORMS.filter((f) => f.front === front).map((f) => ({
+          depth: f.centre.col + f.centre.row,
+          key: "rock",
+        })),
+        ...HABITATS.filter((h) => inFront(h) === front).map((h) => ({
+          depth: h.centre.col + h.centre.row,
+          key: h.kind as string,
+        })),
+      ]
+        .sort((a, b) => a.depth - b.depth)
+        .map(({ key }) => key);
+      expect(drawn).toEqual(expected);
+    }
+  });
+
+  it("flies the hawks only while things move", () => {
+    const hawks = (moving: boolean) =>
+      render(
+        <svg>
+          <DesertBehind moving={moving} />
+          <DesertInFront moving={moving} />
+        </svg>,
+      ).container.querySelectorAll("animateMotion").length;
+    expect(hawks(true)).toBe(2);
+    expect(hawks(false)).toBe(0);
   });
 });

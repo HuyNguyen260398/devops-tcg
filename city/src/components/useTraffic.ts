@@ -2,6 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toScreen, type TilePoint } from "@/lib/iso";
+import {
+  HIGHWAY_CARS,
+  advanceHighway,
+  highwayStance,
+  startHighway,
+} from "@/lib/highway";
 import { CARS, carAt, carTile, type CarStance } from "@/lib/traffic";
 import type { Facing } from "@/lib/walk";
 import { CAR_ORIGIN } from "@/art/town/Car";
@@ -35,7 +41,24 @@ const same = (a: CarState, b: CarState) =>
   a.tile.col === b.tile.col &&
   a.tile.row === b.tile.row;
 
-const START = CARS.map((car) => carAt(car, 0));
+// Every car on the map: the town's, then the highway's.
+export const VEHICLES: readonly { id: string; tone: number }[] = [
+  ...CARS,
+  ...HIGHWAY_CARS,
+];
+
+const stancesAt = (
+  seconds: number,
+  highway: ReturnType<typeof startHighway>,
+): CarStance[] => {
+  advanceHighway(highway, seconds);
+  return [
+    ...CARS.map((car) => carAt(car, seconds)),
+    ...HIGHWAY_CARS.map((_, i) => highwayStance(highway, i)),
+  ];
+};
+
+const START = stancesAt(0, startHighway());
 
 // Drives every car round its loop, one requestAnimationFrame loop for all
 // of them. Stopped (under reduced motion), they wait where they start.
@@ -50,7 +73,7 @@ export function useTraffic(moving: boolean): Traffic {
   // One stable ref callback per car, so a render never detaches one.
   const refs = useMemo(
     () =>
-      CARS.map((_, i) => (element: SVGGElement | null) => {
+      VEHICLES.map((_, i) => (element: SVGGElement | null) => {
         elements.current[i] = element;
         element?.setAttribute("transform", transformFor(stances.current[i]));
       }),
@@ -63,13 +86,14 @@ export function useTraffic(moving: boolean): Traffic {
     let frame = 0;
     let startedAt = -1;
     let live = true;
+    const highway = startHighway();
     const tick = (now: number) => {
       if (!live) return;
       if (startedAt < 0) startedAt = now;
       const seconds = (now - startedAt) / 1000;
       let changed = false;
-      const next = CARS.map((car, i) => {
-        const stance = carAt(car, seconds);
+      const all = stancesAt(seconds, highway);
+      const next = all.map((stance, i) => {
         stances.current[i] = stance;
         elements.current[i]?.setAttribute("transform", transformFor(stance));
         const state = stateOf(stance);

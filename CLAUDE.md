@@ -371,7 +371,15 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   `CityMap`, on unless reduced motion) runs one `requestAnimationFrame`
   loop for every car, writing each `<g>`'s transform through a ref and
   setting state only when a car turns or reaches a new tile, which re-slots
-  it in the painter's order with the robot. `art/town/Car.tsx` draws a car
+  it in the painter's order with the robot. The same loop drives the
+  highway's cars (`lib/highway.ts`): four each way, fast in the desert and
+  at `CAR_SPEED` near town, through town on the Town Square's north-east
+  street. Town cars never wait, so a highway car holds before each stretch
+  (`ZONES`, found by sampling the loops) where a town car could come near,
+  and goes only when it can drive the whole stretch clear. That needs
+  state, so it is a fixed-step simulation (`stepHighway`, `STEP` 1/30s)
+  rather than a closed form; `highway.test.ts` drives twenty minutes and
+  holds that no two cars meet and no car stops inside a stretch. `art/town/Car.tsx` draws a car
   in its own 2×2 frame with wheels on its visible side and head or tail
   lights on its visible end. The CityShell tests' frame mock drops frames
   requested more than a few deep, because the traffic never stops asking.
@@ -409,7 +417,12 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   matters, since the map re-renders as the robot and cars move, and
   without it `perf.spec.ts` drops under 30fps. The map's background is
   `--sand`, so there is no blank paper at any zoom. It is scenery only:
-  not walkable, no traffic, `pointer-events: none`.
+  not walkable, `pointer-events: none`. Four wildlife habitats
+  (`lib/wildlife.ts`: watering hole, prairie dog town, saguaro stand,
+  coyote den) are drawn by `art/town/Wildlife.tsx` among the landforms in
+  depth order; `clashes` keeps each clear of the city, the highway and the
+  rocks, and scrub keeps off them. The two hawks over the saguaros are the
+  only moving animals (SMIL `animateMotion`), and only when traffic moves.
 - **Two deploys from one `main`.** `deploy-city.yml` gates, builds and
   publishes the city through `infra/envs/city-prod`; `deploy.yml` ignores
   paths only the city uses. `packages/**`, the lockfile and `infra/modules/**`

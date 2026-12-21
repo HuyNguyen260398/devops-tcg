@@ -26,6 +26,7 @@
   --car-0: #e0604e;
   --car-1: #4f7a9e;
   --car-2: #f0b35a;
+  --car-3: #4fa89a;
   --car-glass: #cfe0e6;
   --car-tail: #c8463a;
   --tyre: #3b2a18;
@@ -46,6 +47,14 @@
   --mesa-band: #e7a274;
   --mesa-top: #efc18f;
   --range: #c99a86;
+  --oasis-water: #8fcbd8;
+  --oasis-grass: #c4c97f;
+  --prairie-ground: #e3c08e;
+  --critter: #c98f58;
+  --critter-light: #f3e3c6;
+  --coyote: #b58a60;
+  --cactus: #7fa36a;
+  --palm: #8fb57a;
   --road-yellow: #e9b440;
   --welcome-board: #8fcfc0;
   /* The courier robot. */
@@ -253,6 +262,113 @@ body {
   fill: var(--desert-rock);
   stroke: var(--outline);
   stroke-width: 1;
+}
+
+.desert .critter {
+  --critter-fill: var(--critter);
+}
+.desert .coyote {
+  --critter-fill: var(--coyote);
+}
+.desert .critter > :is(path, ellipse, circle) {
+  fill: var(--critter-fill);
+  stroke: var(--outline);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+.desert .critter > .critter-leg,
+.desert .critter > .critter-tail {
+  fill: none;
+  stroke: var(--outline);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+.desert .critter > .critter-eye {
+  fill: var(--outline);
+  stroke: none;
+}
+.desert .critter > .critter-belly {
+  fill: none;
+  stroke: var(--critter-light);
+  stroke-width: 0.9;
+}
+.oasis-grass {
+  fill: var(--oasis-grass);
+  stroke: var(--outline);
+  stroke-width: 1;
+}
+.oasis-water {
+  fill: var(--oasis-water);
+  stroke: var(--outline);
+  stroke-width: 1.5;
+}
+.prairie-ground,
+.den-ground {
+  fill: var(--prairie-ground);
+}
+.burrow {
+  fill: var(--desert-rock);
+  stroke: var(--outline);
+  stroke-width: 0.6;
+}
+.habitat .desert-rock {
+  stroke-width: 0.6;
+}
+.burrow-hole {
+  fill: var(--outline);
+}
+.den-rock {
+  fill: var(--mesa);
+  stroke: var(--outline);
+  stroke-width: 0.6;
+}
+.saguaro path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.saguaro-outline {
+  stroke: var(--outline);
+  stroke-width: 5;
+}
+.saguaro-fill {
+  stroke: var(--cactus);
+  stroke-width: 3.6;
+}
+.palm-trunk-outline {
+  fill: none;
+  stroke: var(--outline);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+.palm-trunk {
+  fill: none;
+  stroke: var(--timber);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.palm-frond {
+  fill: var(--palm);
+  stroke: var(--outline);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+.reeds {
+  fill: none;
+  stroke: var(--pine);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+.nest {
+  fill: var(--timber);
+  stroke: var(--outline);
+  stroke-width: 0.6;
+}
+.hawk {
+  fill: var(--ink-soft);
+  stroke: var(--outline);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
 }
 
 .telegraph-pole {
