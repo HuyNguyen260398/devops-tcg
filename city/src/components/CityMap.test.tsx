@@ -10,6 +10,7 @@ import { PROPS } from "@/lib/props";
 import { WORLD_BOUNDS, walkerSlot, worldBuildings } from "@/lib/world";
 import { CityMap } from "./CityMap";
 import { useCamera, type CameraControls } from "./useCamera";
+import { VEHICLES } from "./useTraffic";
 
 let controls: CameraControls;
 
@@ -253,6 +254,25 @@ describe("city map", () => {
     );
     expect(lastBuilding).toBeGreaterThan(0);
     expect(layers.lastIndexOf("desert")).toBeGreaterThan(lastBuilding);
+  });
+
+  it("drives the town's cars and the highway's among the buildings", () => {
+    const { container } = render(<Harness />);
+    const cars = [...container.querySelectorAll(".city-car")];
+    // In the painter's order, so compare them sorted.
+    expect(cars.map((c) => c.getAttribute("data-car")).sort()).toEqual(
+      VEHICLES.map((v) => v.id).sort(),
+    );
+    for (const lane of ["in", "out"])
+      expect(
+        cars.filter((c) =>
+          c.getAttribute("data-car")?.startsWith(`highway-${lane}-`),
+        ),
+      ).toHaveLength(4);
+    for (const car of cars) {
+      expect(car.getAttribute("aria-hidden")).toBe("true");
+      expect(car.getAttribute("transform")).toMatch(/^translate\(/);
+    }
   });
 
   it("stays inside the SVG budget", () => {

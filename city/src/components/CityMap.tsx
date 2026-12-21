@@ -12,12 +12,11 @@ import { depthKey } from "@/lib/iso";
 import { PROPS, type Prop } from "@/lib/props";
 import { buildingById, slotFor, worldBuildings } from "@/lib/world";
 import { CarArt } from "@/art/town/Car";
-import { CARS } from "@/lib/traffic";
 import { Avatar } from "./Avatar";
 import { BuildingLabel, BuildingShell } from "./BuildingShell";
 import { Ground } from "./Ground";
 import type { CameraControls } from "./useCamera";
-import { useTraffic } from "./useTraffic";
+import { VEHICLES, useTraffic } from "./useTraffic";
 import type { Walker } from "./useWalker";
 
 interface CityMapProps {
@@ -66,14 +65,14 @@ export function CityMap({
       depth: depthKey(tile),
       node: (
         <g
-          key={CARS[i].id}
+          key={VEHICLES[i].id}
           ref={refFor(i)}
           className="city-car"
           aria-hidden="true"
-          data-car={CARS[i].id}
+          data-car={VEHICLES[i].id}
           data-tile={`${tile.col},${tile.row}`}
         >
-          <CarArt facing={facing} tone={CARS[i].tone} />
+          <CarArt facing={facing} tone={VEHICLES[i].tone} />
         </g>
       ),
     })),
