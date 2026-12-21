@@ -3,6 +3,7 @@
 import type { MouseEvent } from "react";
 import { Parks } from "@/art/town/Parks";
 import { TownRoads } from "@/art/town/Roads";
+import { DesertBehind, DesertInFront } from "@/art/town/Outskirts";
 import { TownSquare } from "@/art/town/TownSquare";
 import { LABEL_ZOOM, zoomBand } from "@/lib/camera";
 import { toScreen, toTile, type TilePoint } from "@/lib/iso";
@@ -120,6 +121,7 @@ export function CityMap({
               transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`,
             }}
           >
+            <DesertBehind />
             <Ground />
             <TownRoads />
             <Parks />
@@ -128,6 +130,7 @@ export function CityMap({
               .map((building, i) => [...standingIn(i, movers), shell(building)])
               .concat([standingIn(worldBuildings.length, movers)])
               .flat()}
+            <DesertInFront />
             {selected ? (
               <BuildingLabel building={selected} className="selected-label" />
             ) : null}

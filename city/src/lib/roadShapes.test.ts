@@ -39,4 +39,9 @@ describe("kerbPath", () => {
     ]);
     expect(count(d, "M")).toBe(6);
   });
+
+  it("draws no kerb against a tile counted as paving", () => {
+    const d = kerbPath([{ col: 0, row: 0 }], new Set(["1,0"]));
+    expect(count(d, "M")).toBe(3);
+  });
 });

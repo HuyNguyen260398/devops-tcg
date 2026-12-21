@@ -1,5 +1,6 @@
 import { ROADS } from "@/lib/roads";
 import { kerbPath, pavingPath } from "@/lib/roadShapes";
+import { EXITS } from "@/lib/outskirts";
 import { centreLinePath, zebraPath } from "@/lib/streets";
 
 // Every road in town as a few paths: asphalt for the carriageways, a pale
@@ -8,7 +9,7 @@ import { centreLinePath, zebraPath } from "@/lib/streets";
 // crossings. The square is paved over by TownSquare.
 const carriageway = [...ROADS.values()].filter((t) => t.kind !== "square");
 const ASPHALT = pavingPath(carriageway);
-const KERB = kerbPath([...ROADS.values()]);
+const KERB = kerbPath([...ROADS.values()], EXITS);
 const CENTRE_LINES = centreLinePath();
 const ZEBRAS = zebraPath();
 

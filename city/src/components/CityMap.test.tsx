@@ -243,6 +243,18 @@ describe("city map", () => {
     ).toBe("39,22");
   });
 
+  it("sets the city in the desert, rocks in front drawn over it", () => {
+    const { container } = render(<Harness />);
+    const world = container.querySelector(".city-world")!;
+    const layers = [...world.children].map((el) => el.getAttribute("class"));
+    expect(layers.indexOf("desert")).toBeLessThan(layers.indexOf("ground"));
+    const lastBuilding = [...world.children].findLastIndex((el) =>
+      el.matches("[data-building], :has([data-building])"),
+    );
+    expect(lastBuilding).toBeGreaterThan(0);
+    expect(layers.lastIndexOf("desert")).toBeGreaterThan(lastBuilding);
+  });
+
   it("stays inside the SVG budget", () => {
     const { container } = render(
       <Harness selectedId="dns" robotAt={{ col: 39, row: 22 }} />,

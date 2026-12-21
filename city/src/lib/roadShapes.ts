@@ -34,9 +34,15 @@ export const pavingPath = (tiles: readonly TilePoint[]): string => {
 };
 
 // The tile edges where the paving meets anything that is not paving.
-export const kerbPath = (tiles: readonly TilePoint[]): string => {
+// Tiles in `alsoPaved` count as paving without being drawn: a road that
+// carries on past the edge of what is drawn has no kerb across it.
+export const kerbPath = (
+  tiles: readonly TilePoint[],
+  alsoPaved: ReadonlySet<string> = new Set(),
+): string => {
   const paved = new Set(tiles.map(tileKey));
-  const has = (col: number, row: number) => paved.has(tileKey({ col, row }));
+  const has = (col: number, row: number) =>
+    paved.has(tileKey({ col, row })) || alsoPaved.has(tileKey({ col, row }));
   const edge = (a: TilePoint, b: TilePoint) =>
     `M${pt(toScreen(a))}L${pt(toScreen(b))}`;
 
