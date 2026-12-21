@@ -12,11 +12,12 @@ import {
   HIGHWAY_WIDTH,
   LANDFORMS,
   POLES,
-  SCRUB,
   lift,
   type Landform,
   type Scrub,
 } from "@/lib/outskirts";
+import { HABITATS, SCRUB_CLEAR as SCRUB, inFront } from "@/lib/wildlife";
+import { HabitatArt } from "./Wildlife";
 import { box, frameOf } from "../kit";
 import { Shape, Solid } from "../KitShapes";
 
@@ -255,14 +256,31 @@ function WelcomeSign() {
   );
 }
 
-const BACK_FORMS = LANDFORMS.filter((f) => !f.front);
-const FRONT_FORMS = LANDFORMS.filter((f) => f.front);
 const BACK_SCRUB = SCRUB.filter((s) => !isFront(s.tile));
 const FRONT_SCRUB = SCRUB.filter((s) => isFront(s.tile));
 
 // Memoised: the map re-renders as the robot and the cars move, and the
 // desert never changes.
-export const DesertBehind = memo(function DesertBehind() {
+// Landforms and habitats, back to front.
+const scenery = (front: boolean, moving: boolean) =>
+  [
+    ...LANDFORMS.filter((f) => f.front === front).map((form, i) => ({
+      depth: form.centre.col + form.centre.row,
+      node: <Formation key={`f${i}`} form={form} />,
+    })),
+    ...HABITATS.filter((h) => inFront(h) === front).map((h) => ({
+      depth: h.centre.col + h.centre.row,
+      node: <HabitatArt key={h.kind} h={h} moving={moving} />,
+    })),
+  ]
+    .sort((a, b) => a.depth - b.depth)
+    .map(({ node }) => node);
+
+export const DesertBehind = memo(function DesertBehind({
+  moving = false,
+}: {
+  moving?: boolean;
+}) {
   return (
     <g className="desert" aria-hidden="true">
       <Highway />
@@ -275,14 +293,16 @@ export const DesertBehind = memo(function DesertBehind() {
         <Pole key={i} tile={p} />
       ))}
       <WelcomeSign />
-      {BACK_FORMS.map((form, i) => (
-        <Formation key={i} form={form} />
-      ))}
+      {scenery(false, moving)}
     </g>
   );
 });
 
-export const DesertInFront = memo(function DesertInFront() {
+export const DesertInFront = memo(function DesertInFront({
+  moving = false,
+}: {
+  moving?: boolean;
+}) {
   return (
     <g className="desert" aria-hidden="true">
       <g>
@@ -293,9 +313,7 @@ export const DesertInFront = memo(function DesertInFront() {
       {POLES.filter(isFront).map((p, i) => (
         <Pole key={i} tile={p} />
       ))}
-      {FRONT_FORMS.map((form, i) => (
-        <Formation key={i} form={form} />
-      ))}
+      {scenery(true, moving)}
     </g>
   );
 });

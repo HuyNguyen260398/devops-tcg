@@ -120,7 +120,7 @@ export function CityMap({
               transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`,
             }}
           >
-            <DesertBehind />
+            <DesertBehind moving={traffic} />
             <Ground />
             <TownRoads />
             <Parks />
@@ -129,7 +129,7 @@ export function CityMap({
               .map((building, i) => [...standingIn(i, movers), shell(building)])
               .concat([standingIn(worldBuildings.length, movers)])
               .flat()}
-            <DesertInFront />
+            <DesertInFront moving={traffic} />
             {selected ? (
               <BuildingLabel building={selected} className="selected-label" />
             ) : null}
