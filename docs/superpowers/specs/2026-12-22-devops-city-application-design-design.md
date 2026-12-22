@@ -1,6 +1,6 @@
 # DevOps City: Haveli Row
 
-Date: 2026-12-22. Status: waiting for Huy's approval.
+Date: 2026-12-22. Status: approved by Huy on 2026-12-22 (six buildings on a new street).
 
 ## Intent
 
@@ -8,7 +8,7 @@ Section 3, "Application design", of `docs/Core Cloud Concepts for DevOps Enginee
 
 ## Approaches
 
-- **A second street, along the bottom-left edge (recommended):** it mirrors Aqueduct Street on the opposite side. No existing building moves relative to another, and the Town Square is back in the exact middle of the city. The city grows by one row, and the street's neighbours share a style.
+- **A second street, along the bottom-left edge (chosen by Huy):** it mirrors Aqueduct Street on the opposite side. No existing building moves relative to another, and the Town Square is back in the exact middle of the city. The city grows by one row, and the street's neighbours share a style.
 - **Mixed into today's parks:** the city stays the same size, but filling parks deals the whole city again, so most buildings move, and only 9 of the 15 parks are left.
 
 ## Stateless vs stateful
