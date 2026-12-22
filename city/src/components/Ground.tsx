@@ -1,9 +1,11 @@
+import { memo } from "react";
 import { TILE_H, TILE_W, pointsAttr } from "@/lib/iso";
 import { worldGround } from "@/lib/world";
 
 // The world's ground: one diamond filled with a repeating isometric grid.
 // A pattern keeps the whole grid to a handful of elements.
-export function Ground() {
+// Memoised: the map re-renders on every step of a pan, and this never changes.
+export const Ground = memo(function Ground() {
   return (
     <g className="ground" aria-hidden="true">
       <defs>
@@ -27,4 +29,4 @@ export function Ground() {
       />
     </g>
   );
-}
+});

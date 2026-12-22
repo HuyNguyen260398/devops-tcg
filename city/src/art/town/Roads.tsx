@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { ROADS } from "@/lib/roads";
 import { kerbPath, pavingPath } from "@/lib/roadShapes";
 import { EXITS } from "@/lib/outskirts";
@@ -13,7 +14,8 @@ const KERB = kerbPath([...ROADS.values()], EXITS);
 const CENTRE_LINES = centreLinePath();
 const ZEBRAS = zebraPath();
 
-export function TownRoads() {
+// Memoised: the map re-renders on every step of a pan, and this never changes.
+export const TownRoads = memo(function TownRoads() {
   return (
     <g className="town-roads" aria-hidden="true">
       <path className="road-paving" d={ASPHALT} />
@@ -23,4 +25,4 @@ export function TownRoads() {
       <path className="road-zebra" d={ZEBRAS} />
     </g>
   );
-}
+});

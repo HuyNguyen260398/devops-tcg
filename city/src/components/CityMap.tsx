@@ -195,20 +195,33 @@ interface Standing {
   readonly node: JSX.Element;
 }
 
-// Each prop's place in the painter's order, worked out once.
-const PROP_SLOTS: readonly Standing[] = PROPS.map((prop: Prop) => ({
+// Each prop's place in the painter's order, worked out once: the props before
+// each building, back to front.
+const PROPS_AT = new Map<number, Standing[]>();
+PROPS.map((prop: Prop) => ({
   slot: slotFor(prop.tile, prop.size),
   depth: depthKey(prop.tile, prop.size),
   node: <PropArt key={prop.id} prop={prop} />,
-}));
+}))
+  .sort((a, b) => a.depth - b.depth)
+  .forEach((item) =>
+    PROPS_AT.set(item.slot, [...(PROPS_AT.get(item.slot) ?? []), item]),
+  );
 
 // What stands just before building `slot` in the painter's order: its props
 // and whatever moves (the cars, the robot) that is there, back to front.
-const standingIn = (slot: number, movers: readonly Standing[]): JSX.Element[] =>
-  [...PROP_SLOTS, ...movers]
-    .filter((item) => item.slot === slot)
-    .sort((a, b) => a.depth - b.depth)
-    .map(({ node }) => node);
+const standingIn = (
+  slot: number,
+  movers: readonly Standing[],
+): JSX.Element[] => {
+  const props = PROPS_AT.get(slot) ?? [];
+  const here = movers.filter((item) => item.slot === slot);
+  const standing =
+    here.length > 0
+      ? [...props, ...here].sort((a, b) => a.depth - b.depth)
+      : props;
+  return standing.map(({ node }) => node);
+};
 
 // Monospace text, so the sign's width follows from its length.
 const SIGN_FONT = 13;
