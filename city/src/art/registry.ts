@@ -69,6 +69,7 @@ import { PIPE_TOWER } from "./aqueduct/PipeTower";
 import { CISTERN } from "./aqueduct/Cistern";
 import { JAR_DEPOT } from "./aqueduct/JarDepot";
 import { SLUICE_GATE } from "./aqueduct/SluiceGate";
+import { BLOCK_PRINTER } from "./haveli/BlockPrinter";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -138,13 +139,14 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   caching: CISTERN,
   "loose-coupling": JAR_DEPOT,
   "backpressure-throttling": SLUICE_GATE,
+  idempotency: BLOCK_PRINTER,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;
 
 // Districts whose every building is drawn. The layout contract holds each
 // of their concepts to an entry in BUILDING_ART, so a district joins this
-// list in the commit that draws its last building. When all eight are here,
+// list in the commit that draws its last building. When all nine are here,
 // GreyArt is dead and goes.
 export const DRAWN_DISTRICTS: readonly DistrictId[] = [
   "harbour",
@@ -152,6 +154,7 @@ export const DRAWN_DISTRICTS: readonly DistrictId[] = [
   "quay",
   "alpine",
   "aqueduct",
+  "haveli",
 ];
 
 // The art half of the layout contract, as functions so a test can feed them

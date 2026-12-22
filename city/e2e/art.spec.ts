@@ -187,6 +187,21 @@ test("draws every aqueduct building rather than a grey block", async ({
   }
 });
 
+const HAVELI = ["idempotency"];
+
+test("draws every haveli building rather than a grey block", async ({
+  page,
+}) => {
+  const map = await openCity(page, "/b/idempotency/");
+
+  for (const id of HAVELI) {
+    const parts = await map
+      .locator(`[data-building="${id}"] .building-art *`)
+      .count();
+    expect(parts, id).toBeGreaterThan(12);
+  }
+});
+
 test("leaves no grey building anywhere in the city", async ({ page }) => {
   const map = await openCity(page);
 

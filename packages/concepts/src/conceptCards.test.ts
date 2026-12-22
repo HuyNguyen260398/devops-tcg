@@ -222,6 +222,7 @@ const expectedCards = [
     "Backpressure and Throttling",
     "/images/backpressure-throttling-thumbnail.webp",
   ],
+  ["idempotency", "#065", "Idempotency", "/images/idempotency-thumbnail.webp"],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -294,7 +295,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all sixty-four concepts in the approved order", () => {
+  it("contains all sixty-five concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1629,5 +1630,23 @@ describe("conceptCards", () => {
     expect(limit?.components[1]?.description).toMatch(/does not add capacity/);
     expect(limit?.components[2]?.description).toMatch(/#010/);
     expect(limit?.howItWorks[2]?.description).toMatch(/backoff and jitter/);
+  });
+
+  it("makes a repeat safe rather than forbidding it", () => {
+    const blockPrinter = conceptCards.find(({ id }) => id === "idempotency");
+
+    expect(blockPrinter?.cardNumber).toBe("#065");
+    expect(blockPrinter?.type).toBe("DESIGN");
+    expect(blockPrinter?.definition).toMatch(/twice.*same result.*once/);
+    expect(blockPrinter?.components[0]?.description).toMatch(
+      /same ID on every retry/,
+    );
+    expect(blockPrinter?.components[2]?.description).toMatch(/only one wins/);
+    expect(blockPrinter?.howItWorks[2]?.description).toMatch(
+      /not charged again/,
+    );
+    expect(blockPrinter?.howItWorks[3]?.description).toMatch(
+      /#063.*more than once/,
+    );
   });
 });

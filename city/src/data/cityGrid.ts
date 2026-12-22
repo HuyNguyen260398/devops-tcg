@@ -4,7 +4,7 @@ import type { DistrictId } from "./districts";
 // The city's one street grid. Every building stands on a 2x2 plot in a cell
 // of the 11x9 grid, with a lane of its own width before each cell along both
 // axes (see COL_LANES). A two-tile ring avenue goes round the outside. Districts are topics, not places: their buildings
-// are mixed across the cells, except on the street along the top-right edge.
+// are mixed across the cells, except on the streets along the top-right and bottom-left edges.
 
 export interface TileRect extends TilePoint, Footprint {}
 
@@ -45,17 +45,27 @@ export const CITY_SIZE: Footprint = {
 // The Town Square fills 3x3 cells, their lanes included, in the middle of the
 // city: a street along each side of it stands beyond the blocks.
 export const SQUARE_CELLS: TileRect = { col: 4, row: 3, cols: 3, rows: 3 };
-// The street along the city's top-right edge, between the ring avenue and a
-// road of its own.
+const same = (a: TilePoint, b: TilePoint) => a.col === b.col && a.row === b.row;
+
 const cellRow = (row: number): readonly TilePoint[] =>
   Array.from({ length: CELLS.cols }, (_, col) => ({ col, row }));
-const STREET_ROW = cellRow(0);
-// Its mirror image along the bottom-left edge.
+// The rows along the city's top-right and bottom-left edges, each between the
+// ring avenue and a road of its own.
+const BACK_ROW = cellRow(0);
 const FRONT_ROW = cellRow(CELLS.rows - 1);
-// Its plots that are built on, in tour order. They belong to one district, so
-// its buildings stand side by side instead of being mixed in with the rest.
-export const STREET_DISTRICT: DistrictId = "aqueduct";
-export const STREET_CELLS: readonly TilePoint[] = STREET_ROW.slice(3, 10);
+
+// A street belongs to one district, so its buildings stand side by side on
+// `cells`, in tour order, instead of being mixed in with the rest.
+export interface Street {
+  readonly district: DistrictId;
+  readonly cells: readonly TilePoint[];
+}
+export const STREETS: readonly Street[] = [
+  { district: "aqueduct", cells: BACK_ROW.slice(3, 10) },
+  { district: "haveli", cells: FRONT_ROW.slice(1, 2) },
+];
+const onStreet = (cell: TilePoint) =>
+  STREETS.some(({ cells }) => cells.some((street) => same(street, cell)));
 
 // Cells left as parks. Building on one can put two buildings of a style side
 // by side, since it deals the whole city again: layout.test.ts says if it does.
@@ -71,8 +81,7 @@ export const PARK_CELLS: readonly TilePoint[] = [
   { col: 0, row: 4 },
   { col: 10, row: 4 },
   { col: 7, row: 1 },
-  ...STREET_ROW.filter((cell) => !STREET_CELLS.includes(cell)),
-  ...FRONT_ROW,
+  ...[...BACK_ROW, ...FRONT_ROW].filter((cell) => !onStreet(cell)),
 ];
 
 // The tile at a cell's top corner, where its two lanes cross.
@@ -93,8 +102,6 @@ const inRect = ({ col, row }: TilePoint, rect: TileRect) =>
   row >= rect.row &&
   row < rect.row + rect.rows;
 
-const same = (a: TilePoint, b: TilePoint) => a.col === b.col && a.row === b.row;
-
 // The cells that take a building, row by row.
 export const BUILDING_CELLS: readonly TilePoint[] = Array.from(
   { length: CELLS.cols * CELLS.rows },
@@ -104,10 +111,10 @@ export const BUILDING_CELLS: readonly TilePoint[] = Array.from(
     !inRect(cell, SQUARE_CELLS) && !PARK_CELLS.some((park) => same(park, cell)),
 );
 
-// The cells every other district is mixed over. The street is left out, so
-// building on it moves nothing else.
+// The cells every other district is mixed over. The streets are left out, so
+// building on one moves nothing else.
 export const MIXED_CELLS: readonly TilePoint[] = BUILDING_CELLS.filter(
-  (cell) => !STREET_CELLS.some((street) => same(street, cell)),
+  (cell) => !onStreet(cell),
 );
 
 // Which district each mixed cell takes. Row by row, a cell takes the

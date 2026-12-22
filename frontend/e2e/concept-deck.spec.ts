@@ -270,6 +270,10 @@ const images = [
     "A crowd of requests arriving at a gate that lets a steady few through to a small database and turns the rest away at once, each refused one curving back to wait longer before it tries again",
     "/images/backpressure-throttling-thumbnail.webp",
   ],
+  [
+    "Two identical payment requests carrying the same key reach one server, the first on a solid arrow and the repeat on a dashed one, and a single ticked receipt comes out the other side",
+    "/images/idempotency-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>
@@ -573,8 +577,9 @@ test("shows keyboard focus on the card edge, not as a panel around it", async ({
 
   // The application header's search and toggles stand between the document
   // start and the card, and how many of them there are depends on the viewport,
-  // so this walks the tab order to the card rather than pinning a count.
-  for (let stop = 0; stop < 12; stop += 1) {
+  // so this walks the tab order to the card rather than pinning a count. The
+  // bound leaves room for a chip or two more than the nine there are now.
+  for (let stop = 0; stop < 16; stop += 1) {
     await page.keyboard.press("Tab");
     if (await active.evaluate((node) => node.matches(":focus-visible"))) break;
   }

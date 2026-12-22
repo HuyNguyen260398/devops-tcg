@@ -3831,4 +3831,66 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "idempotency",
+    cardNumber: "#065",
+    type: "DESIGN",
+    title: "Idempotency",
+    image: {
+      src: "/images/idempotency-thumbnail.webp",
+      alt: "Two identical payment requests carrying the same key reach one server, the first on a solid arrow and the repeat on a dashed one, and a single ticked receipt comes out the other side",
+      sketch: {
+        src: "/images/idempotency-sketch.svg",
+        alt: "Line drawing of two letters with matching keys going into one box, and one ticked receipt coming out",
+      },
+    },
+    definition:
+      "An operation is idempotent when running it twice leaves the same result as running it once, so a caller who is not sure it worked can safely try again.",
+    keywords: [
+      "idempotency key",
+      "at-least-once",
+      "conditional write",
+      "client token",
+      "duplicate",
+    ],
+    components: [
+      {
+        name: "Idempotency key",
+        description:
+          "The caller sends a unique ID with the request and the same ID on every retry, so the service can spot a repeat.",
+      },
+      {
+        name: "Repeatable by nature",
+        description:
+          "“Set the size to 5” is safe to repeat; “add 1” is not. Choosing the first kind needs no record of past requests.",
+      },
+      {
+        name: "Conditional write",
+        description:
+          "DynamoDB can save a key only if it does not exist yet, so when two copies arrive together, only one wins.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "A customer pays. The service charges the card, but the reply is lost on the way back, so the app cannot tell if it worked.",
+      },
+      {
+        step: 2,
+        description:
+          "The app sends the request again with the same idempotency key.",
+      },
+      {
+        step: 3,
+        description:
+          "The service finds the key already recorded and returns the saved result. The card is not charged again.",
+      },
+      {
+        step: 4,
+        description:
+          "Queues and events need it too (#063): SQS standard queues and EventBridge can deliver the same message more than once.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

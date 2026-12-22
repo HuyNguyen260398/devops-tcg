@@ -26,6 +26,7 @@ export default {
         "district-village": "var(--district-village)",
         "district-alpine": "var(--district-alpine)",
         "district-aqueduct": "var(--district-aqueduct)",
+        "district-haveli": "var(--district-haveli)",
       },
       fontFamily: {
         mono: "var(--font-mono)",

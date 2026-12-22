@@ -15,7 +15,7 @@ interface SearchBarProps {
 // 44px tall below the grid boundary, where the chips are touch targets; the
 // wide layout keeps the compact row its search column is sized for.
 const chipClassName = (selected: boolean) =>
-  `search-chip flex h-11 shrink-0 items-center rounded-full border px-4 text-[0.65rem] lg:h-auto lg:px-2.5 lg:py-1.5 lg:text-[0.6rem] font-bold uppercase tracking-[0.16em] lg:tracking-[0.06em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--paper)] ${
+  `search-chip flex h-11 shrink-0 items-center rounded-full border px-4 text-[0.65rem] lg:h-auto lg:px-2 lg:py-1.5 lg:text-[0.6rem] font-bold uppercase tracking-[0.16em] lg:tracking-[0.04em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--paper)] ${
     selected
       ? "border-type-chip-border bg-type-chip text-type-chip-ink"
       : "border-control-border bg-control text-control-ink hover:border-[color:var(--control-hover-border)] hover:bg-[color:var(--control-hover)]"

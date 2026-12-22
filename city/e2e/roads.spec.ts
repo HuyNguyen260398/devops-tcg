@@ -22,5 +22,5 @@ test("mixes the styles on one grid, with no district ground", async ({
     .evaluateAll(
       (all) => new Set(all.map((b) => b.getAttribute("data-district"))).size,
     );
-  expect(districts).toBe(8);
+  expect(districts).toBe(9);
 });

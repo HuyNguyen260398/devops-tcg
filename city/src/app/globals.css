@@ -73,6 +73,7 @@
   --district-village: #d7bce3;
   --district-alpine: #efb3c4;
   --district-aqueduct: #9fdcc8;
+  --district-haveli: #f3cf74;
 
   /* Helmsman Harbour: Cycladic whitewash, painted trim, quay stone, sea. */
   --harbour-wall: #f8f4ec;
@@ -145,6 +146,19 @@
   --aqueduct-water: #84c9dd;
   --aqueduct-timber: #96683f;
   --aqueduct-shade: #7d6c5b;
+
+  /* Haveli Row: pink sandstone, lime bands, block-printed cloth, brass. */
+  --haveli-pink: #eda79b;
+  --haveli-rose: #d9796f;
+  --haveli-lime: #fbf0df;
+  --haveli-shade: #84525a;
+  --haveli-indigo: #6478c0;
+  --haveli-marigold: #f2b541;
+  --haveli-leaf: #6fae86;
+  --haveli-brass: #d8a94a;
+  --haveli-timber: #96633f;
+  --haveli-signal: #c94f45;
+  --haveli-water: #84c9dd;
 
   --outline-width: 2px;
   --sticker-shadow: 0 3px 0 0 var(--outline);

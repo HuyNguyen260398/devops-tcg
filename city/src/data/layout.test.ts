@@ -9,8 +9,7 @@ import {
   CITY_SIZE,
   PARK_CELLS,
   SQUARE_CELLS,
-  STREET_CELLS,
-  STREET_DISTRICT,
+  STREETS,
   mixDistricts,
   plotOf,
 } from "./cityGrid";
@@ -102,15 +101,21 @@ describe("city layout contract", () => {
     expect(SPAWN).toEqual({ col: 18, row: 16 });
   });
 
-  it("lines the street with its own district, in tour order", () => {
-    expect(placementsIn(STREET_DISTRICT).map(({ tile }) => tile)).toEqual(
-      STREET_CELLS.map(plotOf),
-    );
-    expect(STREET_CELLS.every(({ row }) => row === 0)).toBe(true);
+  it("lines each street with its own district, in tour order", () => {
+    for (const { district, cells } of STREETS) {
+      expect(
+        placementsIn(district).map(({ tile }) => tile),
+        district,
+      ).toEqual(cells.map(plotOf));
+    }
+    // One along the top-right edge, one along the bottom-left.
+    expect(
+      STREETS.map(({ cells }) => [...new Set(cells.map(({ row }) => row))]),
+    ).toEqual([[0], [CELLS.rows - 1]]);
   });
 
-  // Where these stood before the street had a building on it.
-  it("moves no other building when the street fills", () => {
+  // Where these stood before the streets had a building on them.
+  it("moves no other building when a street fills", () => {
     expect(placementFor("ssl")?.tile).toEqual(plotOf({ col: 0, row: 1 }));
     expect(placementFor("jwt")?.tile).toEqual(plotOf({ col: 10, row: 1 }));
     expect(placementFor("prometheus")?.tile).toEqual(
@@ -121,7 +126,7 @@ describe("city layout contract", () => {
     );
   });
 
-  it("mixes the styles: off the street, no two neighbours share a district", () => {
+  it("mixes the styles: off the streets, no two neighbours share a district", () => {
     const at = (cell: { col: number; row: number }) => {
       const plot = plotOf(cell);
       return placements.find(
@@ -145,8 +150,8 @@ describe("city layout contract", () => {
           continue;
         const next = at(beside)!;
         if (
-          here.district === STREET_DISTRICT &&
-          next.district === STREET_DISTRICT
+          here.district === next.district &&
+          STREETS.some(({ district }) => district === here.district)
         )
           continue;
         expect(
@@ -219,6 +224,7 @@ describe("city layout contract", () => {
     ["village", 3],
     ["alpine", 8],
     ["aqueduct", 7],
+    ["haveli", 1],
   ] as const)("houses the spec's number of concepts in %s", (id, count) => {
     expect(placementsIn(id)).toHaveLength(count);
   });
@@ -232,6 +238,7 @@ describe("city layout contract", () => {
       COMPUTE: ["village"],
       RELIABILITY: ["alpine"],
       SCALING: ["aqueduct"],
+      DESIGN: ["haveli"],
     };
 
     for (const placement of placements) {
