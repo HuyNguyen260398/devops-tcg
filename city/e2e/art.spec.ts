@@ -193,6 +193,7 @@ const HAVELI = [
   "circuit-breaker",
   "microservices-vs-monolith",
   "event-driven-architecture",
+  "twelve-factor-app",
 ];
 
 test("draws every haveli building rather than a grey block", async ({

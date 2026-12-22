@@ -60,7 +60,8 @@ OpenAI image generation on 2026-08-15 and are stored locally:
 `retries-backoff-jitter-thumbnail.webp` on 2026-12-22, and
 `circuit-breaker-thumbnail.webp` on 2026-12-22, and
 `microservices-vs-monolith-thumbnail.webp` on 2026-12-22, and
-`event-driven-architecture-thumbnail.webp` on 2026-12-22, each as
+`event-driven-architecture-thumbnail.webp` on 2026-12-22, and
+`twelve-factor-app-thumbnail.webp` on 2026-12-22, each as
 an isometric SVG scene composed in-repo and rendered to WebP with headless
 Chromium. They contain no
 third-party artwork.
@@ -70,7 +71,7 @@ thumbnail in the deck that was neither drawn for it nor 16:9.
 
 ## Sketch-theme drawings
 
-The sixty-nine `*-sketch.svg` files are original hand-authored SVG line
+The seventy `*-sketch.svg` files are original hand-authored SVG line
 drawings made for DevOps TCG on 2026-08-19, on 2026-08-20 for the two
 certificate authority cards, on 2026-08-21 for JWT, on 2026-08-23 for AWS
 Lambda, on 2026-08-24 for the two IAM cards, on 2026-08-25 for OIDC, on
@@ -102,7 +103,8 @@ Idempotency,
 Retries with Backoff and Jitter,
 Circuit Breaker,
 Microservices vs Monolith,
-Event-Driven Architecture. Their line work is
+Event-Driven Architecture,
+12-Factor App. Their line work is
 plain `<path>` geometry — no tracing of any third-party image, no generator,
 and no external asset — and they are the artwork the sketch theme shows in
 place of the photographs above.
@@ -374,6 +376,10 @@ drawn for DevOps TCG on 2026-12-22.
 
 `event-driven-architecture-thumbnail.webp` and `event-driven-architecture-sketch.svg` carry no vendor mark.
 The sender, the broadcasting hub and its listeners were
+drawn for DevOps TCG on 2026-12-22.
+
+`twelve-factor-app-thumbnail.webp` and `twelve-factor-app-sketch.svg` carry no vendor mark.
+The container and its ring of twelve markers were
 drawn for DevOps TCG on 2026-12-22.
 
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,

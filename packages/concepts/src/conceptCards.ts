@@ -4144,4 +4144,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "twelve-factor-app",
+    cardNumber: "#070",
+    type: "DESIGN",
+    title: "12-Factor App",
+    image: {
+      src: "/images/twelve-factor-app-thumbnail.webp",
+      alt: "A container with a tick at the centre of a ring of twelve lit markers, spaced like the hours on a clock face",
+      sketch: {
+        src: "/images/twelve-factor-app-sketch.svg",
+        alt: "Line drawing of a ticked container inside a ring of twelve small circles",
+      },
+    },
+    definition:
+      "Twelve rules, first written down at Heroku, for apps that are easy to deploy, scale and move. Many of them describe how a good container behaves.",
+    keywords: [
+      "config",
+      "stateless",
+      "disposability",
+      "dev/prod parity",
+      "backing services",
+      "logs",
+    ],
+    components: [
+      {
+        name: "Config in the environment",
+        description:
+          "Whatever differs between deploys, such as a database address, stays out of the code. One build then runs anywhere.",
+      },
+      {
+        name: "Disposable processes",
+        description:
+          "Stateless (#044), quick to start and ready to stop. On SIGTERM, an app finishes its current work and exits.",
+      },
+      {
+        name: "Dev/prod parity",
+        description:
+          "Use the same services and versions everywhere. SQLite on a laptop with Postgres in production hides real bugs.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Build one image from one codebase, with every dependency declared (#022).",
+      },
+      {
+        step: 2,
+        description:
+          "To release it, combine that image with one environment’s config. ECS can inject secrets from Secrets Manager.",
+      },
+      {
+        step: 3,
+        description:
+          "Run identical copies and add more to scale. By default ECS waits 30 seconds after SIGTERM before it kills a container.",
+      },
+      {
+        step: 4,
+        description:
+          "Write logs to standard output and let the platform collect them. Run migrations as one-off tasks from the same image.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

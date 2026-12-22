@@ -247,6 +247,12 @@ const expectedCards = [
     "Event-Driven Architecture",
     "/images/event-driven-architecture-thumbnail.webp",
   ],
+  [
+    "twelve-factor-app",
+    "#070",
+    "12-Factor App",
+    "/images/twelve-factor-app-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -319,7 +325,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all sixty-nine concepts in the approved order", () => {
+  it("contains all seventy concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1739,5 +1745,23 @@ describe("conceptCards", () => {
     expect(drumTower?.howItWorks[0]?.description).toMatch(/#063/);
     expect(drumTower?.howItWorks[2]?.description).toMatch(/no change/);
     expect(drumTower?.howItWorks[3]?.description).toMatch(/eventually.*#065/);
+  });
+
+  it("reads the twelve factors as habits of a good container", () => {
+    const twelveDoors = conceptCards.find(
+      ({ id }) => id === "twelve-factor-app",
+    );
+
+    expect(twelveDoors?.cardNumber).toBe("#070");
+    expect(twelveDoors?.type).toBe("DESIGN");
+    expect(twelveDoors?.definition).toMatch(/Twelve rules/);
+    expect(twelveDoors?.components[0]?.description).toMatch(/out of the code/);
+    expect(twelveDoors?.components[1]?.description).toMatch(/#044.*SIGTERM/);
+    expect(twelveDoors?.components[2]?.description).toMatch(
+      /same services and versions/,
+    );
+    expect(twelveDoors?.howItWorks[0]?.description).toMatch(/#022/);
+    expect(twelveDoors?.howItWorks[2]?.description).toMatch(/30 seconds/);
+    expect(twelveDoors?.howItWorks[3]?.description).toMatch(/standard output/);
   });
 });

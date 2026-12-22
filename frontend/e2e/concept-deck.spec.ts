@@ -290,6 +290,10 @@ const images = [
     "One service sends a single event to a hub that broadcasts it outwards, and three services on the right each receive their own copy, with a dashed fourth joining to listen as well",
     "/images/event-driven-architecture-thumbnail.webp",
   ],
+  [
+    "A container with a tick at the centre of a ring of twelve lit markers, spaced like the hours on a clock face",
+    "/images/twelve-factor-app-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>
