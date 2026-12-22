@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-DevOps TCG is a read-only concept study deck (sixty-four hardcoded cards) built
+DevOps TCG is a read-only concept study deck (seventy hardcoded cards) built
 as a Next.js 14 static export and served from a private S3 bucket behind
 CloudFront at https://tcg.nghuy.link. There is no backend, API, database, auth,
 cookie, or browser persistence — and adding one is out of scope by design (see
@@ -166,7 +166,7 @@ Non-obvious mechanisms worth knowing before editing `ConceptDeck.tsx`:
   scrollbar (a visible one under four chips reads as a broken layout), so
   anything past its edge on a wide screen is invisible rather than merely out of
   reach, and `AppHeader`'s `lg:max-w-[38.5rem]` search column is sized for the row the
-  chips make rather than for the field above them. An eighth category has to be
+  chips make rather than for the field above them. A ninth category has to be
   measured against that width, at 1024px too; `card-explorer.spec.ts` asserts the strip does
   not overflow. The
   filtered array must stay memoised — `ConceptDeck` re-deals its order whenever
@@ -261,12 +261,12 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   card object + one placement line" and the TCG's content-contract test is
   untouched.
 - **One mixed city grid.** Position does not follow district.
-  `data/cityGrid.ts` lays 11×8 cells, each a 2×2 plot, inside a two-tile
-  ring avenue: a 36×28 world. `COL_LANES`/`ROW_LANES` give the road before
+  `data/cityGrid.ts` lays 11×9 cells, each a 2×2 plot, inside a two-tile
+  ring avenue: a 36×32 world. `COL_LANES`/`ROW_LANES` give the road before
   each cell: zero where two plots stand back to back in a downtown block,
   two lanes between blocks and round the square, one inside the square's
-  rows and columns. Row 0 is a street of its own along the city's top-right edge, so the
-  3×3 Town Square sits one row off the middle. `PARK_CELLS` are parks, which
+  rows and columns. Rows 0 and 8 are streets of their own along the city's top-right and
+  bottom-left edges, and the 3×3 Town Square is exactly in the middle. `PARK_CELLS` are parks, which
   leaves exactly one cell per building. Building on a park
   deals the whole city again, so the layout test may ask for a different one. `mixDistricts` fills the cells row
   by row with the district that has the most buildings left and differs
@@ -274,15 +274,15 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   two adjacent buildings share a style. It is deterministic, so a deep
   link's position is stable. Adding a card means adding a cell, or turning
   a park into one.
-  The `aqueduct` district is the exception: it lines `STREET_CELLS` on row 0 in
-  tour order, and the mix runs over `MIXED_CELLS` without it, so a building
-  added to the street moves nothing else.
+  The districts in `STREETS` are the exception: `aqueduct` lines row 0 and
+  `haveli` row 8, each in tour order, and the mix runs over `MIXED_CELLS`
+  without them, so a building added to a street moves nothing else.
 - **The layout contract.** `city/src/data/layout.test.ts` is the city's
   content contract:
   - every concept is placed exactly once, and nothing unknown is placed;
   - every building stands on a plot of the grid, and no two overlap;
   - there is exactly one cell per building;
-  - no two neighbouring plots share a district, except along the street;
+  - no two neighbouring plots share a district, except along a street;
   - every `BuildingKind` is drawn by a known shape;
   - the per-district counts from the spec hold.
 

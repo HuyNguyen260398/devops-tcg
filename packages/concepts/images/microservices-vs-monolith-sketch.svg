@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <path d="M40 51 L116 50 L117 169 L41 170 Z" fill="#dbe7ff" />
+  <path d="M148 49 L180 48 L181 77 L149 78 Z" fill="#dff3df" />
+  <path d="M204 51 L236 50 L237 79 L205 80 Z" fill="#dff3df" />
+  <path d="M176 97 L208 96 L209 125 L177 126 Z" fill="#dff3df" />
+  <path d="M148 145 L180 144 L181 173 L149 174 Z" fill="#dff3df" />
+  <path d="M204 143 L236 142 L237 171 L205 172 Z" fill="#ffd9d6" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- everything in one block -->
+    <path d="M40 51 L116 50 L117 169 L41 170 Z" />
+    <path d="M41 90 L116 89 M41 130 L116 129 M78 51 L79 170" />
+    <path d="M50 70 L68 69 M88 70 L106 69 M50 110 L68 109 M88 110 L106 109 M50 150 L68 149 M88 150 L106 149" />
+    <!-- the same parts, apart -->
+    <path d="M148 49 L180 48 L181 77 L149 78 Z" />
+    <path d="M155 64 L161 71 L174 55" />
+    <path d="M204 51 L236 50 L237 79 L205 80 Z" />
+    <path d="M211 66 L217 73 L230 57" />
+    <path d="M176 97 L208 96 L209 125 L177 126 Z" />
+    <path d="M183 112 L189 119 L202 103" />
+    <path d="M148 145 L180 144 L181 173 L149 174 Z" />
+    <path d="M155 160 L161 167 L174 151" />
+    <path d="M204 143 L236 142 L237 171 L205 172 Z" />
+    <path d="M214 151 L226 163 M226 151 L214 163" />
+    <!-- joined by wires -->
+    <path d="M172 79 L184 95 M213 81 L201 95 M184 127 L172 143 M201 127 L213 141 M157 79 L157 143" />
+    <path d="M131 44 L131 58 M131 68 L131 86 M131 96 L131 114 M131 124 L131 142 M131 152 L131 172" />
+  </g>
+  </g>
+</svg>

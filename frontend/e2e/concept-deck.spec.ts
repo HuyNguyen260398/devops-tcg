@@ -270,6 +270,30 @@ const images = [
     "A crowd of requests arriving at a gate that lets a steady few through to a small database and turns the rest away at once, each refused one curving back to wait longer before it tries again",
     "/images/backpressure-throttling-thumbnail.webp",
   ],
+  [
+    "Two identical payment requests carrying the same key reach one server, the first on a solid arrow and the repeat on a dashed one, and a single ticked receipt comes out the other side",
+    "/images/idempotency-thumbnail.webp",
+  ],
+  [
+    "A client’s attempts along a line of time, three crossed out in red and the fourth ticked, with the wait between them growing each time and a die above for the random part of each wait",
+    "/images/retries-backoff-jitter-thumbnail.webp",
+  ],
+  [
+    "A healthy service wired to a failed one through a switch that has sprung open, so its calls turn back at once with a quick answer instead of waiting, while a clock counts down to the next trial",
+    "/images/circuit-breaker-thumbnail.webp",
+  ],
+  [
+    "On the left one large block holding every module together; on the right the same modules as separate small boxes joined by wires, one of them failed in red while the others carry on",
+    "/images/microservices-vs-monolith-thumbnail.webp",
+  ],
+  [
+    "One service sends a single event to a hub that broadcasts it outwards, and three services on the right each receive their own copy, with a dashed fourth joining to listen as well",
+    "/images/event-driven-architecture-thumbnail.webp",
+  ],
+  [
+    "A container with a tick at the centre of a ring of twelve lit markers, spaced like the hours on a clock face",
+    "/images/twelve-factor-app-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>
@@ -573,8 +597,9 @@ test("shows keyboard focus on the card edge, not as a panel around it", async ({
 
   // The application header's search and toggles stand between the document
   // start and the card, and how many of them there are depends on the viewport,
-  // so this walks the tab order to the card rather than pinning a count.
-  for (let stop = 0; stop < 12; stop += 1) {
+  // so this walks the tab order to the card rather than pinning a count. The
+  // bound leaves room for a chip or two more than the nine there are now.
+  for (let stop = 0; stop < 16; stop += 1) {
     await page.keyboard.press("Tab");
     if (await active.evaluate((node) => node.matches(":focus-visible"))) break;
   }

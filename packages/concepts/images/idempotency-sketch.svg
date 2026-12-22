@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <path d="M42 58 L92 57 L93 96 L43 97 Z" fill="#fff2c4" />
+  <path d="M42 126 L92 125 L93 164 L43 165 Z" fill="#fff2c4" />
+  <path d="M116 73 L168 72 L169 149 L117 150 Z" fill="#dbe7ff" />
+  <path d="M192 78 L236 77 L237 146 L230 140 L222 147 L215 140 L207 147 L200 140 L193 147 Z" fill="#dff3df" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the same key on both -->
+    <path d="M42 58 L92 57 L93 96 L43 97 Z" />
+    <path d="M51 72 Q51 66 57 66 Q63 66 63 72 Q63 78 57 78 Q51 78 51 72 M63 72 L81 72 M75 72 L75 78 M81 72 L81 77" />
+    <path d="M51 86 L83 85" />
+    <path d="M42 126 L92 125 L93 164 L43 165 Z" />
+    <path d="M51 140 Q51 134 57 134 Q63 134 63 140 Q63 146 57 146 Q51 146 51 140 M63 140 L81 140 M75 140 L75 146 M81 140 L81 145" />
+    <path d="M51 154 L83 153" />
+    <!-- one box, whichever arrives -->
+    <path d="M97 76 L112 90 M111 80 L112 90 L102 91" />
+    <path d="M97 146 L102 141 M105 138 L112 131 M101 130 L112 131 L111 141" />
+    <path d="M116 73 L168 72 L169 149 L117 150 Z" />
+    <path d="M127 92 Q127 86 133 86 Q139 86 139 92 Q139 98 133 98 Q127 98 127 92 M139 92 L157 92 M151 92 L151 98 M157 92 L157 97" />
+    <path d="M127 108 L157 107" />
+    <path d="M133 131 L139 138 L152 122" />
+    <!-- one receipt -->
+    <path d="M173 111 L187 110 M180 104 L187 110 L180 117" />
+    <path d="M192 78 L236 77 L237 146 L230 140 L222 147 L215 140 L207 147 L200 140 L193 147 Z" />
+    <path d="M200 91 L228 90 M200 101 L228 100" />
+    <path d="M205 121 L211 128 L224 112" />
+  </g>
+  </g>
+</svg>

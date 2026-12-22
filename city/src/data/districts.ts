@@ -7,6 +7,7 @@ export const DISTRICT_IDS = [
   "village",
   "alpine",
   "aqueduct",
+  "haveli",
 ] as const;
 
 export type DistrictId = (typeof DISTRICT_IDS)[number];
@@ -22,9 +23,9 @@ export interface District {
   readonly colorToken: `district-${DistrictId}`;
 }
 
-// The eight topics. Each is drawn in one world culture's style, but their
+// The nine topics. Each is drawn in one world culture's style, but their
 // buildings are mixed across the city (cityGrid.ts), not grouped, but for
-// Aqueduct Street, which has the city's top-right edge to itself.
+// Aqueduct Street and Haveli Row, which have an edge of the city each.
 export const districts: readonly District[] = [
   {
     id: "relay",
@@ -97,6 +98,15 @@ export const districts: readonly District[] = [
     blurb:
       "Roman towns grew with their water: more arches, even pipes, cisterns close by and sluices against the flood.",
     colorToken: "district-aqueduct",
+  },
+  {
+    id: "haveli",
+    title: "Haveli Row",
+    topic: "Application design",
+    culture: "Rajasthani merchant towns",
+    blurb:
+      "In a merchant street every workshop does one job, minds its own door and depends on its neighbours, as services do.",
+    colorToken: "district-haveli",
   },
 ];
 

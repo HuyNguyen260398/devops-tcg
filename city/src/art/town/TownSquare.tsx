@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { TOWN_SQUARE } from "@/data/roads";
 import { footprintCorners } from "@/lib/iso";
 import { box, frameOf } from "../kit";
@@ -23,7 +24,8 @@ const flagLines = [
   }),
 ].join("");
 
-export function TownSquare() {
+// Memoised: the map re-renders on every step of a pan, and this never changes.
+export const TownSquare = memo(function TownSquare() {
   return (
     <g className="town-square" aria-hidden="true">
       <Shape
@@ -34,4 +36,4 @@ export function TownSquare() {
       <Line d={flagLines} className="square-flags" />
     </g>
   );
-}
+});

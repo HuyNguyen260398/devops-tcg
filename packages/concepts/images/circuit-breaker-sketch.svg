@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <path d="M40 83 L92 82 L93 153 L41 154 Z" fill="#dff3df" />
+  <path d="M186 83 L238 82 L239 153 L187 154 Z" fill="#ffd9d6" />
+  <path d="M119 46 Q119 26 139 26 Q159 26 159 46 Q159 66 139 66 Q119 66 119 46 Z" fill="#fff2c4" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the caller and what it calls -->
+    <path d="M40 83 L92 82 L93 153 L41 154 Z" />
+    <path d="M50 96 L82 95 M50 106 L82 105" />
+    <path d="M57 133 L63 140 L76 124" />
+    <path d="M186 83 L238 82 L239 153 L187 154 Z" />
+    <path d="M196 96 L228 95 M196 106 L228 105" />
+    <path d="M204 124 L220 140 M220 124 L204 140" />
+    <!-- the switch has sprung open -->
+    <path d="M93 118 L112 118 M166 118 L185 117" />
+    <path d="M112 118 Q112 115 115 115 Q118 115 118 118 Q118 121 115 121 Q112 121 112 118 Z" />
+    <path d="M160 118 Q160 115 163 115 Q166 115 166 118 Q166 121 163 121 Q160 121 160 118 Z" />
+    <path d="M117 115 L156 90" />
+    <!-- calls turn back at once -->
+    <path d="M109 128 Q110 168 74 170 M83 162 L74 170 L84 177" />
+    <!-- until the next trial -->
+    <path d="M119 46 Q119 26 139 26 Q159 26 159 46 Q159 66 139 66 Q119 66 119 46 Z" />
+    <path d="M139 33 L139 46 L148 52" />
+    <path d="M126 150 L132 150 M140 150 L146 150 M154 150 L160 150" />
+  </g>
+  </g>
+</svg>

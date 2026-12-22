@@ -3831,4 +3831,380 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "idempotency",
+    cardNumber: "#065",
+    type: "DESIGN",
+    title: "Idempotency",
+    image: {
+      src: "/images/idempotency-thumbnail.webp",
+      alt: "Two identical payment requests carrying the same key reach one server, the first on a solid arrow and the repeat on a dashed one, and a single ticked receipt comes out the other side",
+      sketch: {
+        src: "/images/idempotency-sketch.svg",
+        alt: "Line drawing of two letters with matching keys going into one box, and one ticked receipt coming out",
+      },
+    },
+    definition:
+      "An operation is idempotent when running it twice leaves the same result as running it once, so a caller who is not sure it worked can safely try again.",
+    keywords: [
+      "idempotency key",
+      "at-least-once",
+      "conditional write",
+      "client token",
+      "duplicate",
+    ],
+    components: [
+      {
+        name: "Idempotency key",
+        description:
+          "The caller sends a unique ID with the request and the same ID on every retry, so the service can spot a repeat.",
+      },
+      {
+        name: "Repeatable by nature",
+        description:
+          "“Set the size to 5” is safe to repeat; “add 1” is not. Choosing the first kind needs no record of past requests.",
+      },
+      {
+        name: "Conditional write",
+        description:
+          "DynamoDB can save a key only if it does not exist yet, so when two copies arrive together, only one wins.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "A customer pays. The service charges the card, but the reply is lost on the way back, so the app cannot tell if it worked.",
+      },
+      {
+        step: 2,
+        description:
+          "The app sends the request again with the same idempotency key.",
+      },
+      {
+        step: 3,
+        description:
+          "The service finds the key already recorded and returns the saved result. The card is not charged again.",
+      },
+      {
+        step: 4,
+        description:
+          "Queues and events need it too (#063): SQS standard queues and EventBridge can deliver the same message more than once.",
+      },
+    ],
+  },
+  {
+    id: "retries-backoff-jitter",
+    cardNumber: "#066",
+    type: "DESIGN",
+    title: "Retries with Backoff and Jitter",
+    image: {
+      src: "/images/retries-backoff-jitter-thumbnail.webp",
+      alt: "A client’s attempts along a line of time, three crossed out in red and the fourth ticked, with the wait between them growing each time and a die above for the random part of each wait",
+      sketch: {
+        src: "/images/retries-backoff-jitter-sketch.svg",
+        alt: "Line drawing of three crosses and a tick along a line, the gaps between them growing, with a die above",
+      },
+    },
+    definition:
+      "Retrying recovers from a brief failure. Waiting longer after each try, by a random amount, keeps the retries from burying a service that is already struggling.",
+    keywords: [
+      "transient failure",
+      "exponential backoff",
+      "jitter",
+      "retry storm",
+      "timeout",
+      "dead-letter queue",
+    ],
+    components: [
+      {
+        name: "Exponential backoff",
+        description:
+          "The longest wait doubles after each try, up to a cap: 1, 2, 4, then 8 seconds. A struggling service gets room to recover.",
+      },
+      {
+        name: "Jitter",
+        description:
+          "Each wait is a random length up to that limit. Without it, clients that failed together all come back together.",
+      },
+      {
+        name: "Retry limit",
+        description:
+          "Stop after a few tries. Return the error to the caller, or move the message to a dead-letter queue.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "A call fails. Retry only what may pass next time: a timeout, a 503 or a throttle (#064). A 403 will fail every time.",
+      },
+      {
+        step: 2,
+        description:
+          "Wait, then try again. The AWS SDKs already retry with backoff and jitter, so check before adding your own loop.",
+      },
+      {
+        step: 3,
+        description:
+          "Retry at one layer only. Three layers making three tries each can turn one request into 27 calls.",
+      },
+      {
+        step: 4,
+        description:
+          "Make sure the operation is idempotent (#065). The first try may have worked, with only its reply lost.",
+      },
+    ],
+  },
+  {
+    id: "circuit-breaker",
+    cardNumber: "#067",
+    type: "DESIGN",
+    title: "Circuit Breaker",
+    image: {
+      src: "/images/circuit-breaker-thumbnail.webp",
+      alt: "A healthy service wired to a failed one through a switch that has sprung open, so its calls turn back at once with a quick answer instead of waiting, while a clock counts down to the next trial",
+      sketch: {
+        src: "/images/circuit-breaker-sketch.svg",
+        alt: "Line drawing of two boxes joined by a wire with an open switch in the middle, an arrow turning back before it, and a clock above",
+      },
+    },
+    definition:
+      "A circuit breaker stops calling a dependency that keeps failing. For a while every call fails at once, instead of each one waiting for a timeout.",
+    keywords: [
+      "closed",
+      "open",
+      "half-open",
+      "fail fast",
+      "timeout",
+      "fallback",
+    ],
+    components: [
+      {
+        name: "Closed",
+        description:
+          "Normal service. Calls go through while the breaker counts how many fail or time out.",
+      },
+      {
+        name: "Open",
+        description:
+          "Too many have failed. Calls get an error or a fallback straight away, and the dependency gets no traffic.",
+      },
+      {
+        name: "Half-open",
+        description:
+          "After a pause, a few trial calls go through. If they succeed, the breaker closes; if they fail, it opens again.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "The payment service slows down. Every checkout waits 30 seconds for it, and the waiting uses up all the threads.",
+      },
+      {
+        step: 2,
+        description:
+          "Failures pass the limit and the breaker opens. Checkout answers at once with a fallback (#055): “We will email you.”",
+      },
+      {
+        step: 3,
+        description:
+          "The payment service recovers without a crowd at the door. Trial calls succeed and the breaker closes.",
+      },
+      {
+        step: 4,
+        description:
+          "Retries (#066) suit a brief fault; a breaker suits a long one. Raise an alarm when it opens, or nobody will notice.",
+      },
+    ],
+  },
+  {
+    id: "microservices-vs-monolith",
+    cardNumber: "#068",
+    type: "DESIGN",
+    title: "Microservices vs Monolith",
+    image: {
+      src: "/images/microservices-vs-monolith-thumbnail.webp",
+      alt: "On the left one large block holding every module together; on the right the same modules as separate small boxes joined by wires, one of them failed in red while the others carry on",
+      sketch: {
+        src: "/images/microservices-vs-monolith-sketch.svg",
+        alt: "Line drawing of one big box of stacked modules beside five small boxes joined by lines, one of them crossed out",
+      },
+    },
+    definition:
+      "A monolith is one application, deployed as a whole. Microservices split it into small services that teams release on their own, at the cost of running a distributed system.",
+    keywords: [
+      "deployability",
+      "team autonomy",
+      "service boundary",
+      "distributed monolith",
+      "strangler fig",
+    ],
+    components: [
+      {
+        name: "Monolith",
+        description:
+          "One codebase, one deployment. Parts call each other in memory, so it is simple to test and debug.",
+      },
+      {
+        name: "Microservices",
+        description:
+          "Each service owns its data and its releases. Teams do not wait for one shared release.",
+      },
+      {
+        name: "The price",
+        description:
+          "Calls now cross the network, so they can be slow or fail. Every service needs a pipeline, tracing and an owner.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Start with one application split into clear modules. Boundaries are cheap to move while they are only folders.",
+      },
+      {
+        step: 2,
+        description:
+          "Wait for a real problem: teams blocked by each other’s releases, or one part that needs very different scaling.",
+      },
+      {
+        step: 3,
+        description:
+          "Move that part out behind an API, with its own data, and shift traffic to it step by step. Leave the rest alone.",
+      },
+      {
+        step: 4,
+        description:
+          "If services share a database or must be released together, you have a distributed monolith: both costs, few benefits.",
+      },
+    ],
+  },
+  {
+    id: "event-driven-architecture",
+    cardNumber: "#069",
+    type: "DESIGN",
+    title: "Event-Driven Architecture",
+    image: {
+      src: "/images/event-driven-architecture-thumbnail.webp",
+      alt: "One service sends a single event to a hub that broadcasts it outwards, and three services on the right each receive their own copy, with a dashed fourth joining to listen as well",
+      sketch: {
+        src: "/images/event-driven-architecture-sketch.svg",
+        alt: "Line drawing of a box sending a letter to a ringing bell, with arrows from the bell to three boxes, the last one dashed",
+      },
+    },
+    definition:
+      "In an event-driven architecture, a service announces that something happened and other services react. The sender does not tell them what to do or wait for them.",
+    keywords: [
+      "event",
+      "EventBridge",
+      "choreography",
+      "orchestration",
+      "eventual consistency",
+      "schema",
+    ],
+    components: [
+      {
+        name: "Event",
+        description:
+          "A fact in the past tense, such as OrderPlaced. A command asks one service to act; an event tells whoever is listening.",
+      },
+      {
+        name: "Event bus",
+        description:
+          "EventBridge matches each event to rules and sends it to their targets, retrying for up to 24 hours by default.",
+      },
+      {
+        name: "Choreography or orchestration",
+        description:
+          "Services react on their own, or Step Functions drives each step. The second is easier to follow when order matters.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Checkout saves the order and publishes OrderPlaced. It does not know who listens, which is loose coupling (#063).",
+      },
+      {
+        step: 2,
+        description:
+          "Billing, stock and email each get their own copy and do their part at the same time.",
+      },
+      {
+        step: 3,
+        description:
+          "A new loyalty service subscribes to the same event. Checkout needs no change and no release.",
+      },
+      {
+        step: 4,
+        description:
+          "Data agrees eventually, not at once. Handle repeats (#065), and treat the event’s format as a contract.",
+      },
+    ],
+  },
+  {
+    id: "twelve-factor-app",
+    cardNumber: "#070",
+    type: "DESIGN",
+    title: "12-Factor App",
+    image: {
+      src: "/images/twelve-factor-app-thumbnail.webp",
+      alt: "A container with a tick at the centre of a ring of twelve lit markers, spaced like the hours on a clock face",
+      sketch: {
+        src: "/images/twelve-factor-app-sketch.svg",
+        alt: "Line drawing of a ticked container inside a ring of twelve small circles",
+      },
+    },
+    definition:
+      "Twelve rules, first written down at Heroku, for apps that are easy to deploy, scale and move. Many of them describe how a good container behaves.",
+    keywords: [
+      "config",
+      "stateless",
+      "disposability",
+      "dev/prod parity",
+      "backing services",
+      "logs",
+    ],
+    components: [
+      {
+        name: "Config in the environment",
+        description:
+          "Whatever differs between deploys, such as a database address, stays out of the code. One build then runs anywhere.",
+      },
+      {
+        name: "Disposable processes",
+        description:
+          "Stateless (#044), quick to start and ready to stop. On SIGTERM, an app finishes its current work and exits.",
+      },
+      {
+        name: "Dev/prod parity",
+        description:
+          "Use the same services and versions everywhere. SQLite on a laptop with Postgres in production hides real bugs.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Build one image from one codebase, with every dependency declared (#022).",
+      },
+      {
+        step: 2,
+        description:
+          "To release it, combine that image with one environment’s config. ECS can inject secrets from Secrets Manager.",
+      },
+      {
+        step: 3,
+        description:
+          "Run identical copies and add more to scale. By default ECS waits 30 seconds after SIGTERM before it kills a container.",
+      },
+      {
+        step: 4,
+        description:
+          "Write logs to standard output and let the platform collect them. Run migrations as one-off tasks from the same image.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

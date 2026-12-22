@@ -222,6 +222,37 @@ const expectedCards = [
     "Backpressure and Throttling",
     "/images/backpressure-throttling-thumbnail.webp",
   ],
+  ["idempotency", "#065", "Idempotency", "/images/idempotency-thumbnail.webp"],
+  [
+    "retries-backoff-jitter",
+    "#066",
+    "Retries with Backoff and Jitter",
+    "/images/retries-backoff-jitter-thumbnail.webp",
+  ],
+  [
+    "circuit-breaker",
+    "#067",
+    "Circuit Breaker",
+    "/images/circuit-breaker-thumbnail.webp",
+  ],
+  [
+    "microservices-vs-monolith",
+    "#068",
+    "Microservices vs Monolith",
+    "/images/microservices-vs-monolith-thumbnail.webp",
+  ],
+  [
+    "event-driven-architecture",
+    "#069",
+    "Event-Driven Architecture",
+    "/images/event-driven-architecture-thumbnail.webp",
+  ],
+  [
+    "twelve-factor-app",
+    "#070",
+    "12-Factor App",
+    "/images/twelve-factor-app-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -294,7 +325,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all sixty-four concepts in the approved order", () => {
+  it("contains all seventy concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1629,5 +1660,108 @@ describe("conceptCards", () => {
     expect(limit?.components[1]?.description).toMatch(/does not add capacity/);
     expect(limit?.components[2]?.description).toMatch(/#010/);
     expect(limit?.howItWorks[2]?.description).toMatch(/backoff and jitter/);
+  });
+
+  it("makes a repeat safe rather than forbidding it", () => {
+    const blockPrinter = conceptCards.find(({ id }) => id === "idempotency");
+
+    expect(blockPrinter?.cardNumber).toBe("#065");
+    expect(blockPrinter?.type).toBe("DESIGN");
+    expect(blockPrinter?.definition).toMatch(/twice.*same result.*once/);
+    expect(blockPrinter?.components[0]?.description).toMatch(
+      /same ID on every retry/,
+    );
+    expect(blockPrinter?.components[2]?.description).toMatch(/only one wins/);
+    expect(blockPrinter?.howItWorks[2]?.description).toMatch(
+      /not charged again/,
+    );
+    expect(blockPrinter?.howItWorks[3]?.description).toMatch(
+      /#063.*more than once/,
+    );
+  });
+
+  it("spaces retries out and only repeats what may pass", () => {
+    const kiteLoft = conceptCards.find(
+      ({ id }) => id === "retries-backoff-jitter",
+    );
+
+    expect(kiteLoft?.cardNumber).toBe("#066");
+    expect(kiteLoft?.type).toBe("DESIGN");
+    expect(kiteLoft?.definition).toMatch(/longer after each try.*random/);
+    expect(kiteLoft?.components[0]?.description).toMatch(
+      /doubles.*up to a cap/,
+    );
+    expect(kiteLoft?.components[1]?.description).toMatch(/come back together/);
+    expect(kiteLoft?.howItWorks[0]?.description).toMatch(/#064.*403 will fail/);
+    expect(kiteLoft?.howItWorks[2]?.description).toMatch(/one layer only/);
+    expect(kiteLoft?.howItWorks[3]?.description).toMatch(/idempotent \(#065\)/);
+  });
+
+  it("fails fast while a dependency is down", () => {
+    const tollGate = conceptCards.find(({ id }) => id === "circuit-breaker");
+
+    expect(tollGate?.cardNumber).toBe("#067");
+    expect(tollGate?.type).toBe("DESIGN");
+    expect(tollGate?.definition).toMatch(/fails at once.*timeout/);
+    expect(tollGate?.components[0]?.description).toMatch(
+      /counts how many fail/,
+    );
+    expect(tollGate?.components[1]?.description).toMatch(/no traffic/);
+    expect(tollGate?.components[2]?.description).toMatch(/trial calls/);
+    expect(tollGate?.howItWorks[1]?.description).toMatch(/#055/);
+    expect(tollGate?.howItWorks[3]?.description).toMatch(/#066.*alarm/);
+  });
+
+  it("weighs microservices against the network they add", () => {
+    const greatHouse = conceptCards.find(
+      ({ id }) => id === "microservices-vs-monolith",
+    );
+
+    expect(greatHouse?.cardNumber).toBe("#068");
+    expect(greatHouse?.type).toBe("DESIGN");
+    expect(greatHouse?.definition).toMatch(
+      /deployed as a whole.*distributed system/,
+    );
+    expect(greatHouse?.components[0]?.description).toMatch(/in memory/);
+    expect(greatHouse?.components[1]?.description).toMatch(/owns its data/);
+    expect(greatHouse?.components[2]?.description).toMatch(/cross the network/);
+    expect(greatHouse?.howItWorks[0]?.description).toMatch(/clear modules/);
+    expect(greatHouse?.howItWorks[3]?.description).toMatch(
+      /distributed monolith/,
+    );
+  });
+
+  it("has services react to facts rather than orders", () => {
+    const drumTower = conceptCards.find(
+      ({ id }) => id === "event-driven-architecture",
+    );
+
+    expect(drumTower?.cardNumber).toBe("#069");
+    expect(drumTower?.type).toBe("DESIGN");
+    expect(drumTower?.definition).toMatch(/something happened.*react/);
+    expect(drumTower?.components[0]?.description).toMatch(/past tense/);
+    expect(drumTower?.components[1]?.description).toMatch(/24 hours/);
+    expect(drumTower?.components[2]?.description).toMatch(/Step Functions/);
+    expect(drumTower?.howItWorks[0]?.description).toMatch(/#063/);
+    expect(drumTower?.howItWorks[2]?.description).toMatch(/no change/);
+    expect(drumTower?.howItWorks[3]?.description).toMatch(/eventually.*#065/);
+  });
+
+  it("reads the twelve factors as habits of a good container", () => {
+    const twelveDoors = conceptCards.find(
+      ({ id }) => id === "twelve-factor-app",
+    );
+
+    expect(twelveDoors?.cardNumber).toBe("#070");
+    expect(twelveDoors?.type).toBe("DESIGN");
+    expect(twelveDoors?.definition).toMatch(/Twelve rules/);
+    expect(twelveDoors?.components[0]?.description).toMatch(/out of the code/);
+    expect(twelveDoors?.components[1]?.description).toMatch(/#044.*SIGTERM/);
+    expect(twelveDoors?.components[2]?.description).toMatch(
+      /same services and versions/,
+    );
+    expect(twelveDoors?.howItWorks[0]?.description).toMatch(/#022/);
+    expect(twelveDoors?.howItWorks[2]?.description).toMatch(/30 seconds/);
+    expect(twelveDoors?.howItWorks[3]?.description).toMatch(/standard output/);
   });
 });
