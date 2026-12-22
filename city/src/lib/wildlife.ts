@@ -27,16 +27,16 @@ export const HABITATS: readonly Habitat[] = [
   {
     kind: "prairie",
     name: "Prairie dog town",
-    centre: { col: 0, row: 38 },
+    centre: { col: 0, row: 42 },
     radius: 3.5,
   },
   {
     kind: "saguaro",
     name: "Saguaro stand",
-    centre: { col: 47, row: 19 },
+    centre: { col: 45, row: -5 },
     radius: 4,
   },
-  { kind: "den", name: "Coyote den", centre: { col: 25, row: 35 }, radius: 3 },
+  { kind: "den", name: "Coyote den", centre: { col: 25, row: 39 }, radius: 3 },
 ];
 
 // Whether a habitat stands nearer the viewer than the city.

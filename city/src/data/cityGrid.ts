@@ -2,7 +2,7 @@ import type { Footprint, TilePoint } from "@/lib/iso";
 import type { DistrictId } from "./districts";
 
 // The city's one street grid. Every building stands on a 2x2 plot in a cell
-// of the 11x8 grid, with a lane of its own width before each cell along both
+// of the 11x9 grid, with a lane of its own width before each cell along both
 // axes (see COL_LANES). A two-tile ring avenue goes round the outside. Districts are topics, not places: their buildings
 // are mixed across the cells, except on the street along the top-right edge.
 
@@ -10,7 +10,7 @@ export interface TileRect extends TilePoint, Footprint {}
 
 // The ring avenue's width.
 export const RING = 2;
-export const CELLS: Footprint = { cols: 11, rows: 8 };
+export const CELLS: Footprint = { cols: 11, rows: 9 };
 
 // The width of the lane before each cell, and after the last, per axis.
 // Plots pair up back to back into city blocks (a zero-width lane), and
@@ -19,7 +19,7 @@ export const CELLS: Footprint = { cols: 11, rows: 8 };
 export const COL_LANES: readonly number[] = [
   0, 0, 2, 0, 2, 1, 1, 2, 0, 2, 0, 0,
 ];
-export const ROW_LANES: readonly number[] = [0, 2, 0, 2, 1, 1, 2, 0, 0];
+export const ROW_LANES: readonly number[] = [0, 2, 0, 2, 1, 1, 2, 0, 2, 0];
 
 // Where each lane starts along an axis (index i: the lane before cell i).
 const starts = (lanes: readonly number[]): number[] => {
@@ -42,15 +42,16 @@ export const CITY_SIZE: Footprint = {
     ROW_LANE_AT[ROW_LANES.length - 1] + ROW_LANES[ROW_LANES.length - 1] + RING,
 };
 
-// The Town Square fills 3x3 cells, their lanes included: the middle of the
-// city before the street was added along one side.
+// The Town Square fills 3x3 cells, their lanes included, in the middle of the
+// city: a street along each side of it stands beyond the blocks.
 export const SQUARE_CELLS: TileRect = { col: 4, row: 3, cols: 3, rows: 3 };
 // The street along the city's top-right edge, between the ring avenue and a
 // road of its own.
-const STREET_ROW: readonly TilePoint[] = Array.from(
-  { length: CELLS.cols },
-  (_, col) => ({ col, row: 0 }),
-);
+const cellRow = (row: number): readonly TilePoint[] =>
+  Array.from({ length: CELLS.cols }, (_, col) => ({ col, row }));
+const STREET_ROW = cellRow(0);
+// Its mirror image along the bottom-left edge.
+const FRONT_ROW = cellRow(CELLS.rows - 1);
 // Its plots that are built on, in tour order. They belong to one district, so
 // its buildings stand side by side instead of being mixed in with the rest.
 export const STREET_DISTRICT: DistrictId = "aqueduct";
@@ -71,6 +72,7 @@ export const PARK_CELLS: readonly TilePoint[] = [
   { col: 10, row: 4 },
   { col: 7, row: 1 },
   ...STREET_ROW.filter((cell) => !STREET_CELLS.includes(cell)),
+  ...FRONT_ROW,
 ];
 
 // The tile at a cell's top corner, where its two lanes cross.

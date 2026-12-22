@@ -97,8 +97,8 @@ describe("city layout contract", () => {
     expect(BUILDING_CELLS).toHaveLength(placements.length);
   });
 
-  it("stands a street of eleven cells before the seven rows round the square", () => {
-    expect(CITY_SIZE).toEqual({ cols: 36, rows: 28 });
+  it("stands a street of eleven cells either side of the seven rows round the square", () => {
+    expect(CITY_SIZE).toEqual({ cols: 36, rows: 32 });
     expect(SPAWN).toEqual({ col: 18, row: 16 });
   });
 
