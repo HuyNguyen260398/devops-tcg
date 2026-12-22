@@ -20,7 +20,7 @@ If Huy wants all seven, the extra one is `stateless-vs-stateful`, "Stateless vs 
 ## The grid
 
 - One more row after the others: `CELLS` is 11x9 and `ROW_LANES` is `0,2,0,2,1,1,2,0,2,0`, so a two-lane road separates the new street from the blocks. The world is 36x32 tiles. `SPAWN` stays at (18, 16), and every existing tile stays where it is.
-- The new street's buildings stand on row 8 from column 2, in tour order. The row's other cells are parks.
+- The new street's buildings stand on row 8 from column 1, in tour order, so no park tree stands in front of them. The row's other cells are parks.
 - `STREET_DISTRICT` and `STREET_CELLS` become a list of streets, each a district and its cells. `mixDistricts` still deals only the cells that are on no street.
 - The prairie dog town and the coyote den stand where the city grows, so both move further out. The desert is placed from the city's size, so some rocks and scrub move too.
 
