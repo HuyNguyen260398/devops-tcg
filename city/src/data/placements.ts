@@ -142,6 +142,11 @@ const listed: readonly Listed[] = [
       "stall",
       "Block printer whose second stamp changes nothing",
     ],
+    [
+      "retries-backoff-jitter",
+      "tower",
+      "Kite loft that waits longer after each lull",
+    ],
   ]),
 ];
 

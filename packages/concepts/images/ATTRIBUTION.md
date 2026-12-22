@@ -56,7 +56,8 @@ OpenAI image generation on 2026-08-15 and are stored locally:
 `caching-thumbnail.webp` on 2026-12-20, and
 `loose-coupling-thumbnail.webp` on 2026-12-20, and
 `backpressure-throttling-thumbnail.webp` on 2026-12-20, and
-`idempotency-thumbnail.webp` on 2026-12-22, each as
+`idempotency-thumbnail.webp` on 2026-12-22, and
+`retries-backoff-jitter-thumbnail.webp` on 2026-12-22, each as
 an isometric SVG scene composed in-repo and rendered to WebP with headless
 Chromium. They contain no
 third-party artwork.
@@ -66,7 +67,7 @@ thumbnail in the deck that was neither drawn for it nor 16:9.
 
 ## Sketch-theme drawings
 
-The sixty-five `*-sketch.svg` files are original hand-authored SVG line
+The sixty-six `*-sketch.svg` files are original hand-authored SVG line
 drawings made for DevOps TCG on 2026-08-19, on 2026-08-20 for the two
 certificate authority cards, on 2026-08-21 for JWT, on 2026-08-23 for AWS
 Lambda, on 2026-08-24 for the two IAM cards, on 2026-08-25 for OIDC, on
@@ -94,7 +95,8 @@ Load Balancing,
 Caching,
 Loose Coupling,
 Backpressure and Throttling,
-Idempotency. Their line work is
+Idempotency,
+Retries with Backoff and Jitter. Their line work is
 plain `<path>` geometry — no tracing of any third-party image, no generator,
 and no external asset — and they are the artwork the sketch theme shows in
 place of the photographs above.
@@ -350,6 +352,10 @@ curving back were drawn for DevOps TCG on 2026-12-20.
 
 `idempotency-thumbnail.webp` and `idempotency-sketch.svg` carry no vendor mark.
 The matching requests, the server and the single receipt were
+drawn for DevOps TCG on 2026-12-22.
+
+`retries-backoff-jitter-thumbnail.webp` and `retries-backoff-jitter-sketch.svg` carry no vendor mark.
+The line of attempts, the growing waits and the die were
 drawn for DevOps TCG on 2026-12-22.
 
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,

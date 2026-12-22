@@ -274,6 +274,10 @@ const images = [
     "Two identical payment requests carrying the same key reach one server, the first on a solid arrow and the repeat on a dashed one, and a single ticked receipt comes out the other side",
     "/images/idempotency-thumbnail.webp",
   ],
+  [
+    "A client’s attempts along a line of time, three crossed out in red and the fourth ticked, with the wait between them growing each time and a die above for the random part of each wait",
+    "/images/retries-backoff-jitter-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

@@ -70,6 +70,7 @@ import { CISTERN } from "./aqueduct/Cistern";
 import { JAR_DEPOT } from "./aqueduct/JarDepot";
 import { SLUICE_GATE } from "./aqueduct/SluiceGate";
 import { BLOCK_PRINTER } from "./haveli/BlockPrinter";
+import { KITE_LOFT } from "./haveli/KiteLoft";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -140,6 +141,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "loose-coupling": JAR_DEPOT,
   "backpressure-throttling": SLUICE_GATE,
   idempotency: BLOCK_PRINTER,
+  "retries-backoff-jitter": KITE_LOFT,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;

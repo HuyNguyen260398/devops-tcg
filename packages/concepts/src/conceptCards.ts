@@ -3893,4 +3893,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "retries-backoff-jitter",
+    cardNumber: "#066",
+    type: "DESIGN",
+    title: "Retries with Backoff and Jitter",
+    image: {
+      src: "/images/retries-backoff-jitter-thumbnail.webp",
+      alt: "A client’s attempts along a line of time, three crossed out in red and the fourth ticked, with the wait between them growing each time and a die above for the random part of each wait",
+      sketch: {
+        src: "/images/retries-backoff-jitter-sketch.svg",
+        alt: "Line drawing of three crosses and a tick along a line, the gaps between them growing, with a die above",
+      },
+    },
+    definition:
+      "Retrying recovers from a brief failure. Waiting longer after each try, by a random amount, keeps the retries from burying a service that is already struggling.",
+    keywords: [
+      "transient failure",
+      "exponential backoff",
+      "jitter",
+      "retry storm",
+      "timeout",
+      "dead-letter queue",
+    ],
+    components: [
+      {
+        name: "Exponential backoff",
+        description:
+          "The longest wait doubles after each try, up to a cap: 1, 2, 4, then 8 seconds. A struggling service gets room to recover.",
+      },
+      {
+        name: "Jitter",
+        description:
+          "Each wait is a random length up to that limit. Without it, clients that failed together all come back together.",
+      },
+      {
+        name: "Retry limit",
+        description:
+          "Stop after a few tries. Return the error to the caller, or move the message to a dead-letter queue.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "A call fails. Retry only what may pass next time: a timeout, a 503 or a throttle (#064). A 403 will fail every time.",
+      },
+      {
+        step: 2,
+        description:
+          "Wait, then try again. The AWS SDKs already retry with backoff and jitter, so check before adding your own loop.",
+      },
+      {
+        step: 3,
+        description:
+          "Retry at one layer only. Three layers making three tries each can turn one request into 27 calls.",
+      },
+      {
+        step: 4,
+        description:
+          "Make sure the operation is idempotent (#065). The first try may have worked, with only its reply lost.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

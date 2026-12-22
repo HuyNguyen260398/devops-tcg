@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <path d="M40 136 Q40 124 52 124 Q64 124 64 136 Q64 148 52 148 Q40 148 40 136 Z" fill="#ffd9d6" />
+  <path d="M70 136 Q70 124 82 124 Q94 124 94 136 Q94 148 82 148 Q70 148 70 136 Z" fill="#ffd9d6" />
+  <path d="M118 136 Q118 124 130 124 Q142 124 142 136 Q142 148 130 148 Q118 148 118 136 Z" fill="#ffd9d6" />
+  <path d="M208 136 Q208 122 222 122 Q236 122 236 136 Q236 150 222 150 Q208 150 208 136 Z" fill="#dff3df" />
+  <path d="M120 31 L158 30 L159 67 L121 68 Z" fill="#dbe7ff" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- three tries that fail, and one that works -->
+    <path d="M40 136 Q40 124 52 124 Q64 124 64 136 Q64 148 52 148 Q40 148 40 136 Z" />
+    <path d="M47 131 L57 141 M57 131 L47 141" />
+    <path d="M70 136 Q70 124 82 124 Q94 124 94 136 Q94 148 82 148 Q70 148 70 136 Z" />
+    <path d="M77 131 L87 141 M87 131 L77 141" />
+    <path d="M118 136 Q118 124 130 124 Q142 124 142 136 Q142 148 130 148 Q118 148 118 136 Z" />
+    <path d="M125 131 L135 141 M135 131 L125 141" />
+    <path d="M208 136 Q208 122 222 122 Q236 122 236 136 Q236 150 222 150 Q208 150 208 136 Z" />
+    <path d="M213 137 L219 144 L232 128" />
+    <!-- each wait longer than the last -->
+    <path d="M54 119 Q67 106 80 118 M73 112 L80 118 L82 109" />
+    <path d="M84 119 Q106 88 128 118 M119 113 L128 118 L130 107" />
+    <path d="M133 119 Q178 54 220 117 M210 111 L220 117 L222 105" />
+    <!-- time -->
+    <path d="M40 166 L236 165 M52 160 L52 171 M82 160 L82 171 M130 160 L130 171 M222 159 L222 171" />
+    <!-- a die for the random part -->
+    <path d="M120 31 L158 30 L159 67 L121 68 Z" />
+    <path d="M130 40 L131 40 M148 40 L149 40 M139 49 L140 49 M130 58 L131 58 M148 58 L149 58" />
+  </g>
+  </g>
+</svg>

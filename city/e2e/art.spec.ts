@@ -187,7 +187,7 @@ test("draws every aqueduct building rather than a grey block", async ({
   }
 });
 
-const HAVELI = ["idempotency"];
+const HAVELI = ["idempotency", "retries-backoff-jitter"];
 
 test("draws every haveli building rather than a grey block", async ({
   page,

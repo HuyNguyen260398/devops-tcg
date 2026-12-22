@@ -223,6 +223,12 @@ const expectedCards = [
     "/images/backpressure-throttling-thumbnail.webp",
   ],
   ["idempotency", "#065", "Idempotency", "/images/idempotency-thumbnail.webp"],
+  [
+    "retries-backoff-jitter",
+    "#066",
+    "Retries with Backoff and Jitter",
+    "/images/retries-backoff-jitter-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -295,7 +301,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all sixty-five concepts in the approved order", () => {
+  it("contains all sixty-six concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1648,5 +1654,22 @@ describe("conceptCards", () => {
     expect(blockPrinter?.howItWorks[3]?.description).toMatch(
       /#063.*more than once/,
     );
+  });
+
+  it("spaces retries out and only repeats what may pass", () => {
+    const kiteLoft = conceptCards.find(
+      ({ id }) => id === "retries-backoff-jitter",
+    );
+
+    expect(kiteLoft?.cardNumber).toBe("#066");
+    expect(kiteLoft?.type).toBe("DESIGN");
+    expect(kiteLoft?.definition).toMatch(/longer after each try.*random/);
+    expect(kiteLoft?.components[0]?.description).toMatch(
+      /doubles.*up to a cap/,
+    );
+    expect(kiteLoft?.components[1]?.description).toMatch(/come back together/);
+    expect(kiteLoft?.howItWorks[0]?.description).toMatch(/#064.*403 will fail/);
+    expect(kiteLoft?.howItWorks[2]?.description).toMatch(/one layer only/);
+    expect(kiteLoft?.howItWorks[3]?.description).toMatch(/idempotent \(#065\)/);
   });
 });

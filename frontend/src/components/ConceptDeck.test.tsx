@@ -341,10 +341,10 @@ describe("ConceptDeck", () => {
 
     expect(
       screen.getByRole("button", {
-        name: "Idempotency card, front shown",
+        name: "Retries with Backoff and Jitter card, front shown",
       }),
     ).toBeInTheDocument();
-    expect(slotOf("idempotency")).toBe("0");
+    expect(slotOf("retries-backoff-jitter")).toBe("0");
   });
 
   it("ignores a drag too short to be a swipe", () => {
@@ -390,7 +390,7 @@ describe("ConceptDeck", () => {
 
     expect(slotOf("proxy")).toBe("0");
     expect(slotOf("cdn")).toBe("1");
-    expect(slotOf("idempotency")).toBe("-1");
+    expect(slotOf("retries-backoff-jitter")).toBe("-1");
   });
 
   it("stages the rank beyond the spread so no card can pop in", () => {
@@ -398,7 +398,7 @@ describe("ConceptDeck", () => {
     render(<ConceptDeck cards={conceptCards} random={() => 0.999999} />);
 
     expect(slotOf("nginx")).toBe("2");
-    expect(slotOf("backpressure-throttling")).toBe("-2");
+    expect(slotOf("idempotency")).toBe("-2");
     expect(slot("nginx")).toHaveAttribute("data-staged", "true");
     expect(slot("cdn")).not.toHaveAttribute("data-staged");
     expect(slot("reverse-proxy")).toBeNull();
@@ -444,9 +444,9 @@ describe("ConceptDeck", () => {
 
     expect(depthAndSide("proxy")).toEqual(["0", "0"]);
     expect(depthAndSide("cdn")).toEqual(["1", "1"]);
-    expect(depthAndSide("idempotency")).toEqual(["1", "-1"]);
+    expect(depthAndSide("retries-backoff-jitter")).toEqual(["1", "-1"]);
     expect(depthAndSide("nginx")).toEqual(["2", "1"]);
-    expect(depthAndSide("backpressure-throttling")).toEqual(["2", "-1"]);
+    expect(depthAndSide("idempotency")).toEqual(["2", "-1"]);
   });
 
   it("moves the same card element between slots instead of remounting it", async () => {
@@ -481,8 +481,8 @@ describe("ConceptDeck", () => {
     for (const id of [
       "cdn",
       "nginx",
+      "retries-backoff-jitter",
       "idempotency",
-      "backpressure-throttling",
     ]) {
       const card = slot(id)!.querySelector(".concept-card")!;
       expect(card).toHaveAttribute("aria-hidden", "true");
@@ -598,10 +598,10 @@ describe("ConceptDeck", () => {
     await user.click(previous);
     expect(
       screen.getByRole("button", {
-        name: "Idempotency card, front shown",
+        name: "Retries with Backoff and Jitter card, front shown",
       }),
     ).toBeInTheDocument();
-    expect(slotOf("idempotency")).toBe("0");
+    expect(slotOf("retries-backoff-jitter")).toBe("0");
 
     await user.click(next);
     expect(
@@ -630,14 +630,14 @@ describe("ConceptDeck", () => {
 
     expect(
       screen.getByRole("button", {
-        name: "Idempotency card, front shown",
+        name: "Retries with Backoff and Jitter card, front shown",
       }),
     ).toHaveFocus();
     expect(screen.getByTestId("deck-track")).toHaveAttribute(
       "data-direction",
       "previous",
     );
-    expect(slotOf("idempotency")).toBe("0");
+    expect(slotOf("retries-backoff-jitter")).toBe("0");
 
     await user.keyboard("{ArrowRight}");
     expect(
