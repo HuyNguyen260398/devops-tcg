@@ -229,6 +229,12 @@ const expectedCards = [
     "Retries with Backoff and Jitter",
     "/images/retries-backoff-jitter-thumbnail.webp",
   ],
+  [
+    "circuit-breaker",
+    "#067",
+    "Circuit Breaker",
+    "/images/circuit-breaker-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -301,7 +307,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all sixty-six concepts in the approved order", () => {
+  it("contains all sixty-seven concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1671,5 +1677,20 @@ describe("conceptCards", () => {
     expect(kiteLoft?.howItWorks[0]?.description).toMatch(/#064.*403 will fail/);
     expect(kiteLoft?.howItWorks[2]?.description).toMatch(/one layer only/);
     expect(kiteLoft?.howItWorks[3]?.description).toMatch(/idempotent \(#065\)/);
+  });
+
+  it("fails fast while a dependency is down", () => {
+    const tollGate = conceptCards.find(({ id }) => id === "circuit-breaker");
+
+    expect(tollGate?.cardNumber).toBe("#067");
+    expect(tollGate?.type).toBe("DESIGN");
+    expect(tollGate?.definition).toMatch(/fails at once.*timeout/);
+    expect(tollGate?.components[0]?.description).toMatch(
+      /counts how many fail/,
+    );
+    expect(tollGate?.components[1]?.description).toMatch(/no traffic/);
+    expect(tollGate?.components[2]?.description).toMatch(/trial calls/);
+    expect(tollGate?.howItWorks[1]?.description).toMatch(/#055/);
+    expect(tollGate?.howItWorks[3]?.description).toMatch(/#066.*alarm/);
   });
 });

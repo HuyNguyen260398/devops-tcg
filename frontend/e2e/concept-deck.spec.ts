@@ -278,6 +278,10 @@ const images = [
     "A client’s attempts along a line of time, three crossed out in red and the fourth ticked, with the wait between them growing each time and a die above for the random part of each wait",
     "/images/retries-backoff-jitter-thumbnail.webp",
   ],
+  [
+    "A healthy service wired to a failed one through a switch that has sprung open, so its calls turn back at once with a quick answer instead of waiting, while a clock counts down to the next trial",
+    "/images/circuit-breaker-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

@@ -3956,4 +3956,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "circuit-breaker",
+    cardNumber: "#067",
+    type: "DESIGN",
+    title: "Circuit Breaker",
+    image: {
+      src: "/images/circuit-breaker-thumbnail.webp",
+      alt: "A healthy service wired to a failed one through a switch that has sprung open, so its calls turn back at once with a quick answer instead of waiting, while a clock counts down to the next trial",
+      sketch: {
+        src: "/images/circuit-breaker-sketch.svg",
+        alt: "Line drawing of two boxes joined by a wire with an open switch in the middle, an arrow turning back before it, and a clock above",
+      },
+    },
+    definition:
+      "A circuit breaker stops calling a dependency that keeps failing. For a while every call fails at once, instead of each one waiting for a timeout.",
+    keywords: [
+      "closed",
+      "open",
+      "half-open",
+      "fail fast",
+      "timeout",
+      "fallback",
+    ],
+    components: [
+      {
+        name: "Closed",
+        description:
+          "Normal service. Calls go through while the breaker counts how many fail or time out.",
+      },
+      {
+        name: "Open",
+        description:
+          "Too many have failed. Calls get an error or a fallback straight away, and the dependency gets no traffic.",
+      },
+      {
+        name: "Half-open",
+        description:
+          "After a pause, a few trial calls go through. If they succeed, the breaker closes; if they fail, it opens again.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "The payment service slows down. Every checkout waits 30 seconds for it, and the waiting uses up all the threads.",
+      },
+      {
+        step: 2,
+        description:
+          "Failures pass the limit and the breaker opens. Checkout answers at once with a fallback (#055): “We will email you.”",
+      },
+      {
+        step: 3,
+        description:
+          "The payment service recovers without a crowd at the door. Trial calls succeed and the breaker closes.",
+      },
+      {
+        step: 4,
+        description:
+          "Retries (#066) suit a brief fault; a breaker suits a long one. Raise an alarm when it opens, or nobody will notice.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];
