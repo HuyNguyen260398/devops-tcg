@@ -153,6 +153,11 @@ const listed: readonly Listed[] = [
       "house",
       "One great house beside a lane of workshops",
     ],
+    [
+      "event-driven-architecture",
+      "tower",
+      "Drum tower the whole town listens for",
+    ],
   ]),
 ];
 

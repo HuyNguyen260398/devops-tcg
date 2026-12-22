@@ -73,6 +73,7 @@ import { BLOCK_PRINTER } from "./haveli/BlockPrinter";
 import { KITE_LOFT } from "./haveli/KiteLoft";
 import { TOLL_GATE } from "./haveli/TollGate";
 import { GREAT_HOUSE } from "./haveli/GreatHouse";
+import { DRUM_TOWER } from "./haveli/DrumTower";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -146,6 +147,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "retries-backoff-jitter": KITE_LOFT,
   "circuit-breaker": TOLL_GATE,
   "microservices-vs-monolith": GREAT_HOUSE,
+  "event-driven-architecture": DRUM_TOWER,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;

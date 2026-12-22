@@ -4081,4 +4081,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "event-driven-architecture",
+    cardNumber: "#069",
+    type: "DESIGN",
+    title: "Event-Driven Architecture",
+    image: {
+      src: "/images/event-driven-architecture-thumbnail.webp",
+      alt: "One service sends a single event to a hub that broadcasts it outwards, and three services on the right each receive their own copy, with a dashed fourth joining to listen as well",
+      sketch: {
+        src: "/images/event-driven-architecture-sketch.svg",
+        alt: "Line drawing of a box sending a letter to a ringing bell, with arrows from the bell to three boxes, the last one dashed",
+      },
+    },
+    definition:
+      "In an event-driven architecture, a service announces that something happened and other services react. The sender does not tell them what to do or wait for them.",
+    keywords: [
+      "event",
+      "EventBridge",
+      "choreography",
+      "orchestration",
+      "eventual consistency",
+      "schema",
+    ],
+    components: [
+      {
+        name: "Event",
+        description:
+          "A fact in the past tense, such as OrderPlaced. A command asks one service to act; an event tells whoever is listening.",
+      },
+      {
+        name: "Event bus",
+        description:
+          "EventBridge matches each event to rules and sends it to their targets, retrying for up to 24 hours by default.",
+      },
+      {
+        name: "Choreography or orchestration",
+        description:
+          "Services react on their own, or Step Functions drives each step. The second is easier to follow when order matters.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Checkout saves the order and publishes OrderPlaced. It does not know who listens, which is loose coupling (#063).",
+      },
+      {
+        step: 2,
+        description:
+          "Billing, stock and email each get their own copy and do their part at the same time.",
+      },
+      {
+        step: 3,
+        description:
+          "A new loyalty service subscribes to the same event. Checkout needs no change and no release.",
+      },
+      {
+        step: 4,
+        description:
+          "Data agrees eventually, not at once. Handle repeats (#065), and treat the event’s format as a contract.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

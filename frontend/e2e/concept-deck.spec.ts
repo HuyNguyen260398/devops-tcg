@@ -286,6 +286,10 @@ const images = [
     "On the left one large block holding every module together; on the right the same modules as separate small boxes joined by wires, one of them failed in red while the others carry on",
     "/images/microservices-vs-monolith-thumbnail.webp",
   ],
+  [
+    "One service sends a single event to a hub that broadcasts it outwards, and three services on the right each receive their own copy, with a dashed fourth joining to listen as well",
+    "/images/event-driven-architecture-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

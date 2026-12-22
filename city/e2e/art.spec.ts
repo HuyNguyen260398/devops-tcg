@@ -192,6 +192,7 @@ const HAVELI = [
   "retries-backoff-jitter",
   "circuit-breaker",
   "microservices-vs-monolith",
+  "event-driven-architecture",
 ];
 
 test("draws every haveli building rather than a grey block", async ({

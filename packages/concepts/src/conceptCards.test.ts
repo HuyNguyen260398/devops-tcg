@@ -241,6 +241,12 @@ const expectedCards = [
     "Microservices vs Monolith",
     "/images/microservices-vs-monolith-thumbnail.webp",
   ],
+  [
+    "event-driven-architecture",
+    "#069",
+    "Event-Driven Architecture",
+    "/images/event-driven-architecture-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -313,7 +319,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all sixty-eight concepts in the approved order", () => {
+  it("contains all sixty-nine concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1717,5 +1723,21 @@ describe("conceptCards", () => {
     expect(greatHouse?.howItWorks[3]?.description).toMatch(
       /distributed monolith/,
     );
+  });
+
+  it("has services react to facts rather than orders", () => {
+    const drumTower = conceptCards.find(
+      ({ id }) => id === "event-driven-architecture",
+    );
+
+    expect(drumTower?.cardNumber).toBe("#069");
+    expect(drumTower?.type).toBe("DESIGN");
+    expect(drumTower?.definition).toMatch(/something happened.*react/);
+    expect(drumTower?.components[0]?.description).toMatch(/past tense/);
+    expect(drumTower?.components[1]?.description).toMatch(/24 hours/);
+    expect(drumTower?.components[2]?.description).toMatch(/Step Functions/);
+    expect(drumTower?.howItWorks[0]?.description).toMatch(/#063/);
+    expect(drumTower?.howItWorks[2]?.description).toMatch(/no change/);
+    expect(drumTower?.howItWorks[3]?.description).toMatch(/eventually.*#065/);
   });
 });

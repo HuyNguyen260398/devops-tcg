@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <path d="M40 85 L82 84 L83 139 L41 140 Z" fill="#dff3df" />
+  <path d="M86 73 L112 72 L113 89 L87 90 Z" fill="#fff2c4" />
+  <path d="M122 124 Q129 118 129 104 Q130 88 142 88 Q154 88 155 104 Q155 118 162 123 Z" fill="#fff2c4" />
+  <path d="M202 41 L236 40 L237 69 L203 70 Z" fill="#dbe7ff" />
+  <path d="M202 83 L236 82 L237 111 L203 112 Z" fill="#dbe7ff" />
+  <path d="M202 125 L236 124 L237 153 L203 154 Z" fill="#dbe7ff" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- one sender, one event -->
+    <path d="M40 85 L82 84 L83 139 L41 140 Z" />
+    <path d="M48 96 L74 95 M48 105 L74 104" />
+    <path d="M52 125 L58 132 L71 116" />
+    <path d="M86 73 L112 72 L113 89 L87 90 Z" />
+    <path d="M87 73 L99 83 L112 72" />
+    <path d="M87 112 L114 111 M106 105 L114 111 L106 117" />
+    <!-- the bell everyone hears -->
+    <path d="M122 124 Q129 118 129 104 Q130 88 142 88 Q154 88 155 104 Q155 118 162 123 Z" />
+    <path d="M137 128 Q142 135 147 128" />
+    <path d="M120 88 Q114 96 114 101 M130 76 Q142 70 154 76" />
+    <!-- each gets a copy -->
+    <path d="M166 100 L195 58 M185 62 L195 58 L196 69" />
+    <path d="M168 106 L195 98 M185 95 L195 98 L188 106" />
+    <path d="M168 116 L195 138 M194 127 L195 138 L184 137" />
+    <path d="M202 41 L236 40 L237 69 L203 70 Z" />
+    <path d="M210 56 L216 63 L229 47" />
+    <path d="M202 83 L236 82 L237 111 L203 112 Z" />
+    <path d="M210 98 L216 105 L229 89" />
+    <path d="M202 125 L236 124 L237 153 L203 154 Z" />
+    <path d="M210 140 L216 147 L229 131" />
+    <!-- a new one joins later -->
+    <path d="M164 128 L171 138 M177 146 L184 156 M190 164 L196 172" />
+    <path d="M202 168 L211 168 M219 167 L228 167 M236 168 L236 176 M236 186 L236 196 L229 196 M220 197 L211 197 M202 196 L202 187 M202 178 L202 168" />
+    <path d="M219 175 L219 189 M212 182 L226 182" />
+  </g>
+  </g>
+</svg>
