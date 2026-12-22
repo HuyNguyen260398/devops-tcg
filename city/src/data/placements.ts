@@ -148,6 +148,11 @@ const listed: readonly Listed[] = [
       "Kite loft that waits longer after each lull",
     ],
     ["circuit-breaker", "gate", "Toll gate that shuts when the bridge is out"],
+    [
+      "microservices-vs-monolith",
+      "house",
+      "One great house beside a lane of workshops",
+    ],
   ]),
 ];
 

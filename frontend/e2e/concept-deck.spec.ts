@@ -282,6 +282,10 @@ const images = [
     "A healthy service wired to a failed one through a switch that has sprung open, so its calls turn back at once with a quick answer instead of waiting, while a clock counts down to the next trial",
     "/images/circuit-breaker-thumbnail.webp",
   ],
+  [
+    "On the left one large block holding every module together; on the right the same modules as separate small boxes joined by wires, one of them failed in red while the others carry on",
+    "/images/microservices-vs-monolith-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

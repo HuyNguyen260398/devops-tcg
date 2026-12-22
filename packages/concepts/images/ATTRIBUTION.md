@@ -58,7 +58,8 @@ OpenAI image generation on 2026-08-15 and are stored locally:
 `backpressure-throttling-thumbnail.webp` on 2026-12-20, and
 `idempotency-thumbnail.webp` on 2026-12-22, and
 `retries-backoff-jitter-thumbnail.webp` on 2026-12-22, and
-`circuit-breaker-thumbnail.webp` on 2026-12-22, each as
+`circuit-breaker-thumbnail.webp` on 2026-12-22, and
+`microservices-vs-monolith-thumbnail.webp` on 2026-12-22, each as
 an isometric SVG scene composed in-repo and rendered to WebP with headless
 Chromium. They contain no
 third-party artwork.
@@ -68,7 +69,7 @@ thumbnail in the deck that was neither drawn for it nor 16:9.
 
 ## Sketch-theme drawings
 
-The sixty-seven `*-sketch.svg` files are original hand-authored SVG line
+The sixty-eight `*-sketch.svg` files are original hand-authored SVG line
 drawings made for DevOps TCG on 2026-08-19, on 2026-08-20 for the two
 certificate authority cards, on 2026-08-21 for JWT, on 2026-08-23 for AWS
 Lambda, on 2026-08-24 for the two IAM cards, on 2026-08-25 for OIDC, on
@@ -98,7 +99,8 @@ Loose Coupling,
 Backpressure and Throttling,
 Idempotency,
 Retries with Backoff and Jitter,
-Circuit Breaker. Their line work is
+Circuit Breaker,
+Microservices vs Monolith. Their line work is
 plain `<path>` geometry — no tracing of any third-party image, no generator,
 and no external asset — and they are the artwork the sketch theme shows in
 place of the photographs above.
@@ -362,6 +364,10 @@ drawn for DevOps TCG on 2026-12-22.
 
 `circuit-breaker-thumbnail.webp` and `circuit-breaker-sketch.svg` carry no vendor mark.
 The two services, the open switch and the clock were
+drawn for DevOps TCG on 2026-12-22.
+
+`microservices-vs-monolith-thumbnail.webp` and `microservices-vs-monolith-sketch.svg` carry no vendor mark.
+The single block of modules and the wired boxes were
 drawn for DevOps TCG on 2026-12-22.
 
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,

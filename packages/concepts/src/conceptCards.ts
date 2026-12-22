@@ -4019,4 +4019,66 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "microservices-vs-monolith",
+    cardNumber: "#068",
+    type: "DESIGN",
+    title: "Microservices vs Monolith",
+    image: {
+      src: "/images/microservices-vs-monolith-thumbnail.webp",
+      alt: "On the left one large block holding every module together; on the right the same modules as separate small boxes joined by wires, one of them failed in red while the others carry on",
+      sketch: {
+        src: "/images/microservices-vs-monolith-sketch.svg",
+        alt: "Line drawing of one big box of stacked modules beside five small boxes joined by lines, one of them crossed out",
+      },
+    },
+    definition:
+      "A monolith is one application, deployed as a whole. Microservices split it into small services that teams release on their own, at the cost of running a distributed system.",
+    keywords: [
+      "deployability",
+      "team autonomy",
+      "service boundary",
+      "distributed monolith",
+      "strangler fig",
+    ],
+    components: [
+      {
+        name: "Monolith",
+        description:
+          "One codebase, one deployment. Parts call each other in memory, so it is simple to test and debug.",
+      },
+      {
+        name: "Microservices",
+        description:
+          "Each service owns its data and its releases. Teams do not wait for one shared release.",
+      },
+      {
+        name: "The price",
+        description:
+          "Calls now cross the network, so they can be slow or fail. Every service needs a pipeline, tracing and an owner.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Start with one application split into clear modules. Boundaries are cheap to move while they are only folders.",
+      },
+      {
+        step: 2,
+        description:
+          "Wait for a real problem: teams blocked by each other’s releases, or one part that needs very different scaling.",
+      },
+      {
+        step: 3,
+        description:
+          "Move that part out behind an API, with its own data, and shift traffic to it step by step. Leave the rest alone.",
+      },
+      {
+        step: 4,
+        description:
+          "If services share a database or must be released together, you have a distributed monolith: both costs, few benefits.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

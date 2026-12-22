@@ -235,6 +235,12 @@ const expectedCards = [
     "Circuit Breaker",
     "/images/circuit-breaker-thumbnail.webp",
   ],
+  [
+    "microservices-vs-monolith",
+    "#068",
+    "Microservices vs Monolith",
+    "/images/microservices-vs-monolith-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -307,7 +313,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all sixty-seven concepts in the approved order", () => {
+  it("contains all sixty-eight concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1692,5 +1698,24 @@ describe("conceptCards", () => {
     expect(tollGate?.components[2]?.description).toMatch(/trial calls/);
     expect(tollGate?.howItWorks[1]?.description).toMatch(/#055/);
     expect(tollGate?.howItWorks[3]?.description).toMatch(/#066.*alarm/);
+  });
+
+  it("weighs microservices against the network they add", () => {
+    const greatHouse = conceptCards.find(
+      ({ id }) => id === "microservices-vs-monolith",
+    );
+
+    expect(greatHouse?.cardNumber).toBe("#068");
+    expect(greatHouse?.type).toBe("DESIGN");
+    expect(greatHouse?.definition).toMatch(
+      /deployed as a whole.*distributed system/,
+    );
+    expect(greatHouse?.components[0]?.description).toMatch(/in memory/);
+    expect(greatHouse?.components[1]?.description).toMatch(/owns its data/);
+    expect(greatHouse?.components[2]?.description).toMatch(/cross the network/);
+    expect(greatHouse?.howItWorks[0]?.description).toMatch(/clear modules/);
+    expect(greatHouse?.howItWorks[3]?.description).toMatch(
+      /distributed monolith/,
+    );
   });
 });
