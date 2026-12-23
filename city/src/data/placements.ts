@@ -167,6 +167,11 @@ const listed: readonly Listed[] = [
       "hall",
       "School whose head gives each class a room",
     ],
+    [
+      "immutable-infrastructure",
+      "dome",
+      "Museum that swaps exhibits, never retouches them",
+    ],
   ]),
 ];
 

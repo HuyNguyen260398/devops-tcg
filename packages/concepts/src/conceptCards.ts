@@ -4333,4 +4333,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "immutable-infrastructure",
+    cardNumber: "#073",
+    type: "COMPUTE",
+    title: "Immutable Infrastructure",
+    image: {
+      src: "/images/immutable-infrastructure-thumbnail.webp",
+      alt: "An old image and its dashed server crossed out above, and below them a new image starting a new ticked server that takes the old one’s place",
+      sketch: {
+        src: "/images/immutable-infrastructure-sketch.svg",
+        alt: "Line drawing of an old image and server crossed out, and a new image starting a new ticked server",
+      },
+    },
+    definition:
+      "Immutable infrastructure is never changed once it is running. To patch or update a server, build a new image, start new servers from it and retire the old ones.",
+    keywords: [
+      "golden image",
+      "AMI",
+      "configuration drift",
+      "replace, not patch",
+      "Packer",
+      "rollback",
+    ],
+    components: [
+      {
+        name: "Image",
+        description:
+          "Everything the server needs, baked in ahead of time: an AMI from EC2 Image Builder or Packer, or a container image (#022).",
+      },
+      {
+        name: "No drift",
+        description:
+          "Fixes made by hand leave servers that should match slightly different. Starting them all from one image keeps them alike.",
+      },
+      {
+        name: "Data kept elsewhere",
+        description:
+          "Replacing a server can discard its disk, so databases, uploads and logs must live outside it (#045).",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Change the recipe in version control, then build and test a new image. Give it a version and never overwrite it.",
+      },
+      {
+        step: 2,
+        description:
+          "Point the launch template or the task definition at the new image.",
+      },
+      {
+        step: 3,
+        description:
+          "Replace servers in batches. EC2 Auto Scaling calls this an instance refresh; ECS calls it a rolling update.",
+      },
+      {
+        step: 4,
+        description:
+          "If it goes wrong, roll back by starting servers from the last good image. Nobody logs in to repair one by hand.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

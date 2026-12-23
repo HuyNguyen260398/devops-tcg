@@ -302,6 +302,10 @@ const images = [
     "A checklist of what should run placing containers on two machines, while a third machine has failed and its work moves along a dashed arrow to a healthy one",
     "/images/container-orchestration-thumbnail.webp",
   ],
+  [
+    "An old image and its dashed server crossed out above, and below them a new image starting a new ticked server that takes the old one’s place",
+    "/images/immutable-infrastructure-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

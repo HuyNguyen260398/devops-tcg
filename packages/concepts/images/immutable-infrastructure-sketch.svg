@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <path d="M42 44 L92 43 L93 79 L43 80 Z" fill="#fff2c4" />
+  <path d="M42 134 L92 133 L93 171 L43 172 Z" fill="#dff3df" />
+  <path d="M138 120 L184 119 L185 184 L139 185 Z" fill="#dff3df" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the old image and its server, on the way out -->
+    <path d="M42 44 L92 43 L93 79 L43 80 Z" />
+    <path d="M51 53 L51 72 M60 53 L60 72 M75 53 L75 72 M84 53 L84 72" />
+    <path d="M101 61 L108 61 M115 61 L128 61 M121 54 L128 61 L121 68" />
+    <path d="M138 30 L148 30 M157 30 L167 30 M176 30 L184 30 L184 38 M184 47 L184 57 M184 66 L184 76 M184 85 L184 94 L176 94 M167 94 L157 94 M148 94 L138 94 L138 86 M138 77 L138 67 M138 58 L138 48 M138 39 L138 30" />
+    <path d="M147 46 L164 46 M147 62 L164 62 M147 78 L164 78" />
+    <path d="M175 45 Q177 48 174 48 M175 61 Q177 64 174 64 M175 77 Q177 80 174 80" />
+    <path d="M204 48 L230 75 M230 48 L204 76" />
+    <!-- a new image, never an edit -->
+    <path d="M67 88 L67 125 M60 117 L67 125 L74 117" />
+    <!-- new servers take over -->
+    <path d="M42 134 L92 133 L93 171 L43 172 Z" />
+    <path d="M51 144 L51 163 M60 144 L60 163 M75 144 L75 163 M84 144 L84 163" />
+    <path d="M101 152 L128 152 M121 145 L128 152 L121 159" />
+    <path d="M138 120 L184 119 L185 184 L139 185 Z" />
+    <path d="M147 136 L164 136 M147 152 L164 152 M147 168 L164 168" />
+    <path d="M175 135 Q177 138 174 138 M175 151 Q177 154 174 154 M175 167 Q177 170 174 170" />
+    <path d="M204 152 L214 163 L234 137" />
+  </g>
+  </g>
+</svg>

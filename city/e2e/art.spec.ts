@@ -209,7 +209,11 @@ test("draws every haveli building rather than a grey block", async ({
   }
 });
 
-const WORLD = ["serverless", "container-orchestration"];
+const WORLD = [
+  "serverless",
+  "container-orchestration",
+  "immutable-infrastructure",
+];
 
 test("draws every World Street building rather than a grey block", async ({
   page,

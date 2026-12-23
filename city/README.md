@@ -1,7 +1,7 @@
 # DevOps City
 
 An explorable isometric city where every DevOps concept is a building. It
-reads the same 72 concepts as the TCG from `@devops/concepts`.
+reads the same 73 concepts as the TCG from `@devops/concepts`.
 
 See `docs/superpowers/specs/2026-12-15-devops-city-design.md` for the design
 and `docs/superpowers/plans/2026-12-15-devops-city.md` for the build plan.

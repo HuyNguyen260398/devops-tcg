@@ -173,6 +173,7 @@ describe("filterCards", () => {
       "container",
       "serverless",
       "container-orchestration",
+      "immutable-infrastructure",
     ]);
   });
 

@@ -77,6 +77,7 @@ import { DRUM_TOWER } from "./haveli/DrumTower";
 import { TWELVE_DOORS } from "./haveli/TwelveDoors";
 import { CINEMA } from "./world/Cinema";
 import { SCHOOL } from "./world/School";
+import { MUSEUM } from "./world/Museum";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -154,6 +155,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "twelve-factor-app": TWELVE_DOORS,
   serverless: CINEMA,
   "container-orchestration": SCHOOL,
+  "immutable-infrastructure": MUSEUM,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;

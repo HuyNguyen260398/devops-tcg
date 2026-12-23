@@ -260,6 +260,12 @@ const expectedCards = [
     "Container Orchestration",
     "/images/container-orchestration-thumbnail.webp",
   ],
+  [
+    "immutable-infrastructure",
+    "#073",
+    "Immutable Infrastructure",
+    "/images/immutable-infrastructure-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -332,7 +338,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all seventy-two concepts in the approved order", () => {
+  it("contains all seventy-three concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1808,5 +1814,26 @@ describe("conceptCards", () => {
       /enough free CPU and memory/,
     );
     expect(school?.howItWorks[3]?.description).toMatch(/replacement elsewhere/);
+  });
+
+  it("replaces immutable servers instead of patching them", () => {
+    const museum = conceptCards.find(
+      ({ id }) => id === "immutable-infrastructure",
+    );
+
+    expect(museum?.cardNumber).toBe("#073");
+    expect(museum?.type).toBe("COMPUTE");
+    expect(museum?.definition).toMatch(
+      /never changed once it is running.*new image.*retire the old/,
+    );
+    expect(museum?.components[0]?.description).toMatch(
+      /EC2 Image Builder or Packer/,
+    );
+    expect(museum?.components[1]?.description).toMatch(
+      /by hand.*slightly different/,
+    );
+    expect(museum?.components[2]?.description).toMatch(/#045/);
+    expect(museum?.howItWorks[2]?.description).toMatch(/instance refresh/);
+    expect(museum?.howItWorks[3]?.description).toMatch(/last good image/);
   });
 });

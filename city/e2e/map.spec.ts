@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { cameraOf, openCity, visibleBuilding } from "./city";
 
-test("stands all 72 buildings on the map", async ({ page }) => {
+test("stands all 73 buildings on the map", async ({ page }) => {
   const map = await openCity(page);
 
-  await expect(map.getByRole("button")).toHaveCount(72);
+  await expect(map.getByRole("button")).toHaveCount(73);
   await expect(map.getByRole("button", { name: "DNS" })).toBeAttached();
 });
 
