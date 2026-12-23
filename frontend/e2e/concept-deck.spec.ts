@@ -294,6 +294,22 @@ const images = [
     "A container with a tick at the centre of a ring of twelve lit markers, spaced like the hours on a clock face",
     "/images/twelve-factor-app-thumbnail.webp",
   ],
+  [
+    "A cloud with a lightning bolt waking two function slots while two more stand empty and dashed, above a cost line that drops flat to nothing when the work stops",
+    "/images/serverless-thumbnail.webp",
+  ],
+  [
+    "A checklist of what should run placing containers on two machines, while a third machine has failed and its work moves along a dashed arrow to a healthy one",
+    "/images/container-orchestration-thumbnail.webp",
+  ],
+  [
+    "An old image and its dashed server crossed out above, and below them a new image starting a new ticked server that takes the old one’s place",
+    "/images/immutable-infrastructure-thumbnail.webp",
+  ],
+  [
+    "One server with a heart and a name plate on the left, and on the right a grid of identical numbered servers where a failed one is being swapped for another",
+    "/images/pets-vs-cattle-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

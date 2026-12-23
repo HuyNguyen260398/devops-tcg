@@ -160,6 +160,24 @@ const listed: readonly Listed[] = [
     ],
     ["twelve-factor-app", "hall", "Pavilion with twelve doors"],
   ]),
+  ...district("world", [
+    ["serverless", "hall", "Cinema that lights up only when tickets sell"],
+    [
+      "container-orchestration",
+      "hall",
+      "School whose head gives each class a room",
+    ],
+    [
+      "immutable-infrastructure",
+      "dome",
+      "Museum that swaps exhibits, never retouches them",
+    ],
+    [
+      "pets-vs-cattle",
+      "stall",
+      "Cattle market of numbers beside one named pet",
+    ],
+  ]),
 ];
 
 // The styles are mixed across the city grid: each building cell takes a

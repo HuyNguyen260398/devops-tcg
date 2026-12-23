@@ -209,6 +209,26 @@ test("draws every haveli building rather than a grey block", async ({
   }
 });
 
+const WORLD = [
+  "serverless",
+  "container-orchestration",
+  "immutable-infrastructure",
+  "pets-vs-cattle",
+];
+
+test("draws every World Street building rather than a grey block", async ({
+  page,
+}) => {
+  const map = await openCity(page, "/b/serverless/");
+
+  for (const id of WORLD) {
+    const parts = await map
+      .locator(`[data-building="${id}"] .building-art *`)
+      .count();
+    expect(parts, id).toBeGreaterThan(12);
+  }
+});
+
 test("leaves no grey building anywhere in the city", async ({ page }) => {
   const map = await openCity(page);
 

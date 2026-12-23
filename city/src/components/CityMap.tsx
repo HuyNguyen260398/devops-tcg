@@ -1,6 +1,6 @@
 "use client";
 
-import type { MouseEvent } from "react";
+import { memo, type MouseEvent } from "react";
 import { Parks } from "@/art/town/Parks";
 import { TownRoads } from "@/art/town/Roads";
 import { DesertBehind, DesertInFront } from "@/art/town/Outskirts";
@@ -16,7 +16,7 @@ import { Avatar } from "./Avatar";
 import { BuildingLabel, BuildingShell } from "./BuildingShell";
 import { Ground } from "./Ground";
 import type { CameraControls } from "./useCamera";
-import { VEHICLES, useTraffic } from "./useTraffic";
+import { VEHICLES, useTraffic, type Traffic } from "./useTraffic";
 import type { Walker } from "./useWalker";
 
 interface CityMapProps {
@@ -47,37 +47,7 @@ export function CityMap({
 }: CityMapProps) {
   const { ref, camera, flying, handlers, zoomBy, fitAll } = controls;
   const selected = selectedId ? buildingById(selectedId) : undefined;
-  // The robot is drawn among the buildings and props, so it passes behind
-  // the ones nearer the viewer. Everything shares one keyed list, so as it
-  // changes places React moves its node and never remounts a building.
-  const robot = walker
-    ? {
-        slot: slotFor(walker.tile),
-        depth: depthKey(walker.tile),
-        node: <Avatar key="avatar" walker={walker} />,
-      }
-    : null;
-  // The cars go in the same list, and move through it as they drive.
   const { cars, refFor } = useTraffic(traffic);
-  const movers: Standing[] = [
-    ...cars.map(({ tile, facing }, i) => ({
-      slot: slotFor(tile),
-      depth: depthKey(tile),
-      node: (
-        <g
-          key={VEHICLES[i].id}
-          ref={refFor(i)}
-          className="city-car"
-          aria-hidden="true"
-          data-car={VEHICLES[i].id}
-          data-tile={`${tile.col},${tile.row}`}
-        >
-          <CarArt facing={facing} tone={VEHICLES[i].tone} />
-        </g>
-      ),
-    })),
-    ...(robot ? [robot] : []),
-  ];
   const onClick = (event: MouseEvent<SVGSVGElement>) => {
     if (!camera || !onGround) return;
     if ((event.target as Element).closest("[data-building]")) return;
@@ -89,14 +59,6 @@ export function CityMap({
     const { col, row } = toTile(world);
     onGround({ col: Math.floor(col), row: Math.floor(row) });
   };
-  const shell = (building: (typeof worldBuildings)[number]) => (
-    <BuildingShell
-      key={building.concept.id}
-      building={building}
-      selected={building.concept.id === selectedId}
-      onSelect={onSelect}
-    />
-  );
 
   return (
     <div className="relative h-full w-full overflow-hidden">
@@ -125,10 +87,16 @@ export function CityMap({
             <TownRoads />
             <Parks />
             <TownSquare />
-            {worldBuildings
-              .map((building, i) => [...standingIn(i, movers), shell(building)])
-              .concat([standingIn(worldBuildings.length, movers)])
-              .flat()}
+            <Standings
+              cars={cars}
+              refFor={refFor}
+              selectedId={selectedId}
+              onSelect={onSelect}
+              robotRef={walker?.ref}
+              robotTile={walker?.tile}
+              facing={walker?.facing}
+              walking={walker?.walking}
+            />
             <DesertInFront moving={traffic} />
             {selected ? (
               <BuildingLabel building={selected} className="selected-label" />
@@ -222,6 +190,79 @@ const standingIn = (
       : props;
   return standing.map(({ node }) => node);
 };
+
+interface StandingsProps extends Traffic {
+  readonly selectedId: string | null;
+  readonly onSelect: (id: string) => void;
+  readonly robotRef?: Walker["ref"];
+  readonly robotTile?: Walker["tile"];
+  readonly facing?: Walker["facing"];
+  readonly walking?: Walker["walking"];
+}
+
+// Everything that stands on the ground, back to front. The cars and the robot
+// are drawn among the buildings and props, so they pass behind the ones nearer
+// the viewer. All of it shares one keyed list, so as one changes places React
+// moves its node and never remounts a building.
+// Memoised, and given the robot's parts rather than the walker, which is new on
+// every render: a step of a pan then moves one transform and compares nothing
+// on the map.
+const Standings = memo(function Standings({
+  cars,
+  refFor,
+  selectedId,
+  onSelect,
+  robotRef,
+  robotTile,
+  facing,
+  walking,
+}: StandingsProps) {
+  const movers: Standing[] = cars.map(({ tile, facing: heading }, i) => ({
+    slot: slotFor(tile),
+    depth: depthKey(tile),
+    node: (
+      <g
+        key={VEHICLES[i].id}
+        ref={refFor(i)}
+        className="city-car"
+        aria-hidden="true"
+        data-car={VEHICLES[i].id}
+        data-tile={`${tile.col},${tile.row}`}
+      >
+        <CarArt facing={heading} tone={VEHICLES[i].tone} />
+      </g>
+    ),
+  }));
+  if (robotRef && robotTile && facing && walking !== undefined) {
+    movers.push({
+      slot: slotFor(robotTile),
+      depth: depthKey(robotTile),
+      node: (
+        <Avatar
+          key="avatar"
+          walker={{ ref: robotRef, tile: robotTile, facing, walking }}
+        />
+      ),
+    });
+  }
+
+  return (
+    <>
+      {worldBuildings
+        .map((building, i) => [
+          ...standingIn(i, movers),
+          <BuildingShell
+            key={building.concept.id}
+            building={building}
+            selected={building.concept.id === selectedId}
+            onSelect={onSelect}
+          />,
+        ])
+        .concat([standingIn(worldBuildings.length, movers)])
+        .flat()}
+    </>
+  );
+});
 
 // Monospace text, so the sign's width follows from its length.
 const SIGN_FONT = 13;

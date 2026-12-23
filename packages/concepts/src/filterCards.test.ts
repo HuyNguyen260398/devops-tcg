@@ -160,14 +160,22 @@ describe("filterCards", () => {
     ]);
   });
 
-  // Those two left COMPUTE when they took the new chip, so it keeps the three
+  // Those two left COMPUTE when they took the new chip, so it keeps these three
   // cards that are about running code rather than about running Kubernetes.
   it("leaves COMPUTE the cards that did not move", () => {
     expect(
       filterCards(conceptCards, { query: "", type: "COMPUTE" }).map(
         ({ id }) => id,
       ),
-    ).toEqual(["lambda-throttle", "aws-lambda", "container"]);
+    ).toEqual([
+      "lambda-throttle",
+      "aws-lambda",
+      "container",
+      "serverless",
+      "container-orchestration",
+      "immutable-infrastructure",
+      "pets-vs-cattle",
+    ]);
   });
 
   it("keeps the input order rather than ranking matches", () => {

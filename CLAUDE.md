@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-DevOps TCG is a read-only concept study deck (seventy hardcoded cards) built
+DevOps TCG is a read-only concept study deck (seventy-four hardcoded cards) built
 as a Next.js 14 static export and served from a private S3 bucket behind
 CloudFront at https://tcg.nghuy.link. There is no backend, API, database, auth,
 cookie, or browser persistence — and adding one is out of scope by design (see
@@ -275,7 +275,7 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   link's position is stable. Adding a card means adding a cell, or turning
   a park into one.
   The districts in `STREETS` are the exception: `aqueduct` lines row 0 and
-  `haveli` row 8, each in tour order, and the mix runs over `MIXED_CELLS`
+  `haveli` and `world` row 8, each in tour order, and the mix runs over `MIXED_CELLS`
   without them, so a building added to a street moves nothing else.
 - **The layout contract.** `city/src/data/layout.test.ts` is the city's
   content contract:
@@ -423,6 +423,10 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   depth order; `clashes` keeps each clear of the city, the highway and the
   rocks, and scrub keeps off them. The two hawks over the saguaros are the
   only moving animals (SMIL `animateMotion`), and only when traffic moves.
+- **World Street mixes cultures.** Every other district is one culture's
+  style. `world` ("Compute models", `art/world/`) is public buildings people
+  know by sight, each from its own culture, so its tokens are named for
+  materials and `parts.tsx` holds no shared wall or roof.
 - **Two deploys from one `main`.** `deploy-city.yml` gates, builds and
   publishes the city through `infra/envs/city-prod`; `deploy.yml` ignores
   paths only the city uses. `packages/**`, the lockfile and `infra/modules/**`

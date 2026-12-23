@@ -4207,4 +4207,256 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "serverless",
+    cardNumber: "#071",
+    type: "COMPUTE",
+    title: "Serverless",
+    image: {
+      src: "/images/serverless-thumbnail.webp",
+      alt: "A cloud with a lightning bolt waking two function slots while two more stand empty and dashed, above a cost line that drops flat to nothing when the work stops",
+      sketch: {
+        src: "/images/serverless-sketch.svg",
+        alt: "Line drawing of a cloud waking two small boxes, two empty dashed ones, and a cost line that falls flat",
+      },
+    },
+    definition:
+      "Serverless means the cloud provider runs the servers. You bring code or data, capacity follows demand, often down to zero, and you pay for what you use.",
+    keywords: [
+      "scale to zero",
+      "pay per use",
+      "managed",
+      "cold start",
+      "Fargate",
+      "event-driven",
+    ],
+    components: [
+      {
+        name: "Nothing to manage",
+        description:
+          "There are still servers, but patching, placing and scaling them is the provider’s job. Your code and its permissions stay yours.",
+      },
+      {
+        name: "Serverless on AWS",
+        description:
+          "Lambda runs functions and Fargate runs containers. S3, DynamoDB and API Gateway leave you no servers to run either.",
+      },
+      {
+        name: "The limits",
+        description:
+          "Cold starts, a 15-minute cap on each Lambda invocation, and event formats that tie the code to one provider.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "With no traffic, a Lambda function (#014) runs nowhere and has no compute cost.",
+      },
+      {
+        step: 2,
+        description:
+          "A request arrives and the platform finds room for it. The first one after a quiet spell waits for a cold start.",
+      },
+      {
+        step: 3,
+        description:
+          "More requests get more copies, up to the account’s limit, and past that they are throttled (#010).",
+      },
+      {
+        step: 4,
+        description:
+          "When traffic stops, so does the bill. Fargate differs: a running task is billed even while idle, so stop the ones you don’t need.",
+      },
+    ],
+  },
+  {
+    id: "container-orchestration",
+    cardNumber: "#072",
+    type: "COMPUTE",
+    title: "Container Orchestration",
+    image: {
+      src: "/images/container-orchestration-thumbnail.webp",
+      alt: "A checklist of what should run placing containers on two machines, while a third machine has failed and its work moves along a dashed arrow to a healthy one",
+      sketch: {
+        src: "/images/container-orchestration-sketch.svg",
+        alt: "Line drawing of a checklist placing containers on two machines and moving work off a crossed-out third",
+      },
+    },
+    definition:
+      "Container orchestration keeps the right containers running across many machines. You declare what should run, and the orchestrator places, replaces and connects it.",
+    keywords: [
+      "scheduler",
+      "desired state",
+      "placement",
+      "ECS",
+      "EKS",
+      "Fargate",
+    ],
+    components: [
+      {
+        name: "Desired state",
+        description:
+          "What you ask for: this image (#022), three copies, this much CPU and memory. The orchestrator works to keep it true.",
+      },
+      {
+        name: "ECS or EKS",
+        description:
+          "ECS is AWS’s own orchestrator, with less to learn. EKS is managed Kubernetes (#042), with its API and wide ecosystem.",
+      },
+      {
+        name: "Where containers run",
+        description:
+          "On EC2 instances you look after, or on Fargate, where AWS supplies the machine. ECR stores the images.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Push an image to ECR and describe how to run it: an ECS task definition, or a Kubernetes Deployment (#043).",
+      },
+      {
+        step: 2,
+        description:
+          "The scheduler finds a machine with enough free CPU and memory, and starts the container there.",
+      },
+      {
+        step: 3,
+        description:
+          "A load balancer (#061) sends traffic only to the copies that pass its health checks.",
+      },
+      {
+        step: 4,
+        description:
+          "If a container or its machine dies, the count falls short and the orchestrator starts a replacement elsewhere.",
+      },
+    ],
+  },
+  {
+    id: "immutable-infrastructure",
+    cardNumber: "#073",
+    type: "COMPUTE",
+    title: "Immutable Infrastructure",
+    image: {
+      src: "/images/immutable-infrastructure-thumbnail.webp",
+      alt: "An old image and its dashed server crossed out above, and below them a new image starting a new ticked server that takes the old one’s place",
+      sketch: {
+        src: "/images/immutable-infrastructure-sketch.svg",
+        alt: "Line drawing of an old image and server crossed out, and a new image starting a new ticked server",
+      },
+    },
+    definition:
+      "Immutable infrastructure is never changed once it is running. To patch or update a server, build a new image, start new servers from it and retire the old ones.",
+    keywords: [
+      "golden image",
+      "AMI",
+      "configuration drift",
+      "replace, not patch",
+      "Packer",
+      "rollback",
+    ],
+    components: [
+      {
+        name: "Image",
+        description:
+          "Everything the server needs, baked in ahead of time: an AMI from EC2 Image Builder or Packer, or a container image (#022).",
+      },
+      {
+        name: "No drift",
+        description:
+          "Fixes made by hand leave servers that should match slightly different. Starting them all from one image keeps them alike.",
+      },
+      {
+        name: "Data kept elsewhere",
+        description:
+          "Replacing a server can discard its disk, so databases, uploads and logs must live outside it (#045).",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Change the recipe in version control, then build and test a new image. Give it a version and never overwrite it.",
+      },
+      {
+        step: 2,
+        description:
+          "Point the launch template or the task definition at the new image.",
+      },
+      {
+        step: 3,
+        description:
+          "Replace servers in batches. EC2 Auto Scaling calls this an instance refresh; ECS calls it a rolling update.",
+      },
+      {
+        step: 4,
+        description:
+          "If it goes wrong, roll back by starting servers from the last good image. Nobody logs in to repair one by hand.",
+      },
+    ],
+  },
+  {
+    id: "pets-vs-cattle",
+    cardNumber: "#074",
+    type: "COMPUTE",
+    title: "Pets vs Cattle",
+    image: {
+      src: "/images/pets-vs-cattle-thumbnail.webp",
+      alt: "One server with a heart and a name plate on the left, and on the right a grid of identical numbered servers where a failed one is being swapped for another",
+      sketch: {
+        src: "/images/pets-vs-cattle-sketch.svg",
+        alt: "Line drawing of one server with a heart and a name plate beside a grid of identical ones, one being replaced",
+      },
+    },
+    definition:
+      "A pet server has a name and is nursed back to health when it fails. Cattle servers are numbered and identical, so a failed one is simply replaced.",
+    keywords: [
+      "disposable",
+      "replaceable",
+      "automation",
+      "snowflake server",
+      "stateless",
+      "auto scaling",
+    ],
+    components: [
+      {
+        name: "Pet",
+        description:
+          "Built by hand, known by name and hard to rebuild. When it goes down, someone is woken up to save it.",
+      },
+      {
+        name: "Cattle",
+        description:
+          "Built by automation from one image (#073), kept in a group and expected to fail. No single one matters.",
+      },
+      {
+        name: "Where the data lives",
+        description:
+          "A database is harder to treat this way. Move state out of servers (#045) and lean on managed services for it.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Take one server and ask what would be lost if it vanished now. Whatever the answer is makes it a pet.",
+      },
+      {
+        step: 2,
+        description:
+          "Move that out: data to a database or S3, settings to code, passwords to Secrets Manager.",
+      },
+      {
+        step: 3,
+        description:
+          "Run several copies in an Auto Scaling group, so a failed one is terminated and replaced (#056).",
+      },
+      {
+        step: 4,
+        description:
+          "Prove it by terminating one on purpose in working hours. If no user notices, it is cattle.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];
