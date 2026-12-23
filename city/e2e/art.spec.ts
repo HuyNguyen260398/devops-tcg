@@ -213,6 +213,7 @@ const WORLD = [
   "serverless",
   "container-orchestration",
   "immutable-infrastructure",
+  "pets-vs-cattle",
 ];
 
 test("draws every World Street building rather than a grey block", async ({

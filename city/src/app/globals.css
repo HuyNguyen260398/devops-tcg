@@ -519,6 +519,15 @@ body {
   stroke: none;
 }
 
+/* The cattle market's rails are bare timber, or the herd is lost in outlines. */
+.building-body .market-rail {
+  stroke: var(--world-timber);
+}
+
+.building-body .cow-horns {
+  stroke-width: calc(var(--outline-width) * 0.7);
+}
+
 .building-body .shade-left {
   fill: var(--shade);
   fill-opacity: 0.12;

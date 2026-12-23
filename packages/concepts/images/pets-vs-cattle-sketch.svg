@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <path d="M44 74 L90 73 L91 141 L45 142 Z" fill="#ffe1dc" />
+  <path d="M67 62 C51 51 50 41 56 37 C62 33 67 38 67 43 C68 37 74 33 80 38 C85 43 82 52 67 62 Z" fill="#ffe1dc" />
+  <path d="M43 154 L91 153 L92 176 L44 177 Z" fill="#fff2c4" />
+  <path d="M122 42 L155 41 L156 100 L123 101 Z" fill="#dff3df" />
+  <path d="M163 42 L196 41 L197 100 L164 101 Z" fill="#dff3df" />
+  <path d="M204 42 L237 41 L238 100 L205 101 Z" fill="#dff3df" />
+  <path d="M122 118 L155 117 L156 176 L123 177 Z" fill="#dff3df" />
+  <path d="M204 118 L237 117 L238 176 L205 177 Z" fill="#dff3df" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- one with a name, nursed -->
+    <path d="M67 62 C51 51 50 41 56 37 C62 33 67 38 67 43 C68 37 74 33 80 38 C85 43 82 52 67 62 Z" />
+    <path d="M44 74 L90 73 L91 141 L45 142 Z" />
+    <path d="M53 90 L72 90 M53 107 L72 107 M53 124 L72 124 M81 89 Q83 92 80 92 M81 106 Q83 109 80 109 M81 123 Q83 126 80 126" />
+    <path d="M43 154 L91 153 L92 176 L44 177 Z" />
+    <path d="M53 165 L82 165" />
+    <!-- two ways to run servers -->
+    <path d="M106 34 L106 46 M106 56 L106 68 M106 78 L106 90 M106 100 L106 112 M106 122 L106 134 M106 144 L106 156 M106 166 L106 178" />
+    <!-- many alike, one being replaced -->
+    <path d="M122 42 L155 41 L156 100 L123 101 Z" />
+    <path d="M163 42 L196 41 L197 100 L164 101 Z" />
+    <path d="M204 42 L237 41 L238 100 L205 101 Z" />
+    <path d="M122 118 L155 117 L156 176 L123 177 Z" />
+    <path d="M204 118 L237 117 L238 176 L205 177 Z" />
+    <path d="M130 56 L148 56 M130 67 L148 67 M131 84 L137 90 L148 77" />
+    <path d="M171 56 L189 56 M171 67 L189 67 M172 84 L178 90 L189 77" />
+    <path d="M212 56 L230 56 M212 67 L230 67 M213 84 L219 90 L230 77" />
+    <path d="M130 132 L148 132 M130 143 L148 143 M131 160 L137 166 L148 153" />
+    <path d="M212 132 L230 132 M212 143 L230 143 M213 160 L219 166 L230 153" />
+    <path d="M163 118 L171 118 M180 118 L188 118 M196 119 L196 127 M196 136 L196 145 M196 154 L196 163 M196 171 L196 176 L189 176 M180 176 L171 176 M163 176 L163 168 M163 159 L163 150 M163 141 L163 132 M163 123 L163 118" />
+    <path d="M171 138 L188 156 M188 138 L171 156" />
+    <path d="M180 202 L180 183 M173 190 L180 183 L187 190" />
+  </g>
+  </g>
+</svg>

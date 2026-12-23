@@ -63,7 +63,7 @@ export interface Street {
 export const STREETS: readonly Street[] = [
   { district: "aqueduct", cells: BACK_ROW.slice(3, 10) },
   { district: "haveli", cells: FRONT_ROW.slice(1, 7) },
-  { district: "world", cells: FRONT_ROW.slice(7, 10) },
+  { district: "world", cells: FRONT_ROW.slice(7, 11) },
 ];
 const onStreet = (cell: TilePoint) =>
   STREETS.some(({ cells }) => cells.some((street) => same(street, cell)));

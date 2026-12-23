@@ -174,6 +174,7 @@ describe("filterCards", () => {
       "serverless",
       "container-orchestration",
       "immutable-infrastructure",
+      "pets-vs-cattle",
     ]);
   });
 

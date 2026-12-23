@@ -172,6 +172,11 @@ const listed: readonly Listed[] = [
       "dome",
       "Museum that swaps exhibits, never retouches them",
     ],
+    [
+      "pets-vs-cattle",
+      "stall",
+      "Cattle market of numbers beside one named pet",
+    ],
   ]),
 ];
 

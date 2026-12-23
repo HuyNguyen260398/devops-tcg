@@ -4396,4 +4396,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "pets-vs-cattle",
+    cardNumber: "#074",
+    type: "COMPUTE",
+    title: "Pets vs Cattle",
+    image: {
+      src: "/images/pets-vs-cattle-thumbnail.webp",
+      alt: "One server with a heart and a name plate on the left, and on the right a grid of identical numbered servers where a failed one is being swapped for another",
+      sketch: {
+        src: "/images/pets-vs-cattle-sketch.svg",
+        alt: "Line drawing of one server with a heart and a name plate beside a grid of identical ones, one being replaced",
+      },
+    },
+    definition:
+      "A pet server has a name and is nursed back to health when it fails. Cattle servers are numbered and identical, so a failed one is simply replaced.",
+    keywords: [
+      "disposable",
+      "replaceable",
+      "automation",
+      "snowflake server",
+      "stateless",
+      "auto scaling",
+    ],
+    components: [
+      {
+        name: "Pet",
+        description:
+          "Built by hand, known by name and hard to rebuild. When it goes down, someone is woken up to save it.",
+      },
+      {
+        name: "Cattle",
+        description:
+          "Built by automation from one image (#073), kept in a group and expected to fail. No single one matters.",
+      },
+      {
+        name: "Where the data lives",
+        description:
+          "A database is harder to treat this way. Move state out of servers (#045) and lean on managed services for it.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Take one server and ask what would be lost if it vanished now. Whatever the answer is makes it a pet.",
+      },
+      {
+        step: 2,
+        description:
+          "Move that out: data to a database or S3, settings to code, passwords to Secrets Manager.",
+      },
+      {
+        step: 3,
+        description:
+          "Run several copies in an Auto Scaling group, so a failed one is terminated and replaced (#056).",
+      },
+      {
+        step: 4,
+        description:
+          "Prove it by terminating one on purpose in working hours. If no user notices, it is cattle.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

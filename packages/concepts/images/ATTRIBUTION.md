@@ -64,7 +64,8 @@ OpenAI image generation on 2026-08-15 and are stored locally:
 `twelve-factor-app-thumbnail.webp` on 2026-12-22, and
 `serverless-thumbnail.webp` on 2026-12-23, and
 `container-orchestration-thumbnail.webp` on 2026-12-23, and
-`immutable-infrastructure-thumbnail.webp` on 2026-12-23, each as
+`immutable-infrastructure-thumbnail.webp` on 2026-12-23, and
+`pets-vs-cattle-thumbnail.webp` on 2026-12-23, each as
 an isometric SVG scene composed in-repo and rendered to WebP with headless
 Chromium. They contain no
 third-party artwork.
@@ -74,7 +75,7 @@ thumbnail in the deck that was neither drawn for it nor 16:9.
 
 ## Sketch-theme drawings
 
-The seventy-three `*-sketch.svg` files are original hand-authored SVG line
+The seventy-four `*-sketch.svg` files are original hand-authored SVG line
 drawings made for DevOps TCG on 2026-08-19, on 2026-08-20 for the two
 certificate authority cards, on 2026-08-21 for JWT, on 2026-08-23 for AWS
 Lambda, on 2026-08-24 for the two IAM cards, on 2026-08-25 for OIDC, on
@@ -110,7 +111,8 @@ Event-Driven Architecture,
 12-Factor App,
 Serverless,
 Container Orchestration,
-Immutable Infrastructure. Their line work is
+Immutable Infrastructure,
+Pets vs Cattle. Their line work is
 plain `<path>` geometry — no tracing of any third-party image, no generator,
 and no external asset — and they are the artwork the sketch theme shows in
 place of the photographs above.
@@ -398,6 +400,10 @@ drawn for DevOps TCG on 2026-12-23.
 
 `immutable-infrastructure-thumbnail.webp` and `immutable-infrastructure-sketch.svg` carry no vendor mark.
 The two images, the retired server and its replacement were
+drawn for DevOps TCG on 2026-12-23.
+
+`pets-vs-cattle-thumbnail.webp` and `pets-vs-cattle-sketch.svg` carry no vendor mark.
+The cherished server, its name plate and the replaceable herd were
 drawn for DevOps TCG on 2026-12-23.
 
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,

@@ -266,6 +266,12 @@ const expectedCards = [
     "Immutable Infrastructure",
     "/images/immutable-infrastructure-thumbnail.webp",
   ],
+  [
+    "pets-vs-cattle",
+    "#074",
+    "Pets vs Cattle",
+    "/images/pets-vs-cattle-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -338,7 +344,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all seventy-three concepts in the approved order", () => {
+  it("contains all seventy-four concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1835,5 +1841,22 @@ describe("conceptCards", () => {
     expect(museum?.components[2]?.description).toMatch(/#045/);
     expect(museum?.howItWorks[2]?.description).toMatch(/instance refresh/);
     expect(museum?.howItWorks[3]?.description).toMatch(/last good image/);
+  });
+
+  it("tells pets from cattle by what losing one costs", () => {
+    const cattleMarket = conceptCards.find(({ id }) => id === "pets-vs-cattle");
+
+    expect(cattleMarket?.cardNumber).toBe("#074");
+    expect(cattleMarket?.type).toBe("COMPUTE");
+    expect(cattleMarket?.definition).toMatch(/nursed back.*simply replaced/);
+    expect(cattleMarket?.components[0]?.description).toMatch(/by hand/);
+    expect(cattleMarket?.components[1]?.description).toMatch(
+      /#073.*expected to fail/,
+    );
+    expect(cattleMarket?.components[2]?.description).toMatch(/#045/);
+    expect(cattleMarket?.howItWorks[2]?.description).toMatch(
+      /Auto Scaling group.*#056/,
+    );
+    expect(cattleMarket?.howItWorks[3]?.description).toMatch(/on purpose/);
   });
 });
