@@ -74,6 +74,7 @@
   --district-alpine: #efb3c4;
   --district-aqueduct: #9fdcc8;
   --district-haveli: #f3cf74;
+  --district-world: #c9b7a4;
 
   /* Helmsman Harbour: Cycladic whitewash, painted trim, quay stone, sea. */
   --harbour-wall: #f8f4ec;
@@ -159,6 +160,25 @@
   --haveli-timber: #96633f;
   --haveli-signal: #c94f45;
   --haveli-water: #84c9dd;
+
+  /* World Street: four cultures, so its paints are named for materials. */
+  --world-aqua: #8fd3c8;
+  --world-coral: #ef9078;
+  --world-cream: #fbf1de;
+  --world-red: #c9503f;
+  --world-blue: #5d86bd;
+  --world-lamp: #f7cf5e;
+  --world-ochre: #f0c25c;
+  --world-shutter: #4f9278;
+  --world-tile: #c5674a;
+  --world-terracotta: #d98268;
+  --world-sand: #ead2a4;
+  --world-glass: #b9dbe4;
+  --world-mud: #cf9a68;
+  --world-hide: #f3ede2;
+  --world-timber: #94633f;
+  --world-leaf: #77ab6a;
+  --world-shade: #6b4a3c;
 
   --outline-width: 2px;
   --sticker-shadow: 0 3px 0 0 var(--outline);
@@ -488,6 +508,15 @@ body {
   stroke: var(--outline);
   stroke-width: var(--outline-width);
   stroke-linejoin: round;
+}
+
+/* The cinema's name, lit up on its red sign, and its marquee's bulbs. */
+.building-body .cinema-letters {
+  stroke: var(--world-cream);
+}
+
+.building-body .cinema-bulbs {
+  stroke: none;
 }
 
 .building-body .shade-left {

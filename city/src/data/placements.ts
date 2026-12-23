@@ -160,6 +160,9 @@ const listed: readonly Listed[] = [
     ],
     ["twelve-factor-app", "hall", "Pavilion with twelve doors"],
   ]),
+  ...district("world", [
+    ["serverless", "hall", "Cinema that lights up only when tickets sell"],
+  ]),
 ];
 
 // The styles are mixed across the city grid: each building cell takes a

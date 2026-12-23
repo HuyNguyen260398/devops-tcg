@@ -10,11 +10,13 @@ describe("directory", () => {
   it("lists every building under its district", () => {
     render(<Directory selectedId={null} onChoose={() => {}} />);
 
-    expect(within(nav()).getAllByRole("heading", { level: 2 })).toHaveLength(9);
+    expect(within(nav()).getAllByRole("heading", { level: 2 })).toHaveLength(
+      10,
+    );
     expect(within(nav()).getAllByRole("link")).toHaveLength(
       conceptCards.length,
     );
-    expect(screen.getByText("70 buildings")).toBeInTheDocument();
+    expect(screen.getByText("71 buildings")).toBeInTheDocument();
   });
 
   it("links each building to its own address", () => {
@@ -35,9 +37,9 @@ describe("directory", () => {
     const links = within(nav()).getAllByRole("link");
     expect(links.length).toBeGreaterThan(0);
     expect(links.length).toBeLessThan(conceptCards.length);
-    const count = screen.getByText(/of 70 buildings/);
+    const count = screen.getByText(/of 71 buildings/);
     expect(count).toHaveAttribute("aria-live", "polite");
-    expect(count).toHaveTextContent(`${links.length} of 70 buildings`);
+    expect(count).toHaveTextContent(`${links.length} of 71 buildings`);
   });
 
   it("says so when nothing matches", () => {

@@ -253,6 +253,7 @@ const expectedCards = [
     "12-Factor App",
     "/images/twelve-factor-app-thumbnail.webp",
   ],
+  ["serverless", "#071", "Serverless", "/images/serverless-thumbnail.webp"],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -325,7 +326,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all seventy concepts in the approved order", () => {
+  it("contains all seventy-one concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1763,5 +1764,22 @@ describe("conceptCards", () => {
     expect(twelveDoors?.howItWorks[0]?.description).toMatch(/#022/);
     expect(twelveDoors?.howItWorks[2]?.description).toMatch(/30 seconds/);
     expect(twelveDoors?.howItWorks[3]?.description).toMatch(/standard output/);
+  });
+
+  it("sells serverless with its limits attached", () => {
+    const cinema = conceptCards.find(({ id }) => id === "serverless");
+
+    expect(cinema?.cardNumber).toBe("#071");
+    expect(cinema?.type).toBe("COMPUTE");
+    expect(cinema?.definition).toMatch(
+      /provider runs the servers.*down to zero.*pay for what you use/,
+    );
+    expect(cinema?.components[0]?.description).toMatch(/still servers/);
+    expect(cinema?.components[2]?.description).toMatch(/15-minute cap/);
+    expect(cinema?.howItWorks[0]?.description).toMatch(/#014.*no compute cost/);
+    expect(cinema?.howItWorks[2]?.description).toMatch(/#010/);
+    expect(cinema?.howItWorks[3]?.description).toMatch(
+      /billed even while idle/,
+    );
   });
 });

@@ -108,10 +108,10 @@ describe("city layout contract", () => {
         district,
       ).toEqual(cells.map(plotOf));
     }
-    // One along the top-right edge, one along the bottom-left.
+    // One along the top-right edge, two end to end along the bottom-left.
     expect(
       STREETS.map(({ cells }) => [...new Set(cells.map(({ row }) => row))]),
-    ).toEqual([[0], [CELLS.rows - 1]]);
+    ).toEqual([[0], [CELLS.rows - 1], [CELLS.rows - 1]]);
   });
 
   // Where these stood before the streets had a building on them.
@@ -225,6 +225,7 @@ describe("city layout contract", () => {
     ["alpine", 8],
     ["aqueduct", 7],
     ["haveli", 6],
+    ["world", 1],
   ] as const)("houses the spec's number of concepts in %s", (id, count) => {
     expect(placementsIn(id)).toHaveLength(count);
   });
@@ -235,7 +236,7 @@ describe("city layout contract", () => {
       SECURITY: ["castle"],
       PLATFORM: ["quay"],
       K8S: ["harbour"],
-      COMPUTE: ["village"],
+      COMPUTE: ["village", "world"],
       RELIABILITY: ["alpine"],
       SCALING: ["aqueduct"],
       DESIGN: ["haveli"],

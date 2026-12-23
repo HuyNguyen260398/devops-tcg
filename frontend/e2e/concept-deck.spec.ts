@@ -294,6 +294,10 @@ const images = [
     "A container with a tick at the centre of a ring of twelve lit markers, spaced like the hours on a clock face",
     "/images/twelve-factor-app-thumbnail.webp",
   ],
+  [
+    "A cloud with a lightning bolt waking two function slots while two more stand empty and dashed, above a cost line that drops flat to nothing when the work stops",
+    "/images/serverless-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

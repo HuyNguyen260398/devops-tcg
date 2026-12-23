@@ -4207,4 +4207,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "serverless",
+    cardNumber: "#071",
+    type: "COMPUTE",
+    title: "Serverless",
+    image: {
+      src: "/images/serverless-thumbnail.webp",
+      alt: "A cloud with a lightning bolt waking two function slots while two more stand empty and dashed, above a cost line that drops flat to nothing when the work stops",
+      sketch: {
+        src: "/images/serverless-sketch.svg",
+        alt: "Line drawing of a cloud waking two small boxes, two empty dashed ones, and a cost line that falls flat",
+      },
+    },
+    definition:
+      "Serverless means the cloud provider runs the servers. You bring code or data, capacity follows demand, often down to zero, and you pay for what you use.",
+    keywords: [
+      "scale to zero",
+      "pay per use",
+      "managed",
+      "cold start",
+      "Fargate",
+      "event-driven",
+    ],
+    components: [
+      {
+        name: "Nothing to manage",
+        description:
+          "There are still servers, but patching, placing and scaling them is the provider’s job. Your code and its permissions stay yours.",
+      },
+      {
+        name: "Serverless on AWS",
+        description:
+          "Lambda runs functions and Fargate runs containers. S3, DynamoDB and API Gateway leave you no servers to run either.",
+      },
+      {
+        name: "The limits",
+        description:
+          "Cold starts, a 15-minute cap on each Lambda invocation, and event formats that tie the code to one provider.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "With no traffic, a Lambda function (#014) runs nowhere and has no compute cost.",
+      },
+      {
+        step: 2,
+        description:
+          "A request arrives and the platform finds room for it. The first one after a quiet spell waits for a cold start.",
+      },
+      {
+        step: 3,
+        description:
+          "More requests get more copies, up to the account’s limit, and past that they are throttled (#010).",
+      },
+      {
+        step: 4,
+        description:
+          "When traffic stops, so does the bill. Fargate differs: a running task is billed even while idle, so stop the ones you don’t need.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

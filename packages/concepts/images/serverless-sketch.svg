@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <path d="M96 88 Q74 88 75 70 Q77 54 94 54 Q99 27 127 26 Q148 26 156 42 Q178 36 185 56 Q203 57 203 73 Q202 88 187 88 Z" fill="#dbe7ff" />
+  <path d="M141 40 L126 62 L137 62 L132 80 L150 56 L139 56 Z" fill="#fff2c4" />
+  <path d="M48 116 L88 115 L89 146 L49 147 Z" fill="#dff3df" />
+  <path d="M96 115 L136 116 L136 147 L97 146 Z" fill="#dff3df" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- someone else looks after the machines -->
+    <path d="M96 88 Q74 88 75 70 Q77 54 94 54 Q99 27 127 26 Q148 26 156 42 Q178 36 185 56 Q203 57 203 73 Q202 88 187 88 Z" />
+    <path d="M141 40 L126 62 L137 62 L132 80 L150 56 L139 56 Z" />
+    <!-- two running, two not there at all -->
+    <path d="M48 116 L88 115 L89 146 L49 147 Z" />
+    <path d="M96 115 L136 116 L136 147 L97 146 Z" />
+    <path d="M59 131 L66 138 L79 122" />
+    <path d="M107 131 L114 138 L127 122" />
+    <path d="M145 116 L154 116 M163 116 L172 116 M181 116 L185 116 L185 122 M185 131 L185 138 M185 147 L176 147 M167 147 L158 147 M149 147 L145 147 L145 140 M145 131 L145 124" />
+    <path d="M194 116 L203 116 M212 116 L221 116 M230 116 L234 116 L234 122 M234 131 L234 138 M234 147 L225 147 M216 147 L207 147 M198 147 L194 147 L194 140 M194 131 L194 124" />
+    <!-- requests wake them -->
+    <path d="M104 95 L76 108 M80 100 L76 108 L85 110" />
+    <path d="M128 95 L119 109 M118 100 L119 109 L128 106" />
+    <!-- the bill falls to nothing -->
+    <path d="M46 188 L66 188 L66 169 L86 170 L86 178 L106 177 L106 163 L130 164 L130 188 L236 187" />
+    <path d="M46 199 L236 199" />
+  </g>
+  </g>
+</svg>
