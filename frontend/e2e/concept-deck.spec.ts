@@ -298,6 +298,10 @@ const images = [
     "A cloud with a lightning bolt waking two function slots while two more stand empty and dashed, above a cost line that drops flat to nothing when the work stops",
     "/images/serverless-thumbnail.webp",
   ],
+  [
+    "A checklist of what should run placing containers on two machines, while a third machine has failed and its work moves along a dashed arrow to a healthy one",
+    "/images/container-orchestration-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

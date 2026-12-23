@@ -167,7 +167,13 @@ describe("filterCards", () => {
       filterCards(conceptCards, { query: "", type: "COMPUTE" }).map(
         ({ id }) => id,
       ),
-    ).toEqual(["lambda-throttle", "aws-lambda", "container", "serverless"]);
+    ).toEqual([
+      "lambda-throttle",
+      "aws-lambda",
+      "container",
+      "serverless",
+      "container-orchestration",
+    ]);
   });
 
   it("keeps the input order rather than ranking matches", () => {

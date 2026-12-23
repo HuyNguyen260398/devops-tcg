@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(139 110) scale(0.88) translate(-139 -110)">
+  <path d="M112 24 L166 23 L167 72 L113 73 Z" fill="#fff2c4" />
+  <path d="M42 100 L98 99 L99 178 L43 179 Z" fill="#dbe7ff" />
+  <path d="M180 99 L236 100 L236 179 L181 178 Z" fill="#dbe7ff" />
+  <path d="M51 108 L89 107 L90 133 L52 134 Z" fill="#dff3df" />
+  <path d="M51 143 L89 142 L90 168 L52 169 Z" fill="#dff3df" />
+  <path d="M189 108 L227 107 L228 133 L190 134 Z" fill="#dff3df" />
+  <path d="M189 143 L227 142 L228 168 L190 169 Z" fill="#dff3df" />
+
+  <g fill="none" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the list of what should run -->
+    <path d="M112 24 L166 23 L167 72 L113 73 Z" />
+    <path d="M121 36 L139 36 M121 48 L139 47 M121 60 L139 60" />
+    <path d="M147 36 L151 40 L158 31 M147 48 L151 52 L158 43 M147 60 L151 64 L158 55" />
+    <!-- it is placed on machines -->
+    <path d="M107 68 L77 91 M79 81 L77 91 L88 91" />
+    <path d="M139 80 L139 92 M133 86 L139 92 L145 86" />
+    <path d="M172 68 L202 91 M191 91 L202 91 L200 81" />
+    <path d="M42 100 L98 99 L99 178 L43 179 Z" />
+    <path d="M180 99 L236 100 L236 179 L181 178 Z" />
+    <path d="M51 108 L89 107 L90 133 L52 134 Z" />
+    <path d="M60 114 L60 128 M67 114 L67 128 M75 114 L75 128 M82 114 L82 128" />
+    <path d="M51 143 L89 142 L90 168 L52 169 Z" />
+    <path d="M60 149 L60 163 M67 149 L67 163 M75 149 L75 163 M82 149 L82 163" />
+    <path d="M189 108 L227 107 L228 133 L190 134 Z" />
+    <path d="M198 114 L198 128 M205 114 L205 128 M213 114 L213 128 M220 114 L220 128" />
+    <path d="M189 143 L227 142 L228 168 L190 169 Z" />
+    <path d="M198 149 L198 163 M205 149 L205 163 M213 149 L213 163 M220 149 L220 163" />
+    <!-- one machine is lost, so its work moves -->
+    <path d="M111 100 L120 100 M130 100 L139 100 M149 100 L158 100 M167 101 L167 110 M167 120 L167 130 M167 140 L167 150 M167 160 L167 170 M166 179 L157 179 M147 179 L138 179 M128 179 L119 179 M111 178 L111 169 M111 159 L111 149 M111 139 L111 129 M111 119 L111 110" />
+    <path d="M127 128 L151 152 M151 128 L127 152" />
+    <path d="M141 187 Q150 196 160 198 M169 199 Q182 199 194 192 M199 188 L206 184 M195 183 L206 184 L203 194" />
+  </g>
+  </g>
+</svg>

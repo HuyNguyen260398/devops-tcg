@@ -254,6 +254,12 @@ const expectedCards = [
     "/images/twelve-factor-app-thumbnail.webp",
   ],
   ["serverless", "#071", "Serverless", "/images/serverless-thumbnail.webp"],
+  [
+    "container-orchestration",
+    "#072",
+    "Container Orchestration",
+    "/images/container-orchestration-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -326,7 +332,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all seventy-one concepts in the approved order", () => {
+  it("contains all seventy-two concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1781,5 +1787,26 @@ describe("conceptCards", () => {
     expect(cinema?.howItWorks[3]?.description).toMatch(
       /billed even while idle/,
     );
+  });
+
+  it("orchestrates by keeping a declared state true", () => {
+    const school = conceptCards.find(
+      ({ id }) => id === "container-orchestration",
+    );
+
+    expect(school?.cardNumber).toBe("#072");
+    expect(school?.type).toBe("COMPUTE");
+    expect(school?.definition).toMatch(/declare what should run/);
+    expect(school?.components[0]?.description).toMatch(/#022.*keep it true/);
+    expect(school?.components[1]?.description).toMatch(
+      /ECS.*EKS is managed Kubernetes \(#042\)/,
+    );
+    expect(school?.components[2]?.description).toMatch(
+      /Fargate, where AWS supplies the machine/,
+    );
+    expect(school?.howItWorks[1]?.description).toMatch(
+      /enough free CPU and memory/,
+    );
+    expect(school?.howItWorks[3]?.description).toMatch(/replacement elsewhere/);
   });
 });

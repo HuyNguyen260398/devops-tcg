@@ -162,6 +162,11 @@ const listed: readonly Listed[] = [
   ]),
   ...district("world", [
     ["serverless", "hall", "Cinema that lights up only when tickets sell"],
+    [
+      "container-orchestration",
+      "hall",
+      "School whose head gives each class a room",
+    ],
   ]),
 ];
 

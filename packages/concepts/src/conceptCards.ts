@@ -4270,4 +4270,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "container-orchestration",
+    cardNumber: "#072",
+    type: "COMPUTE",
+    title: "Container Orchestration",
+    image: {
+      src: "/images/container-orchestration-thumbnail.webp",
+      alt: "A checklist of what should run placing containers on two machines, while a third machine has failed and its work moves along a dashed arrow to a healthy one",
+      sketch: {
+        src: "/images/container-orchestration-sketch.svg",
+        alt: "Line drawing of a checklist placing containers on two machines and moving work off a crossed-out third",
+      },
+    },
+    definition:
+      "Container orchestration keeps the right containers running across many machines. You declare what should run, and the orchestrator places, replaces and connects it.",
+    keywords: [
+      "scheduler",
+      "desired state",
+      "placement",
+      "ECS",
+      "EKS",
+      "Fargate",
+    ],
+    components: [
+      {
+        name: "Desired state",
+        description:
+          "What you ask for: this image (#022), three copies, this much CPU and memory. The orchestrator works to keep it true.",
+      },
+      {
+        name: "ECS or EKS",
+        description:
+          "ECS is AWS’s own orchestrator, with less to learn. EKS is managed Kubernetes (#042), with its API and wide ecosystem.",
+      },
+      {
+        name: "Where containers run",
+        description:
+          "On EC2 instances you look after, or on Fargate, where AWS supplies the machine. ECR stores the images.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Push an image to ECR and describe how to run it: an ECS task definition, or a Kubernetes Deployment (#043).",
+      },
+      {
+        step: 2,
+        description:
+          "The scheduler finds a machine with enough free CPU and memory, and starts the container there.",
+      },
+      {
+        step: 3,
+        description:
+          "A load balancer (#061) sends traffic only to the copies that pass its health checks.",
+      },
+      {
+        step: 4,
+        description:
+          "If a container or its machine dies, the count falls short and the orchestrator starts a replacement elsewhere.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];
