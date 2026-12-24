@@ -236,6 +236,17 @@ export const POLES: readonly TilePoint[] = Array.from(
   .filter((col) => col <= -5 || col >= CITY_SIZE.cols + 2)
   .map((col) => ({ col: col + 0.5, row: HIGHWAY_ROW - 0.45 }));
 
+// The welcome sign's board, by the highway as it comes in from the
+// north-west: its front's near-left foot, and its size in tiles.
+export const WELCOME = {
+  col: -8.3,
+  row: HIGHWAY_ROW - 1.52,
+  z: 0.9,
+  width: 3,
+  depth: 0.1,
+  height: 1.1,
+} as const;
+
 // A point in the air above a tile: the screen point of (col, row) lifted by
 // `z` tiles.
 export const lift = (tile: TilePoint, z: number): ScreenPoint => {

@@ -1,10 +1,13 @@
 import {
   BufferAttribute,
   BufferGeometry,
+  CanvasTexture,
   Color,
   DirectionalLight,
   DoubleSide,
   HemisphereLight,
+  LineBasicMaterial,
+  LineSegments,
   LinearFilter,
   Mesh,
   MeshBasicMaterial,
@@ -12,6 +15,7 @@ import {
   OrthographicCamera,
   PCFShadowMap,
   PlaneGeometry,
+  SRGBColorSpace,
   Scene,
   ShaderMaterial,
   Vector3,
@@ -22,14 +26,18 @@ import {
   type Texture,
 } from "three";
 import { CITY_SIZE } from "@/data/cityGrid";
-import type { Camera, Viewport } from "@/lib/camera";
+import { FAR_ZOOM, type Camera, type Viewport } from "@/lib/camera";
+import { WELCOME } from "@/lib/outskirts";
 import { standUp } from "./arrays";
+import { edgesOf } from "./edges";
 import { lightFor, type Light } from "./light";
 import type { CityModel, MeshData } from "./modelFormat";
-import { VIEW, Z_SCALE, poseFor } from "./pose";
+import { VIEW, Z_SCALE, poseFor, toWorld } from "./pose";
 import { firstDensity } from "./quality";
 import {
   HEIGHT_VERTEX,
+  LIFT_HEAD,
+  LIFT_PLACE,
   LIGHT_SUM,
   PAINT_FRAGMENT_COLOUR,
   PAINT_LIGHT_SUM,
@@ -79,6 +87,12 @@ const SUN_DISTANCE = 40;
 const FULL_STRENGTH = Math.PI;
 
 const PHONE_SIDE = 700;
+
+// The drawn edges: thin and faint, just in front of what they edge.
+const EDGE_STRENGTH = 0.3;
+const EDGE_GAP = 0.02;
+// Lines on the ground's own layers would only be noise.
+const EDGE_FLOOR = 0.1;
 
 const geometryOf = (mesh: MeshData): BufferGeometry => {
   const arrays = standUp(mesh);
@@ -163,6 +177,55 @@ const drawShade = (
   return shade;
 };
 
+// The welcome sign's words, laid out as the SVG lays them out: a tile is 32
+// drawing units along the board and 32 up it.
+const drawWelcome = (ink: string, font: string): Mesh => {
+  const { col, row, z, width, depth, height } = WELCOME;
+  const unit = 32;
+  const sharpness = 4;
+  const board = document.createElement("canvas");
+  board.width = width * unit * sharpness;
+  board.height = Math.round(height * unit * sharpness);
+  const context = board.getContext("2d")!;
+  context.scale(sharpness, sharpness);
+  context.fillStyle = ink;
+  const top = height * unit - (1.55 - z) * unit;
+  context.font = `700 9px ${font}`;
+  context.fillText("WELCOME TO", 0.2 * unit, top);
+  context.font = `700 13px ${font}`;
+  context.fillText("DevOps City", 0.2 * unit, top + 13);
+
+  const words = new CanvasTexture(board);
+  words.colorSpace = SRGBColorSpace;
+
+  // Just off the board, facing down the rows.
+  const v = row + depth + 0.03;
+  const corners = [
+    { u: col, v, z },
+    { u: col + width, v, z },
+    { u: col + width, v, z: z + height },
+    { u: col, v, z: z + height },
+  ];
+  const geometry = new BufferGeometry();
+  geometry.setAttribute(
+    "position",
+    new BufferAttribute(new Float32Array(corners.flatMap(toWorld)), 3),
+  );
+  geometry.setAttribute(
+    "uv",
+    new BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), 2),
+  );
+  geometry.setIndex([0, 1, 2, 0, 2, 3]);
+  return new Mesh(
+    geometry,
+    new MeshBasicMaterial({
+      map: words,
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+};
+
 export const createScene = async (
   canvas: HTMLCanvasElement,
   model: CityModel,
@@ -224,19 +287,17 @@ export const createScene = async (
   );
   casters.castShadow = true;
 
-  // The map's own background, so the two match to the last grain.
-  const sandColour = new Color(
-    getComputedStyle(canvas).getPropertyValue("--sand").trim(),
-  );
+  const style = getComputedStyle(canvas);
+  const token = (name: string) => style.getPropertyValue(name).trim();
   const sand = new Mesh(
     new PlaneGeometry(SAND_SIZE, SAND_SIZE).rotateX(-Math.PI / 2),
-    new MeshLambertMaterial({ color: sandColour }),
+    new MeshLambertMaterial({ color: new Color(token("--sand")) }),
   );
   sand.position.y = SAND_DEPTH;
   sand.receiveShadow = true;
   // After the city, which hides much of it.
   sand.renderOrder = 1;
-  scene.add(city, casters, sand);
+  scene.add(city, casters, sand, drawWelcome(token("--ink"), style.fontFamily));
 
   const shade = drawShade(renderer, [city.geometry, casters.geometry]);
   uniforms.shade.value = shade.texture;
@@ -268,6 +329,53 @@ export const createScene = async (
   };
   shine(lightFor("day"));
 
+  // The edges take a while to find, so they come in when the browser has a
+  // moment, a little at a time.
+  let edges: LineSegments | null = null;
+  let resting = 0;
+  const drawEdges = () => {
+    const position = city.geometry.attributes.position.array as Float32Array;
+    const index = city.geometry.index!.array as Uint32Array;
+    const work = edgesOf(
+      { position, index },
+      (x, y, z) =>
+        y > EDGE_FLOOR &&
+        x > 0 &&
+        x < CITY_SIZE.cols &&
+        z > 0 &&
+        z < CITY_SIZE.rows,
+    );
+    const goOn = () => {
+      const step = work.next();
+      if (!step.done) {
+        resting = window.setTimeout(goOn, 16);
+        return;
+      }
+      const geometry = new BufferGeometry();
+      geometry.setAttribute("position", city.geometry.attributes.position);
+      geometry.setAttribute("part", city.geometry.attributes.part);
+      geometry.setIndex(new BufferAttribute(step.value, 1));
+      const material = new LineBasicMaterial({
+        color: new Color(token("--outline")),
+        transparent: true,
+        opacity: EDGE_STRENGTH,
+      });
+      material.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, uniforms);
+        shader.vertexShader = after(
+          after(shader.vertexShader, "#include <common>", LIFT_HEAD),
+          "#include <begin_vertex>",
+          LIFT_PLACE,
+        );
+      };
+      edges = new LineSegments(geometry, material);
+      edges.position.set(...VIEW).multiplyScalar(EDGE_GAP);
+      scene.add(edges);
+      request();
+    };
+    goOn();
+  };
+
   const eye = new OrthographicCamera(-1, 1, 1, -1, 1, 400);
   const view = new Vector3(...VIEW);
   let where: () => Camera | null = () => null;
@@ -290,6 +398,7 @@ export const createScene = async (
     const camera = where();
     if (!camera || !viewport) return;
     look(camera, viewport);
+    if (edges) edges.visible = camera.zoom > FAR_ZOOM;
     uniforms.time.value = now / 1000;
     renderer.render(scene, eye);
     canvas.dataset.camera = `${camera.x},${camera.y},${camera.zoom}`;
@@ -305,6 +414,8 @@ export const createScene = async (
 
   renderer.shadowMap.needsUpdate = true;
   await renderer.compileAsync(scene, eye);
+
+  drawEdges();
 
   let lost = () => {};
   const onLost = (event: Event) => {
@@ -333,9 +444,10 @@ export const createScene = async (
     },
     dispose() {
       cancelAnimationFrame(frame);
+      clearTimeout(resting);
       canvas.removeEventListener("webglcontextlost", onLost);
       scene.traverse((object) => {
-        if (object instanceof Mesh) {
+        if (object instanceof Mesh || object instanceof LineSegments) {
           (object.geometry as BufferGeometry).dispose();
           (object.material as Material).dispose();
         }

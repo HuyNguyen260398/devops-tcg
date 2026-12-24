@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openCity } from "./city";
+import { cameraOf, openCity } from "./city";
 
 const view = (page: Page) => page.locator(".city-view");
 const ready = (page: Page) =>
@@ -68,4 +68,56 @@ test("asks for no model unless 3D is wanted", async ({ page }) => {
   await page.waitForTimeout(1500);
   await expect(view(page)).toHaveAttribute("data-scene", "off");
   expect(models).toEqual([]);
+});
+
+// Where the scene last looked, against where the map is, in screen pixels.
+const gap = (page: Page) =>
+  page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>(".city-scene")!;
+    const [x, y, zoom] = canvas.dataset.camera!.split(",").map(Number);
+    const world = document.querySelector(".city-world")!;
+    const [a, , , , e, f] = getComputedStyle(world)
+      .transform.match(/[-\d.e]+/g)!
+      .map(Number);
+    return Math.max(Math.abs(x - e), Math.abs(y - f), Math.abs(zoom - a) * 640);
+  });
+
+test("lands with the map on a building's own link", async ({ page }) => {
+  await openCity(page, "/b/dns/?3d=1");
+  await ready(page);
+  await expect(page.getByRole("article", { name: "DNS" })).toBeVisible();
+  await expect.poll(() => gap(page)).toBeLessThan(0.01);
+  expect((await cameraOf(page)).zoom).toBeGreaterThanOrEqual(1);
+});
+
+test("glides with the map from one building to the next", async ({ page }) => {
+  await openCity(page, "/b/dns/?3d=1");
+  await ready(page);
+  await expect.poll(() => gap(page)).toBeLessThan(0.01);
+  const before = await cameraOf(page);
+  // Watched from inside the page: right after the scene has drawn a frame,
+  // the two have to agree.
+  const worst = page.evaluate(
+    () =>
+      new Promise<number[]>((resolve) => {
+        const canvas =
+          document.querySelector<HTMLCanvasElement>(".city-scene")!;
+        const world = document.querySelector(".city-world")!;
+        const gaps: number[] = [];
+        new MutationObserver(() => {
+          const [x, y] = canvas.dataset.camera!.split(",").map(Number);
+          const [, , , , e, f] = getComputedStyle(world)
+            .transform.match(/[-\d.e]+/g)!
+            .map(Number);
+          gaps.push(Math.max(Math.abs(x - e), Math.abs(y - f)));
+        }).observe(canvas, { attributeFilter: ["data-camera"] });
+        setTimeout(() => resolve(gaps), 1500);
+      }),
+  );
+  await page.getByRole("button", { name: /→$/ }).click();
+  const gaps = await worst;
+  expect(gaps.length).toBeGreaterThan(3);
+  expect(Math.max(...gaps)).toBeLessThan(4);
+  expect(await cameraOf(page)).not.toEqual(before);
+  await expect.poll(() => gap(page)).toBeLessThan(0.01);
 });

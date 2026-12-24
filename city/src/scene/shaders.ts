@@ -60,11 +60,17 @@ void main() {
 
 // --- The city's material. ---
 
-export const PAINT_VERTEX_HEAD = `
-attribute float material;
+// Raises a building that is hovered or open. The drawn edges rise with it.
+export const LIFT_HEAD = `
 attribute float part;
 uniform vec4 liftedParts;
-uniform vec4 liftedBy;
+uniform vec4 liftedBy;`;
+export const LIFT_PLACE = `
+transformed.y += dot(vec4(equal(liftedParts, vec4(part))), liftedBy);`;
+
+export const PAINT_VERTEX_HEAD = `
+${LIFT_HEAD}
+attribute float material;
 varying vec3 vPlace;
 varying vec3 vFacing;
 flat varying int vMaterial;`;
@@ -75,7 +81,7 @@ vMaterial = int(material + 0.5);
 vFacing = normal;`;
 
 export const PAINT_VERTEX_PLACE = `
-transformed.y += dot(vec4(equal(liftedParts, vec4(part))), liftedBy);
+${LIFT_PLACE}
 vPlace = (modelMatrix * vec4(transformed, 1.0)).xyz;`;
 
 export const paintFragmentHead = (area: Area) => `

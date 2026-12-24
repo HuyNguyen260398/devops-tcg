@@ -12,6 +12,7 @@ import {
   HIGHWAY_WIDTH,
   LANDFORMS,
   POLES,
+  WELCOME,
   lift,
   type Landform,
   type Scrub,
@@ -222,22 +223,24 @@ function Pole({ tile }: { tile: TilePoint }) {
 // "Welcome to DevOps City", by the highway as it comes in from the
 // north-west.
 function WelcomeSign() {
-  const c = { col: -7, row: HIGHWAY_ROW - 1.6 };
   const post = (dc: number) =>
     box(desert, {
-      ...at({ col: c.col + dc, row: c.row }),
+      ...at({ col: WELCOME.col + 1.3 + dc, row: WELCOME.row - 0.08 }),
       w: 0.08,
       d: 0.08,
       h: 1.2,
     });
   const board = box(desert, {
-    ...at({ col: c.col - 1.3, row: c.row + 0.08 }),
-    z: 0.9,
-    w: 3,
-    d: 0.1,
-    h: 1.1,
+    ...at(WELCOME),
+    z: WELCOME.z,
+    w: WELCOME.width,
+    d: WELCOME.depth,
+    h: WELCOME.height,
   });
-  const anchor = lift({ col: c.col - 1.1, row: c.row + 0.18 }, 1.55);
+  const anchor = lift(
+    { col: WELCOME.col + 0.2, row: WELCOME.row + WELCOME.depth },
+    1.55,
+  );
   return (
     <g className="welcome-sign">
       <Solid faces={post(-0.9)} fill="timber" />

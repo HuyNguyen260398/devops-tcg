@@ -3,7 +3,9 @@ import {
   box,
   cylinder,
   opening,
+  parapet,
   project,
+  ring,
   type Frame,
   type Poly,
 } from "@/art/kit";
@@ -18,6 +20,7 @@ const paintOf = createPaint(`
   .art-face { fill: var(--fill); stroke: #000000; stroke-width: 2 }
   .art-line { fill: none; stroke: #000000; stroke-width: 1 }
   .shrub { fill: #00ff00 }
+  .highway-shoulder { fill: none; stroke: #010203; stroke-width: 4 }
 `);
 const frame: Frame = {
   origin: { x: 0, y: 320 },
@@ -103,6 +106,46 @@ describe("lifting a drawing into 3D", () => {
     found.forEach(({ v }) => expect(v).toBeCloseTo(12, 1));
   });
 
+  it("stands a crown up in front of its trunk, not flat against it", () => {
+    const at = { u: 1, v: 1, z: 0 };
+    const trunk = cylinder(frame, { ...at, r: 0.05, h: 0.6 });
+    const { x, y } = project(frame, { ...at, z: 0.6 });
+    const mesh = lift(
+      face(trunk.body) +
+        `<path class="shrub" d="M ${x - 14.5} ${y + 12} h 29 v -16 h -29 Z"/>`,
+    );
+    const found = corners(mesh, [0, 255, 0]);
+    // Every corner at one depth: the blob faces the viewer.
+    const depths = found.map(({ u, v }) => u + v);
+    expect(Math.max(...depths) - Math.min(...depths)).toBeLessThan(0.01);
+    expect(Math.min(...found.map(({ z }) => z))).toBeGreaterThan(0.15);
+    expect(found[0].nz).toBeCloseTo(0.79, 1);
+  });
+
+  it("draws the sunken rings of an arena over its rim", () => {
+    const rim = ring(frame, { u: 1, v: 1, z: 1, r: 0.8 });
+    const floor = ring(frame, { u: 1, v: 1, z: 0.4, r: 0.3 });
+    const mesh = lift(face(rim) + face(floor, "street-lamp"));
+    const lowest = Math.min(
+      ...corners(mesh, [0xff, 0xdd, 0x88]).map(({ z }) => z),
+    );
+    expect(lowest).toBeGreaterThan(1);
+  });
+
+  it("lays the highway under the town's own ground", () => {
+    const d = pts(box(frame, { ...BLOCK, h: 0 }).top);
+    const mesh = lift(
+      `<g class="highway"><path class="highway-shoulder" d="M${d}Z"/><path class="shrub" d="M${d}Z"/></g>
+       <g class="ground"><polygon class="art-face" style="--fill:var(--brick)" points="${d}"/></g>`,
+    );
+    const top = (colour: number[]) =>
+      Math.max(...corners(mesh, colour).map(({ z }) => z));
+    const sand = -0.012;
+    expect(top([1, 2, 3])).toBeGreaterThan(sand);
+    expect(top([0, 255, 0])).toBeGreaterThan(top([1, 2, 3]));
+    expect(top([0xaa, 0x55, 0x33])).toBeGreaterThan(top([0, 255, 0]));
+  });
+
   it("stands anything else upright on the ground", () => {
     const { x, y } = toScreen({ col: 30, row: 5 });
     const mesh = lift(
@@ -180,6 +223,33 @@ describe("lifting a drawing into 3D", () => {
     expect(material("pond-water")).toBe(WATER);
     expect(material("street-lamp")).toBe(LAMP);
     expect(material("lamp-post")).toBe(PLAIN);
+  });
+
+  it("shows a sunken roof floor that is painted over its parapet", () => {
+    // The parapet is drawn as a solid block, and the floor inside it after.
+    const { left, right, top, floor } = parapet(frame, BLOCK, {
+      height: 0.4,
+      inset: 0.2,
+    });
+    const mesh = lift(
+      [left, right, top].map(wall).join("") +
+        face(`M${pts(floor)}Z`, "street-lamp"),
+    );
+    // Along a line of sight, the nearer point is the higher one.
+    const heightAt = (colour: readonly number[]) =>
+      Math.max(...corners(mesh, colour).map(({ z }) => z));
+    const lid = heightAt([0xaa, 0x55, 0x33]);
+    const laid = heightAt([0xff, 0xdd, 0x88]);
+    expect(laid).toBeGreaterThan(lid);
+    expect(laid - lid).toBeLessThan(0.05);
+    // It moved along the line of sight, so it is drawn where it was.
+    const xs = corners(mesh, [0xff, 0xdd, 0x88]).map(
+      ({ u, v }) => (u - v) * 32,
+    );
+    expect(Math.min(...xs)).toBeCloseTo(
+      Math.min(...floor.map(({ x }) => x)),
+      0,
+    );
   });
 
   it("lays each new shape over the last, so none flicker", () => {

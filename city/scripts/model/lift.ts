@@ -21,6 +21,7 @@ import type { Paint, Rgb } from "./paint";
 // behind it in the same group, or stands upright like a cut-out.
 
 type Triple = readonly [number, number, number];
+type Corners = readonly [Point3, Point3, Point3];
 
 const UP: Point3 = { u: 0, v: 0, z: 1 };
 // A cut-out has no side of its own, so it is lit as a gentle slope.
@@ -32,11 +33,17 @@ const GROUND_LAYER = 0.002;
 const LINE_HEIGHT = 0.03;
 const KERB_EDGE_HEIGHT = 0.05;
 const KERB_HEIGHT = 0.075;
+// The highway runs on under the town's edge, so all of it lies between the
+// sand (scene/CityScene.ts) and the ground, in its own drawing order.
+const HIGHWAY_BASE = -6 / STEPS;
 // Drawing order on a building, as steps towards the viewer. Only shapes on
 // one plane need it: a door lies over its wall, and a knob over the door. A
 // step is the smallest the packed model can hold.
 const FIRST_LAYER = 6 / STEPS;
 const LAYER = 1 / STEPS;
+// A shape drawn over something further in front of it than this is no detail
+// of it, and stays where it is.
+const MOST_BURIED = 1.5;
 
 export class MeshBuilder {
   private readonly positions: number[] = [];
@@ -52,9 +59,9 @@ export class MeshBuilder {
   // One triangle, wound to face the way it is lit once the scene stands the
   // axes up (height is y there). Flat unless given a normal for each corner.
   triangle(
-    corners: readonly [Point3, Point3, Point3],
+    corners: Corners,
     paint: { colour: Rgb; material: Material; part: number },
-    normals?: readonly [Point3, Point3, Point3],
+    normals?: Corners,
   ) {
     const [a, b, c] = corners;
     const e = [b.u - a.u, (b.z - a.z) * Z_SCALE, b.v - a.v];
@@ -127,14 +134,43 @@ const planeThrough = (a: Seen, b: Seen, c: Seen): Heights | null => {
   return ({ x, y }) => a.z + px * (x - a.x) + py * (y - a.y);
 };
 
-// The nearest surface drawn so far behind a point.
+// A drawn triangle as the viewer sees it, and the box it fits in.
+interface Surface {
+  readonly corners: readonly [Seen, Seen, Seen];
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+const surfaceOf = (triangle: Corners): Surface => {
+  const corners = triangle.map(onScreen) as [Seen, Seen, Seen];
+  const [xs, ys] = [corners.map(({ x }) => x), corners.map(({ y }) => y)];
+  return {
+    corners,
+    left: Math.min(...xs) - 1,
+    right: Math.max(...xs) + 1,
+    top: Math.min(...ys) - 1,
+    bottom: Math.max(...ys) + 1,
+  };
+};
+
+// The nearest surface drawn so far under a point of the screen.
 const surfaceBehind = (
   at: ScreenPoint,
-  surfaces: readonly (readonly [Seen, Seen, Seen])[],
-): Heights | null => {
+  surfaces: readonly Surface[],
+): { readonly z: number; readonly heights: Heights } | null => {
   let nearest = -Infinity;
-  let found: Heights | null = null;
-  for (const [a, b, c] of surfaces) {
+  let found: Surface | null = null;
+  for (const surface of surfaces) {
+    if (
+      at.x < surface.left ||
+      at.x > surface.right ||
+      at.y < surface.top ||
+      at.y > surface.bottom
+    ) {
+      continue;
+    }
+    const [a, b, c] = surface.corners;
     const area = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
     if (Math.abs(area) < 1e-3) continue;
     const s = ((at.x - a.x) * (c.y - a.y) - (c.x - a.x) * (at.y - a.y)) / area;
@@ -143,10 +179,58 @@ const surfaceBehind = (
     const z = a.z + s * (b.z - a.z) + t * (c.z - a.z);
     if (z > nearest) {
       nearest = z;
-      found = planeThrough(a, b, c) ?? (() => z);
+      found = surface;
     }
   }
-  return found;
+  return (
+    found && {
+      z: nearest,
+      heights: planeThrough(...found.corners) ?? (() => nearest),
+    }
+  );
+};
+
+// How far towards the viewer a shape has to come to be seen over everything
+// drawn before it, which is what drawing it later means. Mostly nothing; a
+// roof's sunken floor, say, is drawn over the solid block of its parapet.
+const buriedBy = (
+  shape: readonly Surface[],
+  surfaces: readonly Surface[],
+): number =>
+  shape.reduce((most, { corners: [a, b, c] }) => {
+    const middle = {
+      x: (a.x + b.x + c.x) / 3,
+      y: (a.y + b.y + c.y) / 3,
+      z: (a.z + b.z + c.z) / 3,
+    };
+    return [middle, a, b, c].reduce((deepest, corner) => {
+      // A little inside the corner, clear of any edge the two share.
+      const at = {
+        x: corner.x + (middle.x - corner.x) * 0.15,
+        y: corner.y + (middle.y - corner.y) * 0.15,
+        z: corner.z + (middle.z - corner.z) * 0.15,
+      };
+      const over = surfaceBehind(at, surfaces);
+      return over ? Math.max(deepest, over.z - at.z) : deepest;
+    }, most);
+  }, 0);
+
+// The same triangles, brought forward if earlier ones would hide them.
+const broughtForward = (
+  triangles: readonly Corners[],
+  surfaces: readonly Surface[],
+): readonly Corners[] => {
+  const buried = buriedBy(triangles.map(surfaceOf), surfaces);
+  if (buried <= 0 || buried >= MOST_BURIED) return triangles;
+  const rise = buried + LAYER;
+  return triangles.map(
+    (corners) =>
+      corners.map(({ u, v, z }) => ({
+        u: u + rise,
+        v: v + rise,
+        z: z + rise,
+      })) as unknown as Corners,
+  );
 };
 
 // Names a plane, so shapes that share one can be told apart from the rest.
@@ -208,8 +292,6 @@ const profileOf = (solid: RoundSolid) => {
     }
   }
 };
-
-type Corners = readonly [Point3, Point3, Point3];
 
 const roundTriangles = (
   solid: RoundSolid,
@@ -284,9 +366,10 @@ export const liftDrawing = (
 ): void => {
   const groups = new Map<
     Element,
-    { surfaces: [Seen, Seen, Seen][]; layers: Map<string, number> }
+    { surfaces: Surface[]; layers: Map<string, number> }
   >();
   let groundLayers = 0;
+  let highwayLayers = 0;
   let groundColour: Rgb = [0, 0, 0];
 
   // The height on screen of the foot of a cut-out drawn from several shapes.
@@ -336,10 +419,16 @@ export const liftDrawing = (
 
     const round = placed || flat ? null : recording.roundFor(d);
     if (round && paint.fill) {
-      for (const { corners, normals } of roundTriangles(round)) {
-        mesh.triangle(corners, { colour: paint.fill, material, part }, normals);
-        group.surfaces.push(corners.map(onScreen) as [Seen, Seen, Seen]);
-      }
+      const ink = { colour: paint.fill, material, part };
+      const triangles = roundTriangles(round);
+      const shape = triangles.map(({ corners }) => corners);
+      // A flat ring may be the sunken floor of whatever stands round it.
+      const placedShape =
+        round.kind === "disc" ? broughtForward(shape, group.surfaces) : shape;
+      placedShape.forEach((corners, i) =>
+        mesh.triangle(corners, ink, triangles[i].normals),
+      );
+      group.surfaces.push(...placedShape.map(surfaceOf));
       continue;
     }
 
@@ -381,7 +470,22 @@ export const liftDrawing = (
           cutout = true;
           heights = upright(onScreen(anchor));
         } else {
-          heights = surfaceBehind(middle, group.surfaces);
+          const behind = surfaceBehind(middle, group.surfaces);
+          // A detail lies within the surface it is drawn on. Something that
+          // hangs over the edges, like a crown on its trunk, stands up in
+          // front of it instead.
+          const within = all.filter((p) => {
+            const under = surfaceBehind(p, group.surfaces);
+            return (
+              under && behind && Math.abs(under.z - behind.heights(p)) < 0.15
+            );
+          });
+          if (behind && within.length > all.length / 2) {
+            heights = behind.heights;
+          } else if (behind) {
+            cutout = true;
+            heights = upright({ ...middle, z: behind.z });
+          }
         }
       }
       if (!heights) {
@@ -399,17 +503,19 @@ export const liftDrawing = (
 
     const isKerb = element.matches(".sidewalk");
     const isKerbEdge = element.matches(".sidewalk-edge");
-    const layer = !flat
-      ? FIRST_LAYER + order * LAYER
-      : isKerb
-        ? KERB_HEIGHT
-        : isKerbEdge
-          ? KERB_EDGE_HEIGHT
-          : !paint.fill
-            ? LINE_HEIGHT
-            : element.closest(".ground")
-              ? 0
-              : GROUND_LAYER * (groundLayers += 1);
+    const layer = element.closest(".highway")
+      ? HIGHWAY_BASE + (highwayLayers += 1) / STEPS
+      : !flat
+        ? FIRST_LAYER + order * LAYER
+        : isKerb
+          ? KERB_HEIGHT
+          : isKerbEdge
+            ? KERB_EDGE_HEIGHT
+            : !paint.fill
+              ? LINE_HEIGHT
+              : element.closest(".ground")
+                ? 0
+                : GROUND_LAYER * (groundLayers += 1);
     // Nothing the drawing shows is under the ground.
     const standing = (at: ScreenPoint) =>
       facingViewer
@@ -422,12 +528,17 @@ export const liftDrawing = (
           : at,
         standing(at) + layer,
       );
+    const unburied = (triangles: readonly Corners[]) =>
+      flat || facingViewer
+        ? triangles
+        : broughtForward(triangles, group.surfaces);
     const facing = cutout ? CUTOUT : flat ? UP : null;
     const normals = facing ? ([facing, facing, facing] as const) : undefined;
 
     if (paint.fill) {
       if (flat) groundColour = paint.fill;
       const ink = { colour: paint.fill, material, part };
+      const triangles: Corners[] = [];
       for (const { points } of outlines) {
         const [first, last] = [points[0], points[points.length - 1]];
         const loop =
@@ -437,13 +548,12 @@ export const liftDrawing = (
         if (loop.length < 3) continue;
         const flatLoop = loop.map(({ x, y }) => new Vector2(x, y));
         for (const three of ShapeUtils.triangulateShape(flatLoop, [])) {
-          const corners = three.map((k) => lift(loop[k])) as unknown as Corners;
-          mesh.triangle(corners, ink, normals);
-          if (!flat) {
-            group.surfaces.push(corners.map(onScreen) as [Seen, Seen, Seen]);
-          }
+          triangles.push(three.map((k) => lift(loop[k])) as unknown as Corners);
         }
       }
+      const risen = unburied(triangles);
+      risen.forEach((corners) => mesh.triangle(corners, ink, normals));
+      if (!flat) group.surfaces.push(...risen.map(surfaceOf));
       // A filled shape's outline is left to the scene, which draws edges.
       continue;
     }
@@ -459,6 +569,7 @@ export const liftDrawing = (
     const colour = isKerbEdge
       ? mix(paint.stroke, groundColour, 0.75)
       : paint.stroke;
+    const strips: Corners[] = [];
     const strip = (a: ScreenPoint, b: ScreenPoint, cap: number) => {
       const length = Math.hypot(b.x - a.x, b.y - a.y);
       if (length < 1e-3) return;
@@ -475,10 +586,7 @@ export const liftDrawing = (
       };
       const [p, q] = [corner(from, -1, 1), corner(to, 1, 1)];
       const [r, s] = [corner(to, 1, -1), corner(from, -1, -1)];
-      const ink = { colour, material: PLAIN, part } as const;
-      const n = flat ? UP : CUTOUT;
-      mesh.triangle([p, q, r], ink, [n, n, n]);
-      mesh.triangle([p, r, s], ink, [n, n, n]);
+      strips.push([p, q, r], [p, r, s]);
     };
     for (const { points, closed } of outlines) {
       const run = closed ? [...points, points[0]] : points;
@@ -500,6 +608,10 @@ export const liftDrawing = (
         }
       }
     }
+    const n = flat ? UP : CUTOUT;
+    unburied(strips).forEach((corners) =>
+      mesh.triangle(corners, { colour, material: PLAIN, part }, [n, n, n]),
+    );
   }
 };
 

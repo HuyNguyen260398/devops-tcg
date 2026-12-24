@@ -2,7 +2,7 @@ import { OrthographicCamera, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { CITY_SIZE } from "@/data/cityGrid";
 import { toScreen } from "@/lib/iso";
-import { flightAt, poseFor, toWorld, VIEW } from "./pose";
+import { poseFor, toWorld, VIEW } from "./pose";
 
 const { cols, rows } = CITY_SIZE;
 const PLACES = [
@@ -48,25 +48,4 @@ describe("the 3D camera", () => {
       }
     },
   );
-});
-
-describe("a flight between two views", () => {
-  const from = { x: 0, y: 100, zoom: 1 };
-  const to = { x: 200, y: -100, zoom: 2 };
-
-  it("starts and ends where it should, and stays there", () => {
-    expect(flightAt(from, to, 0)).toEqual(from);
-    expect(flightAt(from, to, 1)).toEqual(to);
-    expect(flightAt(from, to, -1)).toEqual(from);
-    expect(flightAt(from, to, 3)).toEqual(to);
-  });
-
-  it("glides as the map's stylesheet does", () => {
-    // cubic-bezier(0.22, 0.61, 0.36, 1) half way through.
-    const eased = 0.8729;
-    const half = flightAt(from, to, 0.5);
-    expect(half.x / 200).toBeCloseTo(eased, 2);
-    expect(half.y).toBeCloseTo(100 - 200 * eased, 0);
-    expect(half.zoom - 1).toBeCloseTo(eased, 2);
-  });
 });

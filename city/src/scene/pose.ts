@@ -43,31 +43,3 @@ export const poseFor = (
     halfHeight: height / 2 / (UNIT * zoom),
   };
 };
-
-// The map glides with the CSS curve cubic-bezier(0.22, 0.61, 0.36, 1), and
-// the scene has to glide with it.
-const [X1, Y1, X2, Y2] = [0.22, 0.61, 0.36, 1];
-const bezier = (a: number, b: number, s: number) =>
-  3 * a * s * (1 - s) ** 2 + 3 * b * s ** 2 * (1 - s) + s ** 3;
-
-const ease = (t: number): number => {
-  let [low, high] = [0, 1];
-  for (let i = 0; i < 20; i += 1) {
-    const middle = (low + high) / 2;
-    if (bezier(X1, X2, middle) < t) low = middle;
-    else high = middle;
-  }
-  return bezier(Y1, Y2, (low + high) / 2);
-};
-
-export const flightAt = (from: Camera, to: Camera, t: number): Camera => {
-  if (t <= 0) return from;
-  if (t >= 1) return to;
-  const k = ease(t);
-  const between = (a: number, b: number) => a + (b - a) * k;
-  return {
-    x: between(from.x, to.x),
-    y: between(from.y, to.y),
-    zoom: between(from.zoom, to.zoom),
-  };
-};
