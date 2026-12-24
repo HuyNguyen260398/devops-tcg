@@ -2,10 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { cameraOf, openCity } from "./city";
 
 const view = (page: Page) => page.locator(".city-view");
-const ready = (page: Page) =>
-  expect(view(page)).toHaveAttribute("data-scene", "ready", {
-    timeout: 20_000,
-  });
 
 // How many different colours a picture of the map holds, roughly.
 const colours = async (page: Page) => {
@@ -42,8 +38,7 @@ const colours = async (page: Page) => {
 test("draws the city in 3D once the map is up", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await openCity(page, "/?3d=1");
-  await ready(page);
+  await openCity(page);
   await expect.poll(() => colours(page)).toBeGreaterThan(200);
   expect(errors).toEqual([]);
 });
@@ -51,7 +46,7 @@ test("draws the city in 3D once the map is up", async ({ page }) => {
 test("keeps the drawn map when the model never comes", async ({ page }) => {
   await page.route(/\.model$/, (route) => route.abort());
   const asked = page.waitForRequest(/\.model$/);
-  await openCity(page, "/?3d=1");
+  await page.goto("/?3d=1");
   await asked;
   await expect(view(page)).toHaveAttribute("data-scene", "off");
   await page.getByRole("button", { name: "DNS", exact: true }).focus();
@@ -64,7 +59,7 @@ test("asks for no model unless 3D is wanted", async ({ page }) => {
   page.on("request", (request) => {
     if (request.url().endsWith(".model")) models.push(request.url());
   });
-  await openCity(page);
+  await page.goto("/");
   await page.waitForTimeout(1500);
   await expect(view(page)).toHaveAttribute("data-scene", "off");
   expect(models).toEqual([]);
@@ -83,16 +78,14 @@ const gap = (page: Page) =>
   });
 
 test("lands with the map on a building's own link", async ({ page }) => {
-  await openCity(page, "/b/dns/?3d=1");
-  await ready(page);
+  await openCity(page, "/b/dns/");
   await expect(page.getByRole("article", { name: "DNS" })).toBeVisible();
   await expect.poll(() => gap(page)).toBeLessThan(0.01);
   expect((await cameraOf(page)).zoom).toBeGreaterThanOrEqual(1);
 });
 
 test("glides with the map from one building to the next", async ({ page }) => {
-  await openCity(page, "/b/dns/?3d=1");
-  await ready(page);
+  await openCity(page, "/b/dns/");
   await expect.poll(() => gap(page)).toBeLessThan(0.01);
   const before = await cameraOf(page);
   // Watched from inside the page: right after the scene has drawn a frame,
@@ -120,4 +113,80 @@ test("glides with the map from one building to the next", async ({ page }) => {
   expect(Math.max(...gaps)).toBeLessThan(4);
   expect(await cameraOf(page)).not.toEqual(before);
   await expect.poll(() => gap(page)).toBeLessThan(0.01);
+});
+
+test("opens a tall building tapped just under its roof", async ({ page }) => {
+  await openCity(page);
+  // The tallest one that is wholly on screen, and the top of what is drawn.
+  const { id, x, y } = await page.evaluate(() => {
+    const all = [...document.querySelectorAll<SVGElement>("[data-building]")]
+      .map((building) => ({
+        id: building.dataset.building!,
+        box: building.querySelector(".building-hit")!.getBoundingClientRect(),
+      }))
+      .filter(({ box }) => box.top > 80 && box.bottom < innerHeight - 20)
+      .sort((a, b) => b.box.height - a.box.height);
+    const { id, box } = all[0];
+    for (let y = box.top + 4; y < box.bottom; y += 1) {
+      for (let x = box.left; x < box.right; x += 1) {
+        const hit = document.elementFromPoint(x, y);
+        if (
+          hit?.closest<SVGElement>("[data-building]")?.dataset.building === id
+        )
+          return { id, x, y, top: box.top };
+      }
+    }
+    throw new Error(`nothing of ${id} takes a tap`);
+  });
+  const name = await page
+    .locator(`[data-building="${id}"]`)
+    .getAttribute("aria-label");
+  await page.mouse.click(x, y);
+  await expect(page.getByRole("article", { name: name! })).toBeVisible();
+});
+
+test("gives the drawing back when the graphics chip lets go", async ({
+  page,
+}) => {
+  await openCity(page, "/b/dns/");
+  await expect(page.locator(".building-art")).toHaveCount(0);
+  await page.evaluate(() =>
+    document
+      .querySelector<HTMLCanvasElement>(".city-scene")!
+      .getContext("webgl2")!
+      .getExtension("WEBGL_lose_context")!
+      .loseContext(),
+  );
+  await expect(view(page)).toHaveAttribute("data-scene", "off");
+  await expect(page.locator(".building-art")).toHaveCount(74);
+  await expect(page.getByRole("article", { name: "DNS" })).toBeVisible();
+});
+
+const picture = (page: Page) => page.locator(".city-view").screenshot();
+
+test("moves by itself", async ({ page }) => {
+  await openCity(page);
+  const before = await picture(page);
+  await page.waitForTimeout(500);
+  expect(before.equals(await picture(page))).toBe(false);
+});
+
+test("stands still under reduced motion, and still goes where it is sent", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openCity(page);
+  // The drawn edges come in once they have been worked out.
+  await expect(page.locator(".city-scene")).toHaveAttribute("data-edges", "", {
+    timeout: 20_000,
+  });
+  const before = await picture(page);
+  await page.waitForTimeout(1000);
+  expect(before.equals(await picture(page))).toBe(true);
+
+  await page.getByRole("button", { name: "DNS", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("article", { name: "DNS" })).toBeVisible();
+  await expect.poll(() => gap(page)).toBeLessThan(0.01);
+  expect(before.equals(await picture(page))).toBe(false);
 });

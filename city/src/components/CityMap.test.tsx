@@ -1,6 +1,6 @@
 import { conceptCards } from "@devops/concepts";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { districts } from "@/data/districts";
 import { BUILDING_ART } from "@/art/registry";
 import { LABEL_ZOOM } from "@/lib/camera";
@@ -10,7 +10,13 @@ import { PROPS } from "@/lib/props";
 import { WORLD_BOUNDS, walkerSlot, worldBuildings } from "@/lib/world";
 import { CityMap } from "./CityMap";
 import { useCamera, type CameraControls } from "./useCamera";
+import type { CityScene } from "@/scene/CityScene";
+import type { SceneState } from "./useCityScene";
 import { VEHICLES } from "./useTraffic";
+
+// jsdom has no WebGL, so the tests say when the 3D city is there.
+let sceneState: SceneState = { status: "off", scene: null };
+vi.mock("./useCityScene", () => ({ useCityScene: () => sceneState }));
 
 let controls: CameraControls;
 
@@ -19,11 +25,13 @@ function Harness({
   onSelect = () => {},
   robotAt,
   onGround,
+  traffic,
 }: {
   selectedId?: string | null;
   onSelect?: (id: string) => void;
   robotAt?: TilePoint;
   onGround?: (tile: TilePoint) => void;
+  traffic?: boolean;
 }) {
   controls = useCamera(WORLD_BOUNDS);
   return (
@@ -32,9 +40,16 @@ function Harness({
       selectedId={selectedId}
       onSelect={onSelect}
       onGround={onGround}
+      traffic={traffic}
       walker={
         robotAt
-          ? { ref: () => {}, tile: robotAt, facing: "sw", walking: false }
+          ? {
+              ref: () => {},
+              tile: robotAt,
+              facing: "sw",
+              walking: false,
+              stance: () => ({ at: robotAt, facing: "sw", walking: false }),
+            }
           : undefined
       }
     />
@@ -45,6 +60,7 @@ const map = () => screen.getByRole("application", { name: "DevOps City map" });
 const building = (name: string) => within(map()).getByRole("button", { name });
 
 beforeEach(() => {
+  sceneState = { status: "off", scene: null };
   Object.assign(window, { innerWidth: 1024, innerHeight: 768 });
 });
 
@@ -305,5 +321,88 @@ describe("city map", () => {
       if (BUILDING_ART[id]) continue;
       expect(element.querySelectorAll(".roof").length, id).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("with the 3D city drawing", () => {
+  const drawing =
+    ".building-art, .town-roads, .town-parks, .town-square, .ground, .city-car, .city-tree, .city-world > .detail, .habitat";
+  const lift = vi.fn();
+  const ready = (): SceneState => ({
+    status: "ready",
+    scene: {
+      lift,
+      outlines: new Map(conceptCards.map(({ id }) => [id, "M0 0h9v3h-9z"])),
+    } as unknown as CityScene,
+  });
+  const at = { col: 39, row: 22 };
+
+  beforeEach(() => lift.mockClear());
+  afterEach(() => vi.useRealTimers());
+
+  it("keeps what a reader can touch and drops the drawing", () => {
+    const { container, rerender } = render(<Harness robotAt={at} />);
+    const buttons = () => [...container.querySelectorAll("[data-building]")];
+    const before = buttons();
+    expect(container.querySelector(drawing)).not.toBeNull();
+
+    sceneState = ready();
+    rerender(<Harness robotAt={at} selectedId="dns" />);
+
+    expect(container.querySelector(drawing)).toBeNull();
+    expect(buttons().every((button, i) => button === before[i])).toBe(true);
+    expect(container.querySelectorAll(".building-hit")).toHaveLength(
+      before.length,
+    );
+    expect(container.querySelectorAll(".building-ring")).toHaveLength(
+      before.length,
+    );
+    expect(container.querySelectorAll(".building-label")).toHaveLength(
+      before.length,
+    );
+    expect(container.querySelector(".selected-label")).not.toBeNull();
+    // Unseen, but the camera and the door sign still find it.
+    expect(
+      container.querySelector(".city-avatar .robot-shadow"),
+    ).not.toBeNull();
+    // The hawks are not in the model.
+    expect(container.querySelectorAll(".hawk")).toHaveLength(2);
+
+    sceneState = { status: "off", scene: null };
+    rerender(<Harness robotAt={at} />);
+
+    expect(container.querySelectorAll(".building-art")).toHaveLength(
+      before.length,
+    );
+    expect(buttons().every((button, i) => button === before[i])).toBe(true);
+    expect(container.querySelectorAll(".city-car")).toHaveLength(
+      VEHICLES.length,
+    );
+  });
+
+  it("keeps the drawing until the 3D has faded in", () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(<Harness traffic />);
+    sceneState = ready();
+    rerender(<Harness traffic />);
+
+    act(() => vi.advanceTimersByTime(300));
+    expect(container.querySelector(".building-art")).not.toBeNull();
+    act(() => vi.advanceTimersByTime(150));
+    expect(container.querySelector(".building-art")).toBeNull();
+  });
+
+  it("raises the open building and the one under the pointer", () => {
+    sceneState = ready();
+    const { rerender } = render(<Harness selectedId="dns" />);
+    expect(lift).toHaveBeenLastCalledWith(["dns"], ["dns"]);
+
+    fireEvent.pointerOver(building("Kafka"));
+    expect(lift).toHaveBeenLastCalledWith(["kafka", "dns"], ["dns"]);
+    fireEvent.pointerOver(map());
+    expect(lift).toHaveBeenLastCalledWith(["dns"], ["dns"]);
+
+    rerender(<Harness />);
+    expect(lift).toHaveBeenLastCalledWith([], []);
   });
 });

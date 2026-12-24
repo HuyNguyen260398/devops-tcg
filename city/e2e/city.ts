@@ -1,10 +1,19 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
-// Opens a page of the city and waits for the map to be measured and drawn.
+// Whether this is the project that runs the suite on the 3D city.
+export const inDepth = () => test.info().project.name === "chromium-3d";
+
+// Opens a page of the city and waits for the map to be measured and drawn,
+// and for the 3D city to have taken over where the project has one.
 export async function openCity(page: Page, path = "/"): Promise<Locator> {
-  await page.goto(path);
+  await page.goto(inDepth() ? `${path}?3d=1` : path);
   const map = page.getByRole("application", { name: "DevOps City map" });
   await expect(map.locator(".city-world")).toBeAttached();
+  if (inDepth()) {
+    await expect(page.locator(".city-view[data-bare]")).toBeAttached({
+      timeout: 20_000,
+    });
+  }
   return map;
 }
 

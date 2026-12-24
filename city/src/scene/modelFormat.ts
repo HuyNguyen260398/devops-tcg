@@ -29,7 +29,7 @@ export interface CityModel {
   readonly city: MeshData;
   // Walls the viewer never sees, which still cast shadows.
   readonly casters: MeshData;
-  // The windmill's sails, about `hub`.
+  // The windmill's sails, about `hub`. Their part is the windmill's.
   readonly sails: MeshData;
   readonly hub: Point3;
   // Each facing's cars, one a colour. Cars and robot stand about (0, 0).

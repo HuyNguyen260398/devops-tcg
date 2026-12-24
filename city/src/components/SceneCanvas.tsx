@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import type { Camera, Viewport } from "@/lib/camera";
 import type { CityScene } from "@/scene/CityScene";
+import type { Walker } from "./useWalker";
 
 interface SceneCanvasProps {
   readonly canvasRef: (element: HTMLCanvasElement | null) => void;
@@ -14,6 +15,10 @@ interface SceneCanvasProps {
   // The SVG group the camera moves. While it glides, only it knows where the
   // map is.
   readonly world: RefObject<SVGGElement>;
+  readonly walker?: Pick<Walker, "tile" | "facing" | "walking" | "stance">;
+  // Whether anything moves by itself, and since when it has.
+  readonly moving: boolean;
+  readonly seconds: () => number;
 }
 
 // The map glides for --fly (450ms); a little more covers its last frame.
@@ -28,13 +33,18 @@ export function SceneCanvas({
   viewport,
   flying,
   world,
+  walker,
+  moving,
+  seconds,
 }: SceneCanvasProps) {
+  const { stance, tile, facing, walking } = walker ?? {};
   const latest = useRef({ camera, flying });
 
   useLayoutEffect(() => {
     latest.current = { camera, flying };
     scene?.refresh(flying ? FLIGHT : 0);
-  }, [scene, camera, flying]);
+    // The robot's steps too: under reduced motion nothing else draws them.
+  }, [scene, camera, flying, tile, facing, walking]);
 
   useLayoutEffect(() => {
     scene?.follow(() => {
@@ -49,6 +59,14 @@ export function SceneCanvas({
     if (viewport) scene?.setViewport(viewport);
   }, [scene, viewport]);
 
+  useLayoutEffect(
+    () => scene?.setMoving(moving, seconds()),
+    [scene, moving, seconds],
+  );
+
+  useLayoutEffect(() => {
+    if (stance) scene?.followRobot(stance);
+  }, [scene, stance]);
   return (
     <canvas
       ref={canvasRef}

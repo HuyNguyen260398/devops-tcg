@@ -8,6 +8,9 @@ interface BuildingShellProps {
   readonly building: WorldBuilding;
   readonly selected: boolean;
   readonly onSelect: (id: string) => void;
+  // The shape of the building where the 3D city draws it (scene/outlines.ts).
+  // It takes the taps, and the drawing stays out.
+  readonly outline?: string;
 }
 
 // Monospace text, so a label's width follows from its length.
@@ -21,6 +24,7 @@ export const BuildingShell = memo(function BuildingShell({
   building,
   selected,
   onSelect,
+  outline,
 }: BuildingShellProps) {
   const { concept, district, ground } = building;
   const { Art } = artFor(concept.id);
@@ -47,9 +51,13 @@ export const BuildingShell = memo(function BuildingShell({
       onKeyDown={onKeyDown}
     >
       <polygon className="building-ring" points={pointsAttr(ground)} />
-      <g className="building-art" aria-hidden="true">
-        <Art building={building} />
-      </g>
+      {outline !== undefined ? (
+        <path className="building-hit" d={outline} />
+      ) : (
+        <g className="building-art" aria-hidden="true">
+          <Art building={building} />
+        </g>
+      )}
       <BuildingLabel building={building} />
     </g>
   );

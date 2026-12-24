@@ -2,10 +2,13 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Same two projects as the TCG: a desktop browser and a 320px touch phone.
 // Both run with WebGL switched off, so they hold the city to what it is
-// without the 3D. The third switches on a software WebGL and opens the 3D.
+// without the 3D. The third switches on a software WebGL and runs
+// everything but the drawing's own tests again on the 3D city.
 // Port 4174 so both apps' suites can run side by side.
 const FLAT = { args: ["--disable-3d-apis"] };
 const IN_DEPTH = /scene\.spec\.ts/;
+// These look at the SVG drawing itself, or at the page before there is a map.
+const FLAT_ONLY = /(art|roads|smoke|pwa|perf)\.spec\.ts/;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -31,7 +34,7 @@ export default defineConfig({
     },
     {
       name: "chromium-3d",
-      testMatch: IN_DEPTH,
+      testIgnore: FLAT_ONLY,
       use: {
         ...devices["Desktop Chrome"],
         launchOptions: {

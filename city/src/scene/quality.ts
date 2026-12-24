@@ -2,7 +2,8 @@
 // and faster, and on a phone this decides the frame rate more than anything
 // else does.
 
-const SMOOTH_FPS = 30;
+// Just under 30, which a phone saving its battery is held to.
+const SMOOTH_FPS = 29.5;
 const DENSITIES = [2, 1.5, 1];
 
 // A phone packs its pixels too tightly for the last half to show, and the

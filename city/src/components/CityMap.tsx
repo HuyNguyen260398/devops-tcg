@@ -1,9 +1,10 @@
 "use client";
 
-import { memo, useRef, useState, type MouseEvent } from "react";
+import { memo, useEffect, useRef, useState, type MouseEvent } from "react";
 import { Parks } from "@/art/town/Parks";
 import { TownRoads } from "@/art/town/Roads";
 import { DesertBehind, DesertInFront } from "@/art/town/Outskirts";
+import { Hawks } from "@/art/town/Wildlife";
 import { TownSquare } from "@/art/town/TownSquare";
 import { LABEL_ZOOM, zoomBand } from "@/lib/camera";
 import { toScreen, toTile, type TilePoint } from "@/lib/iso";
@@ -13,11 +14,14 @@ import { PROPS, type Prop } from "@/lib/props";
 import { buildingById, slotFor, worldBuildings } from "@/lib/world";
 import { CarArt } from "@/art/town/Car";
 import { Avatar } from "./Avatar";
+import { HABITATS } from "@/lib/wildlife";
 import { BuildingLabel, BuildingShell } from "./BuildingShell";
 import { Ground } from "./Ground";
 import { SceneCanvas } from "./SceneCanvas";
+import type { CityScene } from "@/scene/CityScene";
 import type { CameraControls } from "./useCamera";
 import { useCityScene } from "./useCityScene";
+import { useLifted } from "./useLifted";
 import { VEHICLES, useTraffic, type Traffic } from "./useTraffic";
 import type { Walker } from "./useWalker";
 
@@ -25,7 +29,10 @@ interface CityMapProps {
   readonly controls: CameraControls;
   readonly selectedId: string | null;
   readonly onSelect: (id: string) => void;
-  readonly walker?: Pick<Walker, "ref" | "tile" | "facing" | "walking">;
+  readonly walker?: Pick<
+    Walker,
+    "ref" | "tile" | "facing" | "walking" | "stance"
+  >;
   // A click or tap on the ground, as the tile under it.
   readonly onGround?: (tile: TilePoint) => void;
   readonly walkMode?: boolean;
@@ -37,6 +44,10 @@ interface CityMapProps {
   // Whether the 3D city may take over the drawing.
   readonly inDepth?: boolean;
 }
+
+// How long the 3D city takes to fade in over the map (globals.css).
+const FADE = 400;
+const SAGUAROS = HABITATS.find(({ kind }) => kind === "saguaro")!;
 
 export function CityMap({
   controls,
@@ -52,7 +63,6 @@ export function CityMap({
 }: CityMapProps) {
   const { ref, camera, viewport, flying, handlers, zoomBy, fitAll } = controls;
   const selected = selectedId ? buildingById(selectedId) : undefined;
-  const { cars, refFor } = useTraffic(traffic);
   const world = useRef<SVGGElement>(null);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const { status, scene } = useCityScene({
@@ -60,6 +70,23 @@ export function CityMap({
     canvas,
     mapShown: camera !== null,
   });
+  // Once the 3D has faded in, the map gives up its drawing and keeps what a
+  // reader can touch.
+  const [bare, setBare] = useState(false);
+  useEffect(() => {
+    if (status !== "ready") {
+      setBare(false);
+      return;
+    }
+    if (!traffic) {
+      setBare(true);
+      return;
+    }
+    const id = setTimeout(() => setBare(true), FADE);
+    return () => clearTimeout(id);
+  }, [status, traffic]);
+  const { cars, refFor, seconds } = useTraffic(traffic && !bare);
+  const lifted = useLifted(scene, selectedId);
   const onClick = (event: MouseEvent<SVGSVGElement>) => {
     if (!camera || !onGround) return;
     if ((event.target as Element).closest("[data-building]")) return;
@@ -76,6 +103,7 @@ export function CityMap({
     <div
       className="city-view relative h-full w-full overflow-hidden"
       data-scene={status}
+      data-bare={bare ? "" : undefined}
     >
       {inDepth ? (
         <SceneCanvas
@@ -85,6 +113,9 @@ export function CityMap({
           viewport={viewport}
           flying={flying}
           world={world}
+          walker={walker}
+          moving={traffic}
+          seconds={seconds}
         />
       ) : null}
       <svg
@@ -96,6 +127,7 @@ export function CityMap({
         tabIndex={0}
         data-labels={camera && camera.zoom >= LABEL_ZOOM ? "all" : "hover"}
         {...handlers}
+        {...lifted}
         onClick={onClick}
       >
         {camera ? (
@@ -108,12 +140,17 @@ export function CityMap({
               transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`,
             }}
           >
-            <DesertBehind moving={traffic} />
-            <Ground />
-            <TownRoads />
-            <Parks />
-            <TownSquare />
+            {bare ? null : (
+              <>
+                <DesertBehind moving={traffic} />
+                <Ground />
+                <TownRoads />
+                <Parks />
+                <TownSquare />
+              </>
+            )}
             <Standings
+              outlines={(bare && scene?.outlines) || null}
               cars={cars}
               refFor={refFor}
               selectedId={selectedId}
@@ -123,7 +160,13 @@ export function CityMap({
               facing={walker?.facing}
               walking={walker?.walking}
             />
-            <DesertInFront moving={traffic} />
+            {bare ? (
+              <g className="desert" aria-hidden="true">
+                <Hawks h={SAGUAROS} moving={traffic} />
+              </g>
+            ) : (
+              <DesertInFront moving={traffic} />
+            )}
             {selected ? (
               <BuildingLabel building={selected} className="selected-label" />
             ) : null}
@@ -207,8 +250,8 @@ PROPS.map((prop: Prop) => ({
 const standingIn = (
   slot: number,
   movers: readonly Standing[],
+  props: readonly Standing[],
 ): JSX.Element[] => {
-  const props = PROPS_AT.get(slot) ?? [];
   const here = movers.filter((item) => item.slot === slot);
   const standing =
     here.length > 0
@@ -218,6 +261,9 @@ const standingIn = (
 };
 
 interface StandingsProps extends Traffic {
+  // The buildings' shapes, once the 3D city draws them. Then only they and
+  // the robot are here.
+  readonly outlines: CityScene["outlines"] | null;
   readonly selectedId: string | null;
   readonly onSelect: (id: string) => void;
   readonly robotRef?: Walker["ref"];
@@ -234,6 +280,7 @@ interface StandingsProps extends Traffic {
 // every render: a step of a pan then moves one transform and compares nothing
 // on the map.
 const Standings = memo(function Standings({
+  outlines,
   cars,
   refFor,
   selectedId,
@@ -243,7 +290,8 @@ const Standings = memo(function Standings({
   facing,
   walking,
 }: StandingsProps) {
-  const movers: Standing[] = cars.map(({ tile, facing: heading }, i) => ({
+  const shown = outlines ? [] : cars;
+  const movers: Standing[] = shown.map(({ tile, facing: heading }, i) => ({
     slot: slotFor(tile),
     depth: depthKey(tile),
     node: (
@@ -272,19 +320,23 @@ const Standings = memo(function Standings({
     });
   }
 
+  const standing = (slot: number) =>
+    standingIn(slot, movers, (!outlines && PROPS_AT.get(slot)) || []);
+
   return (
     <>
       {worldBuildings
         .map((building, i) => [
-          ...standingIn(i, movers),
+          ...standing(i),
           <BuildingShell
             key={building.concept.id}
             building={building}
             selected={building.concept.id === selectedId}
             onSelect={onSelect}
+            outline={outlines?.get(building.concept.id)}
           />,
         ])
-        .concat([standingIn(worldBuildings.length, movers)])
+        .concat([standing(worldBuildings.length)])
         .flat()}
     </>
   );

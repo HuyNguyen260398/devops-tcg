@@ -21,6 +21,12 @@ export interface WalkerOptions {
   readonly onArrive?: (tile: TilePoint) => void;
 }
 
+export interface RobotStance {
+  readonly at: TilePoint;
+  readonly facing: Facing;
+  readonly walking: boolean;
+}
+
 export interface Walker {
   // Hand this to the robot's <g>: its transform is written here every
   // frame, so React does not render while it walks.
@@ -33,6 +39,8 @@ export interface Walker {
   // Walks to a road tile by the shortest road route. False if no road
   // reaches it.
   readonly walkTo: (destination: TilePoint) => boolean;
+  // Where it stands right now, between renders, for whoever draws it.
+  readonly stance: () => RobotStance;
   // One tile in a facing, if the road goes that way.
   readonly step: (facing: Facing) => boolean;
 }
@@ -163,5 +171,14 @@ export function useWalker({
     [place, walkTo],
   );
 
-  return { ref, tile, facing, walking, walkTo, step };
+  const stance = useCallback(
+    () => ({
+      at: at.current,
+      facing: facingNow.current,
+      walking: walk.current !== null,
+    }),
+    [],
+  );
+
+  return { ref, tile, facing, walking, stance, walkTo, step };
 }

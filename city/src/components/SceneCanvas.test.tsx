@@ -8,6 +8,8 @@ const fakeScene = () => ({
   follow: vi.fn(),
   setViewport: vi.fn(),
   refresh: vi.fn(),
+  setMoving: vi.fn(),
+  followRobot: vi.fn(),
   onLost: vi.fn(),
   dispose: vi.fn(),
 });
@@ -33,6 +35,8 @@ describe("the 3D city's canvas", () => {
       scene: scene as unknown as CityScene,
       viewport: { width: 300, height: 200 },
       world,
+      moving: true,
+      seconds: () => 3,
     };
     const at: Camera = { x: 5, y: 6, zoom: 1 };
     const { rerender } = render(
@@ -40,6 +44,8 @@ describe("the 3D city's canvas", () => {
     );
     expect(scene.setViewport).toHaveBeenCalledWith(props.viewport);
     expect(scene.refresh).toHaveBeenLastCalledWith(0);
+    // The cars go on from where the drawn ones are.
+    expect(scene.setMoving).toHaveBeenCalledWith(true, 3);
     const where = scene.follow.mock.calls[0][0] as () => Camera;
     expect(where()).toEqual(at);
 
@@ -63,6 +69,8 @@ describe("the 3D city's canvas", () => {
         viewport={null}
         flying={false}
         world={{ current: null }}
+        moving={false}
+        seconds={() => 0}
       />,
     );
     expect(container.querySelector("canvas")).toHaveAttribute(

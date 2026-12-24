@@ -93,12 +93,16 @@ export const exportCity = async (css: string): Promise<CityModel> => {
     const [x, y] = drawn.getAttribute("data-hub")!.split(",").map(Number);
     const hub = recording.pointAt(x, y);
     if (!hub) throw new Error("the windmill's hub was not recorded");
+    const mill = drawn
+      .closest("[data-building]")!
+      .getAttribute("data-building")!;
+    const millPart = partIds.indexOf(mill) + 1;
     const sails = new MeshBuilder();
     // The sails are drawn facing the viewer, so they turn in that plane.
     liftDrawing(drawn, {
       recording,
       paintOf,
-      into: () => ({ mesh: sails, part: 0 }),
+      into: () => ({ mesh: sails, part: millPart }),
       facingViewer: { x, y },
     });
 

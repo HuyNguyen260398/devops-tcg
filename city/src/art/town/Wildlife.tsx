@@ -259,9 +259,38 @@ function PrairieTown({ h }: { h: Habitat }) {
   );
 }
 
+// The two hawks that circle over the saguaros. The 3D city leaves them out,
+// so the map draws them over it.
+export function Hawks({ h, moving }: { h: Habitat; moving: boolean }) {
+  const sky = lift(at(h, 0, 0), 4);
+  return (
+    <g transform={`translate(${round(sky.x)} ${round(sky.y)})`}>
+      <g className="hawk-flight">
+        <Hawk />
+        {moving ? (
+          <animateMotion
+            dur="16s"
+            repeatCount="indefinite"
+            path="M-60 0A60 30 0 1 1 60 0A60 30 0 1 1 -60 0Z"
+          />
+        ) : null}
+      </g>
+      <g className="hawk-flight">
+        <Hawk />
+        {moving ? (
+          <animateMotion
+            dur="22s"
+            repeatCount="indefinite"
+            path="M50 -20A45 22 0 1 0 -40 -20A45 22 0 1 0 50 -20Z"
+          />
+        ) : null}
+      </g>
+    </g>
+  );
+}
+
 function SaguaroStand({ h, moving }: { h: Habitat; moving: boolean }) {
   const nest = lift(at(h, 0.4, -0.6), 2.1);
-  const sky = lift(at(h, 0, 0), 4);
   return (
     <g className="habitat" data-habitat={h.kind}>
       {sorted([
@@ -281,28 +310,7 @@ function SaguaroStand({ h, moving }: { h: Habitat; moving: boolean }) {
       <g transform={place(nest)}>
         <ellipse className="nest" cx="0" cy="0" rx="4" ry="1.7" />
       </g>
-      <g transform={`translate(${round(sky.x)} ${round(sky.y)})`}>
-        <g className="hawk-flight">
-          <Hawk />
-          {moving ? (
-            <animateMotion
-              dur="16s"
-              repeatCount="indefinite"
-              path="M-60 0A60 30 0 1 1 60 0A60 30 0 1 1 -60 0Z"
-            />
-          ) : null}
-        </g>
-        <g className="hawk-flight">
-          <Hawk />
-          {moving ? (
-            <animateMotion
-              dur="22s"
-              repeatCount="indefinite"
-              path="M50 -20A45 22 0 1 0 -40 -20A45 22 0 1 0 50 -20Z"
-            />
-          ) : null}
-        </g>
-      </g>
+      <Hawks h={h} moving={moving} />
     </g>
   );
 }

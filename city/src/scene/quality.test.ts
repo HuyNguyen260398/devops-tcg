@@ -4,6 +4,7 @@ import { firstDensity, nextDensity } from "./quality";
 describe("how sharply the city is drawn", () => {
   it.each([
     [2, 29, 1.5],
+    [2, 29.9, 2],
     [1.5, 29, 1],
     [1, 10, 1],
     [2, 31, 2],

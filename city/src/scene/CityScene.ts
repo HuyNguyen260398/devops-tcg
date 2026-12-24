@@ -9,6 +9,7 @@ import {
   LineBasicMaterial,
   LineSegments,
   LinearFilter,
+  Group,
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
@@ -26,14 +27,25 @@ import {
   type Texture,
 } from "three";
 import { CITY_SIZE } from "@/data/cityGrid";
+import { placements, worldTile } from "@/data/placements";
 import { FAR_ZOOM, type Camera, type Viewport } from "@/lib/camera";
+import {
+  HIGHWAY_CARS,
+  advanceHighway,
+  highwayStance,
+  startHighway,
+} from "@/lib/highway";
 import { WELCOME } from "@/lib/outskirts";
+import { CARS, carAt } from "@/lib/traffic";
+import type { Facing } from "@/lib/walk";
+import type { TilePoint } from "@/lib/iso";
 import { standUp } from "./arrays";
 import { edgesOf } from "./edges";
 import { lightFor, type Light } from "./light";
 import type { CityModel, MeshData } from "./modelFormat";
 import { VIEW, Z_SCALE, poseFor, toWorld } from "./pose";
-import { firstDensity } from "./quality";
+import { outlinesOf } from "./outlines";
+import { firstDensity, nextDensity } from "./quality";
 import {
   HEIGHT_VERTEX,
   LIFT_HEAD,
@@ -56,12 +68,29 @@ import {
 // map (components/CityMap.tsx) keeps the camera, every button and every
 // label; the scene asks it where to look and draws what is there.
 
+export interface RobotStance {
+  // The top corner of the tile it stands on.
+  readonly at: TilePoint;
+  readonly facing: Facing;
+  readonly walking: boolean;
+}
+
 export interface CityScene {
   // Asked before every picture, so the scene is never a frame behind the map.
   follow(camera: () => Camera | null): void;
   setViewport(viewport: Viewport): void;
+  // Whether the cars, the sails and the water move, going on from where they
+  // are after so many `seconds`. When they do not, nothing is drawn until
+  // something changes.
+  setMoving(moving: boolean, seconds: number): void;
+  followRobot(stance: () => RobotStance): void;
+  // The buildings that stand raised, and those with a ring round their plot,
+  // by concept id.
+  lift(raised: readonly string[], ringed: readonly string[]): void;
   // Draws again, and keeps drawing for `forMs`, as while the map glides.
   refresh(forMs?: number): void;
+  // Each building's shape on the map, by concept id: where it takes a tap.
+  readonly outlines: ReadonlyMap<string, string>;
   onLost(callback: () => void): void;
   dispose(): void;
 }
@@ -93,6 +122,30 @@ const EDGE_STRENGTH = 0.3;
 const EDGE_GAP = 0.02;
 // Lines on the ground's own layers would only be noise.
 const EDGE_FLOOR = 0.1;
+
+// The map raises a building by 4 of its pixels, 32 to a tile of height, over
+// 150ms.
+const LIFT = (4 / 32) * Z_SCALE;
+const LIFT_TIME = 0.15;
+const MOST_LIFTED = 4;
+
+// Just above the kerbs round a plot.
+const RING_HEIGHT = 0.09;
+const RING_WIDTH = 0.09;
+
+const SAIL_TURN = 9; // seconds
+// The sails' distance in front of the hub, clear of the windmill's cap.
+const SAIL_GAP = 0.05;
+
+// The soft shade under a car or the robot, just above the road.
+const SHADE_HEIGHT = 0.03;
+const BOB = (1.5 / 32) * Z_SCALE;
+const BOB_TIME = 0.64;
+
+// A page that has been asleep goes on from where it was.
+const LONGEST_STEP = 0.1; // seconds
+const ASLEEP = 1000; // ms between pictures
+const MEASURE_FOR = 2000; // ms of drawing to judge the speed by
 
 const geometryOf = (mesh: MeshData): BufferGeometry => {
   const arrays = standUp(mesh);
@@ -226,6 +279,22 @@ const drawWelcome = (ink: string, font: string): Mesh => {
   );
 };
 
+// A round, soft-edged spot, for shade and light on the ground.
+const drawSpot = (): Texture => {
+  const size = 64;
+  const picture = document.createElement("canvas");
+  picture.width = picture.height = size;
+  const context = picture.getContext("2d")!;
+  const half = size / 2;
+  const fade = context.createRadialGradient(half, half, 0, half, half, half);
+  fade.addColorStop(0, "rgba(255,255,255,1)");
+  fade.addColorStop(0.35, "rgba(255,255,255,0.45)");
+  fade.addColorStop(1, "rgba(255,255,255,0)");
+  context.fillStyle = fade;
+  context.fillRect(0, 0, size, size);
+  return new CanvasTexture(picture);
+};
+
 export const createScene = async (
   canvas: HTMLCanvasElement,
   model: CityModel,
@@ -272,6 +341,11 @@ export const createScene = async (
     fragment = splice(fragment, LIGHT_SUM, PAINT_LIGHT_SUM);
     shader.fragmentShader = fragment;
   };
+
+  const view = new Vector3(...VIEW);
+  // Whether things move by themselves, and for how long they have.
+  let moving = false;
+  let clock = 0;
 
   const scene = new Scene();
   const city = new Mesh(geometryOf(model.city), paint);
@@ -351,6 +425,7 @@ export const createScene = async (
         resting = window.setTimeout(goOn, 16);
         return;
       }
+      resting = 0;
       const geometry = new BufferGeometry();
       geometry.setAttribute("position", city.geometry.attributes.position);
       geometry.setAttribute("part", city.geometry.attributes.part);
@@ -371,17 +446,207 @@ export const createScene = async (
       edges = new LineSegments(geometry, material);
       edges.position.set(...VIEW).multiplyScalar(EDGE_GAP);
       scene.add(edges);
+      canvas.dataset.edges = "";
       request();
     };
     goOn();
   };
 
+  // --- What moves. ---
+
+  const spot = drawSpot();
+  const flat = new PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+  const underneath = new MeshBasicMaterial({
+    map: spot,
+    color: new Color(token("--shade")),
+    transparent: true,
+    opacity: 0.6,
+    depthWrite: false,
+  });
+  // A body that turns by changing its shape, over its own patch of shade.
+  const mover = (
+    shapes: Record<Facing, BufferGeometry>,
+    size: [number, number],
+  ) => {
+    const body = new Mesh(shapes.se, paint);
+    body.receiveShadow = true;
+    const under = new Mesh(flat, underneath);
+    under.position.y = SHADE_HEIGHT;
+    const group = new Group();
+    group.add(under, body);
+    scene.add(group);
+    const stand = ({ col, row }: TilePoint, facing: Facing) => {
+      group.position.set(col, 0, row);
+      body.geometry = shapes[facing];
+      const [long, wide] = size;
+      const alongColumns = facing === "se" || facing === "nw";
+      under.scale.set(
+        alongColumns ? long : wide,
+        1,
+        alongColumns ? wide : long,
+      );
+    };
+    return { group, body, stand };
+  };
+  const eachFacing = <T>(
+    from: Record<Facing, T>,
+    make: (one: T) => BufferGeometry,
+  ) =>
+    Object.fromEntries(
+      Object.entries(from).map(([facing, one]) => [facing, make(one)]),
+    ) as Record<Facing, BufferGeometry>;
+
+  const tones = model.cars.se.map((_, tone) =>
+    eachFacing(model.cars, (cars) => geometryOf(cars[tone])),
+  );
+  const vehicles = [...CARS, ...HIGHWAY_CARS].map(({ tone }) =>
+    mover(tones[tone], [0.78, 0.5]),
+  );
+  const highway = startHighway();
+  const drive = (seconds: number) => {
+    advanceHighway(highway, seconds);
+    vehicles.forEach(({ stand }, i) => {
+      const { at, facing } =
+        i < CARS.length
+          ? carAt(CARS[i], seconds)
+          : highwayStance(highway, i - CARS.length);
+      stand(at, facing);
+    });
+  };
+
+  const robotShapes = eachFacing(model.robot, geometryOf);
+  const robot = mover(robotShapes, [0.34, 0.34]);
+  robot.group.visible = false;
+  let stanceOfRobot: (() => RobotStance) | null = null;
+  const placeRobot = (seconds: number) => {
+    if (!stanceOfRobot) return;
+    const { at, facing, walking } = stanceOfRobot();
+    robot.group.visible = true;
+    robot.stand({ col: at.col + 0.5, row: at.row + 0.5 }, facing);
+    robot.body.position.y =
+      walking && moving
+        ? (BOB * (1 - Math.cos((seconds * 2 * Math.PI) / BOB_TIME))) / 2
+        : 0;
+  };
+
+  const sails = new Mesh(geometryOf(model.sails), paint);
+  const mill = model.sails.parts[0];
+  // They are raised with the windmill here, not in the shader, whose up is
+  // the sails' own.
+  (sails.geometry.attributes.part.array as Uint8Array).fill(0);
+  // They turn about the line of sight, so facing the viewer exactly keeps
+  // their light the same all the way round.
+  const cloth = sails.geometry.attributes.normal;
+  for (let i = 0; i < cloth.count; i += 1)
+    cloth.setXYZ(i, VIEW[0], VIEW[1], VIEW[2]);
+  const hub = new Vector3(...toWorld(model.hub)).addScaledVector(
+    new Vector3(...VIEW),
+    SAIL_GAP,
+  );
+  scene.add(sails);
+  const turnSails = (seconds: number) => {
+    // Anticlockwise, as the viewer sees it.
+    sails.quaternion.setFromAxisAngle(
+      view,
+      (seconds * 2 * Math.PI) / SAIL_TURN,
+    );
+    sails.position.copy(hub);
+    sails.position.y += raised.get(mill) ?? 0;
+  };
+
+  const rings = new Group();
+  scene.add(rings);
+  const ringColour = new Color(token("--ring"));
+  const ringFill = new MeshBasicMaterial({
+    color: ringColour,
+    transparent: true,
+    opacity: 0.18,
+    depthWrite: false,
+  });
+  const ringLine = new MeshBasicMaterial({ color: ringColour });
+  const ringPlots = (ids: readonly string[]) => {
+    rings.clear();
+    new Set(ids).forEach((id) => {
+      const plot = placements.find(({ conceptId }) => conceptId === id);
+      if (!plot) return;
+      const { col, row } = worldTile(plot);
+      const { cols, rows } = plot.footprint;
+      const lay = (
+        x: number,
+        z: number,
+        width: number,
+        depth: number,
+        material: MeshBasicMaterial,
+      ) => {
+        const sheet = new Mesh(flat, material);
+        // `flat` is two tiles across.
+        sheet.scale.set(width / 2, 1, depth / 2);
+        sheet.position.set(x, RING_HEIGHT, z);
+        rings.add(sheet);
+      };
+      const middle = { x: col + cols / 2, z: row + rows / 2 };
+      lay(middle.x, middle.z, cols, rows, ringFill);
+      [col, col + cols].forEach((x) =>
+        lay(x, middle.z, RING_WIDTH, rows + RING_WIDTH, ringLine),
+      );
+      [row, row + rows].forEach((z) =>
+        lay(middle.x, z, cols + RING_WIDTH, RING_WIDTH, ringLine),
+      );
+    });
+  };
+
+  // How high each building that is up, or on its way, stands.
+  const raised = new Map<number, number>();
+  let wanted: readonly number[] = [];
+  const raise = (seconds: number) => {
+    wanted.forEach((part) => raised.set(part, raised.get(part) ?? 0));
+    const step = moving ? (LIFT * seconds) / LIFT_TIME : LIFT;
+    raised.forEach((height, part) => {
+      const next = wanted.includes(part)
+        ? Math.min(LIFT, height + step)
+        : height - step;
+      if (next <= 0 && !wanted.includes(part)) raised.delete(part);
+      else raised.set(part, next);
+    });
+    // The newest ones, if there are more than the shader has room for.
+    const some = [...raised].slice(-MOST_LIFTED);
+    const pick = (i: number) => some[i] ?? [-1, 0];
+    uniforms.liftedParts.value.fromArray([0, 1, 2, 3].map((i) => pick(i)[0]));
+    uniforms.liftedBy.value.fromArray([0, 1, 2, 3].map((i) => pick(i)[1]));
+  };
+  const settled = () =>
+    raised.size === wanted.length &&
+    wanted.every((part) => raised.get(part) === LIFT);
+
   const eye = new OrthographicCamera(-1, 1, 1, -1, 1, 400);
-  const view = new Vector3(...VIEW);
   let where: () => Camera | null = () => null;
   let viewport: Viewport | null = null;
   let frame = 0;
   let until = 0;
+  let last = -1;
+
+  // How fast the drawing goes, over a stretch with nothing else to do.
+  let frames = 0;
+  let since = -1;
+  const measure = (now: number, gap: number) => {
+    if (!moving || resting || gap > ASLEEP) {
+      since = -1;
+      return;
+    }
+    if (since < 0) {
+      since = now;
+      frames = 0;
+      return;
+    }
+    frames += 1;
+    if (now - since < MEASURE_FOR) return;
+    const density = renderer.getPixelRatio();
+    const next = nextDensity(density, (frames * 1000) / (now - since));
+    since = -1;
+    if (next === density) return;
+    renderer.setPixelRatio(next);
+    canvas.dataset.density = `${next}`;
+  };
 
   const look = (camera: Camera, size: Viewport) => {
     const { target, halfWidth, halfHeight } = poseFor(camera, size);
@@ -394,19 +659,29 @@ export const createScene = async (
     eye.updateProjectionMatrix();
   };
 
-  const draw = (now: number) => {
+  const draw = () => {
     const camera = where();
     if (!camera || !viewport) return;
     look(camera, viewport);
     if (edges) edges.visible = camera.zoom > FAR_ZOOM;
-    uniforms.time.value = now / 1000;
+    uniforms.time.value = clock;
+    drive(clock);
+    placeRobot(clock);
+    turnSails(clock);
     renderer.render(scene, eye);
     canvas.dataset.camera = `${camera.x},${camera.y},${camera.zoom}`;
   };
   const tick = (now: number) => {
     frame = 0;
-    draw(now);
-    if (now < until) request();
+    const gap = last < 0 ? 0 : now - last;
+    const seconds = Math.min(gap / 1000, LONGEST_STEP);
+    last = now;
+    if (moving) clock += seconds;
+    raise(seconds);
+    measure(now, gap);
+    draw();
+    if (moving || now < until || !settled()) request();
+    else last = -1;
   };
   const request = () => {
     if (!frame) frame = requestAnimationFrame(tick);
@@ -424,7 +699,11 @@ export const createScene = async (
   };
   canvas.addEventListener("webglcontextlost", onLost);
 
+  const shapes = outlinesOf(model.city, model.partIds.length);
+  const outlines = new Map(model.partIds.map((id, i) => [id, shapes[i]]));
+
   return {
+    outlines,
     follow(camera) {
       where = camera;
       request();
@@ -433,10 +712,26 @@ export const createScene = async (
       viewport = next;
       renderer.setSize(next.width, next.height, false);
       // A resized canvas is blank until it is drawn on, so do it at once.
-      draw(performance.now());
+      draw();
     },
     refresh(forMs = 0) {
       until = Math.max(until, performance.now() + forMs);
+      request();
+    },
+    setMoving(on, seconds) {
+      moving = on;
+      clock = Math.max(clock, seconds);
+      request();
+    },
+    followRobot(stance) {
+      stanceOfRobot = stance;
+      request();
+    },
+    lift(ids, ringed) {
+      wanted = [
+        ...new Set(ids.map((id) => model.partIds.indexOf(id) + 1)),
+      ].filter((part) => part > 0);
+      ringPlots(ringed);
       request();
     },
     onLost(callback) {
@@ -452,6 +747,10 @@ export const createScene = async (
           (object.material as Material).dispose();
         }
       });
+      [...tones, robotShapes].forEach((shapes) =>
+        Object.values(shapes).forEach((shape) => shape.dispose()),
+      );
+      spot.dispose();
       shade.dispose();
       renderer.dispose();
     },
