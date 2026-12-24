@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { conceptCards } from "@devops/concepts";
+import { LOOK_IDS } from "@/lib/fleet";
 import {
   LAMP,
   WATER,
@@ -60,7 +61,9 @@ describe("the exported city", () => {
       expect(index.length, name).toBeGreaterThan(20);
       expect(positions.every(Number.isFinite), name).toBe(true);
     }
-    Object.values(model.cars).forEach((cars) => expect(cars).toHaveLength(4));
+    Object.values(model.cars).forEach((cars) =>
+      expect(cars).toHaveLength(LOOK_IDS.length),
+    );
   });
 
   it("stands the cars and the robot on the ground about their middle", () => {
@@ -73,10 +76,24 @@ describe("the exported city", () => {
       for (const k of [0, 1]) {
         const [low, high] = [Math.min(...axis(k)), Math.max(...axis(k))];
         expect(Math.abs(low + high) / 2).toBeLessThan(0.15);
-        expect(high - low).toBeLessThan(1.3);
+        expect(high - low).toBeLessThan(1.9);
       }
       expect(Math.min(...axis(2))).toBeLessThan(0.1);
     }
+  });
+
+  it("mounts every vehicle's wheels on its side, not in it", () => {
+    const [TYRE, HUB] = ["59,42,24", "217,210,196"];
+    model.cars.se.forEach(({ positions, colours }, i) => {
+      const side = { tyre: -Infinity, body: -Infinity };
+      for (let at = 0; at < positions.length; at += 3) {
+        const colour = colours.slice(at, at + 3).join();
+        if (colour === HUB) continue;
+        const part = colour === TYRE ? "tyre" : "body";
+        side[part] = Math.max(side[part], positions[at + 1]);
+      }
+      expect(side.tyre, LOOK_IDS[i]).toBeGreaterThan(side.body);
+    });
   });
 
   it("holds the windmill's sails about their hub, clear of the city", () => {

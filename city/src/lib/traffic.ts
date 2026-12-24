@@ -1,5 +1,6 @@
 import { CITY_SIZE, RING } from "@/data/cityGrid";
 import { TOWN_SQUARE } from "@/data/roads";
+import type { LookId } from "./fleet";
 import type { TilePoint } from "./iso";
 import type { Facing } from "./walk";
 
@@ -16,7 +17,8 @@ export interface Loop {
   readonly id: string;
   // The corners of the lane's centre line, in driving order.
   readonly corners: readonly TilePoint[];
-  readonly cars: number;
+  // What drives it, in order.
+  readonly fleet: readonly LookId[];
 }
 
 // The corners of a rectangle of lane centres, clockwise from top.
@@ -38,7 +40,7 @@ const twoLane = (
   id: string,
   // The first tile inside the loop on each side, and one past the last.
   inner: { left: number; top: number; right: number; bottom: number },
-  cars: number,
+  fleet: { inner: readonly LookId[]; outer: readonly LookId[] },
 ): Loop[] => [
   {
     id: `${id}-inner`,
@@ -48,7 +50,7 @@ const twoLane = (
       inner.right + 0.5,
       inner.bottom + 0.5,
     ),
-    cars,
+    fleet: fleet.inner,
   },
   {
     id: `${id}-outer`,
@@ -58,7 +60,7 @@ const twoLane = (
       inner.right + 1.5,
       inner.bottom + 1.5,
     ).reverse(),
-    cars,
+    fleet: fleet.outer,
   },
 ];
 
@@ -72,7 +74,10 @@ export const LOOPS: readonly Loop[] = [
       right: CITY_SIZE.cols - RING,
       bottom: CITY_SIZE.rows - RING,
     },
-    3,
+    {
+      inner: ["blue-car", "van", "fire-engine"],
+      outer: ["taxi", "teal-car", "pickup"],
+    },
   ),
   // The roads round the Town Square.
   ...twoLane(
@@ -83,7 +88,7 @@ export const LOOPS: readonly Loop[] = [
       right: TOWN_SQUARE.col + TOWN_SQUARE.cols,
       bottom: TOWN_SQUARE.row + TOWN_SQUARE.rows,
     },
-    2,
+    { inner: ["bus", "red-car"], outer: ["amber-car", "taxi"] },
   ),
 ];
 
@@ -111,18 +116,15 @@ export interface Car {
   readonly loop: Loop;
   // How far round the loop it starts, in tiles.
   readonly start: number;
-  // Which of the car colours.
-  readonly tone: number;
+  readonly look: LookId;
 }
 
-export const CAR_TONES = 3;
-
 export const CARS: readonly Car[] = LOOPS.flatMap((loop, l) =>
-  Array.from({ length: loop.cars }, (_, i) => ({
+  loop.fleet.map((look, i) => ({
     id: `${loop.id}-${i}`,
     loop,
-    start: (loopLength(loop) * i) / loop.cars + l * 3,
-    tone: (l + i) % CAR_TONES,
+    start: (loopLength(loop) * i) / loop.fleet.length + l * 3,
+    look,
   })),
 );
 

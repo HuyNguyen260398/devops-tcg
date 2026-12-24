@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { clearance } from "./fleet";
 import {
   DESERT_SPEED,
   GAP,
@@ -16,11 +17,6 @@ import {
 import { HIGHWAY_ROW } from "./outskirts";
 import { CARS, CAR_SPEED, carAt } from "./traffic";
 
-const gap = (
-  a: { col: number; row: number },
-  b: { col: number; row: number },
-) => Math.abs(a.col - b.col) + Math.abs(a.row - b.row);
-
 // Twenty minutes of traffic, sampled every step.
 const drive = (() => {
   const state = startHighway();
@@ -32,8 +28,14 @@ const drive = (() => {
   for (let k = 0; k < 20 * 60 * 30; k++) {
     const before = [...state.at];
     stepHighway(state);
-    const highway = HIGHWAY_CARS.map((_, i) => highwayStance(state, i).at);
-    const town = CARS.map((car) => carAt(car, state.time).at);
+    const highway = HIGHWAY_CARS.map(({ look }, i) => ({
+      ...highwayStance(state, i),
+      look,
+    }));
+    const town = CARS.map((car) => ({
+      ...carAt(car, state.time),
+      look: car.look,
+    }));
     highway.forEach((p, i) => {
       const lane = HIGHWAY_CARS[i].lane;
       if (state.at[i] < before[i]) trips[i] += 1;
@@ -48,7 +50,7 @@ const drive = (() => {
           stoppedInZone = true;
       } else waits[i] = 0;
       [...town, ...highway.slice(i + 1)].forEach((q) => {
-        closest = Math.min(closest, gap(p, q));
+        closest = Math.min(closest, clearance(p, q));
       });
     });
   }

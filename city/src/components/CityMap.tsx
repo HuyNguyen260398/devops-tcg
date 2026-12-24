@@ -7,12 +7,13 @@ import { DesertBehind, DesertInFront } from "@/art/town/Outskirts";
 import { Hawks } from "@/art/town/Wildlife";
 import { TownSquare } from "@/art/town/TownSquare";
 import { LABEL_ZOOM, zoomBand } from "@/lib/camera";
-import { toScreen, toTile, type TilePoint } from "@/lib/iso";
+import { bodyOf, type LookId } from "@/lib/fleet";
+import { toScreen, toTile, type Footprint, type TilePoint } from "@/lib/iso";
 import { PropArt } from "@/art/town/Props";
 import { depthKey } from "@/lib/iso";
 import { PROPS, type Prop } from "@/lib/props";
 import { buildingById, slotFor, worldBuildings } from "@/lib/world";
-import { CarArt } from "@/art/town/Car";
+import { VehicleArt } from "@/art/town/Vehicle";
 import { Avatar } from "./Avatar";
 import { HABITATS } from "@/lib/wildlife";
 import { BuildingLabel, BuildingShell } from "./BuildingShell";
@@ -24,6 +25,7 @@ import type { CameraControls } from "./useCamera";
 import { useCityScene } from "./useCityScene";
 import { useLifted } from "./useLifted";
 import { VEHICLES, useTraffic, type Traffic } from "./useTraffic";
+import type { Facing } from "@/lib/walk";
 import type { Walker } from "./useWalker";
 
 interface CityMapProps {
@@ -262,6 +264,25 @@ const standingIn = (
   return standing.map(({ node }) => node);
 };
 
+// The tiles a vehicle may stand on while its centre is on `tile`: one more at
+// each end of a long one, so nothing beside its ends is drawn over them.
+const groundUnder = (
+  look: LookId,
+  { col, row }: TilePoint,
+  facing: Facing,
+): [TilePoint, Footprint] => {
+  const more = bodyOf(look).length > 1 ? 1 : 0;
+  return facing === "se" || facing === "nw"
+    ? [
+        { col: col - more, row },
+        { cols: 1 + more * 2, rows: 1 },
+      ]
+    : [
+        { col, row: row - more },
+        { cols: 1, rows: 1 + more * 2 },
+      ];
+};
+
 interface StandingsProps extends Traffic {
   // The buildings' shapes, once the 3D city draws them. Then only they and
   // the robot are here.
@@ -294,7 +315,7 @@ const Standings = memo(function Standings({
 }: StandingsProps) {
   const shown = outlines ? [] : cars;
   const movers: Standing[] = shown.map(({ tile, facing: heading }, i) => ({
-    slot: slotFor(tile),
+    slot: slotFor(...groundUnder(VEHICLES[i].look, tile, heading)),
     depth: depthKey(tile),
     node: (
       <g
@@ -305,7 +326,7 @@ const Standings = memo(function Standings({
         data-car={VEHICLES[i].id}
         data-tile={`${tile.col},${tile.row}`}
       >
-        <CarArt facing={heading} tone={VEHICLES[i].tone} />
+        <VehicleArt facing={heading} look={VEHICLES[i].look} />
       </g>
     ),
   }));

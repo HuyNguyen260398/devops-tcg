@@ -1,4 +1,5 @@
 import { CITY_SIZE } from "@/data/cityGrid";
+import { bodyOf, clearance, reachOf, type LookId } from "./fleet";
 import type { TilePoint } from "./iso";
 import { HIGHWAY_REACH, HIGHWAY_ROW } from "./outskirts";
 import { CARS, CAR_SPEED, carAt, loopLength, type CarStance } from "./traffic";
@@ -19,10 +20,10 @@ export const DESERT_SPEED = 7;
 export const SLOW_DOWN = 14;
 // Fixed step of the simulation, in seconds.
 export const STEP = 1 / 30;
-// Closest two cars ever come, across both axes.
-export const GAP = 0.95;
-// Closest a car follows the car ahead of it in its lane.
-const FOLLOW = 1.6;
+// The least space a highway car leaves between its body and a town car's.
+export const GAP = 0.1;
+// The least space a car leaves to the car ahead of it in its lane.
+const FOLLOW = 0.68;
 
 export interface Lane {
   readonly id: "in" | "out";
@@ -30,13 +31,26 @@ export interface Lane {
   // +1 drives down the columns (in from the north-west), -1 up them.
   readonly dir: 1 | -1;
   readonly facing: Facing;
-  readonly cars: number;
+  // What drives it, in order.
+  readonly fleet: readonly LookId[];
 }
 
 // Cars keep right: in, heading down the columns, on the south-west lane.
 export const LANES: readonly Lane[] = [
-  { id: "in", row: HIGHWAY_ROW + 1.5, dir: 1, facing: "se", cars: 4 },
-  { id: "out", row: HIGHWAY_ROW + 0.5, dir: -1, facing: "nw", cars: 4 },
+  {
+    id: "in",
+    row: HIGHWAY_ROW + 1.5,
+    dir: 1,
+    facing: "se",
+    fleet: ["truck", "teal-car", "camper", "pickup"],
+  },
+  {
+    id: "out",
+    row: HIGHWAY_ROW + 0.5,
+    dir: -1,
+    facing: "nw",
+    fleet: ["amber-car", "truck", "red-car", "van"],
+  },
 ];
 
 // A whole trip, from one end of the highway to the other.
@@ -58,19 +72,24 @@ export interface Zone {
   readonly to: number;
 }
 
-const gapBetween = (a: TilePoint, b: TilePoint) =>
-  Math.abs(a.col - b.col) + Math.abs(a.row - b.row);
-
-// The stretches of a lane where a town car can come within GAP of a car
-// driving it, found by sampling every town car over one lap of its loop.
+// The stretches of a lane where a town car can come within GAP of the longest
+// vehicle driving it, found by sampling every town car over one lap of its loop.
 export const zonesOf = (lane: Lane): Zone[] => {
   const near = new Set<number>();
+  const reaches = lane.fleet.map((look) =>
+    reachOf({ look, facing: lane.facing }),
+  );
+  const mine = {
+    col: Math.max(...reaches.map(({ col }) => col)),
+    row: Math.max(...reaches.map(({ row }) => row)),
+  };
   for (const car of CARS) {
     const lap = loopLength(car.loop) / CAR_SPEED;
     for (let t = 0; t < lap; t += 0.05) {
-      const { at } = carAt(car, t);
-      if (Math.abs(at.row - lane.row) >= GAP) continue;
-      const reach = GAP - Math.abs(at.row - lane.row);
+      const { at, facing } = carAt(car, t);
+      const theirs = reachOf({ look: car.look, facing });
+      if (Math.abs(at.row - lane.row) >= mine.row + theirs.row + GAP) continue;
+      const reach = mine.col + theirs.col + GAP;
       for (
         let c = Math.floor(at.col - reach);
         c <= Math.ceil(at.col + reach);
@@ -104,21 +123,21 @@ export const ZONES: Readonly<Record<Lane["id"], readonly Zone[]>> = {
 export interface HighwayCar {
   readonly id: string;
   readonly lane: Lane;
-  readonly tone: number;
+  readonly look: LookId;
 }
 
-export const HIGHWAY_CARS: readonly HighwayCar[] = LANES.flatMap((lane, l) =>
-  Array.from({ length: lane.cars }, (_, i) => ({
+export const HIGHWAY_CARS: readonly HighwayCar[] = LANES.flatMap((lane) =>
+  lane.fleet.map((look, i) => ({
     id: `highway-${lane.id}-${i}`,
     lane,
-    tone: (i + l * 2) % 4,
+    look,
   })),
 );
 
 // Where each car starts, along its lane: spread out in the desert on the
 // way in, so the first one reaches town within a few seconds.
 const START: readonly number[] = HIGHWAY_CARS.map((car, i) => {
-  const k = car.lane.cars;
+  const k = car.lane.fleet.length;
   const n = i % k;
   return HIGHWAY_REACH - 30 - n * (TRIP / k);
 }).map((s) => ((s % TRIP) + TRIP) % TRIP);
@@ -145,23 +164,30 @@ const pointOn = (lane: Lane, s: number): TilePoint => ({
 
 // Whether a car starting into `zone` now, at town speed, keeps clear of
 // every town car until it is out of it.
-const clearThrough = (lane: Lane, zone: Zone, from: number, time: number) => {
+const clearThrough = (
+  { lane, look }: HighwayCar,
+  zone: Zone,
+  from: number,
+  time: number,
+) => {
   for (let s = from, t = time; s <= zone.to; s += CAR_SPEED * STEP, t += STEP) {
-    const p = pointOn(lane, s);
+    const me = { at: pointOn(lane, s), facing: lane.facing, look };
     for (const car of CARS) {
-      if (gapBetween(carAt(car, t).at, p) <= GAP + 0.05) return false;
+      const other = { ...carAt(car, t), look: car.look };
+      if (clearance(other, me) <= GAP + 0.05) return false;
     }
   }
   return true;
 };
 
-// The car ahead of car `i` in its lane, and how far ahead.
+// The space between car `i` and the car ahead of it in its lane.
 const aheadOf = (state: Highway, i: number) => {
-  const lane = HIGHWAY_CARS[i].lane;
+  const { lane, look } = HIGHWAY_CARS[i];
   let best = Infinity;
   HIGHWAY_CARS.forEach((other, j) => {
     if (j === i || other.lane !== lane) return;
-    const d = (((state.at[j] - state.at[i]) % TRIP) + TRIP) % TRIP;
+    const apart = (((state.at[j] - state.at[i]) % TRIP) + TRIP) % TRIP;
+    const d = apart - (bodyOf(look).length + bodyOf(other.look).length) / 2;
     if (d < best) best = d;
   });
   return best;
@@ -182,13 +208,8 @@ export const stepHighway = (state: Highway): void => {
       const zone = zones.find((z) => s < z.from && next >= z.from);
       if (zone) {
         if (
-          aheadOf(state, i) > zone.to - zone.from + FOLLOW * 2 &&
-          clearThrough(
-            car.lane,
-            zone,
-            zone.from,
-            time + (zone.from - s) / CAR_SPEED,
-          )
+          aheadOf(state, i) > zone.to - zone.from + FOLLOW * 3 &&
+          clearThrough(car, zone, zone.from, time + (zone.from - s) / CAR_SPEED)
         ) {
           state.cleared[i] = zone;
         } else {

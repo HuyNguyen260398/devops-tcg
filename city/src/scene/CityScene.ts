@@ -39,6 +39,7 @@ import {
   startHighway,
 } from "@/lib/highway";
 import { WELCOME } from "@/lib/outskirts";
+import { LOOK_IDS, bodyOf } from "@/lib/fleet";
 import { CARS, carAt } from "@/lib/traffic";
 import { STEP, type Facing } from "@/lib/walk";
 import { toScreen, type TilePoint } from "@/lib/iso";
@@ -150,11 +151,14 @@ const SAIL_GAP = 0.05;
 
 // The soft shade under a car or the robot, just above the road.
 const SHADE_HEIGHT = 0.03;
+// How far it spreads, for a body one tile long and one wide.
+const SHADE_LONG = 0.85;
+const SHADE_WIDE = 1.09;
 // Lamp light: the pool on the ground, just over the kerbs, and the halo round
 // the lamp's head, a tile up and a little nearer the viewer than the post.
 const POOL = { height: 0.075, radius: 1.9, strength: 0.6 };
 const HALO = { height: Z_SCALE, size: 1.1, nearer: 0.4, strength: 0.9 };
-const BEAM = { height: 0.05, reach: 1.1, long: 1, wide: 0.5, strength: 0.65 };
+const BEAM = { height: 0.05, ahead: 0.64, long: 1, wide: 0.5, strength: 0.65 };
 const DUSK_TIME = 0.6; // seconds for the light to change
 
 const BOB = (1.5 / 32) * Z_SCALE;
@@ -643,17 +647,22 @@ const build = async (
       Object.entries(from).map(([facing, one]) => [facing, make(one)]),
     ) as Record<Facing, BufferGeometry>;
 
-  const tones = model.cars.se.map((_, tone) =>
-    eachFacing(model.cars, (cars) => geometryOf(cars[tone])),
+  const looks = LOOK_IDS.map((_, i) =>
+    eachFacing(model.cars, (cars) => geometryOf(cars[i])),
   );
-  const vehicles = [...CARS, ...HIGHWAY_CARS].map(({ tone }) => {
-    const car = mover(tones[tone], [0.78, 0.5]);
+  const vehicles = [...CARS, ...HIGHWAY_CARS].map(({ look }) => {
+    const { length, width } = bodyOf(look);
+    const car = mover(looks[LOOK_IDS.indexOf(look)], [
+      length * SHADE_LONG,
+      width * SHADE_WIDE,
+    ]);
+    const ahead = length / 2 + BEAM.ahead;
     const beam = new Mesh(flat, headlight);
     car.group.add(beam);
     const stand = (at: TilePoint, facing: Facing) => {
       car.stand(at, facing);
       const { col, row } = STEP[facing];
-      beam.position.set(col * BEAM.reach, BEAM.height, row * BEAM.reach);
+      beam.position.set(col * ahead, BEAM.height, row * ahead);
       beam.scale.set(
         col ? BEAM.long : BEAM.wide,
         1,
@@ -675,7 +684,7 @@ const build = async (
   };
 
   const robotShapes = eachFacing(model.robot, geometryOf);
-  [...tones, robotShapes].forEach((shapes) =>
+  [...looks, robotShapes].forEach((shapes) =>
     kept.push(...Object.values(shapes)),
   );
   const robot = mover(robotShapes, [0.34, 0.34]);

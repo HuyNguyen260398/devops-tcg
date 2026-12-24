@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { bodyOf, clearance } from "./fleet";
 import { isRoad, ROADS, tileKey } from "./roads";
 import { LAMPS } from "./streets";
 import { CARS, CAR_SPEED, LOOPS, carAt, carTile, loopLength } from "./traffic";
 
-const tiles = (seconds: number) => CARS.map((car) => carAt(car, seconds));
+const tiles = (seconds: number) =>
+  CARS.map((car) => ({ ...carAt(car, seconds), look: car.look }));
 
 describe("traffic", () => {
   it("drives every lane of every loop on carriageway, never the square", () => {
@@ -33,17 +35,21 @@ describe("traffic", () => {
     expect(bottom.at.row).toBeGreaterThan(20);
   });
 
-  it("never lets two cars meet", () => {
-    for (let s = 0; s < 120; s += 0.25) {
+  it("never lets two cars touch, whatever their length", () => {
+    for (let s = 0; s < 120; s += 0.1) {
       const now = tiles(s);
       now.forEach((a, i) =>
-        now.slice(i + 1).forEach((b) => {
-          const gap =
-            Math.abs(a.at.col - b.at.col) + Math.abs(a.at.row - b.at.row);
-          expect(gap).toBeGreaterThan(0.95);
-        }),
+        now
+          .slice(i + 1)
+          .forEach((b) => expect(clearance(a, b)).toBeGreaterThan(0)),
       );
     }
+  });
+
+  it("keeps long vehicles off the outer lanes, where they would swing over the kerb", () => {
+    for (const { loop, look } of CARS)
+      if (loop.id.endsWith("-outer"))
+        expect(bodyOf(look).length, look).toBeLessThanOrEqual(1);
   });
 
   it("drives clear of the street lamps", () => {
