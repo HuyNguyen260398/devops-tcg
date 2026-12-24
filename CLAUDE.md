@@ -366,8 +366,14 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   `LOOPS` of two lanes (the ring avenue and the roads round the square),
   inner lane clockwise and outer anticlockwise so cars keep right, evenly
   spaced `CARS` at one `CAR_SPEED`, so none ever meets another, and `carAt`
-  for a car's place and facing at a time. `traffic.test.ts` holds that they
-  stay on carriageway, never meet and clear the lamps. `useTraffic` (in
+  for a car's place and facing at a time. `lib/fleet.ts` lists the `LOOKS`
+  (cars in four colours, taxi, van, bus, fire engine, pickup, camper,
+  container truck) and each kind's `BODY`; `clearance` is the space between
+  two bodies. A vehicle turns a corner at once about its centre, so the outer
+  lanes take nothing over a tile long. A new look is a `LOOKS` entry, its art
+  in `Vehicle.tsx` and a place in a lane's `fleet`; the 3D model picks it up.
+  `traffic.test.ts` holds that they stay on carriageway, never touch and
+  clear the lamps. `useTraffic` (in
   `CityMap`, on unless reduced motion) runs one `requestAnimationFrame`
   loop for every car, writing each `<g>`'s transform through a ref and
   setting state only when a car turns or reaches a new tile, which re-slots
@@ -379,10 +385,11 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   and goes only when it can drive the whole stretch clear. That needs
   state, so it is a fixed-step simulation (`stepHighway`, `STEP` 1/30s)
   rather than a closed form; `highway.test.ts` drives twenty minutes and
-  holds that no two cars meet and no car stops inside a stretch. `art/town/Car.tsx` draws a car
-  in its own 2×2 frame with wheels on its visible side and head or tail
-  lights on its visible end. The CityShell tests' frame mock drops frames
-  requested more than a few deep, because the traffic never stops asking.
+  holds that no two cars meet and no car stops inside a stretch.
+  `art/town/Vehicle.tsx` draws each in its own 2×2 frame, written once from
+  tail to nose, with wheels on its visible side and head or tail lights on
+  its visible end. The CityShell tests' frame mock drops frames requested
+  more than a few deep, because the traffic never stops asking.
 - **The courier robot walks those roads.** `lib/walk.ts` is pure (path,
   clock, `SPEED` of 4 tiles a second sped up so no trip passes `MAX_TRIP`
   of 3 seconds, the facing per leg, `joinRoute` for replanning mid-walk).

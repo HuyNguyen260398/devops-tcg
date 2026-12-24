@@ -13,7 +13,9 @@ const built = existsSync(PAGE);
 // The first page's JavaScript, Brotli, before there was a 3D city: measured
 // on main at 73b8328, 2026-12-24. The limit is for the 3D: raise this figure
 // only for a feature that visitors get without it, measured before and after.
-const BEFORE = 194_738;
+// The kinds of vehicle on the drawn map added 1,645 (2026-12-24: 198,675 on
+// main at 97fb2d4, 200,320 with them).
+const BEFORE = 194_738 + 1_645;
 const MAY_GROW = 5_000;
 // Everything the 3D city brings with it: Three.js, the scene and the model.
 const SCENE = 220_000;
