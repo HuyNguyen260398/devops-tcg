@@ -6,7 +6,7 @@ export const inDepth = () => test.info().project.name === "chromium-3d";
 // Opens a page of the city and waits for the map to be measured and drawn,
 // and for the 3D city to have taken over where the project has one.
 export async function openCity(page: Page, path = "/"): Promise<Locator> {
-  await page.goto(inDepth() ? `${path}?3d=1` : path);
+  await page.goto(path);
   const map = page.getByRole("application", { name: "DevOps City map" });
   await expect(map.locator(".city-world")).toBeAttached();
   if (inDepth()) {

@@ -50,9 +50,9 @@ const onScreen = (
   y: point.y * camera.zoom + camera.y,
 });
 
-// The 3D city is being built behind this switch: open the site with ?3d=1.
+// Everyone gets the 3D city; ?3d=0 in the address keeps the drawn map.
 const wantsDepth = () =>
-  new URLSearchParams(window.location.search).get("3d") === "1";
+  new URLSearchParams(window.location.search).get("3d") !== "0";
 
 const BASE_TITLE = "DevOps City";
 
