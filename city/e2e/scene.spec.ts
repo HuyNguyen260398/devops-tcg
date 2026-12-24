@@ -50,7 +50,7 @@ test.describe("without a stored copy", () => {
   test("keeps the drawn map when the model never comes", async ({ page }) => {
     await page.route(/\.model$/, (route) => route.abort());
     const asked = page.waitForRequest(/\.model$/);
-    await page.goto("/?3d=1");
+    await page.goto("/");
     await asked;
     await expect(view(page)).toHaveAttribute("data-scene", "off");
     await page.getByRole("button", { name: "DNS", exact: true }).focus();
@@ -59,13 +59,16 @@ test.describe("without a stored copy", () => {
   });
 });
 
-test("asks for no model unless 3D is wanted", async ({ page }) => {
+test("asks for no model when the address turns the 3D off", async ({
+  page,
+}) => {
   const models: string[] = [];
   page.on("request", (request) => {
     if (request.url().endsWith(".model")) models.push(request.url());
   });
-  await page.goto("/");
-  await page.waitForTimeout(1500);
+  await page.goto("/?3d=0");
+  await expect(page.locator(".city-world")).toBeAttached();
+  await page.waitForTimeout(3000);
   await expect(view(page)).toHaveAttribute("data-scene", "off");
   expect(models).toEqual([]);
 });
@@ -264,7 +267,7 @@ for (const trouble of ["lost", "shader"] as const) {
       predicate: (message) => message.text().includes("stays flat"),
       timeout: 40_000,
     });
-    await page.goto("/?3d=1");
+    await page.goto("/");
     await warned;
     await expect(view(page)).toHaveAttribute("data-scene", "off");
     await expect(page.locator(".building-art")).toHaveCount(74);

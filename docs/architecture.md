@@ -133,8 +133,8 @@ holds `day`, `dusk` or `night`.
 
 ### The 3D city
 
-With `?3d=1` in the address, a sunlit 3D city drawn with Three.js fades in
-over the SVG map once that map is on screen and the browser is idle.
+A sunlit 3D city drawn with Three.js fades in over the SVG map once that map
+is on screen and the browser is idle. `?3d=0` in the address keeps the SVG.
 
 ```mermaid
 flowchart LR

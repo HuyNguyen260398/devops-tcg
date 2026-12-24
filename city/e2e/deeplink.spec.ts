@@ -27,7 +27,7 @@ test("returns to the city on close, and Back reopens the building", async ({
   await expect(page.getByRole("article")).toHaveCount(0);
 
   await page.goBack();
-  await expect(page).toHaveURL(/\/b\/dns\/(\?3d=1)?$/);
+  await expect(page).toHaveURL(/\/b\/dns\/$/);
   await expect(page.getByRole("article", { name: "DNS" })).toBeVisible();
 });
 

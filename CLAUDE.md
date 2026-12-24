@@ -427,14 +427,15 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   style. `world` ("Compute models", `art/world/`) is public buildings people
   know by sight, each from its own culture, so its tokens are named for
   materials and `parts.tsx` holds no shared wall or roof.
-- **The 3D city is lifted from the SVG art.** `?3d=1` turns it on.
+- **The 3D city is lifted from the SVG art.** Everyone gets it;
+  `?3d=0` keeps the SVG map.
   `scripts/model/` renders `CityMap` at build time with `art/record.ts`
   listening, so each 2D point the kit projects remembers its 3D one, and
   `lift.ts` turns every drawn shape into triangles. `pnpm model` (part of
   `dev` and `build`) writes the git-ignored `src/scene/generated/city.model`.
   New art needs nothing extra if it is drawn with the kit. A shape the kit
   did not project is laid on the surface behind it or stands up facing the
-  viewer, so look at a new building at `/?3d=1` as well as in SVG.
+  viewer, so look at a new building at `/` as well as at `/?3d=0`.
 - **The SVG map stays in charge.** `useCityScene` loads the scene once the
   map is up and the browser is idle, and any failure (no WebGL 2, software
   WebGL, data saver, a bad model, a lost graphics context) leaves or brings
