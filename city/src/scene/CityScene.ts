@@ -31,7 +31,7 @@ import {
 } from "three";
 import { CITY_SIZE } from "@/data/cityGrid";
 import { placements, worldTile } from "@/data/placements";
-import { FAR_ZOOM, type Camera, type Viewport } from "@/lib/camera";
+import { FAR_ZOOM, MIN_ZOOM, type Camera, type Viewport } from "@/lib/camera";
 import {
   HIGHWAY_CARS,
   advanceHighway,
@@ -41,7 +41,7 @@ import {
 import { WELCOME } from "@/lib/outskirts";
 import { CARS, carAt } from "@/lib/traffic";
 import { STEP, type Facing } from "@/lib/walk";
-import type { TilePoint } from "@/lib/iso";
+import { toScreen, type TilePoint } from "@/lib/iso";
 import { standUp } from "./arrays";
 import { edgesOf } from "./edges";
 import {
@@ -313,6 +313,34 @@ const drawSpot = (): Texture => {
   return new CanvasTexture(picture);
 };
 
+interface Disposable {
+  dispose(): void;
+}
+
+// Frees everything the scene holds on the graphics chip. `kept` is what no
+// object in it may be holding just now.
+const clearAway = (
+  renderer: WebGLRenderer,
+  scene: Scene,
+  kept: readonly Disposable[],
+) => {
+  scene.traverse((object) => {
+    if (object instanceof Mesh || object instanceof LineSegments) {
+      (object.geometry as BufferGeometry).dispose();
+      const material = object.material as Material & { map?: Texture | null };
+      material.map?.dispose();
+      material.dispose();
+    }
+    if (object instanceof InstancedMesh || object instanceof DirectionalLight)
+      object.dispose();
+  });
+  kept.forEach((thing) => thing.dispose());
+  renderer.dispose();
+};
+
+// Resolves once the city has really been drawn, and rejects if anything went
+// wrong on the way there, leaving nothing behind: the map gives up its own
+// drawing on the strength of this.
 export const createScene = async (
   canvas: HTMLCanvasElement,
   model: CityModel,
@@ -323,6 +351,63 @@ export const createScene = async (
     antialias: true,
     powerPreference: "high-performance",
   });
+  // Three.js only logs a shader that a device refuses.
+  let refused = false;
+  renderer.debug.onShaderError = (gl, _program, _vertex, fragment) => {
+    refused = true;
+    console.warn("a shader was refused:", gl.getShaderInfoLog(fragment));
+  };
+  // The browser can take the graphics chip away at any moment, also now.
+  let gone = false;
+  let tell = () => {};
+  const onGone = (event: Event) => {
+    event.preventDefault();
+    gone = true;
+    tell();
+  };
+  canvas.addEventListener("webglcontextlost", onGone);
+
+  const scene = new Scene();
+  const kept: Disposable[] = [];
+  const end = () => {
+    canvas.removeEventListener("webglcontextlost", onGone);
+    clearAway(renderer, scene, kept);
+  };
+  let stop = () => {};
+  try {
+    const parts = await build(renderer, scene, kept, canvas, model);
+    stop = parts.stop;
+    if (gone || renderer.getContext().isContextLost())
+      throw new Error("the graphics context was lost while starting");
+    if (refused) throw new Error("this device refused a shader");
+    return {
+      ...parts,
+      onLost(callback) {
+        tell = callback;
+      },
+      dispose() {
+        stop();
+        end();
+      },
+    };
+  } catch (error) {
+    stop();
+    end();
+    // The canvas stays on the page, so its memory is handed back by force.
+    renderer.forceContextLoss();
+    throw error;
+  }
+};
+
+const build = async (
+  renderer: WebGLRenderer,
+  scene: Scene,
+  kept: Disposable[],
+  canvas: HTMLCanvasElement,
+  model: CityModel,
+): Promise<
+  Omit<CityScene, "onLost" | "dispose"> & { readonly stop: () => void }
+> => {
   const phone = Math.min(screen.width, screen.height) < PHONE_SIDE;
   renderer.setPixelRatio(firstDensity(window.devicePixelRatio, phone));
   renderer.shadowMap.enabled = true;
@@ -365,7 +450,6 @@ export const createScene = async (
   let moving = false;
   let clock = 0;
 
-  const scene = new Scene();
   const city = new Mesh(geometryOf(model.city), paint);
   city.castShadow = true;
   city.receiveShadow = true;
@@ -392,6 +476,7 @@ export const createScene = async (
   scene.add(city, casters, sand, drawWelcome(token("--ink"), style.fontFamily));
 
   const shade = drawShade(renderer, [city.geometry, casters.geometry]);
+  kept.push(shade);
   uniforms.shade.value = shade.texture;
 
   const sun = new DirectionalLight(0xffffff, FULL_STRENGTH);
@@ -479,6 +564,7 @@ export const createScene = async (
 
   const spot = drawSpot();
   const flat = new PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+  kept.push(spot, flat);
   // What shines after dark. `shine` turns them all up together.
   const glows: { material: MeshBasicMaterial; strength: number }[] = [];
   const glowing = (color: string, strength: number) => {
@@ -589,6 +675,9 @@ export const createScene = async (
   };
 
   const robotShapes = eachFacing(model.robot, geometryOf);
+  [...tones, robotShapes].forEach((shapes) =>
+    kept.push(...Object.values(shapes)),
+  );
   const robot = mover(robotShapes, [0.34, 0.34]);
   robot.group.visible = false;
   let stanceOfRobot: (() => RobotStance) | null = null;
@@ -638,6 +727,7 @@ export const createScene = async (
     depthWrite: false,
   });
   const ringLine = new MeshBasicMaterial({ color: ringColour });
+  kept.push(ringFill, ringLine);
   const ringPlots = (ids: readonly string[]) => {
     rings.clear();
     new Set(ids).forEach((id) => {
@@ -712,6 +802,7 @@ export const createScene = async (
   // How fast the drawing goes, over a stretch with nothing else to do.
   let frames = 0;
   let since = -1;
+  let slow = 0;
   const measure = (now: number, gap: number) => {
     if (!moving || resting || gap > ASLEEP) {
       since = -1;
@@ -727,7 +818,14 @@ export const createScene = async (
     const density = renderer.getPixelRatio();
     const next = nextDensity(density, (frames * 1000) / (now - since));
     since = -1;
-    if (next === density) return;
+    if (next === density) {
+      slow = 0;
+      return;
+    }
+    // One slow stretch may be a hitch. Two are the device.
+    slow += 1;
+    if (slow < 2) return;
+    slow = 0;
     renderer.setPixelRatio(next);
     canvas.dataset.density = `${next}`;
   };
@@ -774,17 +872,28 @@ export const createScene = async (
 
   renderer.shadowMap.needsUpdate = true;
   await renderer.compileAsync(scene, eye);
-  // Only now, so the glows of the night were made ready too.
+  // Three.js looks at whether a shader worked when it first draws with it, so
+  // draw the whole city once, unseen, with the glows of the night on.
+  const { clientWidth: width, clientHeight: height } = canvas;
+  if (width && height) {
+    const middle = toScreen({
+      col: CITY_SIZE.cols / 2,
+      row: CITY_SIZE.rows / 2,
+    });
+    renderer.setSize(width, height, false);
+    look(
+      {
+        x: width / 2 - middle.x * MIN_ZOOM,
+        y: height / 2 - middle.y * MIN_ZOOM,
+        zoom: MIN_ZOOM,
+      },
+      { width, height },
+    );
+    renderer.render(scene, eye);
+  }
   shine(light);
 
   drawEdges();
-
-  let lost = () => {};
-  const onLost = (event: Event) => {
-    event.preventDefault();
-    lost();
-  };
-  canvas.addEventListener("webglcontextlost", onLost);
 
   const shapes = outlinesOf(model.city, model.partIds.length);
   const outlines = new Map(model.partIds.map((id, i) => [id, shapes[i]]));
@@ -825,25 +934,9 @@ export const createScene = async (
       dusk = { from: light, to: lightFor(time), t: atOnce ? 1 : 0 };
       request();
     },
-    onLost(callback) {
-      lost = callback;
-    },
-    dispose() {
+    stop() {
       cancelAnimationFrame(frame);
       clearTimeout(resting);
-      canvas.removeEventListener("webglcontextlost", onLost);
-      scene.traverse((object) => {
-        if (object instanceof Mesh || object instanceof LineSegments) {
-          (object.geometry as BufferGeometry).dispose();
-          (object.material as Material).dispose();
-        }
-      });
-      [...tones, robotShapes].forEach((shapes) =>
-        Object.values(shapes).forEach((shape) => shape.dispose()),
-      );
-      spot.dispose();
-      shade.dispose();
-      renderer.dispose();
     },
   };
 };

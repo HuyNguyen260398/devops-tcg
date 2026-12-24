@@ -225,3 +225,43 @@ test("goes from day to dusk to night, and remembers", async ({ page }) => {
   await expect(button).toHaveAccessibleName("Time of day: Night");
   await expect.poll(() => brightness(page)).toBeLessThan(day * 0.6);
 });
+
+// Runs `trouble` when the 3D city links its first shader, which is while it is
+// still starting up. The check for WebGL that comes before links none.
+const failWhileStarting = (page: Page, trouble: "lost" | "shader") =>
+  page.addInitScript((kind) => {
+    const context = WebGL2RenderingContext.prototype;
+    if (kind === "lost") {
+      const link = context.linkProgram;
+      context.linkProgram = function (program) {
+        link.call(this, program);
+        this.getExtension("WEBGL_lose_context")?.loseContext();
+      };
+      return;
+    }
+    const source = context.shaderSource;
+    context.shaderSource = function (shader, text) {
+      // Only the city's own material has windows to light.
+      source.call(
+        this,
+        shader,
+        text.includes("openSky") ? `${text}\nnot a shader` : text,
+      );
+    };
+  }, trouble);
+
+for (const trouble of ["lost", "shader"] as const) {
+  test(`keeps the drawn map when starting fails (${trouble})`, async ({
+    page,
+  }) => {
+    await failWhileStarting(page, trouble);
+    const warned = page.waitForEvent("console", {
+      predicate: (message) => message.text().includes("stays flat"),
+      timeout: 20_000,
+    });
+    await page.goto("/?3d=1");
+    await warned;
+    await expect(view(page)).toHaveAttribute("data-scene", "off");
+    await expect(page.locator(".building-art")).toHaveCount(74);
+  });
+}

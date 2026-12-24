@@ -160,13 +160,14 @@ there is no second set of art. Three.js, the scene and the model stay under
 - Runtime image or card-content downloads
 - Accounts, scores, progress, or any user state beyond the theme and layout
   choices
-- Browser persistence other than two `localStorage` keys (and the city's one), both of them
+- Browser persistence other than three `localStorage` keys, all of them
   per-browser conveniences holding no card data, no identity and nothing the
   site reads back on the server. `devops-tcg-theme` holds `neon` or `sketch`,
   and is read by a pre-paint inline script and by the header toggle.
   `devops-tcg-view` holds `grid` or `deck`, and is read by the explorer after
   mount — it needs no pre-paint script because nothing that depends on the
-  viewport renders until that measurement lands. Neither is ever sent anywhere,
+  viewport renders until that measurement lands. `devops-city-time`, the
+  city's only key, holds `day`, `dusk` or `night`. None is ever sent anywhere,
   and an unreadable or unrecognised value resolves to its own default. The
   service worker's Cache Storage is not an exception: it holds a copy of the
   public static export and nothing else — no user data, nothing written by the
