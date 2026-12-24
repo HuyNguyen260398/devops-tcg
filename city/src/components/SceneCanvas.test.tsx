@@ -1,0 +1,73 @@
+import { render } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import type { Camera } from "@/lib/camera";
+import type { CityScene } from "@/scene/CityScene";
+import { SceneCanvas, cameraIn } from "./SceneCanvas";
+
+const fakeScene = () => ({
+  follow: vi.fn(),
+  setViewport: vi.fn(),
+  refresh: vi.fn(),
+  onLost: vi.fn(),
+  dispose: vi.fn(),
+});
+
+describe("the 3D city's canvas", () => {
+  it("reads the camera out of a gliding map", () => {
+    expect(cameraIn("matrix(1.5, 0, 0, 1.5, -20, 33.5)", null)).toEqual({
+      x: -20,
+      y: 33.5,
+      zoom: 1.5,
+    });
+    const still = { x: 1, y: 2, zoom: 1 };
+    expect(cameraIn("none", still)).toBe(still);
+  });
+
+  it("follows the map, and keeps drawing while it glides", () => {
+    const scene = fakeScene();
+    const world = {
+      current: document.createElementNS("http://www.w3.org/2000/svg", "g"),
+    };
+    const props = {
+      canvasRef: () => {},
+      scene: scene as unknown as CityScene,
+      viewport: { width: 300, height: 200 },
+      world,
+    };
+    const at: Camera = { x: 5, y: 6, zoom: 1 };
+    const { rerender } = render(
+      <SceneCanvas {...props} camera={at} flying={false} />,
+    );
+    expect(scene.setViewport).toHaveBeenCalledWith(props.viewport);
+    expect(scene.refresh).toHaveBeenLastCalledWith(0);
+    const where = scene.follow.mock.calls[0][0] as () => Camera;
+    expect(where()).toEqual(at);
+
+    const next = { x: 50, y: 60, zoom: 2 };
+    rerender(<SceneCanvas {...props} camera={next} flying />);
+    expect(scene.refresh.mock.lastCall![0]).toBeGreaterThan(450);
+    world.current.style.transform = "matrix(1.5, 0, 0, 1.5, 20, 30)";
+    expect(where()).toEqual({ x: 20, y: 30, zoom: 1.5 });
+
+    rerender(<SceneCanvas {...props} camera={next} flying={false} />);
+    expect(where()).toEqual(next);
+    expect(scene.follow).toHaveBeenCalledTimes(1);
+  });
+
+  it("is hidden from assistive technology", () => {
+    const { container } = render(
+      <SceneCanvas
+        canvasRef={() => {}}
+        scene={null}
+        camera={null}
+        viewport={null}
+        flying={false}
+        world={{ current: null }}
+      />,
+    );
+    expect(container.querySelector("canvas")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+  });
+});

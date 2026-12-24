@@ -1,7 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // Same two projects as the TCG: a desktop browser and a 320px touch phone.
+// Both run with WebGL switched off, so they hold the city to what it is
+// without the 3D. The third switches on a software WebGL and opens the 3D.
 // Port 4174 so both apps' suites can run side by side.
+const FLAT = { args: ["--disable-3d-apis"] };
+const IN_DEPTH = /scene\.spec\.ts/;
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -10,10 +15,29 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL: "http://127.0.0.1:4174", trace: "on-first-retry" },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "chromium",
+      testIgnore: IN_DEPTH,
+      use: { ...devices["Desktop Chrome"], launchOptions: FLAT },
+    },
     {
       name: "mobile",
-      use: { viewport: { width: 320, height: 700 }, hasTouch: true },
+      testIgnore: IN_DEPTH,
+      use: {
+        viewport: { width: 320, height: 700 },
+        hasTouch: true,
+        launchOptions: FLAT,
+      },
+    },
+    {
+      name: "chromium-3d",
+      testMatch: IN_DEPTH,
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions: {
+          args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+        },
+      },
     },
   ],
   webServer: {

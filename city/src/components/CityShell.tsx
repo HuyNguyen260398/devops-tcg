@@ -50,6 +50,10 @@ const onScreen = (
   y: point.y * camera.zoom + camera.y,
 });
 
+// The 3D city is being built behind this switch: open the site with ?3d=1.
+const wantsDepth = () =>
+  new URLSearchParams(window.location.search).get("3d") === "1";
+
 const BASE_TITLE = "DevOps City";
 
 // Walk mode's keys: each arrow steps along the grid direction nearest it on
@@ -90,6 +94,9 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   const { flyTo, flyToAt, camera, viewport, flying } = controls;
   const measured = camera !== null && wide !== null;
   const reducedMotion = useReducedMotion();
+  // Asked once, on arrival: opening a building rewrites the address.
+  const [inDepth, setInDepth] = useState(false);
+  useEffect(() => setInDepth(wantsDepth()), []);
   const [walkMode, setWalkMode] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   // The card shows only its peek until the reader asks to read more.
@@ -411,6 +418,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
           onWalkModeChange={changeWalkMode}
           doorSign={doorHere ? `Enter ${titleOf(doorHere)}` : null}
           traffic={!reducedMotion}
+          inDepth={inDepth}
         />
         <p className="sr-only" aria-live="polite">
           {announcement}

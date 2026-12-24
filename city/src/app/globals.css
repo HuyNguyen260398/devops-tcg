@@ -264,6 +264,28 @@ body {
   background: var(--sand);
 }
 
+/* With the 3D city drawn on the canvas below, the map is a clear sheet over
+   it: what takes the taps, the rings and the names. */
+.city-view[data-scene="ready"] .city-map {
+  background: none;
+}
+
+.city-view[data-scene="ready"]
+  :is(
+    .desert,
+    .ground,
+    .town-roads,
+    .town-parks,
+    .town-square,
+    .building-art,
+    .city-tree,
+    .detail,
+    .notice-board,
+    .city-car
+  ) {
+  opacity: 0;
+}
+
 .desert {
   pointer-events: none;
 }

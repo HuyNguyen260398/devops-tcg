@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, type MouseEvent } from "react";
+import { memo, useRef, useState, type MouseEvent } from "react";
 import { Parks } from "@/art/town/Parks";
 import { TownRoads } from "@/art/town/Roads";
 import { DesertBehind, DesertInFront } from "@/art/town/Outskirts";
@@ -15,7 +15,9 @@ import { CarArt } from "@/art/town/Car";
 import { Avatar } from "./Avatar";
 import { BuildingLabel, BuildingShell } from "./BuildingShell";
 import { Ground } from "./Ground";
+import { SceneCanvas } from "./SceneCanvas";
 import type { CameraControls } from "./useCamera";
+import { useCityScene } from "./useCityScene";
 import { VEHICLES, useTraffic, type Traffic } from "./useTraffic";
 import type { Walker } from "./useWalker";
 
@@ -32,6 +34,8 @@ interface CityMapProps {
   readonly doorSign?: string | null;
   // Whether the cars drive. Off, they wait where they start.
   readonly traffic?: boolean;
+  // Whether the 3D city may take over the drawing.
+  readonly inDepth?: boolean;
 }
 
 export function CityMap({
@@ -44,10 +48,18 @@ export function CityMap({
   onWalkModeChange,
   doorSign = null,
   traffic = false,
+  inDepth = false,
 }: CityMapProps) {
-  const { ref, camera, flying, handlers, zoomBy, fitAll } = controls;
+  const { ref, camera, viewport, flying, handlers, zoomBy, fitAll } = controls;
   const selected = selectedId ? buildingById(selectedId) : undefined;
   const { cars, refFor } = useTraffic(traffic);
+  const world = useRef<SVGGElement>(null);
+  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+  const { status, scene } = useCityScene({
+    enabled: inDepth,
+    canvas,
+    mapShown: camera !== null,
+  });
   const onClick = (event: MouseEvent<SVGSVGElement>) => {
     if (!camera || !onGround) return;
     if ((event.target as Element).closest("[data-building]")) return;
@@ -61,10 +73,23 @@ export function CityMap({
   };
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
+    <div
+      className="city-view relative h-full w-full overflow-hidden"
+      data-scene={status}
+    >
+      {inDepth ? (
+        <SceneCanvas
+          canvasRef={setCanvas}
+          scene={scene}
+          camera={camera}
+          viewport={viewport}
+          flying={flying}
+          world={world}
+        />
+      ) : null}
       <svg
         ref={ref}
-        className="city-map h-full w-full"
+        className="city-map relative h-full w-full"
         role="application"
         aria-label="DevOps City map"
         aria-roledescription="map"
@@ -75,6 +100,7 @@ export function CityMap({
       >
         {camera ? (
           <g
+            ref={world}
             className="city-world"
             data-flying={flying ? "" : undefined}
             data-zoom-band={zoomBand(camera.zoom)}
