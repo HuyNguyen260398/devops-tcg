@@ -115,6 +115,11 @@ jobs:
       - name: Build static export
         run: pnpm build
 
+      # These read the build: Three.js stays out of the first load, and the
+      # downloads stay within their limits.
+      - name: Check download sizes
+        run: pnpm exec vitest run scripts/size.test.ts scripts/first-load.test.ts
+
       # No --with-deps: every shared library Chromium needs is already in the
       # ubuntu-latest image, so the flag only added an apt-get install of
       # CJK/Cyrillic fonts this English-only deck never renders, and it made

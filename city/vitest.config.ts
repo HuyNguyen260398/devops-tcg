@@ -12,7 +12,8 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "lcov"],
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/**/*.test.{ts,tsx}"],
+      // jsdom has no WebGL: the browser suite runs the scene itself.
+      exclude: ["src/**/*.test.{ts,tsx}", "src/scene/CityScene.ts"],
       thresholds: { lines: 85, functions: 85, branches: 80, statements: 85 },
     },
   },

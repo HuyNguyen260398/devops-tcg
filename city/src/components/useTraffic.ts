@@ -25,6 +25,12 @@ export interface Traffic {
   readonly refFor: (i: number) => (element: SVGGElement | null) => void;
 }
 
+export interface TrafficClock extends Traffic {
+  // How long the cars have been driving, so another drawing of them can go
+  // on from the same moment.
+  readonly seconds: () => number;
+}
+
 const ORIGIN = toScreen(CAR_ORIGIN);
 export const transformFor = ({ at }: CarStance): string => {
   const { x, y } = toScreen(at);
@@ -60,15 +66,20 @@ const stancesAt = (
 
 const START = stancesAt(0, startHighway());
 
+// The page may have been asleep: the cars wait for it rather than catch up.
+export const LONGEST_STEP = 0.1;
+
 // Drives every car round its loop, one requestAnimationFrame loop for all
 // of them. Stopped (under reduced motion), they wait where they start.
-export function useTraffic(moving: boolean): Traffic {
+export function useTraffic(moving: boolean): TrafficClock {
   const [cars, setCars] = useState<readonly CarState[]>(() =>
     START.map(stateOf),
   );
   const elements = useRef<(SVGGElement | null)[]>([]);
   const stances = useRef<CarStance[]>([...START]);
   const states = useRef<readonly CarState[]>(cars);
+  const clock = useRef(0);
+  const highway = useRef<ReturnType<typeof startHighway> | null>(null);
 
   // One stable ref callback per car, so a render never detaches one.
   const refs = useMemo(
@@ -84,15 +95,16 @@ export function useTraffic(moving: boolean): Traffic {
   useEffect(() => {
     if (!moving) return;
     let frame = 0;
-    let startedAt = -1;
+    let last = -1;
     let live = true;
-    const highway = startHighway();
+    const road = (highway.current ??= startHighway());
     const tick = (now: number) => {
       if (!live) return;
-      if (startedAt < 0) startedAt = now;
-      const seconds = (now - startedAt) / 1000;
+      if (last >= 0)
+        clock.current += Math.min((now - last) / 1000, LONGEST_STEP);
+      last = now;
       let changed = false;
-      const all = stancesAt(seconds, highway);
+      const all = stancesAt(clock.current, road);
       const next = all.map((stance, i) => {
         stances.current[i] = stance;
         elements.current[i]?.setAttribute("transform", transformFor(stance));
@@ -114,5 +126,7 @@ export function useTraffic(moving: boolean): Traffic {
     };
   }, [moving]);
 
-  return { cars, refFor };
+  const seconds = useCallback(() => clock.current, []);
+
+  return { cars, refFor, seconds };
 }

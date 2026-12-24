@@ -264,6 +264,53 @@ body {
   background: var(--sand);
 }
 
+/* The 3D city (components/SceneCanvas.tsx) fades in over the map. After that
+   it lies under it, and the map is a clear sheet: what takes the taps, the
+   rings and the names. */
+.city-view {
+  isolation: isolate;
+}
+
+.city-scene {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.city-view[data-scene="ready"] .city-scene {
+  opacity: 1;
+  transition: opacity 400ms ease-out;
+}
+
+.city-view[data-bare] .city-scene {
+  z-index: auto;
+  transition: none;
+}
+
+.city-view[data-bare] .city-map {
+  background: none;
+}
+
+/* Out of sight but still in its place, which is where the door sign and the
+   camera look for it. */
+.city-view[data-bare] .city-avatar {
+  visibility: hidden;
+}
+
+/* The 3D city draws the ring on its own ground, behind what stands there. */
+.city-view[data-bare] .building-ring {
+  opacity: 0;
+}
+
+.map-controls {
+  z-index: 2;
+}
+
+.building-hit {
+  fill: none;
+  pointer-events: all;
+}
+
 .desert {
   pointer-events: none;
 }
@@ -754,6 +801,10 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .building-body {
+    transition: none;
+  }
+
+  .city-view[data-scene="ready"] .city-scene {
     transition: none;
   }
 

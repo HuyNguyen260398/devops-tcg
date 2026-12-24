@@ -48,6 +48,11 @@ describe("useWalker", () => {
     expect(getByTestId("robot").getAttribute("transform")).toBe(
       translate(SPAWN),
     );
+    expect(walker.stance()).toEqual({
+      at: SPAWN,
+      facing: "sw",
+      walking: false,
+    });
     expect(getByTestId("robot").dataset.tile).toBe(`${SPAWN.col},${SPAWN.row}`);
   });
 

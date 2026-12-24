@@ -1,4 +1,5 @@
 import { CITY_SIZE, ROW_LANES, ROW_LANE_AT } from "@/data/cityGrid";
+import { recorder } from "@/art/record";
 import { toScreen, type ScreenPoint, type TilePoint } from "./iso";
 import { tileKey } from "./roads";
 
@@ -195,6 +196,8 @@ export interface Scrub {
   readonly size: number;
 }
 
+const snap = (n: number, steps: number) => Math.round(n * steps) / steps;
+
 // Sagebrush and stones strewn over the sand, thickest near town.
 export const SCRUB: readonly Scrub[] = (() => {
   const random = randomFrom(1966);
@@ -214,10 +217,12 @@ export const SCRUB: readonly Scrub[] = (() => {
         reach(f) + 0.5,
     );
     if (inRock) continue;
+    // On a fine grid, in eight sizes: the 3D model packs shrubs that are
+    // exactly alike into next to nothing.
     out.push({
-      tile,
+      tile: { col: snap(tile.col, 32), row: snap(tile.row, 32) },
       kind: random() < 0.8 ? "shrub" : "rock",
-      size: 0.6 + random() * 0.7,
+      size: snap(0.6 + random() * 0.7, 10),
     });
   }
   return out.sort(
@@ -235,9 +240,21 @@ export const POLES: readonly TilePoint[] = Array.from(
   .filter((col) => col <= -5 || col >= CITY_SIZE.cols + 2)
   .map((col) => ({ col: col + 0.5, row: HIGHWAY_ROW - 0.45 }));
 
+// The welcome sign's board, by the highway as it comes in from the
+// north-west: its front's near-left foot, and its size in tiles.
+export const WELCOME = {
+  col: -8.3,
+  row: HIGHWAY_ROW - 1.52,
+  z: 0.9,
+  width: 3,
+  depth: 0.1,
+  height: 1.1,
+} as const;
+
 // A point in the air above a tile: the screen point of (col, row) lifted by
 // `z` tiles.
 export const lift = (tile: TilePoint, z: number): ScreenPoint => {
   const { x, y } = toScreen(tile);
-  return { x, y: y - z * 32 };
+  const at = { x, y: y - z * 32 };
+  return recorder ? recorder.point(at, { u: tile.col, v: tile.row, z }) : at;
 };

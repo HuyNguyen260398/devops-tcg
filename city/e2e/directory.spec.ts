@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { openCity } from "./city";
+import { inDepth, openCity } from "./city";
 
 test("reaches every building by keyboard alone", async ({ page }) => {
+  // Every press waits for a picture, which software WebGL takes its time over.
+  if (inDepth()) test.slow();
   await openCity(page);
   await page.getByRole("button", { name: "All buildings" }).focus();
   await page.keyboard.press("Enter");

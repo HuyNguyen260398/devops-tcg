@@ -5,8 +5,9 @@
   "packageManager": "pnpm@9.15.0",
   "scripts": {
     "images": "node ../packages/concepts/scripts/copy-images.mjs public/images --sketches",
-    "dev": "pnpm images && next dev --port 3001",
-    "build": "pnpm images && next build && node scripts/build-sw.mjs",
+    "model": "node scripts/build-model.mjs",
+    "dev": "pnpm images && pnpm model && next dev --port 3001",
+    "build": "pnpm images && pnpm model && next build && node scripts/build-sw.mjs",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "format:check": "prettier --check .",
@@ -18,7 +19,8 @@
     "@devops/concepts": "workspace:*",
     "next": "^14.2.4",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -29,8 +31,10 @@
     "@types/node": "^20.14.0",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
+    "@types/three": "0.187.0",
     "@vitest/coverage-v8": "^2.0.5",
     "autoprefixer": "^10.4.20",
+    "esbuild": "0.25.12",
     "eslint": "^8.57.0",
     "eslint-config-next": "^14.2.4",
     "jsdom": "^24.1.1",

@@ -1,3 +1,5 @@
+import { recorder } from "@/art/record";
+
 // Isometric projection for the city: a 2:1 diamond grid. Columns run down and
 // to the right on screen, rows run down and to the left, so tile (0,0) is the
 // top corner of the world and larger col+row sits nearer the viewer.
@@ -27,10 +29,10 @@ export interface Bounds {
 export const TILE_W = 64;
 export const TILE_H = 32;
 
-export const toScreen = ({ col, row }: TilePoint): ScreenPoint => ({
-  x: ((col - row) * TILE_W) / 2,
-  y: ((col + row) * TILE_H) / 2,
-});
+export const toScreen = ({ col, row }: TilePoint): ScreenPoint => {
+  const at = { x: ((col - row) * TILE_W) / 2, y: ((col + row) * TILE_H) / 2 };
+  return recorder ? recorder.point(at, { u: col, v: row, z: 0 }) : at;
+};
 
 export const toTile = ({ x, y }: ScreenPoint): TilePoint => ({
   col: x / TILE_W + y / TILE_H,

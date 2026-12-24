@@ -1,0 +1,116 @@
+import { readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { conceptCards } from "@devops/concepts";
+import {
+  LAMP,
+  WATER,
+  WINDOW,
+  encodeModel,
+  type CityModel,
+  type MeshData,
+} from "@/scene/modelFormat";
+
+const css = readFileSync("src/app/globals.css", "utf8");
+
+// The art works some shapes out when it is first loaded, so every export
+// starts from a clean set of modules, as the build script does.
+const exportAfresh = async (): Promise<CityModel> => {
+  vi.resetModules();
+  const { exportCity } = await import("./export");
+  return exportCity(css);
+};
+
+const MESHES = (model: CityModel): [string, MeshData][] => [
+  ["city", model.city],
+  ["casters", model.casters],
+  ["sails", model.sails],
+  ...Object.entries(model.robot).map(
+    ([facing, mesh]) => [`robot ${facing}`, mesh] as [string, MeshData],
+  ),
+  ...Object.entries(model.cars).flatMap(([facing, cars]) =>
+    cars.map((mesh, i) => [`car ${facing} ${i}`, mesh] as [string, MeshData]),
+  ),
+];
+
+describe("the exported city", () => {
+  let model: CityModel;
+  beforeAll(async () => {
+    model = await exportAfresh();
+  }, 60_000);
+  afterEach(() => vi.restoreAllMocks());
+
+  it("has a part for every concept", () => {
+    expect([...model.partIds].sort()).toEqual(
+      conceptCards.map(({ id }) => id).sort(),
+    );
+    const triangles = new Map<number, number>();
+    model.city.index.forEach((i) => {
+      const part = model.city.parts[i];
+      triangles.set(part, (triangles.get(part) ?? 0) + 1 / 3);
+    });
+    model.partIds.forEach((id, i) =>
+      expect(triangles.get(i + 1) ?? 0, id).toBeGreaterThan(20),
+    );
+  });
+
+  it("draws every car, the robot and the sails, with no broken numbers", () => {
+    expect(Object.keys(model.cars)).toHaveLength(4);
+    for (const [name, { positions, index }] of MESHES(model)) {
+      expect(index.length, name).toBeGreaterThan(20);
+      expect(positions.every(Number.isFinite), name).toBe(true);
+    }
+    Object.values(model.cars).forEach((cars) => expect(cars).toHaveLength(4));
+  });
+
+  it("stands the cars and the robot on the ground about their middle", () => {
+    const movers = [
+      ...Object.values(model.cars).flat(),
+      ...Object.values(model.robot),
+    ];
+    for (const { positions } of movers) {
+      const axis = (k: number) => positions.filter((_, i) => i % 3 === k);
+      for (const k of [0, 1]) {
+        const [low, high] = [Math.min(...axis(k)), Math.max(...axis(k))];
+        expect(Math.abs(low + high) / 2).toBeLessThan(0.15);
+        expect(high - low).toBeLessThan(1.3);
+      }
+      expect(Math.min(...axis(2))).toBeLessThan(0.1);
+    }
+  });
+
+  it("holds the windmill's sails about their hub, clear of the city", () => {
+    expect(model.hub.z).toBeGreaterThan(1.5);
+    const reach = Math.max(...model.sails.positions.map(Math.abs));
+    expect(reach).toBeGreaterThan(0.8);
+    expect(reach).toBeLessThan(2.5);
+  });
+
+  it("keeps every building on its plot and off the ground", () => {
+    const { city } = model;
+    const lowest = Math.min(
+      ...city.positions.filter(
+        (_, i) => i % 3 === 2 && city.parts[(i - 2) / 3] > 0,
+      ),
+    );
+    expect(lowest).toBeGreaterThanOrEqual(0);
+    const tallest = Math.max(
+      ...city.positions.filter(
+        (_, i) => i % 3 === 2 && city.parts[(i - 2) / 3] > 0,
+      ),
+    );
+    expect(tallest).toBeLessThan(9);
+  });
+
+  it("marks water, lamps and windows, and lists the street lamps", () => {
+    const found = new Set(model.city.materials);
+    [WATER, LAMP, WINDOW].forEach((m) => expect(found).toContain(m));
+    expect(model.lamps.length).toBeGreaterThan(10);
+  });
+
+  it("fits its size limit, and is the same bytes every time", async () => {
+    const bytes = encodeModel(model);
+    expect(gzipSync(bytes, { level: 9 }).length).toBeLessThan(90_000);
+    expect(encodeModel(await exportAfresh())).toEqual(bytes);
+  }, 60_000);
+});

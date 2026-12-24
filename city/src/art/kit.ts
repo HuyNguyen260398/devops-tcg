@@ -1,4 +1,11 @@
-import { TILE_H, TILE_W, type Footprint, type ScreenPoint } from "@/lib/iso";
+import {
+  TILE_H,
+  TILE_W,
+  toTile,
+  type Footprint,
+  type ScreenPoint,
+} from "@/lib/iso";
+import { recorder } from "./record";
 
 // The art kit's geometry, in plot-local units so a drawing is the same at
 // every zoom and can be checked against its plot:
@@ -51,6 +58,15 @@ const EPSILON = 1e-6;
 
 export class OutOfPlotError extends Error {}
 
+// Where in the world a plot-local point is. Only a recording asks.
+const inWorld = (frame: Frame, { u, v, z = 0 }: Partial<Point3>): Point3 => {
+  const { col, row } = toTile({
+    x: Math.round(frame.origin.x * 1000) / 1000,
+    y: Math.round(frame.origin.y * 1000) / 1000,
+  });
+  return { u: col + (u ?? 0), v: row + (v ?? 0), z };
+};
+
 const inRange = (value: number, max: number) =>
   value >= -EPSILON && value <= max + EPSILON;
 
@@ -63,10 +79,11 @@ export const project = (frame: Frame, { u, v, z }: Point3): ScreenPoint => {
     throw new OutOfPlotError(`(${u}, ${v}, ${z}) is outside the plot`);
   }
 
-  return {
+  const at = {
     x: frame.origin.x + ((u - v) * TILE_W) / 2,
     y: frame.origin.y + ((u + v) * TILE_H) / 2 - z * Z_UNIT,
   };
+  return recorder ? recorder.point(at, inWorld(frame, { u, v, z })) : at;
 };
 
 const poly = (frame: Frame, points: readonly Point3[]): Poly =>
@@ -80,6 +97,14 @@ export const box = (
   const u1 = u + w;
   const v1 = v + d;
   const z1 = z + h;
+
+  recorder?.block({
+    kind: "box",
+    ...inWorld(frame, { u, v, z }),
+    w,
+    d,
+    h,
+  });
 
   return {
     left: poly(frame, [
@@ -136,6 +161,16 @@ export const gable = (
   const top = base + rise;
   const u1 = u + w;
   const v1 = v + d;
+
+  recorder?.block({
+    kind: "gable",
+    ...inWorld(frame, { u, v, z }),
+    w,
+    d,
+    h,
+    rise,
+    axis,
+  });
 
   if (axis === "u") {
     const vm = v + d / 2;
@@ -198,6 +233,15 @@ export const hip = (
     { u, v: v + d, z: base },
   ];
 
+  recorder?.block({
+    kind: "hip",
+    ...inWorld(frame, { u, v, z }),
+    w,
+    d,
+    h,
+    rise,
+  });
+
   return [
     poly(frame, [c[3], c[0], apex]),
     poly(frame, [c[0], c[1], apex]),
@@ -226,10 +270,22 @@ export const cylinder = (
   const right = centre.x + rx;
   const top = centre.y - lift;
 
-  return {
-    body: `M ${left} ${top} L ${left} ${centre.y} A ${rx} ${ry} 0 0 0 ${right} ${centre.y} L ${right} ${top} Z`,
-    top: `M ${left} ${top} A ${rx} ${ry} 0 1 0 ${right} ${top} A ${rx} ${ry} 0 1 0 ${left} ${top} Z`,
-  };
+  const body = `M ${left} ${top} L ${left} ${centre.y} A ${rx} ${ry} 0 0 0 ${right} ${centre.y} L ${right} ${top} Z`;
+  const crown = `M ${left} ${top} A ${rx} ${ry} 0 1 0 ${right} ${top} A ${rx} ${ry} 0 1 0 ${left} ${top} Z`;
+  recorder?.round(body, {
+    kind: "cone",
+    ...inWorld(frame, { u, v, z }),
+    r,
+    top: r,
+    h,
+  });
+  recorder?.round(crown, {
+    kind: "disc",
+    ...inWorld(frame, { u, v, z: z + h }),
+    r,
+  });
+
+  return { body, top: crown };
 };
 
 export interface FacePlace {
@@ -266,7 +322,7 @@ const onFace = (
 
 // A door, window or arch cut into a visible face. An arched opening gets a
 // round head as tall as half its width allows.
-export const opening = (
+const openingPath = (
   frame: Frame,
   block: Block,
   face: "left" | "right",
@@ -306,6 +362,14 @@ export const opening = (
   const midX = (c.x + d.x) / 2;
   const midY = (c.y + d.y) / 2 - lift;
   return `M ${a.x} ${a.y} L ${b.x} ${b.y} L ${c.x} ${c.y} Q ${midX} ${midY} ${d.x} ${d.y} Z`;
+};
+
+export const opening = (
+  ...[frame, block, face, place, head]: Parameters<typeof openingPath>
+): string => {
+  const d = openingPath(frame, block, face, place, head);
+  recorder?.opening(d, place);
+  return d;
 };
 
 // A straight outside stair climbing a visible face from `from` to `to`
@@ -486,7 +550,9 @@ export const ring = (
   const rx = (r * TILE_W) / Math.SQRT2;
   const ry = (r * TILE_H) / Math.SQRT2;
 
-  return `M ${c.x - rx} ${c.y} A ${rx} ${ry} 0 1 0 ${c.x + rx} ${c.y} A ${rx} ${ry} 0 1 0 ${c.x - rx} ${c.y} Z`;
+  const d = `M ${c.x - rx} ${c.y} A ${rx} ${ry} 0 1 0 ${c.x + rx} ${c.y} A ${rx} ${ry} 0 1 0 ${c.x - rx} ${c.y} Z`;
+  recorder?.round(d, { kind: "disc", ...inWorld(frame, { u, v, z }), r });
+  return d;
 };
 
 // A round crown seen from anywhere: a circle on screen, as wide as a ring of
@@ -500,7 +566,9 @@ export const ball = (
   const c = project(frame, { u, v, z });
   const radius = (r * TILE_W) / Math.SQRT2;
 
-  return `M ${c.x - radius} ${c.y} A ${radius} ${radius} 0 1 0 ${c.x + radius} ${c.y} A ${radius} ${radius} 0 1 0 ${c.x - radius} ${c.y} Z`;
+  const d = `M ${c.x - radius} ${c.y} A ${radius} ${radius} 0 1 0 ${c.x + radius} ${c.y} A ${radius} ${radius} 0 1 0 ${c.x - radius} ${c.y} Z`;
+  recorder?.round(d, { kind: "ball", ...inWorld(frame, { u, v, z }), r });
+  return d;
 };
 
 // A Dutch house front rising above its roof on the visible "left" face
@@ -575,7 +643,15 @@ export const taper = (
     );
   const foot = arc(r, 0);
   const head = arc(top, h).reverse();
-  return `M ${[...foot, ...head].map(({ x, y }) => `${x} ${y}`).join(" L ")} Z`;
+  const d = `M ${[...foot, ...head].map(({ x, y }) => `${x} ${y}`).join(" L ")} Z`;
+  recorder?.round(d, {
+    kind: "cone",
+    ...inWorld(frame, { u, v, z }),
+    r,
+    top,
+    h,
+  });
+  return d;
 };
 
 // A low dome on a round base of radius `r` at height `z`, rising `rise`
@@ -614,7 +690,9 @@ export const dome = (
     x: centre.x - rx * Math.cos(t),
     y: centre.y + ry * Math.sin(t),
   }));
-  return `M ${[...crown, ...base].map(({ x, y }) => `${x} ${y}`).join(" L ")} Z`;
+  const d = `M ${[...crown, ...base].map(({ x, y }) => `${x} ${y}`).join(" L ")} Z`;
+  recorder?.round(d, { kind: "dome", ...inWorld(frame, { u, v, z }), r, rise });
+  return d;
 };
 
 const isPoint = (value: unknown): value is ScreenPoint =>
