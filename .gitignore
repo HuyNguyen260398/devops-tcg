@@ -61,3 +61,6 @@ Thumbs.db
 # Concept artwork, copied in from packages/concepts/images by each app
 frontend/public/images/
 city/public/images/
+
+# The city's 3D model, built from its art by `pnpm model`
+city/src/scene/generated/

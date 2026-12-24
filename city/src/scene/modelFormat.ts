@@ -44,7 +44,7 @@ export class BadModelError extends Error {}
 const MAGIC = 0x59544943; // "CITY", read little-endian
 const VERSION = 1;
 const FACINGS: readonly Facing[] = ["se", "sw", "nw", "ne"];
-const STEPS = 512; // position steps to a tile
+export const STEPS = 512; // position steps to a tile
 
 const SHIFT = 8; // makes a 24-bit step wrap round in a 32-bit number
 
