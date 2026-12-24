@@ -10,8 +10,6 @@ import { createPaint } from "./paint";
 // lifts the drawing into the 3D model. New art needs nothing here: whatever
 // the map draws, the model gets.
 
-const CAR_TONES = [0, 1, 2, 3];
-
 // How far out the shadows reach: past the ring avenue and the welcome sign.
 const CAST_EDGE = 8;
 
@@ -35,8 +33,9 @@ export const exportCity = async (css: string): Promise<CityModel> => {
   const recording = startRecording();
   try {
     const { CityMap } = await import("@/components/CityMap");
-    const { CarArt, CAR_ORIGIN } = await import("@/art/town/Car");
+    const { VehicleArt, VEHICLE_ORIGIN } = await import("@/art/town/Vehicle");
     const { CourierRobot } = await import("@/art/avatar/CourierRobot");
+    const { LOOK_IDS } = await import("@/lib/fleet");
     const { LAMPS } = await import("@/lib/streets");
     const { worldBuildings } = await import("@/lib/world");
     const { CITY_SIZE } = await import("@/data/cityGrid");
@@ -124,10 +123,10 @@ export const exportCity = async (css: string): Promise<CityModel> => {
       sails: sails.build(),
       hub: { ...hub },
       cars: each((facing) =>
-        CAR_TONES.map((tone) =>
-          alone(<CarArt facing={facing} tone={tone} />, {
-            u: CAR_ORIGIN.col,
-            v: CAR_ORIGIN.row,
+        LOOK_IDS.map((look) =>
+          alone(<VehicleArt facing={facing} look={look} />, {
+            u: VEHICLE_ORIGIN.col,
+            v: VEHICLE_ORIGIN.row,
             z: 0,
           }),
         ),

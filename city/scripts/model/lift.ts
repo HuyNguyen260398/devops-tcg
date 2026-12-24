@@ -338,7 +338,7 @@ const mix = (a: Rgb, b: Rgb, t: number): Rgb =>
 
 const FLAT = ".town-roads,.town-parks,.town-square,.highway,.ground";
 const GROUPS =
-  ".city-building,.city-avatar,.landform,.habitat,.welcome-sign,.city-tree,.notice-board";
+  ".city-building,.city-avatar,.landform,.habitat,.welcome-sign,.city-tree,.notice-board,.vehicle";
 // Shapes in screen space that lie on the ground rather than stand on it.
 const LYING =
   ".oasis-grass,.oasis-water,.prairie-ground,.den-ground,ellipse.burrow,ellipse.burrow-hole";

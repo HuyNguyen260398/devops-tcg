@@ -33,7 +33,7 @@ export interface CityModel {
   // The windmill's sails, about `hub`. Their part is the windmill's.
   readonly sails: MeshData;
   readonly hub: Point3;
-  // Each facing's cars, one a colour. Cars and robot stand about (0, 0).
+  // Each facing's vehicles, in the order of `LOOK_IDS`. They and the robot stand about (0, 0).
   readonly cars: Record<Facing, readonly MeshData[]>;
   readonly robot: Record<Facing, MeshData>;
   readonly lamps: readonly TilePoint[];

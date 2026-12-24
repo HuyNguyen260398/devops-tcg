@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { LookId } from "@/lib/fleet";
 import { toScreen, type TilePoint } from "@/lib/iso";
 import {
   HIGHWAY_CARS,
@@ -10,7 +11,7 @@ import {
 } from "@/lib/highway";
 import { CARS, carAt, carTile, type CarStance } from "@/lib/traffic";
 import type { Facing } from "@/lib/walk";
-import { CAR_ORIGIN } from "@/art/town/Car";
+import { VEHICLE_ORIGIN } from "@/art/town/Vehicle";
 
 export interface CarState {
   // The tile the car's centre is on, for its place in the painter's order.
@@ -31,7 +32,7 @@ export interface TrafficClock extends Traffic {
   readonly seconds: () => number;
 }
 
-const ORIGIN = toScreen(CAR_ORIGIN);
+const ORIGIN = toScreen(VEHICLE_ORIGIN);
 export const transformFor = ({ at }: CarStance): string => {
   const { x, y } = toScreen(at);
   return `translate(${x - ORIGIN.x} ${y - ORIGIN.y})`;
@@ -48,7 +49,7 @@ const same = (a: CarState, b: CarState) =>
   a.tile.row === b.tile.row;
 
 // Every car on the map: the town's, then the highway's.
-export const VEHICLES: readonly { id: string; tone: number }[] = [
+export const VEHICLES: readonly { id: string; look: LookId }[] = [
   ...CARS,
   ...HIGHWAY_CARS,
 ];
