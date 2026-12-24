@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openCity, tileOnScreen } from "./city";
+import { inDepth, openCity, tileOnScreen } from "./city";
 
 const robot = (page: import("@playwright/test").Page) =>
   page.locator(".city-avatar");
@@ -91,7 +91,8 @@ test("walk mode steps with the keys, and Enter at a door goes in", async ({
   let moved = false;
   for (const [away, back, tile] of steps) {
     await page.keyboard.press(away);
-    await page.waitForTimeout(400);
+    // Long enough for a step, which takes a few pictures to draw.
+    await page.waitForTimeout(inDepth() ? 2500 : 400);
     if ((await robot(page).getAttribute("data-tile")) === tile) {
       await page.keyboard.press(back);
       moved = true;

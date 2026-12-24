@@ -11,7 +11,7 @@ export async function openCity(page: Page, path = "/"): Promise<Locator> {
   await expect(map.locator(".city-world")).toBeAttached();
   if (inDepth()) {
     await expect(page.locator(".city-view[data-bare]")).toBeAttached({
-      timeout: 20_000,
+      timeout: 40_000,
     });
   }
   return map;

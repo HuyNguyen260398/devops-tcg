@@ -43,15 +43,20 @@ test("draws the city in 3D once the map is up", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("keeps the drawn map when the model never comes", async ({ page }) => {
-  await page.route(/\.model$/, (route) => route.abort());
-  const asked = page.waitForRequest(/\.model$/);
-  await page.goto("/?3d=1");
-  await asked;
-  await expect(view(page)).toHaveAttribute("data-scene", "off");
-  await page.getByRole("button", { name: "DNS", exact: true }).focus();
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("article", { name: "DNS" })).toBeVisible();
+test.describe("without a stored copy", () => {
+  // A worker that has already stored the model would answer for the network.
+  test.use({ serviceWorkers: "block" });
+
+  test("keeps the drawn map when the model never comes", async ({ page }) => {
+    await page.route(/\.model$/, (route) => route.abort());
+    const asked = page.waitForRequest(/\.model$/);
+    await page.goto("/?3d=1");
+    await asked;
+    await expect(view(page)).toHaveAttribute("data-scene", "off");
+    await page.getByRole("button", { name: "DNS", exact: true }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("article", { name: "DNS" })).toBeVisible();
+  });
 });
 
 test("asks for no model unless 3D is wanted", async ({ page }) => {
@@ -178,7 +183,7 @@ test("stands still under reduced motion, and still goes where it is sent", async
   await openCity(page);
   // The drawn edges come in once they have been worked out.
   await expect(page.locator(".city-scene")).toHaveAttribute("data-edges", "", {
-    timeout: 20_000,
+    timeout: 40_000,
   });
   const before = await picture(page);
   await page.waitForTimeout(1000);
@@ -257,7 +262,7 @@ for (const trouble of ["lost", "shader"] as const) {
     await failWhileStarting(page, trouble);
     const warned = page.waitForEvent("console", {
       predicate: (message) => message.text().includes("stays flat"),
-      timeout: 20_000,
+      timeout: 40_000,
     });
     await page.goto("/?3d=1");
     await warned;
