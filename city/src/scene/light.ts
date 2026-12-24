@@ -16,6 +16,16 @@ export interface Light {
   readonly lamps: number;
 }
 
+// What burns after dark: the glass of a lamp and of a window that is lit up,
+// as light, and the glow each thing throws, as a colour.
+export const LAMP_LIGHT: Rgb = [1.6, 1.05, 0.42];
+export const WINDOW_LIGHT: Rgb = [1.35, 0.8, 0.28];
+export const GLOW = {
+  lampPool: "#ff9a3c",
+  lampHalo: "#ffc060",
+  headlight: "#ffe2a0",
+} as const;
+
 const LIGHT: Record<TimeOfDay, Light> = {
   day: {
     sun: [1.02, 0.9, 0.68],

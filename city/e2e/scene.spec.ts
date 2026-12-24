@@ -190,3 +190,38 @@ test("stands still under reduced motion, and still goes where it is sent", async
   await expect.poll(() => gap(page)).toBeLessThan(0.01);
   expect(before.equals(await picture(page))).toBe(false);
 });
+
+// How bright a picture of the map is on average, 0 to 255.
+const brightness = async (page: Page) =>
+  page.evaluate(
+    async (data) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d")!;
+      context.imageSmoothingQuality = "high";
+      context.drawImage(image, 0, 0, 1, 1);
+      const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+      return (r + g + b) / 3;
+    },
+    (await picture(page)).toString("base64"),
+  );
+
+test("goes from day to dusk to night, and remembers", async ({ page }) => {
+  await openCity(page);
+  const day = await brightness(page);
+  const button = page.getByRole("button", { name: /^Time of day/ });
+  const box = (await button.boundingBox())!;
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+
+  await button.click();
+  await button.click();
+  await expect(button).toHaveAccessibleName("Time of day: Night");
+  await expect.poll(() => brightness(page)).toBeLessThan(day * 0.6);
+
+  await openCity(page);
+  await expect(button).toHaveAccessibleName("Time of day: Night");
+  await expect.poll(() => brightness(page)).toBeLessThan(day * 0.6);
+});

@@ -328,16 +328,21 @@ describe("with the 3D city drawing", () => {
   const drawing =
     ".building-art, .town-roads, .town-parks, .town-square, .ground, .city-car, .city-tree, .city-world > .detail, .habitat";
   const lift = vi.fn();
+  const setTime = vi.fn();
   const ready = (): SceneState => ({
     status: "ready",
     scene: {
       lift,
+      setTime,
       outlines: new Map(conceptCards.map(({ id }) => [id, "M0 0h9v3h-9z"])),
     } as unknown as CityScene,
   });
   const at = { col: 39, row: 22 };
 
-  beforeEach(() => lift.mockClear());
+  beforeEach(() => {
+    lift.mockClear();
+    localStorage.clear();
+  });
   afterEach(() => vi.useRealTimers());
 
   it("keeps what a reader can touch and drops the drawing", () => {
@@ -390,6 +395,31 @@ describe("with the 3D city drawing", () => {
     expect(container.querySelector(".building-art")).not.toBeNull();
     act(() => vi.advanceTimersByTime(150));
     expect(container.querySelector(".building-art")).toBeNull();
+  });
+
+  it("offers dusk and night only while the 3D can show them", () => {
+    const { rerender } = render(<Harness />);
+    const button = () => screen.queryByRole("button", { name: /^Time of day/ });
+    expect(button()).toBeNull();
+
+    sceneState = ready();
+    rerender(<Harness traffic />);
+    expect(button()).toHaveAccessibleName("Time of day: Day");
+    expect(button()).toHaveClass("map-button");
+    expect(setTime).toHaveBeenLastCalledWith("day", true);
+
+    fireEvent.click(button()!);
+    expect(button()).toHaveAccessibleName("Time of day: Dusk");
+    expect(setTime).toHaveBeenLastCalledWith("dusk", false);
+    fireEvent.click(button()!);
+    expect(button()).toHaveAccessibleName("Time of day: Night");
+  });
+
+  it("changes the light at once under reduced motion", () => {
+    sceneState = ready();
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: /^Time of day/ }));
+    expect(setTime).toHaveBeenLastCalledWith("dusk", true);
   });
 
   it("raises the open building and the one under the pointer", () => {

@@ -1,3 +1,4 @@
+import { LAMP_LIGHT, WINDOW_LIGHT, type Rgb } from "./light";
 import { LAMP, WATER, WINDOW } from "./modelFormat";
 
 // What the city's one material adds to Three.js's own: soft shade where
@@ -16,6 +17,7 @@ export interface Area {
 }
 
 const float = (n: number) => n.toFixed(4);
+const colour = (rgb: Rgb) => `vec3(${rgb.map(float).join(", ")})`;
 
 // Wall heights the shade is worked out for, in scene units. Between two of
 // them it is blended.
@@ -119,9 +121,9 @@ export const LIGHT_SUM =
 export const PAINT_LIGHT_SUM = `
 vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse * openSky();
 if (vMaterial == ${LAMP}) {
-  outgoingLight = mix(outgoingLight, vec3(1.6, 1.05, 0.42), lamps * 0.85);
+  outgoingLight = mix(outgoingLight, ${colour(LAMP_LIGHT)}, lamps * 0.85);
 }
 if (vMaterial == ${WINDOW}) {
   float home = step(0.35, fract(sin(dot(floor(vPlace.xz * 0.5), vec2(12.99, 78.23))) * 43758.5));
-  outgoingLight = mix(outgoingLight, vec3(1.35, 0.8, 0.28), lamps * home * 0.9);
+  outgoingLight = mix(outgoingLight, ${colour(WINDOW_LIGHT)}, lamps * home * 0.9);
 }`;

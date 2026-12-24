@@ -1,4 +1,5 @@
 import {
+  AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
@@ -6,10 +7,12 @@ import {
   DirectionalLight,
   DoubleSide,
   HemisphereLight,
+  InstancedMesh,
   LineBasicMaterial,
   LineSegments,
   LinearFilter,
   Group,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
@@ -37,11 +40,17 @@ import {
 } from "@/lib/highway";
 import { WELCOME } from "@/lib/outskirts";
 import { CARS, carAt } from "@/lib/traffic";
-import type { Facing } from "@/lib/walk";
+import { STEP, type Facing } from "@/lib/walk";
 import type { TilePoint } from "@/lib/iso";
 import { standUp } from "./arrays";
 import { edgesOf } from "./edges";
-import { lightFor, type Light } from "./light";
+import {
+  GLOW,
+  blendLight,
+  lightFor,
+  type Light,
+  type TimeOfDay,
+} from "./light";
 import type { CityModel, MeshData } from "./modelFormat";
 import { VIEW, Z_SCALE, poseFor, toWorld } from "./pose";
 import { outlinesOf } from "./outlines";
@@ -89,6 +98,8 @@ export interface CityScene {
   lift(raised: readonly string[], ringed: readonly string[]): void;
   // Draws again, and keeps drawing for `forMs`, as while the map glides.
   refresh(forMs?: number): void;
+  // The light changes over a moment, or at once.
+  setTime(time: TimeOfDay, atOnce: boolean): void;
   // Each building's shape on the map, by concept id: where it takes a tap.
   readonly outlines: ReadonlyMap<string, string>;
   onLost(callback: () => void): void;
@@ -139,6 +150,13 @@ const SAIL_GAP = 0.05;
 
 // The soft shade under a car or the robot, just above the road.
 const SHADE_HEIGHT = 0.03;
+// Lamp light: the pool on the ground, just over the kerbs, and the halo round
+// the lamp's head, a tile up and a little nearer the viewer than the post.
+const POOL = { height: 0.075, radius: 1.9, strength: 0.6 };
+const HALO = { height: Z_SCALE, size: 1.1, nearer: 0.4, strength: 0.9 };
+const BEAM = { height: 0.05, reach: 1.1, long: 1, wide: 0.5, strength: 0.65 };
+const DUSK_TIME = 0.6; // seconds for the light to change
+
 const BOB = (1.5 / 32) * Z_SCALE;
 const BOB_TIME = 0.64;
 
@@ -395,13 +413,18 @@ export const createScene = async (
   sun.shadow.radius = phone ? 1.5 : 2.5;
   scene.add(sun, sun.target, sky);
 
-  const shine = (light: Light) => {
+  let light = lightFor("day");
+  const shine = (next: Light) => {
+    light = next;
     sun.color.setRGB(...light.sun);
     sky.color.setRGB(...light.sky);
     sky.groundColor.setRGB(...light.bounce);
     uniforms.lamps.value = light.lamps;
+    glows.forEach(({ material, strength }) => {
+      material.opacity = strength * light.lamps;
+      material.visible = light.lamps > 0;
+    });
   };
-  shine(lightFor("day"));
 
   // The edges take a while to find, so they come in when the browser has a
   // moment, a little at a time.
@@ -456,6 +479,44 @@ export const createScene = async (
 
   const spot = drawSpot();
   const flat = new PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+  // What shines after dark. `shine` turns them all up together.
+  const glows: { material: MeshBasicMaterial; strength: number }[] = [];
+  const glowing = (color: string, strength: number) => {
+    const material = new MeshBasicMaterial({
+      map: spot,
+      color: new Color(color),
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+    });
+    glows.push({ material, strength });
+    return material;
+  };
+  const atLamps = (
+    shape: BufferGeometry,
+    material: MeshBasicMaterial,
+    place: (lamp: TilePoint) => Matrix4,
+  ) => {
+    const mesh = new InstancedMesh(shape, material, model.lamps.length);
+    model.lamps.forEach((lamp, i) => mesh.setMatrixAt(i, place(lamp)));
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+  };
+  atLamps(flat, glowing(GLOW.lampPool, POOL.strength), ({ col, row }) =>
+    new Matrix4()
+      .makeScale(POOL.radius, 1, POOL.radius)
+      .setPosition(col, POOL.height, row),
+  );
+  atLamps(
+    new PlaneGeometry(HALO.size, HALO.size).lookAt(view),
+    glowing(GLOW.lampHalo, HALO.strength),
+    ({ col, row }) =>
+      new Matrix4().setPosition(
+        new Vector3(col, HALO.height, row).addScaledVector(view, HALO.nearer),
+      ),
+  );
+  const headlight = glowing(GLOW.headlight, BEAM.strength);
+
   const underneath = new MeshBasicMaterial({
     map: spot,
     color: new Color(token("--shade")),
@@ -499,9 +560,22 @@ export const createScene = async (
   const tones = model.cars.se.map((_, tone) =>
     eachFacing(model.cars, (cars) => geometryOf(cars[tone])),
   );
-  const vehicles = [...CARS, ...HIGHWAY_CARS].map(({ tone }) =>
-    mover(tones[tone], [0.78, 0.5]),
-  );
+  const vehicles = [...CARS, ...HIGHWAY_CARS].map(({ tone }) => {
+    const car = mover(tones[tone], [0.78, 0.5]);
+    const beam = new Mesh(flat, headlight);
+    car.group.add(beam);
+    const stand = (at: TilePoint, facing: Facing) => {
+      car.stand(at, facing);
+      const { col, row } = STEP[facing];
+      beam.position.set(col * BEAM.reach, BEAM.height, row * BEAM.reach);
+      beam.scale.set(
+        col ? BEAM.long : BEAM.wide,
+        1,
+        row ? BEAM.long : BEAM.wide,
+      );
+    };
+    return { stand };
+  });
   const highway = startHighway();
   const drive = (seconds: number) => {
     advanceHighway(highway, seconds);
@@ -614,7 +688,17 @@ export const createScene = async (
     uniforms.liftedParts.value.fromArray([0, 1, 2, 3].map((i) => pick(i)[0]));
     uniforms.liftedBy.value.fromArray([0, 1, 2, 3].map((i) => pick(i)[1]));
   };
+  // From one light to the next.
+  let dusk: { from: Light; to: Light; t: number } | null = null;
+  const dim = (seconds: number) => {
+    if (!dusk) return;
+    dusk.t += seconds / DUSK_TIME;
+    shine(blendLight(dusk.from, dusk.to, dusk.t));
+    if (dusk.t >= 1) dusk = null;
+  };
+
   const settled = () =>
+    !dusk &&
     raised.size === wanted.length &&
     wanted.every((part) => raised.get(part) === LIFT);
 
@@ -678,6 +762,7 @@ export const createScene = async (
     last = now;
     if (moving) clock += seconds;
     raise(seconds);
+    dim(seconds);
     measure(now, gap);
     draw();
     if (moving || now < until || !settled()) request();
@@ -689,6 +774,8 @@ export const createScene = async (
 
   renderer.shadowMap.needsUpdate = true;
   await renderer.compileAsync(scene, eye);
+  // Only now, so the glows of the night were made ready too.
+  shine(light);
 
   drawEdges();
 
@@ -732,6 +819,10 @@ export const createScene = async (
         ...new Set(ids.map((id) => model.partIds.indexOf(id) + 1)),
       ].filter((part) => part > 0);
       ringPlots(ringed);
+      request();
+    },
+    setTime(time, atOnce) {
+      dusk = { from: light, to: lightFor(time), t: atOnce ? 1 : 0 };
       request();
     },
     onLost(callback) {

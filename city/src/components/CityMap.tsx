@@ -19,6 +19,7 @@ import { BuildingLabel, BuildingShell } from "./BuildingShell";
 import { Ground } from "./Ground";
 import { SceneCanvas } from "./SceneCanvas";
 import type { CityScene } from "@/scene/CityScene";
+import { TimeButton } from "./TimeButton";
 import type { CameraControls } from "./useCamera";
 import { useCityScene } from "./useCityScene";
 import { useLifted } from "./useLifted";
@@ -177,6 +178,7 @@ export function CityMap({
         ) : null}
       </svg>
       <div className="map-controls absolute bottom-3 right-3 flex flex-col gap-2">
+        {scene ? <TimeButton scene={scene} fades={traffic} /> : null}
         {onWalkModeChange ? (
           <button
             type="button"
