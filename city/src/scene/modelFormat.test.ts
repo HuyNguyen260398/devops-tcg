@@ -64,6 +64,33 @@ const corners = (m: MeshData) =>
   }));
 
 describe("the packed city model", () => {
+  it("leaves out the normals of flat faces, and works them out again", () => {
+    // A roof slope, its normal in the scene's proportions.
+    const slope = (normal: number[]) =>
+      mesh(
+        [
+          [0, 0, 1],
+          [0, 1, 0],
+          [1, 1, 0],
+        ],
+        { normals: new Int8Array([...normal, ...normal, ...normal]) },
+      );
+    const facing = [0, 80, 98];
+    const pack = (normal: number[]) =>
+      encodeModel({ ...model, sails: slope(normal) });
+    const back = decodeModel(pack(facing)).sails;
+    corners(back).forEach(({ normal }) =>
+      normal.forEach((n, k) =>
+        expect(Math.abs(n - facing[k])).toBeLessThanOrEqual(4),
+      ),
+    );
+    // A round thing's normal is its own, and is kept.
+    const round = decodeModel(pack([0, 126, 0])).sails;
+    expect(corners(round)[0].normal).toEqual([0, 126, 0]);
+    const zeros = (bytes: Uint8Array) => bytes.filter((b) => b === 0).length;
+    expect(zeros(pack(facing))).toBeGreaterThan(zeros(pack([0, 126, 0])));
+  });
+
   it("comes back as it went in, to a 512th of a tile", () => {
     const back = decodeModel(encodeModel(model));
     const [was, is] = [corners(model.city), corners(back.city)];

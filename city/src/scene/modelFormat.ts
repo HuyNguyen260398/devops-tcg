@@ -1,6 +1,7 @@
 import type { Point3 } from "@/art/kit";
 import type { TilePoint } from "@/lib/iso";
 import type { Facing } from "@/lib/walk";
+import { Z_SCALE } from "./pose";
 
 // The 3D city as bytes. The exporter packs it at build time and the page
 // unpacks it, so both ends live here. The layout is made to gzip well: each
@@ -42,11 +43,38 @@ export interface CityModel {
 export class BadModelError extends Error {}
 
 const MAGIC = 0x59544943; // "CITY", read little-endian
-const VERSION = 1;
+const VERSION = 2;
 const FACINGS: readonly Facing[] = ["se", "sw", "nw", "ne"];
 export const STEPS = 512; // position steps to a tile
 
 const SHIFT = 8; // makes a 24-bit step wrap round in a 32-bit number
+
+// Which way each corner's first triangle faces. Nearly every corner of the
+// city belongs to something flat, so its normal need not be sent.
+const facingOf = (positions: Float32Array, index: Uint32Array): Int8Array => {
+  const facing = new Int8Array(positions.length);
+  const seen = new Uint8Array(positions.length / 3);
+  for (let i = 0; i < index.length; i += 3) {
+    const [a, b, c] = [index[i] * 3, index[i + 1] * 3, index[i + 2] * 3];
+    const side = (to: number, axis: number) =>
+      (positions[to + axis] - positions[a + axis]) * (axis === 2 ? Z_SCALE : 1);
+    // Rows and heights change places in the scene, which turns the cross
+    // product round.
+    const u = side(b, 2) * side(c, 1) - side(b, 1) * side(c, 2);
+    const v = side(b, 0) * side(c, 2) - side(b, 2) * side(c, 0);
+    const z = side(b, 1) * side(c, 0) - side(b, 0) * side(c, 1);
+    const length = Math.hypot(u, v, z) || 1;
+    for (const at of [a, b, c]) {
+      if (seen[at / 3]) continue;
+      seen[at / 3] = 1;
+      facing[at] = Math.round((u / length) * 127);
+      facing[at + 1] = Math.round((v / length) * 127);
+      facing[at + 2] = Math.round((z / length) * 127);
+    }
+  }
+  return facing;
+};
+const ALIKE = 4; // of 127
 
 class Writer {
   private readonly bytes: number[] = [];
@@ -95,6 +123,18 @@ class Writer {
         corners.push(corner);
       }
       return seen.get(key)!;
+    });
+
+    const facing = facingOf(
+      Float32Array.from(corners.flatMap((c) => c.slice(0, 3))),
+      Uint32Array.from(index),
+    );
+    corners.forEach((corner, i) => {
+      const plain = [0, 1, 2].every(
+        (k) => Math.abs(corner[3 + k] * 2 - facing[i * 3 + k]) <= ALIKE,
+      );
+      // No real normal is all zeros.
+      if (plain) corner.fill(0, 3, 6);
     });
 
     this.count(corners.length);
@@ -210,6 +250,11 @@ class Reader {
       }
       index[i] = corner;
       next = Math.max(next, corner + 1);
+    }
+    const facing = facingOf(positions, index);
+    for (let i = 0; i < normals.length; i += 3) {
+      if (normals[i] || normals[i + 1] || normals[i + 2]) continue;
+      normals.set(facing.subarray(i, i + 3), i);
     }
     return { positions, normals, colours, materials, parts, index };
   }

@@ -127,8 +127,28 @@ flowchart LR
 A push to `main` deploys whichever site it touches: `deploy.yml` ignores
 city-only paths, `deploy-city.yml` runs only on them, and a change to the
 shared package, the lockfile or `infra/modules/` deploys both. The city ships
-no service worker yet, so its sync has no held-back files. It has no browser
-persistence at all; everything under "Intentionally Absent" applies to it too.
+its own service worker, published last. Everything under "Intentionally
+Absent" applies to it too; its one stored key is `devops-city-time`, which
+holds `day`, `dusk` or `night`.
+
+### The 3D city
+
+With `?3d=1` in the address, a sunlit 3D city drawn with Three.js fades in
+over the SVG map once that map is on screen and the browser is idle.
+
+```mermaid
+flowchart LR
+    Art[city/src/art<br/>SVG drawings] -- build time --> Model[city.model<br/>about 82 KB]
+    Model --> Scene[city/src/scene<br/>Three.js]
+    Scene --> Canvas[canvas under the map]
+    Map[SVG map<br/>camera, buttons, labels] --> Canvas
+```
+
+The SVG map stays in charge: it owns the camera, every button and every
+label, and it is what a visitor gets when WebGL 2, the model or the graphics
+chip is missing. The model is lifted from the same drawings at build time, so
+there is no second set of art. Three.js, the scene and the model stay under
+220 KB together and are never part of the first load.
 
 ## Intentionally Absent
 
@@ -140,7 +160,7 @@ persistence at all; everything under "Intentionally Absent" applies to it too.
 - Runtime image or card-content downloads
 - Accounts, scores, progress, or any user state beyond the theme and layout
   choices
-- Browser persistence other than two `localStorage` keys, both of them
+- Browser persistence other than two `localStorage` keys (and the city's one), both of them
   per-browser conveniences holding no card data, no identity and nothing the
   site reads back on the server. `devops-tcg-theme` holds `neon` or `sketch`,
   and is read by a pre-paint inline script and by the header toggle.

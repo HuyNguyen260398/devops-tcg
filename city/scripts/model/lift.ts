@@ -296,7 +296,7 @@ const profileOf = (solid: RoundSolid) => {
 const roundTriangles = (
   solid: RoundSolid,
 ): { corners: Corners; normals: Corners }[] => {
-  const sides = solid.r > 0.3 ? 20 : 10;
+  const sides = solid.r > 0.3 ? 20 : solid.r > 0.1 ? 10 : 7;
   const profile = profileOf(solid);
   const at = (ring: (typeof profile)[number], side: number) => {
     const angle = (side / sides) * Math.PI * 2;

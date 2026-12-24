@@ -196,6 +196,8 @@ export interface Scrub {
   readonly size: number;
 }
 
+const snap = (n: number, steps: number) => Math.round(n * steps) / steps;
+
 // Sagebrush and stones strewn over the sand, thickest near town.
 export const SCRUB: readonly Scrub[] = (() => {
   const random = randomFrom(1966);
@@ -215,10 +217,12 @@ export const SCRUB: readonly Scrub[] = (() => {
         reach(f) + 0.5,
     );
     if (inRock) continue;
+    // On a fine grid, in eight sizes: the 3D model packs shrubs that are
+    // exactly alike into next to nothing.
     out.push({
-      tile,
+      tile: { col: snap(tile.col, 32), row: snap(tile.row, 32) },
       kind: random() < 0.8 ? "shrub" : "rock",
-      size: 0.6 + random() * 0.7,
+      size: snap(0.6 + random() * 0.7, 10),
     });
   }
   return out.sort(

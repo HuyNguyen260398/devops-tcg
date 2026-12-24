@@ -7,9 +7,33 @@ export interface Outline {
   readonly closed: boolean;
 }
 
-// How finely a curve is cut up.
-const CURVE_STEPS = 8;
-const ARC_STEP = 0.45; // radians
+// A curve is cut into as few straight pieces as keep it this close to the
+// drawing, in map pixels. Most curves are tiny, and every piece costs a phone
+// both the download and the drawing.
+const CLOSE = 0.12;
+const MOST_CURVE_STEPS = 8;
+const ARC_STEP = 0.45; // radians, at most as fine as this
+
+// A curve strays from its pieces by how sharply it bends, over their number
+// squared.
+const curveSteps = (handles: readonly ScreenPoint[]): number => {
+  const bend = Math.max(
+    ...handles
+      .slice(2)
+      .map((p, i) =>
+        Math.hypot(
+          p.x - 2 * handles[i + 1].x + handles[i].x,
+          p.y - 2 * handles[i + 1].y + handles[i].y,
+        ),
+      ),
+  );
+  const degree = handles.length - 1;
+  const strays = (degree * (degree - 1) * bend) / 8;
+  return Math.min(
+    MOST_CURVE_STEPS,
+    Math.max(2, Math.ceil(Math.sqrt(strays / CLOSE))),
+  );
+};
 
 const blend = (points: readonly ScreenPoint[], t: number): ScreenPoint => {
   if (points.length === 1) return points[0];
@@ -41,7 +65,8 @@ const arc = (
   let turn = Math.atan2(-y - cy, -x - cx) - start;
   if (sweep && turn < 0) turn += Math.PI * 2;
   if (!sweep && turn > 0) turn -= Math.PI * 2;
-  const steps = Math.max(4, Math.ceil(Math.abs(turn) / ARC_STEP));
+  const step = Math.max(ARC_STEP, Math.sqrt((8 * CLOSE) / Math.max(rx, ry)));
+  const steps = Math.max(3, Math.ceil(Math.abs(turn) / step));
   return Array.from({ length: steps }, (_, i) => {
     const t = start + (turn * (i + 1)) / steps;
     return i === steps - 1
@@ -80,11 +105,10 @@ export const outlinesOf = (d: string): Outline[] => {
     const point = () => ({ x: number() + base.x, y: number() + base.y });
     const curve = (count: number) => {
       const handles = [from, ...Array.from({ length: count }, point)];
+      const steps = curveSteps(handles);
       go(
-        ...Array.from({ length: CURVE_STEPS }, (_, k) =>
-          k === CURVE_STEPS - 1
-            ? handles[count]
-            : blend(handles, (k + 1) / CURVE_STEPS),
+        ...Array.from({ length: steps }, (_, k) =>
+          k === steps - 1 ? handles[count] : blend(handles, (k + 1) / steps),
         ),
       );
     };

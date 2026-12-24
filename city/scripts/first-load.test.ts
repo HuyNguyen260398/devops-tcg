@@ -1,15 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { firstScripts } from "./first-load";
 
 // Reads the built site, so it is skipped until `pnpm build` has run.
 const PAGE = "out/index.html";
 const built = existsSync(PAGE);
-
-export const firstScripts = (html: string): string[] => [
-  ...new Set(
-    [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(([, src]) => src),
-  ),
-];
 
 describe.skipIf(!built)("what the first page loads (needs a build)", () => {
   it("leaves Three.js out", () => {

@@ -45,7 +45,10 @@ describe("reading SVG outlines", () => {
   it("ends curves and arcs exactly on their last point", () => {
     const [curve] = outlinesOf("M0 0Q5 10 10 0C10 5 20 5 20 0");
     expect(curve.points.at(-1)).toEqual({ x: 20, y: 0 });
-    expect(Math.max(...curve.points.map(({ y }) => y))).toBeCloseTo(5, 1);
+    // As few pieces as stay within an eighth of a map pixel of the drawing.
+    const top = Math.max(...curve.points.map(({ y }) => y));
+    expect(5 - top).toBeLessThan(0.125);
+    expect(outlinesOf("M0 0Q0.5 1 1 0")[0].points.length).toBeLessThan(5);
 
     const [circle] = outlinesOf(
       pathOf(svg('<ellipse cx="3" cy="4" rx="2" ry="1"/>').firstElementChild!),

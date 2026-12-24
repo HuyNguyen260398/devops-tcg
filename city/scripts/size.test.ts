@@ -1,0 +1,52 @@
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { brotliCompressSync } from "node:zlib";
+import { describe, expect, it } from "vitest";
+import { firstScripts } from "./first-load";
+
+// Reads the built site, so it is skipped until `pnpm build` has run. CI runs
+// it again after its build.
+const PAGE = "out/index.html";
+const STATIC = "out/_next/static";
+const built = existsSync(PAGE);
+
+// The first page's JavaScript, Brotli, before there was a 3D city: measured
+// on main at 73b8328, 2026-12-24.
+const BEFORE = 194_738;
+const MAY_GROW = 5_000;
+// Everything the 3D city brings with it: Three.js, the scene and the model.
+const SCENE = 220_000;
+
+const packed = (path: string) =>
+  brotliCompressSync(readFileSync(path)).byteLength;
+const sum = (sizes: number[]) => sizes.reduce((a, b) => a + b, 0);
+
+describe.skipIf(!built)("what a visitor downloads (needs a build)", () => {
+  const first = built ? firstScripts(readFileSync(PAGE, "utf8")) : [];
+
+  it("adds next to nothing before the map shows", () => {
+    expect(sum(first.map((src) => packed(`out${src}`)))).toBeLessThanOrEqual(
+      BEFORE + MAY_GROW,
+    );
+  });
+
+  it("keeps the 3D city small", () => {
+    // Next names a page's own scripts after it; what is imported later is
+    // numbered.
+    const later = readdirSync(join(STATIC, "chunks"))
+      .filter((name) => /^[\da-z]+\.[\da-f]+\.js$/.test(name))
+      .map((name) => join(STATIC, "chunks", name))
+      .filter((path) => !first.some((src) => path === `out${src}`));
+    expect(
+      later.some((path) =>
+        readFileSync(path, "utf8").includes("WebGLRenderer"),
+      ),
+    ).toBe(true);
+    const models = readdirSync(join(STATIC, "media"))
+      .filter((name) => name.endsWith(".model"))
+      // Packed already.
+      .map((name) => readFileSync(join(STATIC, "media", name)).byteLength);
+    expect(models).toHaveLength(1);
+    expect(sum([...later.map(packed), ...models])).toBeLessThan(SCENE);
+  });
+});
