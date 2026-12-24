@@ -20,11 +20,13 @@ import { HABITATS, SCRUB_CLEAR as SCRUB, inFront } from "@/lib/wildlife";
 import { HabitatArt } from "./Wildlife";
 import { box, frameOf } from "../kit";
 import { Shape, Solid } from "../KitShapes";
+import { recorder } from "../record";
 
 // The desert round the city. Drawn in two passes: what lies behind the city
 // goes under its ground, and the few low rocks in front of it go over.
 
-const round = (n: number) => Math.round(n * 10) / 10;
+// A recording needs every digit: they say where the point is in 3D.
+const round = (n: number) => (recorder ? n : Math.round(n * 10) / 10);
 const pts = (points: readonly ScreenPoint[]) =>
   points.map(({ x, y }) => ({ x: round(x), y: round(y) }));
 const d = (points: readonly ScreenPoint[]) =>

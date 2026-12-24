@@ -2,11 +2,13 @@ import type { ReactNode } from "react";
 import type { ScreenPoint, TilePoint } from "@/lib/iso";
 import { lift, randomFrom } from "@/lib/outskirts";
 import type { Habitat } from "@/lib/wildlife";
+import { recorder } from "../record";
 
 // The desert's wildlife habitats. Each is a little scene drawn in screen
 // space at its tiles, its pieces sorted back to front.
 
-const round = (n: number) => Math.round(n * 10) / 10;
+// A recording needs every digit: they say where the point is in 3D.
+const round = (n: number) => (recorder ? n : Math.round(n * 10) / 10);
 
 interface Piece {
   readonly y: number;

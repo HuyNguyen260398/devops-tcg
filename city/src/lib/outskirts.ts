@@ -1,4 +1,5 @@
 import { CITY_SIZE, ROW_LANES, ROW_LANE_AT } from "@/data/cityGrid";
+import { recorder } from "@/art/record";
 import { toScreen, type ScreenPoint, type TilePoint } from "./iso";
 import { tileKey } from "./roads";
 
@@ -239,5 +240,6 @@ export const POLES: readonly TilePoint[] = Array.from(
 // `z` tiles.
 export const lift = (tile: TilePoint, z: number): ScreenPoint => {
   const { x, y } = toScreen(tile);
-  return { x, y: y - z * 32 };
+  const at = { x, y: y - z * 32 };
+  return recorder ? recorder.point(at, { u: tile.col, v: tile.row, z }) : at;
 };
