@@ -1,6 +1,6 @@
 # DevOps City: a sunlit 3D city in Three.js
 
-Date: 2026-12-24. Status: waiting for Huy's approval. Huy chose Three.js; the choices marked "proposed" below are ours to confirm.
+Date: 2026-12-24. Status: approved by Huy on 2026-12-24, with the flat map first and the 3D after it.
 
 Draft to try: https://claude.ai/artifact/159oa3JtyVKREwcH5mtLx6
 
@@ -22,7 +22,7 @@ Huy wants the city to look better than flat SVG allows, on a different stack, an
 
 ## Approaches
 
-- **Flat map first, 3D after it (proposed).** Today's SVG city shows first. The 3D then loads in the background and fades in over it. The first load stays at about 166 KB, and about 195 KB more arrives once the reader can already see and use the map. The cost is that both ways of drawing stay in the code.
+- **Flat map first, 3D after it (proposed).** Today's SVG city shows first. The 3D then loads in the background and fades in over it. The first load stays at about 166 KB, and about 210 KB more arrives once the reader can already see and use the map. The cost is that both ways of drawing stay in the code.
 - **3D only.** Smaller in total, about 320 KB, but the reader looks at an empty page until all of it has arrived and started. This goes against the fast-loading requirement.
 - **Our own small WebGL renderer.** About 110 KB lighter for the same picture. Huy chose Three.js over it: it is widely known and makes later 3D features easier.
 
@@ -36,7 +36,7 @@ A build script runs the existing art once and writes the 3D model from it.
 - Cylinders, domes and tree crowns become round solids. Boxes also get their hidden sides, for shadows only.
 - A shape with no recorded height, such as a clock hand, is laid on the surface drawn just before it.
 - Each point carries a colour from the theme tokens and one of four materials: plain, water, lamp or window.
-- The output is one binary file, about 77 KB compressed, with a hash in its name. It is built before `next build`, is git-ignored like the copied images, and is never edited by hand.
+- The output is one gzipped binary file, about 94 KB, which Next publishes with a hash in its name. It is built before `next build`, is git-ignored like the copied images, and is never edited by hand. It is gzipped by us because CloudFront does not compress unknown file types.
 
 The draft lifts about 87% of shapes exactly. The rest are small details and the desert animals, which stay flat cut-outs unless they look wrong.
 
@@ -62,7 +62,7 @@ The canvas sits under the SVG. When the 3D is ready, the SVG stops drawing its a
 1. The page loads as today and shows the SVG map.
 2. Once the map is on screen and the browser is idle, it fetches the Three.js chunk and the model together.
 3. The scene compiles and draws its first frame off screen, then fades in. Under reduced motion it swaps with no fade.
-4. If WebGL 2 is missing, the fetch fails, the graphics context is lost, or the browser asks to save data, the SVG map simply stays.
+4. If WebGL 2 or the browser's own gzip reader is missing, the fetch fails, the graphics context is lost, or the browser asks to save data, the SVG map simply stays.
 
 `three` is a new dependency of `city/` only, pinned to an exact version. This is the spec that `CLAUDE.md` asks for before adding one. The content security policy already allows everything the scene needs. The service worker caches the new files, so the installed app shows 3D offline.
 
@@ -81,7 +81,7 @@ The city opens in daylight. A map button steps through day, dusk and night, and 
 | | Size, compressed |
 | --- | --- |
 | Three.js, only the parts used (version 0.187.0) | 111 KB |
-| 3D model, as binary | 77 KB |
+| 3D model, gzipped | 94 KB |
 
 On a simulated slow phone with a 1.6 Mbit/s connection, the draft showed the flat map after 1.6 seconds and the 3D after 4.3. The draft page is lighter than the real site, so the real times will be longer. The test machine has no graphics chip, so **frame rate on a real phone is not yet known**. The Pan test on the draft page measures it.
 
@@ -98,7 +98,7 @@ On a simulated slow phone with a 1.6 Mbit/s connection, the draft showed the fla
 
 ## Order of work
 
-1. Confirm the frame rate on Huy's phone with the draft. Below 30fps, stop and rethink before building.
+1. Confirm the frame rate on Huy's phone, with the draft now and again on the real city behind the switch before it is turned on. Below 30fps, stop and rethink.
 2. The model exporter and its tests.
 3. The scene behind `?3d=1`, with the camera match test.
 4. Cars, robot, sails, and building lift.
