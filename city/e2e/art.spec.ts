@@ -233,6 +233,7 @@ const RAILWAY = [
   "zero-downtime-deployment",
   "graceful-shutdown",
   "deployment-strategies",
+  "feature-flags",
 ];
 
 test("draws every Station Street building rather than a grey block", async ({

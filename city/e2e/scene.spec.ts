@@ -166,7 +166,7 @@ test("gives the drawing back when the graphics chip lets go", async ({
       .loseContext(),
   );
   await expect(view(page)).toHaveAttribute("data-scene", "off");
-  await expect(page.locator(".building-art")).toHaveCount(77);
+  await expect(page.locator(".building-art")).toHaveCount(78);
   await expect(page.getByRole("article", { name: "DNS" })).toBeVisible();
 });
 
@@ -270,6 +270,6 @@ for (const trouble of ["lost", "shader"] as const) {
     await page.goto("/");
     await warned;
     await expect(view(page)).toHaveAttribute("data-scene", "off");
-    await expect(page.locator(".building-art")).toHaveCount(77);
+    await expect(page.locator(".building-art")).toHaveCount(78);
   });
 }

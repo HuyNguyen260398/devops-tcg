@@ -4648,4 +4648,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "feature-flags",
+    cardNumber: "#078",
+    type: "RELEASE",
+    title: "Feature Flags",
+    image: {
+      src: "/images/feature-flags-thumbnail.webp",
+      alt: "One block of deployed code wired to three switches: the first is on and its user has the feature, the second is off and its user does not, and the third is on for only part of a crowd",
+      sketch: {
+        src: "/images/feature-flags-sketch.svg",
+        alt: "Line drawing of a block of code wired to three switches, two on and one off, each leading to a tick or an empty circle",
+      },
+    },
+    definition:
+      "A feature flag is a switch in the code, read while it runs. It separates deploying from releasing: code ships turned off, and is turned on later without a new deployment.",
+    keywords: [
+      "feature toggle",
+      "AppConfig",
+      "kill switch",
+      "gradual rollout",
+      "trunk-based development",
+      "A/B test",
+    ],
+    components: [
+      {
+        name: "Flag",
+        description:
+          "An if around the new path. With the flag off, users get the old behaviour from the very same build.",
+      },
+      {
+        name: "Rules",
+        description:
+          "Decide who gets it: staff first, then 5% of users, then everyone. Keep each user on the same side every time.",
+      },
+      {
+        name: "Flag service",
+        description:
+          "Stores the values and serves them to the app. AWS AppConfig can roll a change out slowly and undo it on an alarm.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Merge the unfinished feature behind a flag that is off. It goes to production, and nobody sees it.",
+      },
+      {
+        step: 2,
+        description:
+          "Turn it on for your own team, and test it on the real system.",
+      },
+      {
+        step: 3,
+        description:
+          "Raise the share of users in steps. If errors rise, turn the flag off: no rollback is needed.",
+      },
+      {
+        step: 4,
+        description:
+          "Once everyone has it, delete the flag and the old path. Forgotten flags leave branches nobody tests.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

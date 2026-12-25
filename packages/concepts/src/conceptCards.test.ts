@@ -290,6 +290,12 @@ const expectedCards = [
     "Deployment Strategies",
     "/images/deployment-strategies-thumbnail.webp",
   ],
+  [
+    "feature-flags",
+    "#078",
+    "Feature Flags",
+    "/images/feature-flags-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -362,7 +368,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all seventy-seven concepts in the approved order", () => {
+  it("contains all seventy-eight concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1927,5 +1933,20 @@ describe("conceptCards", () => {
     expect(card?.howItWorks[3]?.description).toMatch(
       /ECS offers all four.*Lambda alias/,
     );
+  });
+
+  it("tells deploying from releasing", () => {
+    const card = conceptCards.find(({ id }) => id === "feature-flags");
+
+    expect(card?.cardNumber).toBe("#078");
+    expect(card?.type).toBe("RELEASE");
+    expect(card?.definition).toMatch(
+      /deploying from releasing.*without a new deployment/,
+    );
+    expect(card?.components[0]?.description).toMatch(/same build/);
+    expect(card?.components[1]?.description).toMatch(/same side/);
+    expect(card?.components[2]?.description).toMatch(/AppConfig.*alarm/);
+    expect(card?.howItWorks[2]?.description).toMatch(/no rollback/);
+    expect(card?.howItWorks[3]?.description).toMatch(/delete the flag/);
   });
 });

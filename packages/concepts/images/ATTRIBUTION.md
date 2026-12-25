@@ -418,6 +418,10 @@ drawn for DevOps TCG on 2026-12-25.
 The row replaced in batches, the pair of environments and the climbing steps were
 drawn for DevOps TCG on 2026-12-25.
 
+`feature-flags-thumbnail.webp` and `feature-flags-sketch.svg` carry no vendor mark.
+The block of code, its three switches and who each one reaches were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated
