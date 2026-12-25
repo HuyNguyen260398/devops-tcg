@@ -1,3 +1,4 @@
+import { CITY_SIZE } from "@/data/cityGrid";
 import { describe, expect, it } from "vitest";
 import { clearance } from "./fleet";
 import {
@@ -70,9 +71,10 @@ describe("highway traffic", () => {
   });
 
   it("drives at town speed near town and fast out in the desert", () => {
-    for (let col = -4; col <= 40; col++) expect(speedAt(col)).toBe(CAR_SPEED);
+    for (let col = -4; col <= CITY_SIZE.cols + 4; col++)
+      expect(speedAt(col)).toBe(CAR_SPEED);
     expect(speedAt(-18)).toBe(DESERT_SPEED);
-    expect(speedAt(36 + 18)).toBe(DESERT_SPEED);
+    expect(speedAt(CITY_SIZE.cols + 18)).toBe(DESERT_SPEED);
     expect(speedAt(-300)).toBe(DESERT_SPEED);
   });
 
@@ -84,11 +86,12 @@ describe("highway traffic", () => {
       const covers = (col: number) =>
         cols.some(([a, b]) => col >= a && col <= b);
       // The ring avenue's two lanes on both sides, and the Square's sides.
-      for (const col of [0.5, 1.5, 12.5, 18, 23.5, 34.5, 35.5])
+      const { cols: end } = CITY_SIZE;
+      for (const col of [0.5, 1.5, 12.5, 18, 23.5, end - 1.5, end - 0.5])
         expect(covers(col), `${lane.id} ${col}`).toBe(true);
       // Out in the desert there is nothing to give way to.
       expect(covers(-10)).toBe(false);
-      expect(covers(46)).toBe(false);
+      expect(covers(end + 10)).toBe(false);
     }
   });
 
