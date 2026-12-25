@@ -5271,4 +5271,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "shared-responsibility-model",
+    cardNumber: "#088",
+    type: "SECURITY",
+    title: "Shared Responsibility Model",
+    image: {
+      src: "/images/shared-responsibility-model-thumbnail.webp",
+      alt: "Three columns split by a stepped line: your part, marked with a key, shrinks from left to right as the servers AWS looks after below it grow",
+      sketch: {
+        src: "/images/shared-responsibility-model-sketch.svg",
+        alt: "Line drawing of three columns, each with a key above and server racks below, and a stepped line between that climbs to the right",
+      },
+    },
+    definition:
+      "AWS secures the cloud: the buildings, the hardware and the services it runs. You secure what you put in it: data, access, settings and code. The line depends on the service.",
+    keywords: [
+      "security of the cloud",
+      "security in the cloud",
+      "patching",
+      "managed services",
+      "AWS Artifact",
+      "AWS Config",
+    ],
+    components: [
+      {
+        name: "Security of the cloud",
+        description:
+          "AWS’s side: data centres, hardware, the network and the hypervisor. AWS Artifact holds the audit reports that show it.",
+      },
+      {
+        name: "Security in the cloud",
+        description:
+          "Your side: data, IAM policies (#016), encryption choices, network rules and your code. A bucket you made public is yours to fix.",
+      },
+      {
+        name: "The line moves",
+        description:
+          "On EC2 you patch the operating system. On RDS AWS does, and on Lambda (#014) the managed runtime too. Data and access stay yours.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "For each service you use, read what AWS looks after and list what is left to you.",
+      },
+      {
+        step: 2,
+        description:
+          "Give every item on that list an owner and a check, such as an AWS Config rule that finds public buckets.",
+      },
+      {
+        step: 3,
+        description:
+          "Prefer a managed service where it fits: each one takes patching and hardware off your list.",
+      },
+      {
+        step: 4,
+        description:
+          "After a breach, look on your side first: a leaked key, an open setting, a server nobody patched.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

@@ -340,6 +340,12 @@ const expectedCards = [
     "Chaos Engineering",
     "/images/chaos-engineering-thumbnail.webp",
   ],
+  [
+    "shared-responsibility-model",
+    "#088",
+    "Shared Responsibility Model",
+    "/images/shared-responsibility-model-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -2127,5 +2133,23 @@ describe("conceptCards", () => {
     expect(card?.howItWorks[0]?.description).toMatch(/hypothesis/);
     expect(card?.howItWorks[1]?.description).toMatch(/stop condition/);
     expect(card?.howItWorks[2]?.description).toMatch(/#085/);
+  });
+
+  it("splits the work between AWS and you", () => {
+    const card = conceptCards.find(
+      ({ id }) => id === "shared-responsibility-model",
+    );
+
+    expect(card?.cardNumber).toBe("#088");
+    expect(card?.type).toBe("SECURITY");
+    expect(card?.definition).toMatch(
+      /AWS secures the cloud.*You secure what you put in it/,
+    );
+    expect(card?.components[2]?.description).toMatch(
+      /EC2 you patch.*RDS AWS does/,
+    );
+    expect(card?.components[2]?.description).toMatch(
+      /Data and access stay yours/,
+    );
   });
 });

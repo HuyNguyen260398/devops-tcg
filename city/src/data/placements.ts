@@ -227,6 +227,13 @@ const listed: readonly Listed[] = [
       "Rocket-cart yard that tests its own wall",
     ],
   ]),
+  ...district("watch", [
+    [
+      "shared-responsibility-model",
+      "tower",
+      "New York flats: their walls, your front door",
+    ],
+  ]),
 ];
 
 // The styles are mixed across the city grid: each building cell takes a

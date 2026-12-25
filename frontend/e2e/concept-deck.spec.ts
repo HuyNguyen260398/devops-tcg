@@ -362,6 +362,10 @@ const images = [
     "A bolt striking one server inside a dashed circle while the four servers around it stay ticked, above a steady heartbeat line and a stop button",
     "/images/chaos-engineering-thumbnail.webp",
   ],
+  [
+    "Three columns split by a stepped line: your part, marked with a key, shrinks from left to right as the servers AWS looks after below it grow",
+    "/images/shared-responsibility-model-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

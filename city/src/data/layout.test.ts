@@ -110,8 +110,9 @@ describe("city layout contract", () => {
       ).toEqual(cells.map(plotOf));
     }
     // One along the top-right edge, two end to end along the bottom-left and
-    // one each along the bottom-right and the top-left.
-    const [aqueduct, haveli, world, railway, joseon] = STREETS.map(
+    // one each along the bottom-right and the top-left. The watch stands where
+    // two edges meet, at the top corner and the left one.
+    const [aqueduct, haveli, world, railway, joseon, watch] = STREETS.map(
       ({ cells }) => cells,
     );
     expect(aqueduct.every(({ row }) => row === 0)).toBe(true);
@@ -119,6 +120,8 @@ describe("city layout contract", () => {
       expect(row).toBe(CELLS.rows - 1);
     expect(railway.every(({ col }) => col === CELLS.cols - 1)).toBe(true);
     expect(joseon.every(({ col }) => col === 0)).toBe(true);
+    for (const { col, row } of watch)
+      expect(row === 0 ? col <= 3 : row >= 7 && col <= 1).toBe(true);
   });
 
   // Where these stood before the streets had a building on them.
@@ -235,6 +238,7 @@ describe("city layout contract", () => {
     ["world", 4],
     ["railway", 7],
     ["joseon", 6],
+    ["watch", 1],
   ] as const)("houses the spec's number of concepts in %s", (id, count) => {
     expect(placementsIn(id)).toHaveLength(count);
   });
@@ -242,7 +246,7 @@ describe("city layout contract", () => {
   it("keeps each card type in its own districts", () => {
     const homes: Record<string, string[]> = {
       NETWORK: ["relay", "medina"],
-      SECURITY: ["castle"],
+      SECURITY: ["castle", "watch"],
       PLATFORM: ["quay"],
       K8S: ["harbour"],
       COMPUTE: ["village", "world"],

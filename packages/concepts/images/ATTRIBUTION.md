@@ -458,6 +458,10 @@ drawn for DevOps TCG on 2026-12-25.
 The four servers, the fault and the stop button were
 drawn for DevOps TCG on 2026-12-25.
 
+`shared-responsibility-model-thumbnail.webp` and `shared-responsibility-model-sketch.svg` carry no vendor mark.
+The three columns, the keys and the stepped line were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated
