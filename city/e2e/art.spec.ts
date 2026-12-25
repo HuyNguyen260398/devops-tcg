@@ -257,6 +257,7 @@ const JOSEON = [
   "observability",
   "slo-error-budget",
   "monitoring-vs-alerting",
+  "incident-management",
 ];
 
 test("draws every Beacon Street building rather than a grey block", async ({

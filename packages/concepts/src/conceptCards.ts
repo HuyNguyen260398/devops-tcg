@@ -5145,4 +5145,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "incident-management",
+    cardNumber: "#086",
+    type: "OPS",
+    title: "Incident Management",
+    image: {
+      src: "/images/incident-management-thumbnail.webp",
+      alt: "A warning sign leading to a repair and then a tick, above a timeline of five moments and the report written from it, with two actions done and one open",
+      sketch: {
+        src: "/images/incident-management-sketch.svg",
+        alt: "Line drawing of a warning sign, a hammer and a tick joined by arrows, a timeline of five dots, and a report with a checklist",
+      },
+    },
+    definition:
+      "Incident management is how a team restores service when it breaks: clear roles, one channel, harm stopped first. A blameless postmortem then fixes the system, not a person.",
+    keywords: [
+      "on call",
+      "incident commander",
+      "severity",
+      "runbook",
+      "postmortem",
+      "blameless",
+    ],
+    components: [
+      {
+        name: "Incident commander",
+        description:
+          "One person decides and hands out the work. Others fix, or keep customers informed. Nobody does all three.",
+      },
+      {
+        name: "Runbook",
+        description:
+          "Steps written in advance for a known alert, so whoever is on call at 3 a.m. does not have to invent them.",
+      },
+      {
+        name: "Blameless postmortem",
+        description:
+          "A timeline, the causes, and actions with owners and dates. It asks why the mistake was possible, not who made it.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "A page arrives (#085). Declare an incident early, set its severity and open one channel for it.",
+      },
+      {
+        step: 2,
+        description:
+          "Stop the harm before you find the cause: roll back (#079), turn off a flag (#078) or fail over.",
+      },
+      {
+        step: 3,
+        description:
+          "Write down times and decisions as they happen. Memory is poor evidence the next day.",
+      },
+      {
+        step: 4,
+        description:
+          "Hold the postmortem within days and put its actions in the backlog, or the same incident will be back.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

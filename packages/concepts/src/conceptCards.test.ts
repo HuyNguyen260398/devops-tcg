@@ -328,6 +328,12 @@ const expectedCards = [
     "Monitoring vs Alerting",
     "/images/monitoring-vs-alerting-thumbnail.webp",
   ],
+  [
+    "incident-management",
+    "#086",
+    "Incident Management",
+    "/images/incident-management-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -400,7 +406,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all eighty-five concepts in the approved order", () => {
+  it("contains all eighty-six concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -2088,5 +2094,19 @@ describe("conceptCards", () => {
     );
     expect(card?.howItWorks[1]?.description).toMatch(/#084.*long and a short/);
     expect(card?.howItWorks[3]?.description).toMatch(/runbook/);
+  });
+
+  it("stops the harm first and blames nobody after", () => {
+    const card = conceptCards.find(({ id }) => id === "incident-management");
+
+    expect(card?.cardNumber).toBe("#086");
+    expect(card?.type).toBe("OPS");
+    expect(card?.definition).toMatch(/harm stopped first.*not a person/);
+    expect(card?.components[0]?.description).toMatch(/One person decides/);
+    expect(card?.components[2]?.description).toMatch(/not who made it/);
+    expect(card?.howItWorks[0]?.description).toMatch(/#085/);
+    expect(card?.howItWorks[1]?.description).toMatch(
+      /before you find the cause.*#079.*#078/,
+    );
   });
 });

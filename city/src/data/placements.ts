@@ -216,6 +216,11 @@ const listed: readonly Listed[] = [
       "tower",
       "Five beacons, and fire only when it matters",
     ],
+    [
+      "incident-management",
+      "hall",
+      "Archive that records what happened, not who",
+    ],
   ]),
 ];
 

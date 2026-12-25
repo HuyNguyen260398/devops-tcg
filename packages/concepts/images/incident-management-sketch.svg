@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(13.9 11) scale(0.9)" fill="none" stroke="#1d1d1b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M88 26 L108 62 L68 62 Z" fill="#fff2c4" />
+    <path d="M88 39 L88 49" />
+    <path d="M86.8 55.0 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z" fill="#fff2c4" />
+    <path d="M113 46 L121 46" />
+    <path d="M116.04798631054193 49.38785484037021 L121 46 L116.04798631054193 42.61214515962979" />
+    <path d="M124.0 46.0 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 Z" fill="#e3f1ff" />
+    <path d="M133 51 L148 36 M133 51 L137 55 M144 40 L152 48 M148 36 L152 40" />
+    <path d="M164 46 L172 46" />
+    <path d="M167.04798631054194 49.38785484037021 L172 46 L167.04798631054194 42.61214515962979" />
+    <path d="M176.0 46.0 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 Z" fill="#dff3df" />
+    <path d="M187.4 46 L191.9 50.8 L200.6 40.6" />
+    <path d="M68 88 L212 88" />
+    <path d="M76.0 88.0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z" fill="#fff2c4" />
+    <path d="M108.0 88.0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z" fill="#fff2c4" />
+    <path d="M138.0 88.0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z" fill="#e3f1ff" />
+    <path d="M166.0 88.0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z" fill="#e3f1ff" />
+    <path d="M194.0 88.0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z" fill="#dff3df" />
+    <path d="M139 97 L139 108" stroke-dasharray="5 5" />
+    <path d="M91.5 112.9 L185.5 112.7 L186.4 195.1 L91.5 194.6 Z" fill="#dbe7ff" />
+    <path d="M104 126 L142 126" />
+    <path d="M120 143 L172 143 M120 160 L166 160 M120 177 L174 177" />
+    <path d="M103.6 143 L106.6 146.2 L112.4 139.4" />
+    <path d="M103.6 160 L106.6 163.2 L112.4 156.4" />
+    <path d="M104.0 177.0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z" fill="#fff2c4" />
+  </g>
+</svg>

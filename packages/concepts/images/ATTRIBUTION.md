@@ -450,6 +450,10 @@ drawn for DevOps TCG on 2026-12-25.
 The dashboard and the bell were
 drawn for DevOps TCG on 2026-12-25.
 
+`incident-management-thumbnail.webp` and `incident-management-sketch.svg` carry no vendor mark.
+The warning, the repair, the timeline and the report were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated

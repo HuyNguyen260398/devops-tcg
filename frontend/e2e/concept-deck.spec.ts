@@ -354,6 +354,10 @@ const images = [
     "A dashboard of four small charts, one of them amber, with only that one sending an arrow down to a ringing bell while the others stop short",
     "/images/monitoring-vs-alerting-thumbnail.webp",
   ],
+  [
+    "A warning sign leading to a repair and then a tick, above a timeline of five moments and the report written from it, with two actions done and one open",
+    "/images/incident-management-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>
