@@ -227,6 +227,31 @@ const listed: readonly Listed[] = [
       "Rocket-cart yard that tests its own wall",
     ],
   ]),
+  ...district("watch", [
+    [
+      "shared-responsibility-model",
+      "tower",
+      "New York flats: their walls, your front door",
+    ],
+    ["least-privilege", "hall", "London police station that signs out one key"],
+    ["defense-in-depth", "gate", "Welsh castle with a wall inside every wall"],
+    [
+      "encryption-at-rest-in-transit",
+      "house",
+      "Shanxi bank that writes its drafts in code",
+    ],
+    [
+      "secrets-management",
+      "house",
+      "Lisbon locksmith who changes the locks monthly",
+    ],
+    ["zero-trust", "hall", "Brazilian airport that checks you at every door"],
+    [
+      "multi-account-strategy",
+      "warehouse",
+      "Bergen wharf: own houses, one set of rules",
+    ],
+  ]),
 ];
 
 // The styles are mixed across the city grid: each building cell takes a

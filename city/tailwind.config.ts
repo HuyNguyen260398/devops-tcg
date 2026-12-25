@@ -30,6 +30,7 @@ export default {
         "district-world": "var(--district-world)",
         "district-railway": "var(--district-railway)",
         "district-joseon": "var(--district-joseon)",
+        "district-watch": "var(--district-watch)",
       },
       fontFamily: {
         mono: "var(--font-mono)",

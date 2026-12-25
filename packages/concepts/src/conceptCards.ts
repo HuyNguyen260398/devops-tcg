@@ -5271,4 +5271,445 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "shared-responsibility-model",
+    cardNumber: "#088",
+    type: "SECURITY",
+    title: "Shared Responsibility Model",
+    image: {
+      src: "/images/shared-responsibility-model-thumbnail.webp",
+      alt: "Three columns split by a stepped line: your part, marked with a key, shrinks from left to right as the servers AWS looks after below it grow",
+      sketch: {
+        src: "/images/shared-responsibility-model-sketch.svg",
+        alt: "Line drawing of three columns, each with a key above and server racks below, and a stepped line between that climbs to the right",
+      },
+    },
+    definition:
+      "AWS secures the cloud: the buildings, the hardware and the services it runs. You secure what you put in it: data, access, settings and code. The line depends on the service.",
+    keywords: [
+      "security of the cloud",
+      "security in the cloud",
+      "patching",
+      "managed services",
+      "AWS Artifact",
+      "AWS Config",
+    ],
+    components: [
+      {
+        name: "Security of the cloud",
+        description:
+          "AWS’s side: data centres, hardware, the network and the hypervisor. AWS Artifact holds the audit reports that show it.",
+      },
+      {
+        name: "Security in the cloud",
+        description:
+          "Your side: data, IAM policies (#016), encryption choices, network rules and your code. A bucket you made public is yours to fix.",
+      },
+      {
+        name: "The line moves",
+        description:
+          "On EC2 you patch the operating system. On RDS AWS does, and on Lambda (#014) the managed runtime too. Data and access stay yours.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "For each service you use, read what AWS looks after and list what is left to you.",
+      },
+      {
+        step: 2,
+        description:
+          "Give every item on that list an owner and a check, such as an AWS Config rule that finds public buckets.",
+      },
+      {
+        step: 3,
+        description:
+          "Prefer a managed service where it fits: each one takes patching and hardware off your list.",
+      },
+      {
+        step: 4,
+        description:
+          "After a breach, look on your side first: a leaked key, an open setting, a server nobody patched.",
+      },
+    ],
+  },
+  {
+    id: "least-privilege",
+    cardNumber: "#089",
+    type: "SECURITY",
+    title: "Least Privilege",
+    image: {
+      src: "/images/least-privilege-thumbnail.webp",
+      alt: "One key pointing down to four doors: the second door is open and ticked, and the other three stay locked",
+      sketch: {
+        src: "/images/least-privilege-sketch.svg",
+        alt: "Line drawing of a large key above four doors, one of them ticked and three with padlocks",
+      },
+    },
+    definition:
+      "Least privilege gives each person and program only the access its job needs, for only as long as it needs it. A stolen key then opens one door, not the whole building.",
+    keywords: [
+      "deny by default",
+      "scoped policy",
+      "temporary credentials",
+      "Access Analyzer",
+      "permissions boundary",
+      "access review",
+    ],
+    components: [
+      {
+        name: "Deny by default",
+        description:
+          "In AWS nothing is allowed until a policy (#016) allows it, and an explicit deny beats any allow.",
+      },
+      {
+        name: "Narrow grants",
+        description:
+          "Name the actions and the resources. Reading one bucket is a grant. “s3:*” on “*” is a hole.",
+      },
+      {
+        name: "Temporary access",
+        description:
+          "Roles (#015) hand out credentials that expire. Access keys that never expire are the ones that leak and still work.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Start with no access. Add a permission when the work is refused without it, and say why in the pull request.",
+      },
+      {
+        step: 2,
+        description:
+          "Or run it in a test account first, and let IAM Access Analyzer draft a policy from what CloudTrail recorded.",
+      },
+      {
+        step: 3,
+        description:
+          "Set a permissions boundary on the roles a team creates, so nobody can hand out more than you meant.",
+      },
+      {
+        step: 4,
+        description:
+          "Review it regularly: remove the roles, keys and permissions that Access Analyzer reports as unused.",
+      },
+    ],
+  },
+  {
+    id: "defense-in-depth",
+    cardNumber: "#090",
+    type: "SECURITY",
+    title: "Defense in Depth",
+    image: {
+      src: "/images/defense-in-depth-thumbnail.webp",
+      alt: "A database inside three walls: an arrow has broken through the outer wall and is stopped by the second",
+      sketch: {
+        src: "/images/defense-in-depth-sketch.svg",
+        alt: "Line drawing of a database inside three nested walls, with an arrow through a gap in the outer one and a cross where the second stops it",
+      },
+    },
+    definition:
+      "Defense in depth puts several independent layers of security between an attacker and your data. Any one can fail or be set up wrong, and the next still stands.",
+    keywords: [
+      "layers",
+      "AWS WAF",
+      "security group",
+      "encryption",
+      "GuardDuty",
+      "SCP",
+    ],
+    components: [
+      {
+        name: "Edge and network",
+        description:
+          "CloudFront, Shield and WAF filter traffic. Network ACLs (#037) and security groups (#036) narrow what is left.",
+      },
+      {
+        name: "Identity",
+        description:
+          "Organization-wide limits (SCPs), then IAM policies (#016). Reaching a server is not the same as being allowed to use it.",
+      },
+      {
+        name: "Data and detection",
+        description:
+          "Encryption makes a stolen disk useless. CloudTrail and GuardDuty tell you that someone got past the rest.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Follow a request from the internet to the database, and note what checks it at each stop.",
+      },
+      {
+        step: 2,
+        description:
+          "Ask of each layer: if this failed tonight, what would stop an attacker? Where the answer is nothing, add a layer.",
+      },
+      {
+        step: 3,
+        description:
+          "Keep the layers independent. Two controls that one admin role can change fall together.",
+      },
+      {
+        step: 4,
+        description:
+          "Test them. In a test account, open a port on purpose: does the next layer hold, and does an alert fire (#085)?",
+      },
+    ],
+  },
+  {
+    id: "encryption-at-rest-in-transit",
+    cardNumber: "#091",
+    type: "SECURITY",
+    title: "Encryption at Rest and in Transit",
+    image: {
+      src: "/images/encryption-at-rest-in-transit-thumbnail.webp",
+      alt: "A locked database at the top, a key in the middle, and at the bottom two servers joined by a pipe with a padlock on it",
+      sketch: {
+        src: "/images/encryption-at-rest-in-transit-sketch.svg",
+        alt: "Line drawing of a database with a padlock, a key below it, and two servers joined by a locked pipe",
+      },
+    },
+    definition:
+      "Encryption turns data into something only a key holder can read. At rest, it protects disks, buckets and backups. In transit, it protects data crossing a network.",
+    keywords: [
+      "AWS KMS",
+      "TLS",
+      "ACM",
+      "data key",
+      "envelope encryption",
+      "key policy",
+    ],
+    components: [
+      {
+        name: "At rest",
+        description:
+          "S3 encrypts every new object by default. Turn it on for EBS and RDS; an existing RDS database needs an encrypted copy.",
+      },
+      {
+        name: "In transit",
+        description:
+          "TLS (#008) between clients, load balancers and services. ACM issues the certificates and can renew them for you.",
+      },
+      {
+        name: "KMS keys",
+        description:
+          "KMS keeps the main key and never hands it out in the clear. A key policy says who may use it, on top of access to the data.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "To store a file, a service asks KMS for a data key and gets two copies: one readable, one encrypted by the KMS key.",
+      },
+      {
+        step: 2,
+        description:
+          "It encrypts the file with the readable copy, wipes that from memory, and keeps the encrypted copy beside the file.",
+      },
+      {
+        step: 3,
+        description:
+          "To read it, the service sends that copy to KMS, which checks permission, logs the call in CloudTrail and decrypts it.",
+      },
+      {
+        step: 4,
+        description:
+          "On the network, TLS protects the same file. Refuse plain HTTP in the bucket policy.",
+      },
+    ],
+  },
+  {
+    id: "secrets-management",
+    cardNumber: "#092",
+    type: "SECURITY",
+    title: "Secrets Management",
+    image: {
+      src: "/images/secrets-management-thumbnail.webp",
+      alt: "A code document holding only the name of a secret, an arrow down to a safe with a key inside it, and two curved arrows turning round the safe",
+      sketch: {
+        src: "/images/secrets-management-sketch.svg",
+        alt: "Line drawing of a code document with a name tag, an arrow to a safe holding a key, and two curved arrows around the safe",
+      },
+    },
+    definition:
+      "Secrets management keeps passwords, API keys and tokens out of code and in one guarded store. Programs fetch them when they run, and every read is logged.",
+    keywords: [
+      "Secrets Manager",
+      "Parameter Store",
+      "rotation",
+      "SecureString",
+      "KMS",
+      "secret scanning",
+    ],
+    components: [
+      {
+        name: "Secrets Manager",
+        description:
+          "Stores each secret encrypted with KMS (#091) and can rotate it on a schedule. You pay per secret, per month.",
+      },
+      {
+        name: "Parameter Store",
+        description:
+          "Holds settings and SecureString values, free at the standard tier. It can’t rotate them, so keep passwords in Secrets Manager.",
+      },
+      {
+        name: "No secret at all",
+        description:
+          "An IAM role (#015) or OIDC (#017) gives temporary credentials, so there is nothing to store or to leak.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Put the password in the store. In Git, keep only its name.",
+      },
+      {
+        step: 2,
+        description:
+          "Let the app’s role read that one secret and nothing else (#089).",
+      },
+      {
+        step: 3,
+        description:
+          "The app fetches it at run time and keeps it in memory. Never print it in a log.",
+      },
+      {
+        step: 4,
+        description:
+          "Rotate it on a schedule. If a secret ever reaches Git, replace it at once: deleting the commit does not take it back.",
+      },
+    ],
+  },
+  {
+    id: "zero-trust",
+    cardNumber: "#093",
+    type: "SECURITY",
+    title: "Zero Trust",
+    image: {
+      src: "/images/zero-trust-thumbnail.webp",
+      alt: "A person and a laptop at the top, then a shield with a tick, an app, a second ticked shield and a database: every step down is checked",
+      sketch: {
+        src: "/images/zero-trust-sketch.svg",
+        alt: "Line drawing of a person and a laptop above a ticked shield, an app window, another ticked shield and a database, in one column",
+      },
+    },
+    definition:
+      "Zero trust means no request is trusted because of where it comes from. Each one must prove who is asking and from what device, and gets only what it needs.",
+    keywords: [
+      "verify every request",
+      "identity",
+      "device posture",
+      "mutual TLS",
+      "Verified Access",
+      "microsegmentation",
+    ],
+    components: [
+      {
+        name: "What it replaces",
+        description:
+          "A firewall round the office and a VPN through it. Once inside, an attacker could move to almost anything.",
+      },
+      {
+        name: "Identity first",
+        description:
+          "People sign in through SSO (#049) with MFA. Services sign their calls with IAM, or show each other certificates (mutual TLS).",
+      },
+      {
+        name: "The network still helps",
+        description:
+          "Security groups (#036) still limit who can connect. They are one layer (#090), not the proof of who you are.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "An engineer opens an internal tool from a café. There is no VPN: the request meets a checkpoint, such as AWS Verified Access.",
+      },
+      {
+        step: 2,
+        description:
+          "The checkpoint tests who they are and the state of their laptop against a policy, on every request.",
+      },
+      {
+        step: 3,
+        description:
+          "The tool calls the orders service with its own role, and that call is checked again. Being inside earns nothing.",
+      },
+      {
+        step: 4,
+        description:
+          "Every decision is logged. If the laptop stops meeting the policy, the next request is refused.",
+      },
+    ],
+  },
+  {
+    id: "multi-account-strategy",
+    cardNumber: "#094",
+    type: "SECURITY",
+    title: "Multi-Account Strategy",
+    image: {
+      src: "/images/multi-account-strategy-thumbnail.webp",
+      alt: "An organization at the top with two branches, a banner of rules across them, and four walled accounts below: a fault in one stays inside it",
+      sketch: {
+        src: "/images/multi-account-strategy-sketch.svg",
+        alt: "Line drawing of a tree with a rule banner across it and four boxes at the bottom, one of them struck by a bolt that stays inside",
+      },
+    },
+    definition:
+      "A multi-account strategy gives each team or environment its own AWS account. An account is a hard wall between them, and shared rules apply to all of them from above.",
+    keywords: [
+      "AWS Organizations",
+      "OU",
+      "SCP",
+      "Control Tower",
+      "guardrails",
+      "landing zone",
+    ],
+    components: [
+      {
+        name: "AWS Organizations",
+        description:
+          "Groups accounts into organizational units (OUs), such as production and sandbox, and puts them on one bill.",
+      },
+      {
+        name: "SCPs",
+        description:
+          "Service control policies cap what users and roles in an account can do. They never grant access, and skip the management account.",
+      },
+      {
+        name: "Control Tower",
+        description:
+          "Sets it all up: new accounts on request, a central log archive, and guardrails that prevent a mistake or detect it.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Keep the management account almost empty. Give logs and security tools accounts of their own.",
+      },
+      {
+        step: 2,
+        description:
+          "Give each workload separate accounts for test and production, so a mistake in one stays there (#057).",
+      },
+      {
+        step: 3,
+        description:
+          "Attach SCPs to the OUs: block the regions you don’t use, and stop anyone turning CloudTrail off.",
+      },
+      {
+        step: 4,
+        description:
+          "People sign in once through IAM Identity Center (#049), then take a role in the account they need.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

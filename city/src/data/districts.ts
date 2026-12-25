@@ -11,6 +11,7 @@ export const DISTRICT_IDS = [
   "world",
   "railway",
   "joseon",
+  "watch",
 ] as const;
 
 export type DistrictId = (typeof DISTRICT_IDS)[number];
@@ -26,11 +27,11 @@ export interface District {
   readonly colorToken: `district-${DistrictId}`;
 }
 
-// The twelve topics. Each is drawn in one world culture's style, but for World
-// Street, whose buildings each come from their own. Buildings are mixed across
+// The thirteen topics. Each is drawn in one world culture's style, but for World
+// Street and Watch Corners, whose buildings each come from their own. Buildings are mixed across
 // the city (cityGrid.ts), not grouped, but for the streets along its
-// edges: Aqueduct Street, Haveli Row, World Street, Station Street and Beacon
-// Street.
+// edges (Aqueduct Street, Haveli Row, World Street, Station Street and Beacon
+// Street) and Watch Corners at two of its corners.
 export const districts: readonly District[] = [
   {
     id: "relay",
@@ -139,6 +140,15 @@ export const districts: readonly District[] = [
     blurb:
       "Old Korea built forts from written manuals, lit more beacons the worse the news, and kept records no one was punished for.",
     colorToken: "district-joseon",
+  },
+  {
+    id: "watch",
+    title: "Watch Corners",
+    topic: "Security practices",
+    culture: "One building from each of seven cultures",
+    blurb:
+      "Every town guards what it values its own way: a moat, a coded letter, a fresh lock, or one key signed out at a time.",
+    colorToken: "district-watch",
   },
 ];
 

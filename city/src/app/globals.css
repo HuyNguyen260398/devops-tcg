@@ -91,6 +91,7 @@
   --district-world: #c9b7a4;
   --district-railway: #d59a94;
   --district-joseon: #a9c8b4;
+  --district-watch: #9fb4c9;
 
   /* Helmsman Harbour: Cycladic whitewash, painted trim, quay stone, sea. */
   --harbour-wall: #f8f4ec;
@@ -230,6 +231,27 @@
   --joseon-coal: #4d4742;
   --joseon-glass: #d8ecee;
   --joseon-water: #7fcbe0;
+
+  /* Watch Corners: seven cultures, so its paints are named for materials, as
+     World Street's are. */
+  --watch-brick: #b8604c;
+  --watch-stone: #ddd4c2;
+  --watch-ash: #c3beb6;
+  --watch-cream: #fbf3e2;
+  --watch-ochre: #efbf62;
+  --watch-red: #c64f41;
+  --watch-blue: #4a78b5;
+  --watch-green: #57a077;
+  --watch-gold: #f0be4c;
+  --watch-lamp: #63b4f0;
+  --watch-lantern: #e2563f;
+  --watch-slate: #7a8691;
+  --watch-tile: #cf6e4b;
+  --watch-iron: #4a4642;
+  --watch-timber: #9c6c45;
+  --watch-glass: #bfdfe8;
+  --watch-water: #86c9dc;
+  --watch-moss: #a9c98b;
 
   --outline-width: 2px;
   --sticker-shadow: 0 3px 0 0 var(--outline);
@@ -663,6 +685,26 @@ body {
 .building-body .joseon-spill {
   stroke: var(--joseon-water);
   stroke-width: 2.6;
+}
+
+/* Watch Corners: small things take a thinner outline, a key on a hook is gold,
+   and the locksmith's front is painted in blue tiles. */
+.building-body .watch-fine :is(polygon, path) {
+  stroke-width: 0.8;
+}
+
+.building-body .watch-fine .watch-bar {
+  stroke-width: 1.6;
+}
+
+.building-body .watch-fine .watch-key {
+  stroke: var(--watch-gold);
+  stroke-width: 1.4;
+}
+
+.building-body .watch-azulejo {
+  stroke: var(--watch-blue);
+  stroke-width: 1.2;
 }
 
 /* The cattle market's rails are bare timber, or the herd is lost in outlines. */

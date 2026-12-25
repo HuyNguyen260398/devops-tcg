@@ -274,6 +274,29 @@ test("draws every Beacon Street building rather than a grey block", async ({
   }
 });
 
+const WATCH = [
+  "shared-responsibility-model",
+  "least-privilege",
+  "defense-in-depth",
+  "encryption-at-rest-in-transit",
+  "secrets-management",
+  "zero-trust",
+  "multi-account-strategy",
+];
+
+test("draws every Watch Corners building rather than a grey block", async ({
+  page,
+}) => {
+  const map = await openCity(page, "/b/shared-responsibility-model/");
+
+  for (const id of WATCH) {
+    const parts = await map
+      .locator(`[data-building="${id}"] .building-art *`)
+      .count();
+    expect(parts, id).toBeGreaterThan(12);
+  }
+});
+
 test("leaves no grey building anywhere in the city", async ({ page }) => {
   const map = await openCity(page);
 

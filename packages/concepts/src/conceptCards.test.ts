@@ -340,6 +340,43 @@ const expectedCards = [
     "Chaos Engineering",
     "/images/chaos-engineering-thumbnail.webp",
   ],
+  [
+    "shared-responsibility-model",
+    "#088",
+    "Shared Responsibility Model",
+    "/images/shared-responsibility-model-thumbnail.webp",
+  ],
+  [
+    "least-privilege",
+    "#089",
+    "Least Privilege",
+    "/images/least-privilege-thumbnail.webp",
+  ],
+  [
+    "defense-in-depth",
+    "#090",
+    "Defense in Depth",
+    "/images/defense-in-depth-thumbnail.webp",
+  ],
+  [
+    "encryption-at-rest-in-transit",
+    "#091",
+    "Encryption at Rest and in Transit",
+    "/images/encryption-at-rest-in-transit-thumbnail.webp",
+  ],
+  [
+    "secrets-management",
+    "#092",
+    "Secrets Management",
+    "/images/secrets-management-thumbnail.webp",
+  ],
+  ["zero-trust", "#093", "Zero Trust", "/images/zero-trust-thumbnail.webp"],
+  [
+    "multi-account-strategy",
+    "#094",
+    "Multi-Account Strategy",
+    "/images/multi-account-strategy-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -2127,5 +2164,102 @@ describe("conceptCards", () => {
     expect(card?.howItWorks[0]?.description).toMatch(/hypothesis/);
     expect(card?.howItWorks[1]?.description).toMatch(/stop condition/);
     expect(card?.howItWorks[2]?.description).toMatch(/#085/);
+  });
+
+  it("splits the work between AWS and you", () => {
+    const card = conceptCards.find(
+      ({ id }) => id === "shared-responsibility-model",
+    );
+
+    expect(card?.cardNumber).toBe("#088");
+    expect(card?.type).toBe("SECURITY");
+    expect(card?.definition).toMatch(
+      /AWS secures the cloud.*You secure what you put in it/,
+    );
+    expect(card?.components[2]?.description).toMatch(
+      /EC2 you patch.*RDS AWS does/,
+    );
+    expect(card?.components[2]?.description).toMatch(
+      /Data and access stay yours/,
+    );
+  });
+
+  it("grants what the job needs and no more", () => {
+    const card = conceptCards.find(({ id }) => id === "least-privilege");
+
+    expect(card?.cardNumber).toBe("#089");
+    expect(card?.type).toBe("SECURITY");
+    expect(card?.definition).toMatch(
+      /only the access its job needs, for only as long/,
+    );
+    expect(card?.components[0]?.description).toMatch(
+      /explicit deny beats any allow/,
+    );
+    expect(card?.howItWorks[0]?.description).toMatch(/Start with no access/);
+    expect(card?.howItWorks[3]?.description).toMatch(/unused/);
+  });
+
+  it("stacks layers that fail one at a time", () => {
+    const card = conceptCards.find(({ id }) => id === "defense-in-depth");
+
+    expect(card?.cardNumber).toBe("#090");
+    expect(card?.type).toBe("SECURITY");
+    expect(card?.definition).toMatch(
+      /several independent layers.*next still stands/,
+    );
+    expect(card?.components[0]?.description).toMatch(/#037.*#036/);
+    expect(card?.components[1]?.description).toMatch(/SCPs.*#016/);
+    expect(card?.howItWorks[2]?.description).toMatch(/independent/);
+  });
+
+  it("covers data that sits and data that moves", () => {
+    const card = conceptCards.find(
+      ({ id }) => id === "encryption-at-rest-in-transit",
+    );
+
+    expect(card?.cardNumber).toBe("#091");
+    expect(card?.type).toBe("SECURITY");
+    expect(card?.definition).toMatch(/At rest.*In transit/);
+    expect(card?.components[1]?.description).toMatch(/#008/);
+    expect(card?.components[2]?.description).toMatch(/KMS keeps the main key/);
+    expect(card?.howItWorks[0]?.description).toMatch(/data key.*two copies/);
+  });
+
+  it("keeps secrets out of code", () => {
+    const card = conceptCards.find(({ id }) => id === "secrets-management");
+
+    expect(card?.cardNumber).toBe("#092");
+    expect(card?.type).toBe("SECURITY");
+    expect(card?.definition).toMatch(/out of code.*when they run/);
+    expect(card?.components[0]?.description).toMatch(/#091.*rotate/);
+    expect(card?.components[2]?.description).toMatch(/#015.*#017/);
+    expect(card?.howItWorks[1]?.description).toMatch(/#089/);
+    expect(card?.howItWorks[3]?.description).toMatch(/replace it at once/);
+  });
+
+  it("trusts no request for where it comes from", () => {
+    const card = conceptCards.find(({ id }) => id === "zero-trust");
+
+    expect(card?.cardNumber).toBe("#093");
+    expect(card?.type).toBe("SECURITY");
+    expect(card?.definition).toMatch(
+      /no request is trusted because of where it comes from/,
+    );
+    expect(card?.components[1]?.description).toMatch(/#049.*mutual TLS/);
+    expect(card?.components[2]?.description).toMatch(/#036.*#090/);
+    expect(card?.howItWorks[1]?.description).toMatch(/every request/);
+  });
+
+  it("separates accounts under shared rules", () => {
+    const card = conceptCards.find(({ id }) => id === "multi-account-strategy");
+
+    expect(card?.cardNumber).toBe("#094");
+    expect(card?.type).toBe("SECURITY");
+    expect(card?.definition).toMatch(/own AWS account.*shared rules/);
+    expect(card?.components[1]?.description).toMatch(/never grant access/);
+    expect(card?.components[2]?.description).toMatch(
+      /prevent a mistake or detect it/,
+    );
+    expect(card?.howItWorks[1]?.description).toMatch(/#057/);
   });
 });

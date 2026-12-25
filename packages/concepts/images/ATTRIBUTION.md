@@ -458,6 +458,34 @@ drawn for DevOps TCG on 2026-12-25.
 The four servers, the fault and the stop button were
 drawn for DevOps TCG on 2026-12-25.
 
+`shared-responsibility-model-thumbnail.webp` and `shared-responsibility-model-sketch.svg` carry no vendor mark.
+The three columns, the keys and the stepped line were
+drawn for DevOps TCG on 2026-12-25.
+
+`least-privilege-thumbnail.webp` and `least-privilege-sketch.svg` carry no vendor mark.
+The key and the four doors were
+drawn for DevOps TCG on 2026-12-25.
+
+`defense-in-depth-thumbnail.webp` and `defense-in-depth-sketch.svg` carry no vendor mark.
+The three walls, the arrow and the database were
+drawn for DevOps TCG on 2026-12-25.
+
+`encryption-at-rest-in-transit-thumbnail.webp` and `encryption-at-rest-in-transit-sketch.svg` carry no vendor mark.
+The database, the key and the pipe between two servers were
+drawn for DevOps TCG on 2026-12-25.
+
+`secrets-management-thumbnail.webp` and `secrets-management-sketch.svg` carry no vendor mark.
+The document, the safe and the arrows round it were
+drawn for DevOps TCG on 2026-12-25.
+
+`zero-trust-thumbnail.webp` and `zero-trust-sketch.svg` carry no vendor mark.
+The person, the laptop, the app and the two shields were
+drawn for DevOps TCG on 2026-12-25.
+
+`multi-account-strategy-thumbnail.webp` and `multi-account-strategy-sketch.svg` carry no vendor mark.
+The tree, the banner and the four accounts were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated

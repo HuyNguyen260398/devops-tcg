@@ -362,6 +362,34 @@ const images = [
     "A bolt striking one server inside a dashed circle while the four servers around it stay ticked, above a steady heartbeat line and a stop button",
     "/images/chaos-engineering-thumbnail.webp",
   ],
+  [
+    "Three columns split by a stepped line: your part, marked with a key, shrinks from left to right as the servers AWS looks after below it grow",
+    "/images/shared-responsibility-model-thumbnail.webp",
+  ],
+  [
+    "One key pointing down to four doors: the second door is open and ticked, and the other three stay locked",
+    "/images/least-privilege-thumbnail.webp",
+  ],
+  [
+    "A database inside three walls: an arrow has broken through the outer wall and is stopped by the second",
+    "/images/defense-in-depth-thumbnail.webp",
+  ],
+  [
+    "A locked database at the top, a key in the middle, and at the bottom two servers joined by a pipe with a padlock on it",
+    "/images/encryption-at-rest-in-transit-thumbnail.webp",
+  ],
+  [
+    "A code document holding only the name of a secret, an arrow down to a safe with a key inside it, and two curved arrows turning round the safe",
+    "/images/secrets-management-thumbnail.webp",
+  ],
+  [
+    "A person and a laptop at the top, then a shield with a tick, an app, a second ticked shield and a database: every step down is checked",
+    "/images/zero-trust-thumbnail.webp",
+  ],
+  [
+    "An organization at the top with two branches, a banner of rules across them, and four walled accounts below: a fault in one stays inside it",
+    "/images/multi-account-strategy-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>
