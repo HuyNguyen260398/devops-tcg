@@ -199,6 +199,34 @@ const listed: readonly Listed[] = [
     ["ci-cd", "warehouse", "Engine works with a test at every stage"],
     ["gitops", "house", "Timetable office the whole yard is set by"],
   ]),
+  ...district("joseon", [
+    [
+      "infrastructure-as-code",
+      "gate",
+      "Fortress gate rebuilt from its written manual",
+    ],
+    ["observability", "tower", "Star tower read by three kinds of instrument"],
+    [
+      "slo-error-budget",
+      "hall",
+      "Water clock that shows how much is left to spill",
+    ],
+    [
+      "monitoring-vs-alerting",
+      "tower",
+      "Five beacons, and fire only when it matters",
+    ],
+    [
+      "incident-management",
+      "hall",
+      "Archive that records what happened, not who",
+    ],
+    [
+      "chaos-engineering",
+      "warehouse",
+      "Rocket-cart yard that tests its own wall",
+    ],
+  ]),
 ];
 
 // The styles are mixed across the city grid: each building cell takes a

@@ -4900,4 +4900,375 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "infrastructure-as-code",
+    cardNumber: "#082",
+    type: "OPS",
+    title: "Infrastructure as Code",
+    image: {
+      src: "/images/infrastructure-as-code-thumbnail.webp",
+      alt: "A code document above a plan marked with a plus, a tilde and a minus, and three arrows from the plan down to a server, a database and a storage bucket",
+      sketch: {
+        src: "/images/infrastructure-as-code-sketch.svg",
+        alt: "Line drawing of a code document, a plan bar with plus, tilde and minus signs, and a server, a database and a bucket made from it",
+      },
+    },
+    definition:
+      "Infrastructure as Code describes servers, networks and databases in files. A tool compares the files with what exists and makes up the difference, so any environment can be rebuilt.",
+    keywords: [
+      "Terraform",
+      "CloudFormation",
+      "CDK",
+      "declarative",
+      "drift",
+      "plan",
+    ],
+    components: [
+      {
+        name: "Declarative or imperative",
+        description:
+          "Terraform and CloudFormation declare the end state. A script lists steps, and running it twice may do the work twice.",
+      },
+      {
+        name: "Tools",
+        description:
+          "CloudFormation is AWS’s own, and CDK generates its templates from real code. Terraform covers many clouds and keeps state (#023).",
+      },
+      {
+        name: "Drift",
+        description:
+          "A change made by hand in the console leaves files and reality apart. Detect it, then undo it or write it into the files.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Write the change in a file and open a pull request, as you would for the app.",
+      },
+      {
+        step: 2,
+        description:
+          "The pipeline (#080) runs a plan, or a CloudFormation change set, that lists what will be added, changed or destroyed.",
+      },
+      {
+        step: 3,
+        description:
+          "Read the plan before you approve it. A database marked for replacement is a database about to be deleted.",
+      },
+      {
+        step: 4,
+        description:
+          "Apply it, then use the same files for the next environment with only the inputs changed.",
+      },
+    ],
+  },
+  {
+    id: "observability",
+    cardNumber: "#083",
+    type: "OPS",
+    title: "Observability",
+    image: {
+      src: "/images/observability-thumbnail.webp",
+      alt: "Three panels stacked: a metric line with a spike, rows of log text and the bars of a trace, joined by one dashed line that marks the same moment in each",
+      sketch: {
+        src: "/images/observability-sketch.svg",
+        alt: "Line drawing of a line chart, a page of log rows and a trace of bars, with one dashed line running through the same moment in all three",
+      },
+    },
+    definition:
+      "Observability is being able to ask new questions about a running system from the outside. Metrics, logs and traces each answer a part, and a shared ID joins them.",
+    keywords: [
+      "metrics",
+      "logs",
+      "traces",
+      "OpenTelemetry",
+      "CloudWatch",
+      "X-Ray",
+    ],
+    components: [
+      {
+        name: "Metrics",
+        description:
+          "Numbers over time, cheap to keep and to alarm on: request rate, errors, latency. CloudWatch or Prometheus (#025) stores them.",
+      },
+      {
+        name: "Logs",
+        description:
+          "One record per event, with the detail a metric drops. Write them as JSON so CloudWatch Logs Insights can query each field.",
+      },
+      {
+        name: "Traces",
+        description:
+          "One request’s path through every service, as timed spans. OpenTelemetry (ADOT on AWS) collects them, and X-Ray stores them.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Instrument each service with OpenTelemetry, which can send its signals to the backend you choose.",
+      },
+      {
+        step: 2,
+        description:
+          "Pass the trace ID on with every call, and write it in every log line.",
+      },
+      {
+        step: 3,
+        description:
+          "A metric shows that checkout is slow. Open a slow trace from that minute to see which call took the time.",
+      },
+      {
+        step: 4,
+        description:
+          "Search the logs for that trace ID to learn why. Nobody had to guess the question in advance.",
+      },
+    ],
+  },
+  {
+    id: "slo-error-budget",
+    cardNumber: "#084",
+    type: "OPS",
+    title: "SLOs and Error Budgets",
+    image: {
+      src: "/images/slo-error-budget-thumbnail.webp",
+      alt: "A dial with its needle near the top of the scale, above a chart of a budget running down in steps beside the dashed line of an even spend",
+      sketch: {
+        src: "/images/slo-error-budget-sketch.svg",
+        alt: "Line drawing of a dial with a needle, above a chart whose line steps down towards zero beside a dashed one",
+      },
+    },
+    definition:
+      "An SLO is the reliability you aim for, measured by an SLI. What it leaves below 100% is the error budget: how much failure you can afford before you slow down.",
+    keywords: ["SLI", "SLO", "SLA", "error budget", "burn rate", "99.9%"],
+    components: [
+      {
+        name: "SLI",
+        description:
+          "The measurement: the share of requests that were good, such as answered without error in under 300 ms.",
+      },
+      {
+        name: "SLO",
+        description:
+          "Your own target for the SLI over a window, such as 99.9% in 30 days. That leaves 43 minutes of full outage to spend.",
+      },
+      {
+        name: "SLA",
+        description:
+          "The promise to customers, with a penalty for breaking it. Make it looser than the SLO, so you hear of trouble first.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Pick what users notice, such as checkout success, and measure it close to them: at the load balancer, not the CPU.",
+      },
+      {
+        step: 2,
+        description:
+          "Set a target below 100%. Each extra nine costs far more, and users rarely see the difference.",
+      },
+      {
+        step: 3,
+        description:
+          "Watch the burn rate. At 1 the budget lasts the whole window; at 10 a 30-day budget is gone in three days.",
+      },
+      {
+        step: 4,
+        description:
+          "Budget left? Ship faster. Budget gone? Pause features and spend the time on reliability.",
+      },
+    ],
+  },
+  {
+    id: "monitoring-vs-alerting",
+    cardNumber: "#085",
+    type: "OPS",
+    title: "Monitoring vs Alerting",
+    image: {
+      src: "/images/monitoring-vs-alerting-thumbnail.webp",
+      alt: "A dashboard of four small charts, one of them amber, with only that one sending an arrow down to a ringing bell while the others stop short",
+      sketch: {
+        src: "/images/monitoring-vs-alerting-sketch.svg",
+        alt: "Line drawing of a dashboard with four charts, two dashed lines that stop short and one arrow that reaches a ringing bell",
+      },
+    },
+    definition:
+      "Monitoring collects and shows how a system is doing. Alerting interrupts a person. Watch as much as you like, but page someone only when users are hurt and must be helped now.",
+    keywords: [
+      "symptom",
+      "cause",
+      "page",
+      "on call",
+      "alert fatigue",
+      "runbook",
+    ],
+    components: [
+      {
+        name: "Symptom",
+        description:
+          "What users feel: errors, slow pages, failed payments. Page on these, whatever the cause turns out to be.",
+      },
+      {
+        name: "Cause",
+        description:
+          "High CPU or a full disk elsewhere may hurt no one yet. Put it on a dashboard or in a ticket, and look when a symptom fires.",
+      },
+      {
+        name: "Alert fatigue",
+        description:
+          "Too many false pages teach people to ignore the real one. Fix or delete any alert that nobody acts on.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Collect widely. AWS services send most of their metrics to CloudWatch by themselves, and the app adds its own.",
+      },
+      {
+        step: 2,
+        description:
+          "Alarm when the error budget (#084) burns fast over both a long and a short window, so one spike wakes nobody.",
+      },
+      {
+        step: 3,
+        description:
+          "Route by urgency: a page for now, a ticket for tomorrow, a dashboard for the rest.",
+      },
+      {
+        step: 4,
+        description:
+          "Link every page to its runbook. If there is nothing to do, it should not have been a page.",
+      },
+    ],
+  },
+  {
+    id: "incident-management",
+    cardNumber: "#086",
+    type: "OPS",
+    title: "Incident Management",
+    image: {
+      src: "/images/incident-management-thumbnail.webp",
+      alt: "A warning sign leading to a repair and then a tick, above a timeline of five moments and the report written from it, with two actions done and one open",
+      sketch: {
+        src: "/images/incident-management-sketch.svg",
+        alt: "Line drawing of a warning sign, a hammer and a tick joined by arrows, a timeline of five dots, and a report with a checklist",
+      },
+    },
+    definition:
+      "Incident management is how a team restores service when it breaks: clear roles, one channel, harm stopped first. A blameless postmortem then fixes the system, not a person.",
+    keywords: [
+      "on call",
+      "incident commander",
+      "severity",
+      "runbook",
+      "postmortem",
+      "blameless",
+    ],
+    components: [
+      {
+        name: "Incident commander",
+        description:
+          "One person decides and hands out the work. Others fix, or keep customers informed. Nobody does all three.",
+      },
+      {
+        name: "Runbook",
+        description:
+          "Steps written in advance for a known alert, so whoever is on call at 3 a.m. does not have to invent them.",
+      },
+      {
+        name: "Blameless postmortem",
+        description:
+          "A timeline, the causes, and actions with owners and dates. It asks why the mistake was possible, not who made it.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "A page arrives (#085). Declare an incident early, set its severity and open one channel for it.",
+      },
+      {
+        step: 2,
+        description:
+          "Stop the harm before you find the cause: roll back (#079), turn off a flag (#078) or fail over.",
+      },
+      {
+        step: 3,
+        description:
+          "Write down times and decisions as they happen. Memory is poor evidence the next day.",
+      },
+      {
+        step: 4,
+        description:
+          "Hold the postmortem within days and put its actions in the backlog, or the same incident will be back.",
+      },
+    ],
+  },
+  {
+    id: "chaos-engineering",
+    cardNumber: "#087",
+    type: "OPS",
+    title: "Chaos Engineering",
+    image: {
+      src: "/images/chaos-engineering-thumbnail.webp",
+      alt: "A bolt striking one server inside a dashed circle while the four servers around it stay ticked, above a steady heartbeat line and a stop button",
+      sketch: {
+        src: "/images/chaos-engineering-sketch.svg",
+        alt: "Line drawing of a bolt hitting one dashed server inside a dashed ring, four ticked servers around it, a heartbeat line and a stop button",
+      },
+    },
+    definition:
+      "Chaos engineering breaks something on purpose, in a controlled experiment, to check that the system copes. It finds weak spots on a quiet day, not during an outage.",
+    keywords: [
+      "steady state",
+      "hypothesis",
+      "blast radius",
+      "AWS FIS",
+      "stop condition",
+      "game day",
+    ],
+    components: [
+      {
+        name: "Steady state",
+        description:
+          "What normal looks like in a number users care about, such as orders a minute. The system copes if it holds.",
+      },
+      {
+        name: "Blast radius",
+        description:
+          "Start with one instance in a test environment and widen slowly (#057), so the harm stays small if you are wrong.",
+      },
+      {
+        name: "AWS FIS",
+        description:
+          "Fault Injection Service can stop instances, add latency or cut off a subnet. A CloudWatch alarm can stop the experiment.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "State a hypothesis: if one AZ is cut off, orders carry on, because the load balancer uses the others.",
+      },
+      {
+        step: 2,
+        description:
+          "Set a stop condition, tell the people on call, and pick working hours.",
+      },
+      {
+        step: 3,
+        description:
+          "Inject the fault. Watch the steady state, and whether the right alert fires (#085).",
+      },
+      {
+        step: 4,
+        description:
+          "If it held, widen the test or run it on a schedule. If not, fix the weak spot and run it again.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

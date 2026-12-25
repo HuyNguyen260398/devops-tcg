@@ -304,6 +304,42 @@ const expectedCards = [
   ],
   ["ci-cd", "#080", "CI/CD", "/images/ci-cd-thumbnail.webp"],
   ["gitops", "#081", "GitOps", "/images/gitops-thumbnail.webp"],
+  [
+    "infrastructure-as-code",
+    "#082",
+    "Infrastructure as Code",
+    "/images/infrastructure-as-code-thumbnail.webp",
+  ],
+  [
+    "observability",
+    "#083",
+    "Observability",
+    "/images/observability-thumbnail.webp",
+  ],
+  [
+    "slo-error-budget",
+    "#084",
+    "SLOs and Error Budgets",
+    "/images/slo-error-budget-thumbnail.webp",
+  ],
+  [
+    "monitoring-vs-alerting",
+    "#085",
+    "Monitoring vs Alerting",
+    "/images/monitoring-vs-alerting-thumbnail.webp",
+  ],
+  [
+    "incident-management",
+    "#086",
+    "Incident Management",
+    "/images/incident-management-thumbnail.webp",
+  ],
+  [
+    "chaos-engineering",
+    "#087",
+    "Chaos Engineering",
+    "/images/chaos-engineering-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -376,7 +412,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all eighty-one concepts in the approved order", () => {
+  it("contains all eighty-seven concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -2007,5 +2043,89 @@ describe("conceptCards", () => {
     expect(card?.howItWorks[1]?.description).toMatch(/merge is the deployment/);
     expect(card?.howItWorks[2]?.description).toMatch(/#043/);
     expect(card?.howItWorks[3]?.description).toMatch(/revert the commit/);
+  });
+
+  it("plans infrastructure from files before it changes anything", () => {
+    const card = conceptCards.find(({ id }) => id === "infrastructure-as-code");
+
+    expect(card?.cardNumber).toBe("#082");
+    expect(card?.type).toBe("OPS");
+    expect(card?.definition).toMatch(/in files.*rebuilt/);
+    expect(card?.components[0]?.description).toMatch(/declare the end state/);
+    expect(card?.components[1]?.description).toMatch(/CDK generates.*#023/);
+    expect(card?.components[2]?.description).toMatch(/by hand/);
+    expect(card?.howItWorks[1]?.description).toMatch(/#080.*plan.*change set/);
+    expect(card?.howItWorks[2]?.description).toMatch(/before you approve/);
+  });
+
+  it("joins metrics, logs and traces with one ID", () => {
+    const card = conceptCards.find(({ id }) => id === "observability");
+
+    expect(card?.cardNumber).toBe("#083");
+    expect(card?.type).toBe("OPS");
+    expect(card?.definition).toMatch(/new questions.*shared ID/);
+    expect(card?.components.map(({ name }) => name)).toEqual([
+      "Metrics",
+      "Logs",
+      "Traces",
+    ]);
+    expect(card?.components[0]?.description).toMatch(/#025/);
+    expect(card?.components[2]?.description).toMatch(/OpenTelemetry.*X-Ray/);
+    expect(card?.howItWorks[1]?.description).toMatch(/trace ID.*log line/);
+  });
+
+  it("spends an error budget rather than chase 100%", () => {
+    const card = conceptCards.find(({ id }) => id === "slo-error-budget");
+
+    expect(card?.cardNumber).toBe("#084");
+    expect(card?.type).toBe("OPS");
+    expect(card?.definition).toMatch(/SLO.*SLI.*error budget/);
+    // 0.1% of 30 days.
+    expect(Math.floor(30 * 24 * 60 * 0.001)).toBe(43);
+    expect(card?.components[1]?.description).toMatch(/99\.9%.*43 minutes/);
+    expect(card?.components[2]?.description).toMatch(/looser than the SLO/);
+    expect(card?.howItWorks[2]?.description).toMatch(/at 10.*three days/);
+    expect(card?.howItWorks[3]?.description).toMatch(/Budget gone/);
+  });
+
+  it("pages on symptoms and leaves causes to a dashboard", () => {
+    const card = conceptCards.find(({ id }) => id === "monitoring-vs-alerting");
+
+    expect(card?.cardNumber).toBe("#085");
+    expect(card?.type).toBe("OPS");
+    expect(card?.definition).toMatch(/interrupts a person.*users are hurt/);
+    expect(card?.components[0]?.description).toMatch(/Page on these/);
+    expect(card?.components[1]?.description).toMatch(
+      /dashboard or in a ticket/,
+    );
+    expect(card?.howItWorks[1]?.description).toMatch(/#084.*long and a short/);
+    expect(card?.howItWorks[3]?.description).toMatch(/runbook/);
+  });
+
+  it("stops the harm first and blames nobody after", () => {
+    const card = conceptCards.find(({ id }) => id === "incident-management");
+
+    expect(card?.cardNumber).toBe("#086");
+    expect(card?.type).toBe("OPS");
+    expect(card?.definition).toMatch(/harm stopped first.*not a person/);
+    expect(card?.components[0]?.description).toMatch(/One person decides/);
+    expect(card?.components[2]?.description).toMatch(/not who made it/);
+    expect(card?.howItWorks[0]?.description).toMatch(/#085/);
+    expect(card?.howItWorks[1]?.description).toMatch(
+      /before you find the cause.*#079.*#078/,
+    );
+  });
+
+  it("breaks things on purpose, with a way to stop", () => {
+    const card = conceptCards.find(({ id }) => id === "chaos-engineering");
+
+    expect(card?.cardNumber).toBe("#087");
+    expect(card?.type).toBe("OPS");
+    expect(card?.definition).toMatch(/on purpose.*controlled experiment/);
+    expect(card?.components[1]?.description).toMatch(/#057.*small/);
+    expect(card?.components[2]?.description).toMatch(/alarm can stop/);
+    expect(card?.howItWorks[0]?.description).toMatch(/hypothesis/);
+    expect(card?.howItWorks[1]?.description).toMatch(/stop condition/);
+    expect(card?.howItWorks[2]?.description).toMatch(/#085/);
   });
 });

@@ -10,6 +10,7 @@ export const DISTRICT_IDS = [
   "haveli",
   "world",
   "railway",
+  "joseon",
 ] as const;
 
 export type DistrictId = (typeof DISTRICT_IDS)[number];
@@ -25,10 +26,11 @@ export interface District {
   readonly colorToken: `district-${DistrictId}`;
 }
 
-// The eleven topics. Each is drawn in one world culture's style, but for World
+// The twelve topics. Each is drawn in one world culture's style, but for World
 // Street, whose buildings each come from their own. Buildings are mixed across
 // the city (cityGrid.ts), not grouped, but for the streets along its
-// edges: Aqueduct Street, Haveli Row, World Street and Station Street.
+// edges: Aqueduct Street, Haveli Row, World Street, Station Street and Beacon
+// Street.
 export const districts: readonly District[] = [
   {
     id: "relay",
@@ -128,6 +130,15 @@ export const districts: readonly District[] = [
     blurb:
       "A railway swaps engines, lines and timetables while the trains still run, which is what a good release does to your software.",
     colorToken: "district-railway",
+  },
+  {
+    id: "joseon",
+    title: "Beacon Street",
+    topic: "Infrastructure and operations",
+    culture: "Old Korean towns",
+    blurb:
+      "Old Korea built forts from written manuals, lit more beacons the worse the news, and kept records no one was punished for.",
+    colorToken: "district-joseon",
   },
 ];
 

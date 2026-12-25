@@ -87,7 +87,7 @@ describe("highway traffic", () => {
         cols.some(([a, b]) => col >= a && col <= b);
       // The ring avenue's two lanes on both sides, and the Square's sides.
       const { cols: end } = CITY_SIZE;
-      for (const col of [0.5, 1.5, 12.5, 18, 23.5, end - 1.5, end - 0.5])
+      for (const col of [0.5, 1.5, 16.5, 22, 27.5, end - 1.5, end - 0.5])
         expect(covers(col), `${lane.id} ${col}`).toBe(true);
       // Out in the desert there is nothing to give way to.
       expect(covers(-10)).toBe(false);

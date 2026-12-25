@@ -338,6 +338,30 @@ const images = [
     "A Git history above a cluster of three running boxes, joined by two arrows that make a loop: one brings the wanted state down, the other reports what is running back up to an equals sign between them",
     "/images/gitops-thumbnail.webp",
   ],
+  [
+    "A code document above a plan marked with a plus, a tilde and a minus, and three arrows from the plan down to a server, a database and a storage bucket",
+    "/images/infrastructure-as-code-thumbnail.webp",
+  ],
+  [
+    "Three panels stacked: a metric line with a spike, rows of log text and the bars of a trace, joined by one dashed line that marks the same moment in each",
+    "/images/observability-thumbnail.webp",
+  ],
+  [
+    "A dial with its needle near the top of the scale, above a chart of a budget running down in steps beside the dashed line of an even spend",
+    "/images/slo-error-budget-thumbnail.webp",
+  ],
+  [
+    "A dashboard of four small charts, one of them amber, with only that one sending an arrow down to a ringing bell while the others stop short",
+    "/images/monitoring-vs-alerting-thumbnail.webp",
+  ],
+  [
+    "A warning sign leading to a repair and then a tick, above a timeline of five moments and the report written from it, with two actions done and one open",
+    "/images/incident-management-thumbnail.webp",
+  ],
+  [
+    "A bolt striking one server inside a dashed circle while the four servers around it stay ticked, above a steady heartbeat line and a stop button",
+    "/images/chaos-engineering-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>
@@ -1607,6 +1631,42 @@ test("fits every title's longest word inside a narrow card", async ({
           const wide = titles.filter((title) => {
             h2.textContent = title;
             return h2.scrollWidth > h2.clientWidth;
+          });
+          h2.textContent = own;
+          h2.style.fontFamily = "";
+          return wide;
+        },
+        { titles: conceptCards.map(({ title }) => title), font },
+      );
+
+      expect(tooWide, `${width}px, ${font || "own font"}`).toEqual([]);
+    }
+  }
+});
+
+// The back shares its heading row with a label, which steps below a title that
+// needs the whole width. Neither may run out of the row.
+test("fits every title and its label on the back of a narrow card", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "phone only");
+
+  await arrive(page);
+  await page.evaluate(() => document.fonts.ready);
+  const header = page.locator('[data-slot="0"] .card-face-back header');
+
+  for (const width of [320, 360, 400]) {
+    await page.setViewportSize({ width, height: 700 });
+
+    for (const font of ["", 'Verdana, "DejaVu Sans", sans-serif']) {
+      const tooWide = await header.evaluate(
+        (row, { titles, font }) => {
+          const h2 = row.querySelector("h2")!;
+          const own = h2.textContent;
+          h2.style.fontFamily = font;
+          const wide = titles.filter((title) => {
+            h2.textContent = title;
+            return row.scrollWidth > row.clientWidth;
           });
           h2.textContent = own;
           h2.style.fontFamily = "";

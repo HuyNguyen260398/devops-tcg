@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-DevOps TCG is a read-only concept study deck (eighty-one hardcoded cards) built
+DevOps TCG is a read-only concept study deck (eighty-seven hardcoded cards) built
 as a Next.js 14 static export and served from a private S3 bucket behind
 CloudFront at https://tcg.nghuy.link. There is no backend, API, database, auth,
 cookie, or browser persistence — and adding one is out of scope by design (see
@@ -261,13 +261,12 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   card object + one placement line" and the TCG's content-contract test is
   untouched.
 - **One mixed city grid.** Position does not follow district.
-  `data/cityGrid.ts` lays 12×9 cells, each a 2×2 plot, inside a two-tile
-  ring avenue: a 40×32 world. `COL_LANES`/`ROW_LANES` give the road before
+  `data/cityGrid.ts` lays 13×9 cells, each a 2×2 plot, inside a two-tile
+  ring avenue: a 44×32 world. `COL_LANES`/`ROW_LANES` give the road before
   each cell: zero where two plots stand back to back in a downtown block,
   two lanes between blocks and round the square, one inside the square's
-  rows and columns. Rows 0 and 8 and column 11 are streets of their own along the city's
-  top-right, bottom-left and bottom-right edges. The 3×3 Town Square is in the
-  middle of the blocks between them. `PARK_CELLS` are parks, which
+  rows and columns. Rows 0 and 8 and columns 0 and 12 are streets of their own along the city's
+  four edges. The 3×3 Town Square is exactly in the middle. `PARK_CELLS` are parks, which
   leaves exactly one cell per building. Building on a park
   deals the whole city again, so the layout test may ask for a different one. `mixDistricts` fills the cells row
   by row with the district that has the most buildings left and differs
@@ -276,7 +275,7 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   link's position is stable. Adding a card means adding a cell, or turning
   a park into one.
   The districts in `STREETS` are the exception: `aqueduct` lines row 0 and
-  `haveli` and `world` row 8, and `railway` column 11, each in tour order, and the
+  `haveli` and `world` row 8, `railway` column 12 and `joseon` column 0, each in tour order, and the
   mix runs over `MIXED_CELLS` without them, so a building added to a street moves nothing else.
 - **The layout contract.** `city/src/data/layout.test.ts` is the city's
   content contract:
@@ -440,6 +439,11 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   wagons, tank engine and semaphores: each is laid along a `Run` (an axis and
   where across it the line lies), so a building places rolling stock by its
   distance along the line. The trains stand still.
+- **Beacon Street is an old Korean town.** `joseon` ("Infrastructure and
+  operations", `art/joseon/`) lines the top-left edge. `parts.tsx` holds its
+  plaster halls, its tile roofs with lifted corners, its pots and its coursed
+  stone. Lattices, joints and small things go in a `.joseon-fine` group, whose
+  outlines are thinner; at full width they are lost.
 - **The 3D city is lifted from the SVG art.** Everyone gets it;
   `?3d=0` keeps the SVG map.
   `scripts/model/` renders `CityMap` at build time with `art/record.ts`
@@ -460,7 +464,7 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   imports `three`, and `scene/light.ts` the only place with light colours.
   Under reduced motion it draws only when something changes.
 - **The 3D has a budget.** `scripts/size.test.ts` holds the first load to 5 KB
-  over what it was without the 3D, and Three.js, scene and model to 227 KB
+  over what it was without the 3D, and Three.js, scene and model to 236 KB
   together. It reads `out/`, so run it after a build. `scene/quality.ts` lowers
   the pixel density when a device drops under 30fps. The `chromium-3d`
   Playwright project runs the suite on the 3D city with software WebGL; the

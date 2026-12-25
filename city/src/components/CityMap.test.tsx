@@ -235,6 +235,31 @@ describe("city map", () => {
     expect(onSelect).toHaveBeenCalledWith("dns");
   });
 
+  it("opens a building from a tap in the gaps of its plot", () => {
+    const onGround = vi.fn();
+    const onSelect = vi.fn();
+    render(<Harness onGround={onGround} onSelect={onSelect} />);
+    const { x, y, zoom } = controls.camera!;
+    const { centre } = worldBuildings.find(
+      ({ concept }) => concept.id === "ssh",
+    )!;
+
+    fireEvent.click(map(), {
+      clientX: centre.x * zoom + x,
+      clientY: centre.y * zoom + y,
+    });
+    expect(onSelect).toHaveBeenCalledWith("ssh");
+    expect(onGround).not.toHaveBeenCalled();
+  });
+
+  it("draws the desert in few pieces, so a pan stays quick", () => {
+    const { container } = render(<Harness />);
+    expect(
+      container.querySelectorAll(".shrub, .desert-rock").length,
+    ).toBeLessThan(120);
+    expect(container.querySelectorAll(".landform *").length).toBeLessThan(560);
+  });
+
   it("draws each tree, bench and the notice board among the buildings", () => {
     const { container } = render(<Harness />);
     const world = [...(container.querySelector(".city-world")?.children ?? [])];

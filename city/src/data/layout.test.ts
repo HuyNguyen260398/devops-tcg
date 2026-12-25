@@ -96,9 +96,10 @@ describe("city layout contract", () => {
     expect(BUILDING_CELLS).toHaveLength(placements.length);
   });
 
-  it("stands a street along three of its edges, and keeps the square where it was", () => {
-    expect(CITY_SIZE).toEqual({ cols: 40, rows: 32 });
-    expect(SPAWN).toEqual({ col: 18, row: 16 });
+  it("stands a street along each of its edges, and the square in the middle", () => {
+    expect(CITY_SIZE).toEqual({ cols: 44, rows: 32 });
+    expect(SPAWN).toEqual({ col: 22, row: 16 });
+    expect(SPAWN).toEqual({ col: CITY_SIZE.cols / 2, row: CITY_SIZE.rows / 2 });
   });
 
   it("lines each street with its own district, in tour order", () => {
@@ -109,25 +110,26 @@ describe("city layout contract", () => {
       ).toEqual(cells.map(plotOf));
     }
     // One along the top-right edge, two end to end along the bottom-left and
-    // one along the bottom-right.
-    const [aqueduct, haveli, world, railway] = STREETS.map(
+    // one each along the bottom-right and the top-left.
+    const [aqueduct, haveli, world, railway, joseon] = STREETS.map(
       ({ cells }) => cells,
     );
     expect(aqueduct.every(({ row }) => row === 0)).toBe(true);
     for (const { row } of [...haveli, ...world])
       expect(row).toBe(CELLS.rows - 1);
     expect(railway.every(({ col }) => col === CELLS.cols - 1)).toBe(true);
+    expect(joseon.every(({ col }) => col === 0)).toBe(true);
   });
 
   // Where these stood before the streets had a building on them.
   it("moves no other building when a street fills", () => {
-    expect(placementFor("ssl")?.tile).toEqual(plotOf({ col: 0, row: 1 }));
-    expect(placementFor("jwt")?.tile).toEqual(plotOf({ col: 10, row: 1 }));
+    expect(placementFor("ssl")?.tile).toEqual(plotOf({ col: 1, row: 1 }));
+    expect(placementFor("jwt")?.tile).toEqual(plotOf({ col: 11, row: 1 }));
     expect(placementFor("prometheus")?.tile).toEqual(
-      plotOf({ col: 7, row: 5 }),
+      plotOf({ col: 8, row: 5 }),
     );
     expect(placementFor("blast-radius")?.tile).toEqual(
-      plotOf({ col: 10, row: 7 }),
+      plotOf({ col: 11, row: 7 }),
     );
   });
 
@@ -232,6 +234,7 @@ describe("city layout contract", () => {
     ["haveli", 6],
     ["world", 4],
     ["railway", 7],
+    ["joseon", 6],
   ] as const)("houses the spec's number of concepts in %s", (id, count) => {
     expect(placementsIn(id)).toHaveLength(count);
   });
@@ -247,6 +250,7 @@ describe("city layout contract", () => {
       SCALING: ["aqueduct"],
       DESIGN: ["haveli"],
       RELEASE: ["railway"],
+      OPS: ["joseon"],
     };
 
     for (const placement of placements) {

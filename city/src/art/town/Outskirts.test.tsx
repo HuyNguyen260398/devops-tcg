@@ -44,10 +44,15 @@ describe("the desert art", () => {
     expect(container.querySelectorAll(".landform")).toHaveLength(
       LANDFORMS.length,
     );
-    const scrub = [
-      ...container.querySelectorAll(".shrub, .desert-rock"),
-    ].filter((el) => !el.closest(".habitat"));
-    expect(scrub).toHaveLength(SCRUB_CLEAR.length);
+    // Neighbouring plants share a path: a shrub is three ovals, a stone one.
+    const ovals = (kind: string) =>
+      [...container.querySelectorAll(kind)]
+        .filter((el) => !el.closest(".habitat"))
+        .flatMap((el) => el.getAttribute("d")!.match(/M/g)!).length;
+    const count = (kind: string) =>
+      SCRUB_CLEAR.filter((item) => item.kind === kind).length;
+    expect(ovals(".shrub")).toBe(count("shrub") * 3);
+    expect(ovals(".desert-rock")).toBe(count("rock"));
     expect(container.querySelectorAll(".telegraph-pole")).toHaveLength(
       POLES.length,
     );

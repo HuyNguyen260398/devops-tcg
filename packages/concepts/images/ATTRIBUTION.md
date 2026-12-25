@@ -434,6 +434,30 @@ drawn for DevOps TCG on 2026-12-25.
 The branch, the cluster and the loop between them were
 drawn for DevOps TCG on 2026-12-25.
 
+`infrastructure-as-code-thumbnail.webp` and `infrastructure-as-code-sketch.svg` carry no vendor mark.
+The document, the plan and the three resources were
+drawn for DevOps TCG on 2026-12-25.
+
+`observability-thumbnail.webp` and `observability-sketch.svg` carry no vendor mark.
+The three panels and the line that joins them were
+drawn for DevOps TCG on 2026-12-25.
+
+`slo-error-budget-thumbnail.webp` and `slo-error-budget-sketch.svg` carry no vendor mark.
+The dial and the budget running down were
+drawn for DevOps TCG on 2026-12-25.
+
+`monitoring-vs-alerting-thumbnail.webp` and `monitoring-vs-alerting-sketch.svg` carry no vendor mark.
+The dashboard and the bell were
+drawn for DevOps TCG on 2026-12-25.
+
+`incident-management-thumbnail.webp` and `incident-management-sketch.svg` carry no vendor mark.
+The warning, the repair, the timeline and the report were
+drawn for DevOps TCG on 2026-12-25.
+
+`chaos-engineering-thumbnail.webp` and `chaos-engineering-sketch.svg` carry no vendor mark.
+The four servers, the fault and the stop button were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated

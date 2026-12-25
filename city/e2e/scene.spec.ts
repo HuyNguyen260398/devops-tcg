@@ -97,7 +97,9 @@ test("glides with the map from one building to the next", async ({ page }) => {
   await expect.poll(() => gap(page)).toBeLessThan(0.01);
   const before = await cameraOf(page);
   // Watched from inside the page: right after the scene has drawn a frame,
-  // the two have to agree.
+  // the two have to agree. The watch runs from the click, not from before it,
+  // and for at least four frames: a busy machine can take longer than the
+  // whole glide to get the click in, and draws only a few frames a second.
   const worst = page.evaluate(
     () =>
       new Promise<number[]>((resolve) => {
@@ -105,14 +107,21 @@ test("glides with the map from one building to the next", async ({ page }) => {
           document.querySelector<HTMLCanvasElement>(".city-scene")!;
         const world = document.querySelector(".city-world")!;
         const gaps: number[] = [];
+        let clicked: number | undefined;
+        addEventListener("click", () => (clicked = performance.now()), {
+          capture: true,
+          once: true,
+        });
         new MutationObserver(() => {
           const [x, y] = canvas.dataset.camera!.split(",").map(Number);
           const [, , , , e, f] = getComputedStyle(world)
             .transform.match(/[-\d.e]+/g)!
             .map(Number);
+          if (clicked === undefined) return;
           gaps.push(Math.max(Math.abs(x - e), Math.abs(y - f)));
+          if (gaps.length > 3 && performance.now() - clicked > 1500)
+            resolve(gaps);
         }).observe(canvas, { attributeFilter: ["data-camera"] });
-        setTimeout(() => resolve(gaps), 1500);
       }),
   );
   await page.getByRole("button", { name: /→$/ }).click();
@@ -166,7 +175,7 @@ test("gives the drawing back when the graphics chip lets go", async ({
       .loseContext(),
   );
   await expect(view(page)).toHaveAttribute("data-scene", "off");
-  await expect(page.locator(".building-art")).toHaveCount(81);
+  await expect(page.locator(".building-art")).toHaveCount(87);
   await expect(page.getByRole("article", { name: "DNS" })).toBeVisible();
 });
 
@@ -270,6 +279,6 @@ for (const trouble of ["lost", "shader"] as const) {
     await page.goto("/");
     await warned;
     await expect(view(page)).toHaveAttribute("data-scene", "off");
-    await expect(page.locator(".building-art")).toHaveCount(81);
+    await expect(page.locator(".building-art")).toHaveCount(87);
   });
 }

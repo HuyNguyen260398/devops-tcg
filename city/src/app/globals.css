@@ -90,6 +90,7 @@
   --district-haveli: #f3cf74;
   --district-world: #c9b7a4;
   --district-railway: #d59a94;
+  --district-joseon: #a9c8b4;
 
   /* Helmsman Harbour: Cycladic whitewash, painted trim, quay stone, sea. */
   --harbour-wall: #f8f4ec;
@@ -208,6 +209,27 @@
   --railway-amber: #f4c355;
   --railway-green: #63ad74;
   --railway-blue: #4f83bf;
+
+  /* Beacon Street: granite, plaster between red posts, green painted eaves,
+     dark tiles, bronze vessels, and one fire. */
+  --joseon-stone: #ddd5c5;
+  --joseon-granite: #bdb5a6;
+  --joseon-wall: #f7f0e0;
+  --joseon-post: #bd4f3d;
+  --joseon-door: #7fb39a;
+  --joseon-eave: #3f9080;
+  --joseon-tile: #66727e;
+  --joseon-wood: #a5774f;
+  --joseon-paper: #fcf4da;
+  --joseon-bronze: #c08d4a;
+  --joseon-gold: #f0bf52;
+  --joseon-leaf: #6cb27a;
+  --joseon-blue: #4b7cb0;
+  --joseon-fire: #f07a35;
+  --joseon-smoke: #ece7df;
+  --joseon-coal: #4d4742;
+  --joseon-glass: #d8ecee;
+  --joseon-water: #7fcbe0;
 
   --outline-width: 2px;
   --sticker-shadow: 0 3px 0 0 var(--outline);
@@ -611,6 +633,38 @@ body {
   stroke: var(--railway-ballast);
 }
 
+/* Beacon Street's roof ridges are capped in pale plaster, its bars are thicker
+   than a drawn line, and its water runs blue. */
+.building-body .joseon-ridge {
+  stroke: var(--joseon-stone);
+  stroke-width: 2.2;
+}
+
+.building-body .joseon-bar {
+  stroke-width: 2.2;
+}
+
+.building-body :is(.joseon-hoop, .joseon-rail) {
+  stroke: var(--joseon-post);
+  stroke-width: 1.6;
+}
+
+/* Lattices, stone joints and small things on tables are lost in full
+   outlines. */
+.building-body .joseon-fine :is(polygon, path) {
+  stroke-width: 0.8;
+}
+
+.building-body .joseon-ink {
+  stroke: var(--joseon-blue);
+  stroke-width: 1.4;
+}
+
+.building-body .joseon-spill {
+  stroke: var(--joseon-water);
+  stroke-width: 2.6;
+}
+
 /* The cattle market's rails are bare timber, or the herd is lost in outlines. */
 .building-body .market-rail {
   stroke: var(--world-timber);
@@ -651,6 +705,15 @@ body {
 
 .building-body {
   transition: transform 150ms ease-out;
+}
+
+/* Far out the gaps are a few pixels wide, and one shape per building that is
+   there only to be tapped costs a third of every frame's layering. The map
+   finds the plot under such a tap itself (CityMap). */
+.city-world[data-zoom-band="far"]
+  .city-building:not(:focus-visible, [aria-pressed="true"])
+  .building-ring {
+  display: none;
 }
 
 .city-building:focus-visible .building-ring,
