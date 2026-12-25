@@ -5334,4 +5334,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "least-privilege",
+    cardNumber: "#089",
+    type: "SECURITY",
+    title: "Least Privilege",
+    image: {
+      src: "/images/least-privilege-thumbnail.webp",
+      alt: "One key pointing down to four doors: the second door is open and ticked, and the other three stay locked",
+      sketch: {
+        src: "/images/least-privilege-sketch.svg",
+        alt: "Line drawing of a large key above four doors, one of them ticked and three with padlocks",
+      },
+    },
+    definition:
+      "Least privilege gives each person and program only the access its job needs, for only as long as it needs it. A stolen key then opens one door, not the whole building.",
+    keywords: [
+      "deny by default",
+      "scoped policy",
+      "temporary credentials",
+      "Access Analyzer",
+      "permissions boundary",
+      "access review",
+    ],
+    components: [
+      {
+        name: "Deny by default",
+        description:
+          "In AWS nothing is allowed until a policy (#016) allows it, and an explicit deny beats any allow.",
+      },
+      {
+        name: "Narrow grants",
+        description:
+          "Name the actions and the resources. Reading one bucket is a grant. “s3:*” on “*” is a hole.",
+      },
+      {
+        name: "Temporary access",
+        description:
+          "Roles (#015) hand out credentials that expire. Access keys that never expire are the ones that leak and still work.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Start with no access. Add a permission when the work is refused without it, and say why in the pull request.",
+      },
+      {
+        step: 2,
+        description:
+          "Or run it in a test account first, and let IAM Access Analyzer draft a policy from what CloudTrail recorded.",
+      },
+      {
+        step: 3,
+        description:
+          "Set a permissions boundary on the roles a team creates, so nobody can hand out more than you meant.",
+      },
+      {
+        step: 4,
+        description:
+          "Review it regularly: remove the roles, keys and permissions that Access Analyzer reports as unused.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

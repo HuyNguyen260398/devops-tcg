@@ -233,6 +233,7 @@ const listed: readonly Listed[] = [
       "tower",
       "New York flats: their walls, your front door",
     ],
+    ["least-privilege", "hall", "London police station that signs out one key"],
   ]),
 ];
 

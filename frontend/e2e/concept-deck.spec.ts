@@ -366,6 +366,10 @@ const images = [
     "Three columns split by a stepped line: your part, marked with a key, shrinks from left to right as the servers AWS looks after below it grow",
     "/images/shared-responsibility-model-thumbnail.webp",
   ],
+  [
+    "One key pointing down to four doors: the second door is open and ticked, and the other three stay locked",
+    "/images/least-privilege-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

@@ -462,6 +462,10 @@ drawn for DevOps TCG on 2026-12-25.
 The three columns, the keys and the stepped line were
 drawn for DevOps TCG on 2026-12-25.
 
+`least-privilege-thumbnail.webp` and `least-privilege-sketch.svg` carry no vendor mark.
+The key and the four doors were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated

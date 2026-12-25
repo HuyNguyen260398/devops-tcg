@@ -346,6 +346,12 @@ const expectedCards = [
     "Shared Responsibility Model",
     "/images/shared-responsibility-model-thumbnail.webp",
   ],
+  [
+    "least-privilege",
+    "#089",
+    "Least Privilege",
+    "/images/least-privilege-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -2151,5 +2157,20 @@ describe("conceptCards", () => {
     expect(card?.components[2]?.description).toMatch(
       /Data and access stay yours/,
     );
+  });
+
+  it("grants what the job needs and no more", () => {
+    const card = conceptCards.find(({ id }) => id === "least-privilege");
+
+    expect(card?.cardNumber).toBe("#089");
+    expect(card?.type).toBe("SECURITY");
+    expect(card?.definition).toMatch(
+      /only the access its job needs, for only as long/,
+    );
+    expect(card?.components[0]?.description).toMatch(
+      /explicit deny beats any allow/,
+    );
+    expect(card?.howItWorks[0]?.description).toMatch(/Start with no access/);
+    expect(card?.howItWorks[3]?.description).toMatch(/unused/);
   });
 });
