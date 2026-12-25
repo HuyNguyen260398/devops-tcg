@@ -27,13 +27,13 @@ export const HABITATS: readonly Habitat[] = [
   {
     kind: "prairie",
     name: "Prairie dog town",
-    centre: { col: 0, row: 42 },
+    centre: { col: -3, row: 42 },
     radius: 3.5,
   },
   {
     kind: "saguaro",
     name: "Saguaro stand",
-    centre: { col: 49, row: -5 },
+    centre: { col: 52, row: -5 },
     radius: 4,
   },
   { kind: "den", name: "Coyote den", centre: { col: 27, row: 39 }, radius: 3 },

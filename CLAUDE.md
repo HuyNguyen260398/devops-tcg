@@ -261,13 +261,12 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   card object + one placement line" and the TCG's content-contract test is
   untouched.
 - **One mixed city grid.** Position does not follow district.
-  `data/cityGrid.ts` lays 12×9 cells, each a 2×2 plot, inside a two-tile
-  ring avenue: a 40×32 world. `COL_LANES`/`ROW_LANES` give the road before
+  `data/cityGrid.ts` lays 13×9 cells, each a 2×2 plot, inside a two-tile
+  ring avenue: a 44×32 world. `COL_LANES`/`ROW_LANES` give the road before
   each cell: zero where two plots stand back to back in a downtown block,
   two lanes between blocks and round the square, one inside the square's
-  rows and columns. Rows 0 and 8 and column 11 are streets of their own along the city's
-  top-right, bottom-left and bottom-right edges. The 3×3 Town Square is in the
-  middle of the blocks between them. `PARK_CELLS` are parks, which
+  rows and columns. Rows 0 and 8 and columns 0 and 12 are streets of their own along the city's
+  four edges. The 3×3 Town Square is exactly in the middle. `PARK_CELLS` are parks, which
   leaves exactly one cell per building. Building on a park
   deals the whole city again, so the layout test may ask for a different one. `mixDistricts` fills the cells row
   by row with the district that has the most buildings left and differs
@@ -276,7 +275,7 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   link's position is stable. Adding a card means adding a cell, or turning
   a park into one.
   The districts in `STREETS` are the exception: `aqueduct` lines row 0 and
-  `haveli` and `world` row 8, and `railway` column 11, each in tour order, and the
+  `haveli` and `world` row 8, and `railway` column 12, each in tour order, and the
   mix runs over `MIXED_CELLS` without them, so a building added to a street moves nothing else.
 - **The layout contract.** `city/src/data/layout.test.ts` is the city's
   content contract:
