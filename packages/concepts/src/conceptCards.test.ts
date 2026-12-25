@@ -377,6 +377,12 @@ const expectedCards = [
     "Multi-Account Strategy",
     "/images/multi-account-strategy-thumbnail.webp",
   ],
+  [
+    "well-architected-framework",
+    "#095",
+    "Well-Architected Framework",
+    "/images/well-architected-framework-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -2261,5 +2267,27 @@ describe("conceptCards", () => {
       /prevent a mistake or detect it/,
     );
     expect(card?.howItWorks[1]?.description).toMatch(/#057/);
+  });
+
+  it("rests a design review on six pillars", () => {
+    const card = conceptCards.find(
+      ({ id }) => id === "well-architected-framework",
+    );
+
+    expect(card?.cardNumber).toBe("#095");
+    expect(card?.type).toBe("DESIGN");
+    expect(card?.definition).toMatch(/six pillars/);
+    for (const pillar of [
+      "operational excellence",
+      "security",
+      "reliability",
+      "performance efficiency",
+      "cost optimization",
+      "sustainability",
+    ]) {
+      expect(card?.components[0]?.description.toLowerCase()).toContain(pillar);
+    }
+    expect(card?.howItWorks[1]?.description).toMatch(/not an audit/);
+    expect(card?.howItWorks[2]?.description).toMatch(/#050/);
   });
 });

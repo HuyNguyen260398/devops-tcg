@@ -390,6 +390,10 @@ const images = [
     "An organization at the top with two branches, a banner of rules across them, and four walled accounts below: a fault in one stays inside it",
     "/images/multi-account-strategy-thumbnail.webp",
   ],
+  [
+    "A gabled roof with a tick in it, held up by six glowing pillars of equal height on one wide step",
+    "/images/well-architected-framework-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

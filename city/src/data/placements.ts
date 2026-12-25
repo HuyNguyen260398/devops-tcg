@@ -252,6 +252,13 @@ const listed: readonly Listed[] = [
       "Bergen wharf: own houses, one set of rules",
     ],
   ]),
+  ...district("cornerstone", [
+    [
+      "well-architected-framework",
+      "hall",
+      "New England church on six equal pillars",
+    ],
+  ]),
 ];
 
 // The styles are mixed across the city grid: each building cell takes a

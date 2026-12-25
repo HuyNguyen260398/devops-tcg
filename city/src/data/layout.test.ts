@@ -111,10 +111,10 @@ describe("city layout contract", () => {
     }
     // One along the top-right edge, two end to end along the bottom-left and
     // one each along the bottom-right and the top-left. The watch stands where
-    // two edges meet, at the top corner and the left one.
-    const [aqueduct, haveli, world, railway, joseon, watch] = STREETS.map(
-      ({ cells }) => cells,
-    );
+    // two edges meet, at the top corner and the left one, and the church at the
+    // right one.
+    const [aqueduct, haveli, world, railway, joseon, watch, cornerstone] =
+      STREETS.map(({ cells }) => cells);
     expect(aqueduct.every(({ row }) => row === 0)).toBe(true);
     for (const { row } of [...haveli, ...world])
       expect(row).toBe(CELLS.rows - 1);
@@ -122,6 +122,7 @@ describe("city layout contract", () => {
     expect(joseon.every(({ col }) => col === 0)).toBe(true);
     for (const { col, row } of watch)
       expect(row === 0 ? col <= 3 : row >= 7 && col <= 1).toBe(true);
+    expect(cornerstone).toEqual([{ col: CELLS.cols - 1, row: 0 }]);
   });
 
   // Where these stood before the streets had a building on them.
@@ -239,6 +240,7 @@ describe("city layout contract", () => {
     ["railway", 7],
     ["joseon", 6],
     ["watch", 7],
+    ["cornerstone", 1],
   ] as const)("houses the spec's number of concepts in %s", (id, count) => {
     expect(placementsIn(id)).toHaveLength(count);
   });
@@ -252,7 +254,7 @@ describe("city layout contract", () => {
       COMPUTE: ["village", "world"],
       RELIABILITY: ["alpine"],
       SCALING: ["aqueduct"],
-      DESIGN: ["haveli"],
+      DESIGN: ["haveli", "cornerstone"],
       RELEASE: ["railway"],
       OPS: ["joseon"],
     };

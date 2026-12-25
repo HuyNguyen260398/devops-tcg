@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(27.8 24) scale(0.8)" fill="none" stroke="#1d1d1b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the steeple, its bell opening and its vane -->
+    <path d="M139 11 L139 20 M131 13.6 L147 13.2 L143.4 10.4 M147 13.2 L143.6 16.4" />
+    <path d="M139 20 L149.2 50.4 L128.6 50 Z" fill="#fff" />
+    <path d="M124.6 50.2 L153.6 50 L153.2 82 L124.4 81.6 Z" fill="#fff" />
+    <path d="M133.4 74 L133.6 63 Q139 54.6 144.6 63 L144.4 74 Z" fill="#dbe7ff" />
+    <!-- the gable the review signs off -->
+    <path d="M139 72.6 L221.4 111 L56.8 111.4 Z" fill="#fff2c4" />
+    <path d="M129 97.4 L136.4 104.2 L151 88.4" stroke-width="3.6" />
+    <path d="M61.4 111.2 L216.8 111 L216.6 122 L61.2 122.4 Z" fill="#f1eee6" />
+    <!-- six pillars, all one height -->
+    <path d="M68.6 122.4 L81.4 122.2 L81.0 183.8 L68.8 184 Z" fill="#dff3df" />
+    <path d="M75.0 131 L75.2 175" stroke-width="1.6" />
+    <path d="M94.2 122.4 L107.0 122.2 L106.6 183.8 L94.4 184 Z" fill="#dbe7ff" />
+    <path d="M100.6 131 L100.8 175" stroke-width="1.6" />
+    <path d="M119.8 122.4 L132.6 122.2 L132.2 183.8 L120.0 184 Z" fill="#fff2c4" />
+    <path d="M126.2 131 L126.4 175" stroke-width="1.6" />
+    <path d="M145.4 122.4 L158.2 122.2 L157.8 183.8 L145.6 184 Z" fill="#dff3df" />
+    <path d="M151.8 131 L152.0 175" stroke-width="1.6" />
+    <path d="M171.0 122.4 L183.8 122.2 L183.4 183.8 L171.2 184 Z" fill="#dbe7ff" />
+    <path d="M177.4 131 L177.6 175" stroke-width="1.6" />
+    <path d="M196.6 122.4 L209.4 122.2 L209.0 183.8 L196.8 184 Z" fill="#fff2c4" />
+    <path d="M203.0 131 L203.2 175" stroke-width="1.6" />
+    <path d="M59.4 184.2 L218.6 183.8 L218.8 193.6 L59.2 194 Z" fill="#f1eee6" />
+    <path d="M50.8 194 L227.4 193.6 L227.2 204 L50.6 204.4 Z" fill="#f1eee6" />
+  </g>
+</svg>

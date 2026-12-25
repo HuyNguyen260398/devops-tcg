@@ -367,3 +367,14 @@ test("holds the windmill still under reduced motion", async ({ page }) => {
     "none",
   );
 });
+
+test("draws the Cornerstone church rather than a grey block", async ({
+  page,
+}) => {
+  const map = await openCity(page, "/b/well-architected-framework/");
+
+  const parts = await map
+    .locator('[data-building="well-architected-framework"] .building-art *')
+    .count();
+  expect(parts).toBeGreaterThan(12);
+});

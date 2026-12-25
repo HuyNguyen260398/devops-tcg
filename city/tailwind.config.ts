@@ -31,6 +31,7 @@ export default {
         "district-railway": "var(--district-railway)",
         "district-joseon": "var(--district-joseon)",
         "district-watch": "var(--district-watch)",
+        "district-cornerstone": "var(--district-cornerstone)",
       },
       fontFamily: {
         mono: "var(--font-mono)",

@@ -5712,4 +5712,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "well-architected-framework",
+    cardNumber: "#095",
+    type: "DESIGN",
+    title: "Well-Architected Framework",
+    image: {
+      src: "/images/well-architected-framework-thumbnail.webp",
+      alt: "A gabled roof with a tick in it, held up by six glowing pillars of equal height on one wide step",
+      sketch: {
+        src: "/images/well-architected-framework-sketch.svg",
+        alt: "Line drawing of a church front: a steeple and a gable with a tick in it, standing on six equal pillars",
+      },
+    },
+    definition:
+      "The AWS Well-Architected Framework is a set of questions and best practices for judging a design. It rests on six pillars, and a review shows where a workload falls short of them.",
+    keywords: [
+      "AWS",
+      "six pillars",
+      "architecture review",
+      "trade-offs",
+      "lens",
+      "high risk issue",
+    ],
+    components: [
+      {
+        name: "Six Pillars",
+        description:
+          "Operational excellence, security, reliability, performance efficiency, cost optimization and sustainability.",
+      },
+      {
+        name: "Lenses",
+        description:
+          "Extra questions for one kind of workload, such as serverless or SaaS, asked on top of the six pillars.",
+      },
+      {
+        name: "AWS Well-Architected Tool",
+        description:
+          "Asks the questions in the AWS console, then lists the high and medium risk issues in your answers.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Pick one workload: the code and AWS resources that together deliver something the business needs.",
+      },
+      {
+        step: 2,
+        description:
+          "Answer each pillar’s questions with the people who build and run it. It is a conversation, not an audit.",
+      },
+      {
+        step: 3,
+        description:
+          "Fix high risk issues first. Where pillars pull apart, choose on purpose: more availability (#050) costs more.",
+      },
+      {
+        step: 4,
+        description:
+          "Save a milestone, and review again when the design changes, to see what improved.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];
