@@ -29,6 +29,7 @@ export default {
         "district-haveli": "var(--district-haveli)",
         "district-world": "var(--district-world)",
         "district-railway": "var(--district-railway)",
+        "district-joseon": "var(--district-joseon)",
       },
       fontFamily: {
         mono: "var(--font-mono)",

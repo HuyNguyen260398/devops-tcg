@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-DevOps TCG is a read-only concept study deck (eighty-one hardcoded cards) built
+DevOps TCG is a read-only concept study deck (eighty-two hardcoded cards) built
 as a Next.js 14 static export and served from a private S3 bucket behind
 CloudFront at https://tcg.nghuy.link. There is no backend, API, database, auth,
 cookie, or browser persistence — and adding one is out of scope by design (see
@@ -275,7 +275,7 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   link's position is stable. Adding a card means adding a cell, or turning
   a park into one.
   The districts in `STREETS` are the exception: `aqueduct` lines row 0 and
-  `haveli` and `world` row 8, and `railway` column 12, each in tour order, and the
+  `haveli` and `world` row 8, `railway` column 12 and `joseon` column 0, each in tour order, and the
   mix runs over `MIXED_CELLS` without them, so a building added to a street moves nothing else.
 - **The layout contract.** `city/src/data/layout.test.ts` is the city's
   content contract:
@@ -439,6 +439,11 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   wagons, tank engine and semaphores: each is laid along a `Run` (an axis and
   where across it the line lies), so a building places rolling stock by its
   distance along the line. The trains stand still.
+- **Beacon Street is an old Korean town.** `joseon` ("Infrastructure and
+  operations", `art/joseon/`) lines the top-left edge. `parts.tsx` holds its
+  plaster halls, its tile roofs with lifted corners, its pots and its coursed
+  stone. Lattices, joints and small things go in a `.joseon-fine` group, whose
+  outlines are thinner; at full width they are lost.
 - **The 3D city is lifted from the SVG art.** Everyone gets it;
   `?3d=0` keeps the SVG map.
   `scripts/model/` renders `CityMap` at build time with `art/record.ts`

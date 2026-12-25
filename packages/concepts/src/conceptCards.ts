@@ -4900,4 +4900,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "infrastructure-as-code",
+    cardNumber: "#082",
+    type: "OPS",
+    title: "Infrastructure as Code",
+    image: {
+      src: "/images/infrastructure-as-code-thumbnail.webp",
+      alt: "A code document above a plan marked with a plus, a tilde and a minus, and three arrows from the plan down to a server, a database and a storage bucket",
+      sketch: {
+        src: "/images/infrastructure-as-code-sketch.svg",
+        alt: "Line drawing of a code document, a plan bar with plus, tilde and minus signs, and a server, a database and a bucket made from it",
+      },
+    },
+    definition:
+      "Infrastructure as Code describes servers, networks and databases in files. A tool compares the files with what exists and makes up the difference, so any environment can be rebuilt.",
+    keywords: [
+      "Terraform",
+      "CloudFormation",
+      "CDK",
+      "declarative",
+      "drift",
+      "plan",
+    ],
+    components: [
+      {
+        name: "Declarative or imperative",
+        description:
+          "Terraform and CloudFormation declare the end state. A script lists steps, and running it twice may do the work twice.",
+      },
+      {
+        name: "Tools",
+        description:
+          "CloudFormation is AWS’s own, and CDK generates its templates from real code. Terraform covers many clouds and keeps state (#023).",
+      },
+      {
+        name: "Drift",
+        description:
+          "A change made by hand in the console leaves files and reality apart. Detect it, then undo it or write it into the files.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Write the change in a file and open a pull request, as you would for the app.",
+      },
+      {
+        step: 2,
+        description:
+          "The pipeline (#080) runs a plan, or a CloudFormation change set, that lists what will be added, changed or destroyed.",
+      },
+      {
+        step: 3,
+        description:
+          "Read the plan before you approve it. A database marked for replacement is a database about to be deleted.",
+      },
+      {
+        step: 4,
+        description:
+          "Apply it, then use the same files for the next environment with only the inputs changed.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

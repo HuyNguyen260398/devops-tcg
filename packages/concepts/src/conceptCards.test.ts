@@ -304,6 +304,12 @@ const expectedCards = [
   ],
   ["ci-cd", "#080", "CI/CD", "/images/ci-cd-thumbnail.webp"],
   ["gitops", "#081", "GitOps", "/images/gitops-thumbnail.webp"],
+  [
+    "infrastructure-as-code",
+    "#082",
+    "Infrastructure as Code",
+    "/images/infrastructure-as-code-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -376,7 +382,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all eighty-one concepts in the approved order", () => {
+  it("contains all eighty-two concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -2007,5 +2013,18 @@ describe("conceptCards", () => {
     expect(card?.howItWorks[1]?.description).toMatch(/merge is the deployment/);
     expect(card?.howItWorks[2]?.description).toMatch(/#043/);
     expect(card?.howItWorks[3]?.description).toMatch(/revert the commit/);
+  });
+
+  it("plans infrastructure from files before it changes anything", () => {
+    const card = conceptCards.find(({ id }) => id === "infrastructure-as-code");
+
+    expect(card?.cardNumber).toBe("#082");
+    expect(card?.type).toBe("OPS");
+    expect(card?.definition).toMatch(/in files.*rebuilt/);
+    expect(card?.components[0]?.description).toMatch(/declare the end state/);
+    expect(card?.components[1]?.description).toMatch(/CDK generates.*#023/);
+    expect(card?.components[2]?.description).toMatch(/by hand/);
+    expect(card?.howItWorks[1]?.description).toMatch(/#080.*plan.*change set/);
+    expect(card?.howItWorks[2]?.description).toMatch(/before you approve/);
   });
 });

@@ -56,12 +56,13 @@ describe("cardTypes", () => {
     ]);
   });
 
-  it("derives the shipped deck's nine categories from the data", () => {
+  it("derives the shipped deck's ten categories from the data", () => {
     expect([...cardTypes(conceptCards)].sort()).toEqual([
       "COMPUTE",
       "DESIGN",
       "K8S",
       "NETWORK",
+      "OPS",
       "PLATFORM",
       "RELEASE",
       "RELIABILITY",
@@ -83,6 +84,7 @@ describe("cardTypes", () => {
       "SCALING",
       "DESIGN",
       "RELEASE",
+      "OPS",
     ]);
   });
 });

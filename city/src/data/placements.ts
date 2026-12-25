@@ -199,6 +199,13 @@ const listed: readonly Listed[] = [
     ["ci-cd", "warehouse", "Engine works with a test at every stage"],
     ["gitops", "house", "Timetable office the whole yard is set by"],
   ]),
+  ...district("joseon", [
+    [
+      "infrastructure-as-code",
+      "gate",
+      "Fortress gate rebuilt from its written manual",
+    ],
+  ]),
 ];
 
 // The styles are mixed across the city grid: each building cell takes a

@@ -434,6 +434,10 @@ drawn for DevOps TCG on 2026-12-25.
 The branch, the cluster and the loop between them were
 drawn for DevOps TCG on 2026-12-25.
 
+`infrastructure-as-code-thumbnail.webp` and `infrastructure-as-code-sketch.svg` carry no vendor mark.
+The document, the plan and the three resources were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated

@@ -338,6 +338,10 @@ const images = [
     "A Git history above a cluster of three running boxes, joined by two arrows that make a loop: one brings the wanted state down, the other reports what is running back up to an equals sign between them",
     "/images/gitops-thumbnail.webp",
   ],
+  [
+    "A code document above a plan marked with a plus, a tilde and a minus, and three arrows from the plan down to a server, a database and a storage bucket",
+    "/images/infrastructure-as-code-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>
