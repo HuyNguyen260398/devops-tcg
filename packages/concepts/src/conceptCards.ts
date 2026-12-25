@@ -4508,7 +4508,7 @@ export const conceptCards = [
       {
         step: 2,
         description:
-          "Start the new version beside the old one and wait until it is ready.",
+          "Start the new version beside the old one (#077) and wait until it is ready.",
       },
       {
         step: 3,
@@ -4582,6 +4582,69 @@ export const conceptCards = [
         step: 4,
         description:
           "Set the limit longer than your slowest request. Kubernetes also allows 30 seconds, in terminationGracePeriodSeconds.",
+      },
+    ],
+  },
+  {
+    id: "deployment-strategies",
+    cardNumber: "#077",
+    type: "RELEASE",
+    title: "Deployment Strategies",
+    image: {
+      src: "/images/deployment-strategies-thumbnail.webp",
+      alt: "Three ways to switch versions, one above another: a row of four boxes replaced two at a time, a full blue box handing over to a full green one, and a line of traffic that starts as a small step and climbs to the top",
+      sketch: {
+        src: "/images/deployment-strategies-sketch.svg",
+        alt: "Line drawing of three rows: four boxes with the first two ticked, one box handing over to another, and a staircase rising from a small first step",
+      },
+    },
+    definition:
+      "A deployment strategy decides how traffic moves from the old version to the new one. Each trades speed and cost against how many users a bad release can reach.",
+    keywords: [
+      "rolling",
+      "blue/green",
+      "canary",
+      "linear",
+      "traffic shifting",
+      "bake time",
+    ],
+    components: [
+      {
+        name: "Rolling",
+        description:
+          "Replaces copies in batches, so it needs little spare capacity. Both versions serve users, and undoing it is another rollout.",
+      },
+      {
+        name: "Blue/green",
+        description:
+          "Runs a full second environment, then switches all traffic to it. Switching back is quick, but for a while you pay for both.",
+      },
+      {
+        name: "Canary and linear",
+        description:
+          "A canary sends a small share to the new version, then the rest. Linear moves traffic in equal steps.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Start the new version beside the old one and test it before any user reaches it.",
+      },
+      {
+        step: 2,
+        description:
+          "Shift the first share of traffic: one batch, 5% for a canary, or all of it at once for blue/green.",
+      },
+      {
+        step: 3,
+        description:
+          "Let it bake. Compare errors and latency with the old version, and go back if an alarm fires.",
+      },
+      {
+        step: 4,
+        description:
+          "Finish the shift and retire the old copies. ECS offers all four; a Lambda alias splits traffic by weight.",
       },
     ],
   },

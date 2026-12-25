@@ -81,6 +81,7 @@ import { MUSEUM } from "./world/Museum";
 import { CATTLE_MARKET } from "./world/CattleMarket";
 import { STATION } from "./railway/Station";
 import { TRAM_SHED } from "./railway/TramShed";
+import { SIGNAL_BOX } from "./railway/SignalBox";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -162,6 +163,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "pets-vs-cattle": CATTLE_MARKET,
   "zero-downtime-deployment": STATION,
   "graceful-shutdown": TRAM_SHED,
+  "deployment-strategies": SIGNAL_BOX,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;

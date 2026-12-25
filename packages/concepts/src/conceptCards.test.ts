@@ -284,6 +284,12 @@ const expectedCards = [
     "Graceful Shutdown",
     "/images/graceful-shutdown-thumbnail.webp",
   ],
+  [
+    "deployment-strategies",
+    "#077",
+    "Deployment Strategies",
+    "/images/deployment-strategies-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -356,7 +362,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all seventy-six concepts in the approved order", () => {
+  it("contains all seventy-seven concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1901,6 +1907,25 @@ describe("conceptCards", () => {
     expect(card?.howItWorks[1]?.description).toMatch(/SIGTERM/);
     expect(card?.howItWorks[3]?.description).toMatch(
       /terminationGracePeriodSeconds/,
+    );
+  });
+
+  it("weighs four ways to move traffic", () => {
+    const card = conceptCards.find(({ id }) => id === "deployment-strategies");
+
+    expect(card?.cardNumber).toBe("#077");
+    expect(card?.type).toBe("RELEASE");
+    expect(card?.definition).toMatch(/speed and cost.*bad release/);
+    expect(card?.components[0]?.description).toMatch(/in batches/);
+    expect(card?.components[1]?.description).toMatch(
+      /second environment.*pay for both/,
+    );
+    expect(card?.components[2]?.description).toMatch(
+      /small share.*equal steps/,
+    );
+    expect(card?.howItWorks[2]?.description).toMatch(/bake/);
+    expect(card?.howItWorks[3]?.description).toMatch(
+      /ECS offers all four.*Lambda alias/,
     );
   });
 });
