@@ -470,6 +470,10 @@ drawn for DevOps TCG on 2026-12-25.
 The three walls, the arrow and the database were
 drawn for DevOps TCG on 2026-12-25.
 
+`encryption-at-rest-in-transit-thumbnail.webp` and `encryption-at-rest-in-transit-sketch.svg` carry no vendor mark.
+The database, the key and the pipe between two servers were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated

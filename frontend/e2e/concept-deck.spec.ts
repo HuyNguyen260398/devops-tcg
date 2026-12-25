@@ -374,6 +374,10 @@ const images = [
     "A database inside three walls: an arrow has broken through the outer wall and is stopped by the second",
     "/images/defense-in-depth-thumbnail.webp",
   ],
+  [
+    "A locked database at the top, a key in the middle, and at the bottom two servers joined by a pipe with a padlock on it",
+    "/images/encryption-at-rest-in-transit-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

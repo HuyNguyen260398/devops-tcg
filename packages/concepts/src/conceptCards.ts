@@ -5460,4 +5460,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "encryption-at-rest-in-transit",
+    cardNumber: "#091",
+    type: "SECURITY",
+    title: "Encryption at Rest and in Transit",
+    image: {
+      src: "/images/encryption-at-rest-in-transit-thumbnail.webp",
+      alt: "A locked database at the top, a key in the middle, and at the bottom two servers joined by a pipe with a padlock on it",
+      sketch: {
+        src: "/images/encryption-at-rest-in-transit-sketch.svg",
+        alt: "Line drawing of a database with a padlock, a key below it, and two servers joined by a locked pipe",
+      },
+    },
+    definition:
+      "Encryption turns data into something only a key holder can read. At rest, it protects disks, buckets and backups. In transit, it protects data crossing a network.",
+    keywords: [
+      "AWS KMS",
+      "TLS",
+      "ACM",
+      "data key",
+      "envelope encryption",
+      "key policy",
+    ],
+    components: [
+      {
+        name: "At rest",
+        description:
+          "S3 encrypts every new object by default. Turn it on for EBS and RDS; an existing RDS database needs an encrypted copy.",
+      },
+      {
+        name: "In transit",
+        description:
+          "TLS (#008) between clients, load balancers and services. ACM issues the certificates and can renew them for you.",
+      },
+      {
+        name: "KMS keys",
+        description:
+          "KMS keeps the main key and never hands it out in the clear. A key policy says who may use it, on top of access to the data.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "To store a file, a service asks KMS for a data key and gets two copies: one readable, one encrypted by the KMS key.",
+      },
+      {
+        step: 2,
+        description:
+          "It encrypts the file with the readable copy, wipes that from memory, and keeps the encrypted copy beside the file.",
+      },
+      {
+        step: 3,
+        description:
+          "To read it, the service sends that copy to KMS, which checks permission, logs the call in CloudTrail and decrypts it.",
+      },
+      {
+        step: 4,
+        description:
+          "On the network, TLS protects the same file. Refuse plain HTTP in the bucket policy.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

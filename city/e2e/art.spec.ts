@@ -278,6 +278,7 @@ const WATCH = [
   "shared-responsibility-model",
   "least-privilege",
   "defense-in-depth",
+  "encryption-at-rest-in-transit",
 ];
 
 test("draws every Watch Corners building rather than a grey block", async ({

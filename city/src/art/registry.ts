@@ -95,6 +95,7 @@ import { ROCKET_YARD } from "./joseon/RocketYard";
 import { APARTMENTS } from "./watch/Apartments";
 import { POLICE_STATION } from "./watch/PoliceStation";
 import { CONCENTRIC_CASTLE } from "./watch/ConcentricCastle";
+import { DRAFT_BANK } from "./watch/DraftBank";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -190,6 +191,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "shared-responsibility-model": APARTMENTS,
   "least-privilege": POLICE_STATION,
   "defense-in-depth": CONCENTRIC_CASTLE,
+  "encryption-at-rest-in-transit": DRAFT_BANK,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;
