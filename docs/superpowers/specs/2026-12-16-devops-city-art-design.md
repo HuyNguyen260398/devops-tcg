@@ -42,9 +42,10 @@ drawn inside each building's plot changes.
 - No animation. Moving boats and packets are Phase 5.
 - No raster images or photo textures. Everything is SVG in the React tree,
   as now.
-- No people, costumes or caricature, and **no sacred buildings**. The
-  well-known Cycladic blue domes are churches, so the harbour has none. Civic,
-  domestic and working buildings only. _(hard rule, from the parent spec)_
+- No people, costumes or caricature. _(hard rule, from the parent spec)_
+  These districts were also drawn without sacred buildings, so the harbour has
+  none of the Cycladic blue domes, which are churches. The owner lifted that
+  limit on 2026-12-25: any type of building may be drawn.
 
 ## How it is built
 
@@ -196,7 +197,7 @@ The last PR removes `GreyBuilding`'s drawing code, `BUILDING_SHAPES` and
 - **Frame rate on phones.** The budget and the perf spec gate each district.
   If a district fails, its detail layer moves to the `.detail` class first.
 - **Cultural care.** Every district gets reference photos before drawing,
-  and the "civic and domestic only" rule is checked in review.
+  and the "no people, costumes or caricature" rule is checked in review.
 
 ## Decisions for the owner
 

@@ -2,8 +2,11 @@
 
 Links looked at to ground each district's shapes. Nothing here is copied,
 traced or embedded. The drawings are made from the shape notes, in the
-city's own kit and palette. Only civic, domestic and working buildings are
-drawn: no places of worship, no people.
+city's own kit and palette. No people are drawn.
+
+Any type of building may be drawn, places of worship included, since
+2026-12-25. The "Excluded" notes below record what the first districts left
+out under the earlier rule; they do not limit new buildings.
 
 ## Helmsman Harbour (Greek island harbours)
 
