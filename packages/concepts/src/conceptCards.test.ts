@@ -371,6 +371,12 @@ const expectedCards = [
     "/images/secrets-management-thumbnail.webp",
   ],
   ["zero-trust", "#093", "Zero Trust", "/images/zero-trust-thumbnail.webp"],
+  [
+    "multi-account-strategy",
+    "#094",
+    "Multi-Account Strategy",
+    "/images/multi-account-strategy-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -2242,5 +2248,18 @@ describe("conceptCards", () => {
     expect(card?.components[1]?.description).toMatch(/#049.*mutual TLS/);
     expect(card?.components[2]?.description).toMatch(/#036.*#090/);
     expect(card?.howItWorks[1]?.description).toMatch(/every request/);
+  });
+
+  it("separates accounts under shared rules", () => {
+    const card = conceptCards.find(({ id }) => id === "multi-account-strategy");
+
+    expect(card?.cardNumber).toBe("#094");
+    expect(card?.type).toBe("SECURITY");
+    expect(card?.definition).toMatch(/own AWS account.*shared rules/);
+    expect(card?.components[1]?.description).toMatch(/never grant access/);
+    expect(card?.components[2]?.description).toMatch(
+      /prevent a mistake or detect it/,
+    );
+    expect(card?.howItWorks[1]?.description).toMatch(/#057/);
   });
 });

@@ -98,6 +98,7 @@ import { CONCENTRIC_CASTLE } from "./watch/ConcentricCastle";
 import { DRAFT_BANK } from "./watch/DraftBank";
 import { LOCKSMITH } from "./watch/Locksmith";
 import { AIRPORT } from "./watch/Airport";
+import { WHARF } from "./watch/Wharf";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -196,6 +197,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "encryption-at-rest-in-transit": DRAFT_BANK,
   "secrets-management": LOCKSMITH,
   "zero-trust": AIRPORT,
+  "multi-account-strategy": WHARF,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;

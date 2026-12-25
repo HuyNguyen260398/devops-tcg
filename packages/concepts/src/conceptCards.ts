@@ -5649,4 +5649,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "multi-account-strategy",
+    cardNumber: "#094",
+    type: "SECURITY",
+    title: "Multi-Account Strategy",
+    image: {
+      src: "/images/multi-account-strategy-thumbnail.webp",
+      alt: "An organization at the top with two branches, a banner of rules across them, and four walled accounts below: a fault in one stays inside it",
+      sketch: {
+        src: "/images/multi-account-strategy-sketch.svg",
+        alt: "Line drawing of a tree with a rule banner across it and four boxes at the bottom, one of them struck by a bolt that stays inside",
+      },
+    },
+    definition:
+      "A multi-account strategy gives each team or environment its own AWS account. An account is a hard wall between them, and shared rules apply to all of them from above.",
+    keywords: [
+      "AWS Organizations",
+      "OU",
+      "SCP",
+      "Control Tower",
+      "guardrails",
+      "landing zone",
+    ],
+    components: [
+      {
+        name: "AWS Organizations",
+        description:
+          "Groups accounts into organizational units (OUs), such as production and sandbox, and puts them on one bill.",
+      },
+      {
+        name: "SCPs",
+        description:
+          "Service control policies cap what users and roles in an account can do. They never grant access, and skip the management account.",
+      },
+      {
+        name: "Control Tower",
+        description:
+          "Sets it all up: new accounts on request, a central log archive, and guardrails that prevent a mistake or detect it.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Keep the management account almost empty. Give logs and security tools accounts of their own.",
+      },
+      {
+        step: 2,
+        description:
+          "Give each workload separate accounts for test and production, so a mistake in one stays there (#057).",
+      },
+      {
+        step: 3,
+        description:
+          "Attach SCPs to the OUs: block the regions you don’t use, and stop anyone turning CloudTrail off.",
+      },
+      {
+        step: 4,
+        description:
+          "People sign in once through IAM Identity Center (#049), then take a role in the account they need.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

@@ -246,6 +246,11 @@ const listed: readonly Listed[] = [
       "Lisbon locksmith who changes the locks monthly",
     ],
     ["zero-trust", "hall", "Brazilian airport that checks you at every door"],
+    [
+      "multi-account-strategy",
+      "warehouse",
+      "Bergen wharf: own houses, one set of rules",
+    ],
   ]),
 ];
 

@@ -386,6 +386,10 @@ const images = [
     "A person and a laptop at the top, then a shield with a tick, an app, a second ticked shield and a database: every step down is checked",
     "/images/zero-trust-thumbnail.webp",
   ],
+  [
+    "An organization at the top with two branches, a banner of rules across them, and four walled accounts below: a fault in one stays inside it",
+    "/images/multi-account-strategy-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>
