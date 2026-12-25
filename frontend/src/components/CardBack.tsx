@@ -9,11 +9,11 @@ export function CardBack({ card }: CardBackProps) {
     // The face is the scroll container, so this block must be free to grow
     // past it; a height-capped one drops its bottom padding under long content.
     <article className="relative z-10 min-h-full p-5 pb-6 sm:p-6 sm:pb-7">
-      <header className="mb-5 flex items-start justify-between border-b border-rule pb-4">
-        <h2 className="font-display text-3xl font-black tracking-[-0.03em] text-ink">
+      <header className="mb-5 flex flex-wrap items-start justify-between gap-x-3 gap-y-2 sm:flex-nowrap border-b border-rule pb-4">
+        <h2 className="font-display text-[clamp(1.25rem,14vw_-_1.5rem,1.875rem)] font-black leading-tight tracking-[-0.03em] text-ink">
           {card.title}
         </h2>
-        <p className="rounded-full border border-mark-border bg-mark-soft px-2.5 py-1.5 text-[0.55rem] font-bold tracking-[0.16em] text-mark-ink">
+        <p className="shrink-0 rounded-full sm:shrink border border-mark-border bg-mark-soft px-2.5 py-1.5 text-[0.55rem] font-bold tracking-[0.16em] text-mark-ink">
           ANATOMY / FLOW
         </p>
       </header>

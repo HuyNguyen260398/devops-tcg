@@ -1643,3 +1643,39 @@ test("fits every title's longest word inside a narrow card", async ({
     }
   }
 });
+
+// The back shares its heading row with a label, which steps below a title that
+// needs the whole width. Neither may run out of the row.
+test("fits every title and its label on the back of a narrow card", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "phone only");
+
+  await arrive(page);
+  await page.evaluate(() => document.fonts.ready);
+  const header = page.locator('[data-slot="0"] .card-face-back header');
+
+  for (const width of [320, 360, 400]) {
+    await page.setViewportSize({ width, height: 700 });
+
+    for (const font of ["", 'Verdana, "DejaVu Sans", sans-serif']) {
+      const tooWide = await header.evaluate(
+        (row, { titles, font }) => {
+          const h2 = row.querySelector("h2")!;
+          const own = h2.textContent;
+          h2.style.fontFamily = font;
+          const wide = titles.filter((title) => {
+            h2.textContent = title;
+            return row.scrollWidth > row.clientWidth;
+          });
+          h2.textContent = own;
+          h2.style.fontFamily = "";
+          return wide;
+        },
+        { titles: conceptCards.map(({ title }) => title), font },
+      );
+
+      expect(tooWide, `${width}px, ${font || "own font"}`).toEqual([]);
+    }
+  }
+});
