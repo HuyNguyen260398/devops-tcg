@@ -4774,4 +4774,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "ci-cd",
+    cardNumber: "#080",
+    type: "RELEASE",
+    title: "CI/CD",
+    image: {
+      src: "/images/ci-cd-thumbnail.webp",
+      alt: "A line of work running through a pipeline: code becomes a packed container, the container passes its tests, and that same container goes down to a staging server and on to production",
+      sketch: {
+        src: "/images/ci-cd-sketch.svg",
+        alt: "Line drawing of code turning into a container, a ticked test, and the container going on to two servers in turn",
+      },
+    },
+    definition:
+      "CI/CD is an automated path from a commit to production. Continuous integration builds and tests every change; continuous delivery keeps each one ready to release.",
+    keywords: [
+      "pipeline",
+      "GitHub Actions",
+      "CodePipeline",
+      "artifact",
+      "OIDC",
+      "automated tests",
+    ],
+    components: [
+      {
+        name: "Continuous integration",
+        description:
+          "Everyone merges small changes often, and each is built and tested at once. A broken build is fixed before new work.",
+      },
+      {
+        name: "Delivery or deployment",
+        description:
+          "With continuous delivery a person approves the last step. With continuous deployment every change that passes goes live.",
+      },
+      {
+        name: "Artifact",
+        description:
+          "The image or package, built once. The same one moves from staging to production, so what you tested is what runs.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "A push starts the pipeline: lint, unit tests and a build, with the fastest checks first.",
+      },
+      {
+        step: 2,
+        description:
+          "It stores the result under the commit’s ID, for example as an image in ECR.",
+      },
+      {
+        step: 3,
+        description:
+          "It signs in to AWS with a short-lived OIDC token (#017), so no access key is kept in GitHub.",
+      },
+      {
+        step: 4,
+        description:
+          "It deploys to staging, tests again, then releases to production (#077). A failed stage stops all that follow.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

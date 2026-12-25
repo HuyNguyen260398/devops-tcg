@@ -235,6 +235,7 @@ const RAILWAY = [
   "deployment-strategies",
   "feature-flags",
   "rollback-strategy",
+  "ci-cd",
 ];
 
 test("draws every Station Street building rather than a grey block", async ({

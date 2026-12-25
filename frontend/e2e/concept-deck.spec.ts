@@ -330,6 +330,10 @@ const images = [
     "Three releases in a row, the newest one failed and marked with a cross, and a bold arrow curving back over the top to the last good one, while below a database has only an arrow pointing forwards",
     "/images/rollback-strategy-thumbnail.webp",
   ],
+  [
+    "A line of work running through a pipeline: code becomes a packed container, the container passes its tests, and that same container goes down to a staging server and on to production",
+    "/images/ci-cd-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

@@ -73,7 +73,7 @@ export const STREETS: readonly Street[] = [
   { district: "aqueduct", cells: BACK_ROW.slice(3, 10) },
   { district: "haveli", cells: FRONT_ROW.slice(1, 7) },
   { district: "world", cells: FRONT_ROW.slice(7, 11) },
-  { district: "railway", cells: EDGE_COL.slice(0, 5) },
+  { district: "railway", cells: EDGE_COL.slice(0, 6) },
 ];
 const onStreet = (cell: TilePoint) =>
   STREETS.some(({ cells }) => cells.some((street) => same(street, cell)));

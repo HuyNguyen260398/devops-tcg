@@ -302,6 +302,7 @@ const expectedCards = [
     "Rollback Strategy",
     "/images/rollback-strategy-thumbnail.webp",
   ],
+  ["ci-cd", "#080", "CI/CD", "/images/ci-cd-thumbnail.webp"],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -374,7 +375,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all seventy-nine concepts in the approved order", () => {
+  it("contains all eighty concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1970,5 +1971,25 @@ describe("conceptCards", () => {
       /traffic back first.*#077/,
     );
     expect(card?.howItWorks[3]?.description).toMatch(/roll forward/);
+  });
+
+  it("carries one artifact from commit to production", () => {
+    const card = conceptCards.find(({ id }) => id === "ci-cd");
+
+    expect(card?.cardNumber).toBe("#080");
+    expect(card?.type).toBe("RELEASE");
+    expect(card?.definition).toMatch(/from a commit to production/);
+    expect(card?.components[1]?.description).toMatch(
+      /person approves.*goes live/,
+    );
+    expect(card?.components[2]?.description).toMatch(
+      /built once.*what you tested is what runs/,
+    );
+    expect(card?.howItWorks[2]?.description).toMatch(
+      /OIDC token \(#017\).*no access key/,
+    );
+    expect(card?.howItWorks[3]?.description).toMatch(
+      /#077.*failed stage stops/,
+    );
   });
 });
