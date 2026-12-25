@@ -459,7 +459,7 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   imports `three`, and `scene/light.ts` the only place with light colours.
   Under reduced motion it draws only when something changes.
 - **The 3D has a budget.** `scripts/size.test.ts` holds the first load to 5 KB
-  over what it was without the 3D, and Three.js, scene and model to 227 KB
+  over what it was without the 3D, and Three.js, scene and model to 236 KB
   together. It reads `out/`, so run it after a build. `scene/quality.ts` lowers
   the pixel density when a device drops under 30fps. The `chromium-3d`
   Playwright project runs the suite on the 3D city with software WebGL; the

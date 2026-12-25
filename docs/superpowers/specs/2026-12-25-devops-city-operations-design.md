@@ -48,7 +48,7 @@ Station Street left the flat map near its 30fps floor on a slow phone, so this s
 
 ## The 3D budget
 
-The 3D city stands at about 226 of its 227 KB and the model at 94.8 of 96. Six buildings need about 1 KB each, so the limits go up by what the finished street measures.
+The 3D city stands at about 226 of its 227 KB and the model at 94.8 of 96. Six buildings need about 1 KB each, so the limits go up by what the finished street measures. It measured 9 KB in all: the 3D city is 235.0 KB with a limit of 236, the model 103.9 KB with a limit of 105, and the first load grew by 7.3 KB for the six concepts and their drawings.
 
 ## Contracts
 
