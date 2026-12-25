@@ -310,6 +310,34 @@ const images = [
     "One server with a heart and a name plate on the left, and on the right a grid of identical numbered servers where a failed one is being swapped for another",
     "/images/pets-vs-cattle-thumbnail.webp",
   ],
+  [
+    "One balancer feeding two old servers and two new ones side by side, the old pair dashed and leaving, above a heartbeat line that never stops",
+    "/images/zero-downtime-deployment-thumbnail.webp",
+  ],
+  [
+    "A server closing for the day: a new request is turned away at a red bar and led to the server beside it, while two requests it already holds run on to their ticks and a clock counts the time left",
+    "/images/graceful-shutdown-thumbnail.webp",
+  ],
+  [
+    "Three ways to switch versions, one above another: a row of four boxes replaced two at a time, a full blue box handing over to a full green one, and a line of traffic that starts as a small step and climbs to the top",
+    "/images/deployment-strategies-thumbnail.webp",
+  ],
+  [
+    "One block of deployed code wired to three switches: the first is on and its user has the feature, the second is off and its user does not, and the third is on for only part of a crowd",
+    "/images/feature-flags-thumbnail.webp",
+  ],
+  [
+    "Three releases in a row, the newest one failed and marked with a cross, and a bold arrow curving back over the top to the last good one, while below a database has only an arrow pointing forwards",
+    "/images/rollback-strategy-thumbnail.webp",
+  ],
+  [
+    "A line of work running through a pipeline: code becomes a packed container, the container passes its tests, and that same container goes down to a staging server and on to production",
+    "/images/ci-cd-thumbnail.webp",
+  ],
+  [
+    "A Git history above a cluster of three running boxes, joined by two arrows that make a loop: one brings the wanted state down, the other reports what is running back up to an equals sign between them",
+    "/images/gitops-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

@@ -4459,4 +4459,445 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "zero-downtime-deployment",
+    cardNumber: "#075",
+    type: "RELEASE",
+    title: "Zero-Downtime Deployment",
+    image: {
+      src: "/images/zero-downtime-deployment-thumbnail.webp",
+      alt: "One balancer feeding two old servers and two new ones side by side, the old pair dashed and leaving, above a heartbeat line that never stops",
+      sketch: {
+        src: "/images/zero-downtime-deployment-sketch.svg",
+        alt: "Line drawing of a balancer sending arrows to two dashed old servers and two ticked new ones, above a steady heartbeat line",
+      },
+    },
+    definition:
+      "A zero-downtime deployment replaces a running version without users noticing. Old and new run side by side for a while, so each must work with the other’s data and API.",
+    keywords: [
+      "readiness",
+      "spare capacity",
+      "expand and contract",
+      "backward compatible",
+      "minimum healthy percent",
+      "release",
+    ],
+    components: [
+      {
+        name: "Spare capacity",
+        description:
+          "Enough healthy copies stay in service while the others change. ECS calls this the minimum healthy percent.",
+      },
+      {
+        name: "Readiness check",
+        description:
+          "Traffic reaches a new copy only once it passes a health check (#061) or a readiness probe (#024), not when it starts.",
+      },
+      {
+        name: "Compatible changes",
+        description:
+          "Both versions share one database, so a change must suit both. Add first, move over, remove last: expand and contract.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Add the new database column and keep the old one. The version now running does not notice.",
+      },
+      {
+        step: 2,
+        description:
+          "Start the new version beside the old one (#077) and wait until it is ready.",
+      },
+      {
+        step: 3,
+        description:
+          "Send it traffic, and let the old copies finish the requests they hold before they stop (#076).",
+      },
+      {
+        step: 4,
+        description:
+          "Watch errors and latency. Once no old copy is left and a rollback (#079) is unlikely, drop the old column.",
+      },
+    ],
+  },
+  {
+    id: "graceful-shutdown",
+    cardNumber: "#076",
+    type: "RELEASE",
+    title: "Graceful Shutdown",
+    image: {
+      src: "/images/graceful-shutdown-thumbnail.webp",
+      alt: "A server closing for the day: a new request is turned away at a red bar and led to the server beside it, while two requests it already holds run on to their ticks and a clock counts the time left",
+      sketch: {
+        src: "/images/graceful-shutdown-sketch.svg",
+        alt: "Line drawing of a barred server whose new request is led to its neighbour while its last two requests finish with ticks beside a clock",
+      },
+    },
+    definition:
+      "A graceful shutdown lets a server finish what it has started before it stops. It takes no new requests, completes the ones in flight, then closes its connections and exits.",
+    keywords: [
+      "SIGTERM",
+      "SIGKILL",
+      "connection draining",
+      "deregistration delay",
+      "stopTimeout",
+      "in-flight requests",
+    ],
+    components: [
+      {
+        name: "Draining",
+        description:
+          "The load balancer sends no new requests but lets open ones finish. An ALB allows up to 300 seconds by default.",
+      },
+      {
+        name: "SIGTERM",
+        description:
+          "The signal that asks a process to stop. If the app ignores it, or a shell in front swallows it, every stop is a hard one.",
+      },
+      {
+        name: "SIGKILL",
+        description:
+          "Ends the process at once and cannot be caught. ECS sends it 30 seconds after SIGTERM unless stopTimeout says otherwise.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "A deployment or a scale-in picks a copy to stop, and the load balancer marks it as draining.",
+      },
+      {
+        step: 2,
+        description:
+          "On SIGTERM the app stops taking work, finishes its requests and hands unfinished queue messages back.",
+      },
+      {
+        step: 3,
+        description:
+          "It closes its database connections and exits with code 0 before the time limit runs out.",
+      },
+      {
+        step: 4,
+        description:
+          "Set the limit longer than your slowest request. Kubernetes also allows 30 seconds, in terminationGracePeriodSeconds.",
+      },
+    ],
+  },
+  {
+    id: "deployment-strategies",
+    cardNumber: "#077",
+    type: "RELEASE",
+    title: "Deployment Strategies",
+    image: {
+      src: "/images/deployment-strategies-thumbnail.webp",
+      alt: "Three ways to switch versions, one above another: a row of four boxes replaced two at a time, a full blue box handing over to a full green one, and a line of traffic that starts as a small step and climbs to the top",
+      sketch: {
+        src: "/images/deployment-strategies-sketch.svg",
+        alt: "Line drawing of three rows: four boxes with the first two ticked, one box handing over to another, and a staircase rising from a small first step",
+      },
+    },
+    definition:
+      "A deployment strategy decides how traffic moves from the old version to the new one. Each trades speed and cost against how many users a bad release can reach.",
+    keywords: [
+      "rolling",
+      "blue/green",
+      "canary",
+      "linear",
+      "traffic shifting",
+      "bake time",
+    ],
+    components: [
+      {
+        name: "Rolling",
+        description:
+          "Replaces copies in batches, so it needs little spare capacity. Both versions serve users, and undoing it is another rollout.",
+      },
+      {
+        name: "Blue/green",
+        description:
+          "Runs a full second environment, then switches all traffic to it. Switching back is quick, but for a while you pay for both.",
+      },
+      {
+        name: "Canary and linear",
+        description:
+          "A canary sends a small share to the new version, then the rest. Linear moves traffic in equal steps.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Start the new version beside the old one and test it before any user reaches it.",
+      },
+      {
+        step: 2,
+        description:
+          "Shift the first share of traffic: one batch, 5% for a canary, or all of it at once for blue/green.",
+      },
+      {
+        step: 3,
+        description:
+          "Let it bake. Compare errors and latency with the old version, and go back if an alarm fires (#079).",
+      },
+      {
+        step: 4,
+        description:
+          "Finish the shift and retire the old copies. ECS offers all four; a Lambda alias splits traffic by weight.",
+      },
+    ],
+  },
+  {
+    id: "feature-flags",
+    cardNumber: "#078",
+    type: "RELEASE",
+    title: "Feature Flags",
+    image: {
+      src: "/images/feature-flags-thumbnail.webp",
+      alt: "One block of deployed code wired to three switches: the first is on and its user has the feature, the second is off and its user does not, and the third is on for only part of a crowd",
+      sketch: {
+        src: "/images/feature-flags-sketch.svg",
+        alt: "Line drawing of a block of code wired to three switches, two on and one off, each leading to a tick or an empty circle",
+      },
+    },
+    definition:
+      "A feature flag is a switch in the code, read while it runs. It separates deploying from releasing: code ships turned off, and is turned on later without a new deployment.",
+    keywords: [
+      "feature toggle",
+      "AppConfig",
+      "kill switch",
+      "gradual rollout",
+      "trunk-based development",
+      "A/B test",
+    ],
+    components: [
+      {
+        name: "Flag",
+        description:
+          "An if around the new path. With the flag off, users get the old behaviour from the very same build.",
+      },
+      {
+        name: "Rules",
+        description:
+          "Decide who gets it: staff first, then 5% of users, then everyone. Keep each user on the same side every time.",
+      },
+      {
+        name: "Flag service",
+        description:
+          "Stores the values and serves them to the app. AWS AppConfig can roll a change out slowly and undo it on an alarm.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Merge the unfinished feature behind a flag that is off. It goes to production, and nobody sees it.",
+      },
+      {
+        step: 2,
+        description:
+          "Turn it on for your own team, and test it on the real system.",
+      },
+      {
+        step: 3,
+        description:
+          "Raise the share of users in steps. If errors rise, turn the flag off: no rollback (#079) is needed.",
+      },
+      {
+        step: 4,
+        description:
+          "Once everyone has it, delete the flag and the old path. Forgotten flags leave branches nobody tests.",
+      },
+    ],
+  },
+  {
+    id: "rollback-strategy",
+    cardNumber: "#079",
+    type: "RELEASE",
+    title: "Rollback Strategy",
+    image: {
+      src: "/images/rollback-strategy-thumbnail.webp",
+      alt: "Three releases in a row, the newest one failed and marked with a cross, and a bold arrow curving back over the top to the last good one, while below a database has only an arrow pointing forwards",
+      sketch: {
+        src: "/images/rollback-strategy-sketch.svg",
+        alt: "Line drawing of three release boxes, the last crossed out, an arrow curving back to the ticked one before it, and a database below with an arrow going only forwards",
+      },
+    },
+    definition:
+      "A rollback strategy is the way back, chosen before you deploy: how you return to the last good version, who or what decides, and what cannot be undone.",
+    keywords: [
+      "last good version",
+      "roll forward",
+      "CloudWatch alarm",
+      "deployment circuit breaker",
+      "versioned artifact",
+      "revert",
+    ],
+    components: [
+      {
+        name: "Last good version",
+        description:
+          "Keep old images and task definitions, each with its own version. You cannot go back to a tag that was overwritten.",
+      },
+      {
+        name: "Trigger",
+        description:
+          "An alarm on errors or latency, watched during the rollout. ECS and CodeDeploy can roll back on one without a person.",
+      },
+      {
+        name: "Data",
+        description:
+          "Code rolls back; data does not. A dropped column or a changed message format can leave the old version broken.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Before the release, ask whether the old version can still run after it. If not, split the change in two (#075).",
+      },
+      {
+        step: 2,
+        description:
+          "Deploy with alarms attached. The ECS circuit breaker also stops a rollout whose tasks never become healthy.",
+      },
+      {
+        step: 3,
+        description:
+          "On failure, send traffic back first and look for the cause later. With blue/green (#077) the old version is still up.",
+      },
+      {
+        step: 4,
+        description:
+          "Practise it. If going back is impossible, roll forward with a small fix instead.",
+      },
+    ],
+  },
+  {
+    id: "ci-cd",
+    cardNumber: "#080",
+    type: "RELEASE",
+    title: "CI/CD",
+    image: {
+      src: "/images/ci-cd-thumbnail.webp",
+      alt: "A line of work running through a pipeline: code becomes a packed container, the container passes its tests, and that same container goes down to a staging server and on to production",
+      sketch: {
+        src: "/images/ci-cd-sketch.svg",
+        alt: "Line drawing of code turning into a container, a ticked test, and the container going on to two servers in turn",
+      },
+    },
+    definition:
+      "CI/CD is an automated path from a commit to production. Continuous integration builds and tests every change; continuous delivery keeps each one ready to release.",
+    keywords: [
+      "pipeline",
+      "GitHub Actions",
+      "CodePipeline",
+      "artifact",
+      "OIDC",
+      "automated tests",
+    ],
+    components: [
+      {
+        name: "Continuous integration",
+        description:
+          "Everyone merges small changes often, and each is built and tested at once. A broken build is fixed before new work.",
+      },
+      {
+        name: "Delivery or deployment",
+        description:
+          "With continuous delivery a person approves the last step. With continuous deployment every change that passes goes live.",
+      },
+      {
+        name: "Artifact",
+        description:
+          "The image or package, built once. The same one moves from staging to production, so what you tested is what runs.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "A push starts the pipeline: lint, unit tests and a build, with the fastest checks first.",
+      },
+      {
+        step: 2,
+        description:
+          "It stores the result under the commit’s ID, for example as an image in ECR.",
+      },
+      {
+        step: 3,
+        description:
+          "It signs in to AWS with a short-lived OIDC token (#017), so no access key is kept in GitHub.",
+      },
+      {
+        step: 4,
+        description:
+          "It deploys to staging, tests again, then releases to production (#077). A failed stage stops all that follow.",
+      },
+    ],
+  },
+  {
+    id: "gitops",
+    cardNumber: "#081",
+    type: "RELEASE",
+    title: "GitOps",
+    image: {
+      src: "/images/gitops-thumbnail.webp",
+      alt: "A Git history above a cluster of three running boxes, joined by two arrows that make a loop: one brings the wanted state down, the other reports what is running back up to an equals sign between them",
+      sketch: {
+        src: "/images/gitops-sketch.svg",
+        alt: "Line drawing of a Git branch and a cluster of three boxes joined in a loop by two arrows, with an equals sign in the middle",
+      },
+    },
+    definition:
+      "GitOps keeps the desired state of a system in Git. An agent running beside the system pulls that state and keeps changing what is running until the two match.",
+    keywords: [
+      "Argo CD",
+      "Flux",
+      "desired state",
+      "reconciliation",
+      "drift",
+      "pull request",
+    ],
+    components: [
+      {
+        name: "Git repository",
+        description:
+          "Declares what should run, such as Kubernetes manifests or a Helm chart. Every change is reviewed and has a history.",
+      },
+      {
+        name: "Agent",
+        description:
+          "Argo CD or Flux runs in the cluster and pulls from Git, so the pipeline (#080) needs no cluster credentials.",
+      },
+      {
+        name: "Reconciliation",
+        description:
+          "The agent compares Git with the cluster again and again. A change made by hand is drift: it is flagged, or put back.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "The pipeline builds an image and opens a pull request that changes its tag in the config repository.",
+      },
+      {
+        step: 2,
+        description:
+          "Someone reviews and merges it. The merge is the deployment: nobody runs kubectl.",
+      },
+      {
+        step: 3,
+        description:
+          "The agent sees the new commit and applies the difference, and Kubernetes rolls out the pods (#043).",
+      },
+      {
+        step: 4,
+        description:
+          "To undo it, revert the commit. Keep secrets out of Git: store them encrypted, or store only a reference.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

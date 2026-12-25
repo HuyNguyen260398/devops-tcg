@@ -406,6 +406,34 @@ drawn for DevOps TCG on 2026-12-23.
 The cherished server, its name plate and the replaceable herd were
 drawn for DevOps TCG on 2026-12-23.
 
+`zero-downtime-deployment-thumbnail.webp` and `zero-downtime-deployment-sketch.svg` carry no vendor mark.
+The balancer, the old and new servers and the heartbeat line were
+drawn for DevOps TCG on 2026-12-25.
+
+`graceful-shutdown-thumbnail.webp` and `graceful-shutdown-sketch.svg` carry no vendor mark.
+The closing server, the request led next door, the two finishing and the clock were
+drawn for DevOps TCG on 2026-12-25.
+
+`deployment-strategies-thumbnail.webp` and `deployment-strategies-sketch.svg` carry no vendor mark.
+The row replaced in batches, the pair of environments and the climbing steps were
+drawn for DevOps TCG on 2026-12-25.
+
+`feature-flags-thumbnail.webp` and `feature-flags-sketch.svg` carry no vendor mark.
+The block of code, its three switches and who each one reaches were
+drawn for DevOps TCG on 2026-12-25.
+
+`rollback-strategy-thumbnail.webp` and `rollback-strategy-sketch.svg` carry no vendor mark.
+The three releases, the arrow back and the database that only goes forwards were
+drawn for DevOps TCG on 2026-12-25.
+
+`ci-cd-thumbnail.webp` and `ci-cd-sketch.svg` carry no vendor mark.
+The code, the container, the test and the two servers were
+drawn for DevOps TCG on 2026-12-25.
+
+`gitops-thumbnail.webp` and `gitops-sketch.svg` carry no vendor mark.
+The branch, the cluster and the loop between them were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated

@@ -89,6 +89,7 @@
   --district-aqueduct: #9fdcc8;
   --district-haveli: #f3cf74;
   --district-world: #c9b7a4;
+  --district-railway: #d59a94;
 
   /* Helmsman Harbour: Cycladic whitewash, painted trim, quay stone, sea. */
   --harbour-wall: #f8f4ec;
@@ -193,6 +194,20 @@
   --world-timber: #94633f;
   --world-leaf: #77ab6a;
   --world-shade: #6b4a3c;
+
+  /* Station Street: red brick, cream bands, slate, green ironwork, signals. */
+  --railway-brick: #bf6550;
+  --railway-cream: #f8ecd3;
+  --railway-slate: #7c8896;
+  --railway-iron: #3f7f6b;
+  --railway-glass: #bfe0e6;
+  --railway-ballast: #cfc2ac;
+  --railway-timber: #a06f47;
+  --railway-coal: #514843;
+  --railway-signal: #d24f3f;
+  --railway-amber: #f4c355;
+  --railway-green: #63ad74;
+  --railway-blue: #4f83bf;
 
   --outline-width: 2px;
   --sticker-shadow: 0 3px 0 0 var(--outline);
@@ -578,6 +593,22 @@ body {
 
 .building-body .cinema-bulbs {
   stroke: none;
+}
+
+/* Station Street's signal posts and gates stand clear of the brick behind
+   them, and its scaffolding and sleepers are bare timber. */
+.building-body .railway-post {
+  stroke-width: 2.4;
+}
+
+.building-body :is(.railway-scaffold, .railway-sleepers) {
+  stroke: var(--railway-timber);
+  stroke-width: 1.6;
+}
+
+/* The turntable's rail, at the bottom of its dark pit. */
+.building-body .railway-pit {
+  stroke: var(--railway-ballast);
 }
 
 /* The cattle market's rails are bare timber, or the herd is lost in outlines. */

@@ -178,6 +178,27 @@ const listed: readonly Listed[] = [
       "Cattle market of numbers beside one named pet",
     ],
   ]),
+  ...district("railway", [
+    [
+      "zero-downtime-deployment",
+      "hall",
+      "Station rebuilt while the trains keep running",
+    ],
+    [
+      "graceful-shutdown",
+      "warehouse",
+      "Tram shed that lets the last riders off first",
+    ],
+    [
+      "deployment-strategies",
+      "tower",
+      "Signal box moving trains to the new line",
+    ],
+    ["feature-flags", "gate", "Signal bridge with a lever for every arm"],
+    ["rollback-strategy", "roundhouse", "Turntable that sends an engine back"],
+    ["ci-cd", "warehouse", "Engine works with a test at every stage"],
+    ["gitops", "house", "Timetable office the whole yard is set by"],
+  ]),
 ];
 
 // The styles are mixed across the city grid: each building cell takes a

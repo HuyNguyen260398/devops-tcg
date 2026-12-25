@@ -272,6 +272,38 @@ const expectedCards = [
     "Pets vs Cattle",
     "/images/pets-vs-cattle-thumbnail.webp",
   ],
+  [
+    "zero-downtime-deployment",
+    "#075",
+    "Zero-Downtime Deployment",
+    "/images/zero-downtime-deployment-thumbnail.webp",
+  ],
+  [
+    "graceful-shutdown",
+    "#076",
+    "Graceful Shutdown",
+    "/images/graceful-shutdown-thumbnail.webp",
+  ],
+  [
+    "deployment-strategies",
+    "#077",
+    "Deployment Strategies",
+    "/images/deployment-strategies-thumbnail.webp",
+  ],
+  [
+    "feature-flags",
+    "#078",
+    "Feature Flags",
+    "/images/feature-flags-thumbnail.webp",
+  ],
+  [
+    "rollback-strategy",
+    "#079",
+    "Rollback Strategy",
+    "/images/rollback-strategy-thumbnail.webp",
+  ],
+  ["ci-cd", "#080", "CI/CD", "/images/ci-cd-thumbnail.webp"],
+  ["gitops", "#081", "GitOps", "/images/gitops-thumbnail.webp"],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -344,7 +376,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all seventy-four concepts in the approved order", () => {
+  it("contains all eighty-one concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1858,5 +1890,122 @@ describe("conceptCards", () => {
       /Auto Scaling group.*#056/,
     );
     expect(cattleMarket?.howItWorks[3]?.description).toMatch(/on purpose/);
+  });
+
+  it("keeps two versions working side by side", () => {
+    const card = conceptCards.find(
+      ({ id }) => id === "zero-downtime-deployment",
+    );
+
+    expect(card?.cardNumber).toBe("#075");
+    expect(card?.type).toBe("RELEASE");
+    expect(card?.definition).toMatch(/side by side.*other’s data/);
+    expect(card?.components[0]?.description).toMatch(/minimum healthy percent/);
+    expect(card?.components[1]?.description).toMatch(/#061.*#024/);
+    expect(card?.components[2]?.description).toMatch(/expand and contract/);
+    expect(card?.howItWorks[0]?.description).toMatch(/keep the old one/);
+    expect(card?.howItWorks[3]?.description).toMatch(/drop the old column/);
+  });
+
+  it("drains, asks, and only then kills", () => {
+    const card = conceptCards.find(({ id }) => id === "graceful-shutdown");
+
+    expect(card?.cardNumber).toBe("#076");
+    expect(card?.type).toBe("RELEASE");
+    expect(card?.definition).toMatch(/no new requests.*in flight/);
+    expect(card?.components[0]?.description).toMatch(/300 seconds/);
+    expect(card?.components[1]?.description).toMatch(/asks a process to stop/);
+    expect(card?.components[2]?.description).toMatch(
+      /cannot be caught.*30 seconds.*stopTimeout/,
+    );
+    expect(card?.howItWorks[1]?.description).toMatch(/SIGTERM/);
+    expect(card?.howItWorks[3]?.description).toMatch(
+      /terminationGracePeriodSeconds/,
+    );
+  });
+
+  it("weighs four ways to move traffic", () => {
+    const card = conceptCards.find(({ id }) => id === "deployment-strategies");
+
+    expect(card?.cardNumber).toBe("#077");
+    expect(card?.type).toBe("RELEASE");
+    expect(card?.definition).toMatch(/speed and cost.*bad release/);
+    expect(card?.components[0]?.description).toMatch(/in batches/);
+    expect(card?.components[1]?.description).toMatch(
+      /second environment.*pay for both/,
+    );
+    expect(card?.components[2]?.description).toMatch(
+      /small share.*equal steps/,
+    );
+    expect(card?.howItWorks[2]?.description).toMatch(/bake/);
+    expect(card?.howItWorks[3]?.description).toMatch(
+      /ECS offers all four.*Lambda alias/,
+    );
+  });
+
+  it("tells deploying from releasing", () => {
+    const card = conceptCards.find(({ id }) => id === "feature-flags");
+
+    expect(card?.cardNumber).toBe("#078");
+    expect(card?.type).toBe("RELEASE");
+    expect(card?.definition).toMatch(
+      /deploying from releasing.*without a new deployment/,
+    );
+    expect(card?.components[0]?.description).toMatch(/same build/);
+    expect(card?.components[1]?.description).toMatch(/same side/);
+    expect(card?.components[2]?.description).toMatch(/AppConfig.*alarm/);
+    expect(card?.howItWorks[2]?.description).toMatch(/no rollback/);
+    expect(card?.howItWorks[3]?.description).toMatch(/delete the flag/);
+  });
+
+  it("plans the way back before the release", () => {
+    const card = conceptCards.find(({ id }) => id === "rollback-strategy");
+
+    expect(card?.cardNumber).toBe("#079");
+    expect(card?.type).toBe("RELEASE");
+    expect(card?.definition).toMatch(/before you deploy.*cannot be undone/);
+    expect(card?.components[0]?.description).toMatch(/overwritten/);
+    expect(card?.components[1]?.description).toMatch(/ECS and CodeDeploy/);
+    expect(card?.components[2]?.description).toMatch(/data does not/);
+    expect(card?.howItWorks[0]?.description).toMatch(/#075/);
+    expect(card?.howItWorks[2]?.description).toMatch(
+      /traffic back first.*#077/,
+    );
+    expect(card?.howItWorks[3]?.description).toMatch(/roll forward/);
+  });
+
+  it("carries one artifact from commit to production", () => {
+    const card = conceptCards.find(({ id }) => id === "ci-cd");
+
+    expect(card?.cardNumber).toBe("#080");
+    expect(card?.type).toBe("RELEASE");
+    expect(card?.definition).toMatch(/from a commit to production/);
+    expect(card?.components[1]?.description).toMatch(
+      /person approves.*goes live/,
+    );
+    expect(card?.components[2]?.description).toMatch(
+      /built once.*what you tested is what runs/,
+    );
+    expect(card?.howItWorks[2]?.description).toMatch(
+      /OIDC token \(#017\).*no access key/,
+    );
+    expect(card?.howItWorks[3]?.description).toMatch(
+      /#077.*failed stage stops/,
+    );
+  });
+
+  it("makes Git the only word on what runs", () => {
+    const card = conceptCards.find(({ id }) => id === "gitops");
+
+    expect(card?.cardNumber).toBe("#081");
+    expect(card?.type).toBe("RELEASE");
+    expect(card?.definition).toMatch(/desired state.*in Git.*pulls that state/);
+    expect(card?.components[1]?.description).toMatch(
+      /Argo CD or Flux.*no cluster credentials/,
+    );
+    expect(card?.components[2]?.description).toMatch(/drift.*put back/);
+    expect(card?.howItWorks[1]?.description).toMatch(/merge is the deployment/);
+    expect(card?.howItWorks[2]?.description).toMatch(/#043/);
+    expect(card?.howItWorks[3]?.description).toMatch(/revert the commit/);
   });
 });
