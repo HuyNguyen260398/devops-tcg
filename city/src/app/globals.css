@@ -92,6 +92,7 @@
   --district-railway: #d59a94;
   --district-joseon: #a9c8b4;
   --district-watch: #9fb4c9;
+  --district-cornerstone: #dfd79a;
 
   /* Helmsman Harbour: Cycladic whitewash, painted trim, quay stone, sea. */
   --harbour-wall: #f8f4ec;
@@ -252,6 +253,18 @@
   --watch-glass: #bfdfe8;
   --watch-water: #86c9dc;
   --watch-moss: #a9c98b;
+
+  /* Cornerstone: a white New England church on its green, in autumn. */
+  --cornerstone-white: #fdfbf4;
+  --cornerstone-stone: #d3ccbe;
+  --cornerstone-slate: #75818c;
+  --cornerstone-shutter: #3f7a5c;
+  --cornerstone-glass: #c4dfe8;
+  --cornerstone-louvre: #59636b;
+  --cornerstone-gold: #f0be4c;
+  --cornerstone-lawn: #a6ca86;
+  --cornerstone-maple: #e8874a;
+  --cornerstone-bark: #8a5f40;
 
   --outline-width: 2px;
   --sticker-shadow: 0 3px 0 0 var(--outline);

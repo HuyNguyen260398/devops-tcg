@@ -178,25 +178,28 @@ export function BuildingPanel({
         </button>
       </div>
 
-      <nav
-        aria-label={`More in ${district.title}`}
-        className="flex gap-2 border-t-chunky border-outline px-5 py-3"
-      >
-        <button
-          type="button"
-          className="sticker-button min-w-0 flex-1 truncate"
-          onClick={onPrevious}
+      {/* A building alone in its district has nowhere to go on to. */}
+      {next.id === concept.id ? null : (
+        <nav
+          aria-label={`More in ${district.title}`}
+          className="flex gap-2 border-t-chunky border-outline px-5 py-3"
         >
-          ← {previous.title}
-        </button>
-        <button
-          type="button"
-          className="sticker-button min-w-0 flex-1 truncate"
-          onClick={onNext}
-        >
-          {next.title} →
-        </button>
-      </nav>
+          <button
+            type="button"
+            className="sticker-button min-w-0 flex-1 truncate"
+            onClick={onPrevious}
+          >
+            ← {previous.title}
+          </button>
+          <button
+            type="button"
+            className="sticker-button min-w-0 flex-1 truncate"
+            onClick={onNext}
+          >
+            {next.title} →
+          </button>
+        </nav>
+      )}
     </article>
   );
 }

@@ -135,6 +135,12 @@ describe("building panel", () => {
     expect(onNext).toHaveBeenCalledTimes(1);
   });
 
+  it("offers no tour when the building is alone in its district", () => {
+    renderDns({ previous: card("dns"), next: card("dns") });
+
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+  });
+
   it("takes focus on its heading when asked", () => {
     renderDns({ focusOnOpen: true });
 

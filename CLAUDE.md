@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-DevOps TCG is a read-only concept study deck (ninety-four hardcoded cards) built
+DevOps TCG is a read-only concept study deck (ninety-five hardcoded cards) built
 as a Next.js 14 static export and served from a private S3 bucket behind
 CloudFront at https://tcg.nghuy.link. There is no backend, API, database, auth,
 cookie, or browser persistence — and adding one is out of scope by design (see
@@ -276,7 +276,8 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   a park into one.
   The districts in `STREETS` are the exception: `aqueduct` lines row 0 and
   `haveli` and `world` row 8, `railway` column 12 and `joseon` column 0, each in tour order,
-  `watch` the spare plots at the top and left corners, and the
+  `watch` the spare plots at the top and left corners, `cornerstone` the right
+  corner, and the
   mix runs over `MIXED_CELLS` without them, so a building added to a street moves nothing else.
 - **The layout contract.** `city/src/data/layout.test.ts` is the city's
   content contract:
@@ -450,6 +451,10 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   corners (`CORNERS` in `cityGrid.ts`). Like World Street, every building is
   from its own culture; it borrows that street's shadows, ledges and strokes.
   `Fine` is its `.detail` group with thinner outlines.
+- **Cornerstone holds the right corner.** `cornerstone` ("Architecture",
+  `art/cornerstone/`) is one New England church so far, on row 0, column 12,
+  where its steeple stands behind no other building. Columns 11 of row 0 and 12
+  of row 8 are the last spare street plots.
 - **The 3D city is lifted from the SVG art.** Everyone gets it;
   `?3d=0` keeps the SVG map.
   `scripts/model/` renders `CityMap` at build time with `art/record.ts`
@@ -470,7 +475,7 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   imports `three`, and `scene/light.ts` the only place with light colours.
   Under reduced motion it draws only when something changes.
 - **The 3D has a budget.** `scripts/size.test.ts` holds the first load to 5 KB
-  over what it was without the 3D, and Three.js, scene and model to 244.5 KB
+  over what it was without the 3D, and Three.js, scene and model to 245.9 KB
   together. It reads `out/`, so run it after a build. `scene/quality.ts` lowers
   the pixel density when a device drops under 30fps. The `chromium-3d`
   Playwright project runs the suite on the 3D city with software WebGL; the
