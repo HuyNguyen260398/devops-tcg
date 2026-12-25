@@ -205,6 +205,7 @@ const listed: readonly Listed[] = [
       "gate",
       "Fortress gate rebuilt from its written manual",
     ],
+    ["observability", "tower", "Star tower read by three kinds of instrument"],
   ]),
 ];
 

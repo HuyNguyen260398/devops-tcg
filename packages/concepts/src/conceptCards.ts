@@ -4963,4 +4963,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "observability",
+    cardNumber: "#083",
+    type: "OPS",
+    title: "Observability",
+    image: {
+      src: "/images/observability-thumbnail.webp",
+      alt: "Three panels stacked: a metric line with a spike, rows of log text and the bars of a trace, joined by one dashed line that marks the same moment in each",
+      sketch: {
+        src: "/images/observability-sketch.svg",
+        alt: "Line drawing of a line chart, a page of log rows and a trace of bars, with one dashed line running through the same moment in all three",
+      },
+    },
+    definition:
+      "Observability is being able to ask new questions about a running system from the outside. Metrics, logs and traces each answer a part, and a shared ID joins them.",
+    keywords: [
+      "metrics",
+      "logs",
+      "traces",
+      "OpenTelemetry",
+      "CloudWatch",
+      "X-Ray",
+    ],
+    components: [
+      {
+        name: "Metrics",
+        description:
+          "Numbers over time, cheap to keep and to alarm on: request rate, errors, latency. CloudWatch or Prometheus (#025) stores them.",
+      },
+      {
+        name: "Logs",
+        description:
+          "One record per event, with the detail a metric drops. Write them as JSON so CloudWatch Logs Insights can query each field.",
+      },
+      {
+        name: "Traces",
+        description:
+          "One request’s path through every service, as timed spans. OpenTelemetry (ADOT on AWS) collects them, and X-Ray stores them.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Instrument each service with OpenTelemetry, which can send its signals to the backend you choose.",
+      },
+      {
+        step: 2,
+        description:
+          "Pass the trace ID on with every call, and write it in every log line.",
+      },
+      {
+        step: 3,
+        description:
+          "A metric shows that checkout is slow. Open a slow trace from that minute to see which call took the time.",
+      },
+      {
+        step: 4,
+        description:
+          "Search the logs for that trace ID to learn why. Nobody had to guess the question in advance.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

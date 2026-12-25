@@ -342,6 +342,10 @@ const images = [
     "A code document above a plan marked with a plus, a tilde and a minus, and three arrows from the plan down to a server, a database and a storage bucket",
     "/images/infrastructure-as-code-thumbnail.webp",
   ],
+  [
+    "Three panels stacked: a metric line with a spike, rows of log text and the bars of a trace, joined by one dashed line that marks the same moment in each",
+    "/images/observability-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

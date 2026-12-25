@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(13.9 11) scale(0.9)" fill="none" stroke="#1d1d1b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64.1 21.5 L214.5 21.7 L214.1 71.5 L64.4 72.2 Z" fill="#e3f1ff" />
+    <path d="M74 60 L92 52 L108 56 L126 42 L142 47 L160 30 L176 50 L204 46" />
+    <path d="M64.4 83.9 L214.2 83.7 L214.1 134.5 L64.0 134.0 Z" fill="#dbe7ff" />
+    <path d="M74 96 L112 96 M120 96 L144 96 M74 109 L98 109 M106 109 L150 109 M74 122 L126 122 M172 96 L204 96 M172 122 L196 122" />
+    <path d="M172 109 L204 109" />
+    <path d="M64.5 146.0 L213.9 146.2 L214.0 195.5 L63.9 196.4 Z" fill="#dff3df" />
+    <path d="M74 157 L204 157" />
+    <path d="M90 168 L150 168" />
+    <path d="M152 179 L192 179" />
+    <path d="M156 188 L186 188" />
+    <path d="M160 14 L160 25 M160 36 L160 103 M160 115 L160 174 M160 184 L160 204" stroke-dasharray="5 5" />
+    <path d="M155.0 30.0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#fff2c4" />
+    <path d="M155.0 109.0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#fff2c4" />
+    <path d="M155.0 179.0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#fff2c4" />
+  </g>
+</svg>

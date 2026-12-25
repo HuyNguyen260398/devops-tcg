@@ -310,6 +310,12 @@ const expectedCards = [
     "Infrastructure as Code",
     "/images/infrastructure-as-code-thumbnail.webp",
   ],
+  [
+    "observability",
+    "#083",
+    "Observability",
+    "/images/observability-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -382,7 +388,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all eighty-two concepts in the approved order", () => {
+  it("contains all eighty-three concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -2026,5 +2032,21 @@ describe("conceptCards", () => {
     expect(card?.components[2]?.description).toMatch(/by hand/);
     expect(card?.howItWorks[1]?.description).toMatch(/#080.*plan.*change set/);
     expect(card?.howItWorks[2]?.description).toMatch(/before you approve/);
+  });
+
+  it("joins metrics, logs and traces with one ID", () => {
+    const card = conceptCards.find(({ id }) => id === "observability");
+
+    expect(card?.cardNumber).toBe("#083");
+    expect(card?.type).toBe("OPS");
+    expect(card?.definition).toMatch(/new questions.*shared ID/);
+    expect(card?.components.map(({ name }) => name)).toEqual([
+      "Metrics",
+      "Logs",
+      "Traces",
+    ]);
+    expect(card?.components[0]?.description).toMatch(/#025/);
+    expect(card?.components[2]?.description).toMatch(/OpenTelemetry.*X-Ray/);
+    expect(card?.howItWorks[1]?.description).toMatch(/trace ID.*log line/);
   });
 });
