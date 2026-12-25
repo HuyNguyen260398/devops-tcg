@@ -4837,4 +4837,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "gitops",
+    cardNumber: "#081",
+    type: "RELEASE",
+    title: "GitOps",
+    image: {
+      src: "/images/gitops-thumbnail.webp",
+      alt: "A Git history above a cluster of three running boxes, joined by two arrows that make a loop: one brings the wanted state down, the other reports what is running back up to an equals sign between them",
+      sketch: {
+        src: "/images/gitops-sketch.svg",
+        alt: "Line drawing of a Git branch and a cluster of three boxes joined in a loop by two arrows, with an equals sign in the middle",
+      },
+    },
+    definition:
+      "GitOps keeps the desired state of a system in Git. An agent running beside the system pulls that state and keeps changing what is running until the two match.",
+    keywords: [
+      "Argo CD",
+      "Flux",
+      "desired state",
+      "reconciliation",
+      "drift",
+      "pull request",
+    ],
+    components: [
+      {
+        name: "Git repository",
+        description:
+          "Declares what should run, such as Kubernetes manifests or a Helm chart. Every change is reviewed and has a history.",
+      },
+      {
+        name: "Agent",
+        description:
+          "Argo CD or Flux runs in the cluster and pulls from Git, so the pipeline (#080) needs no cluster credentials.",
+      },
+      {
+        name: "Reconciliation",
+        description:
+          "The agent compares Git with the cluster again and again. A change made by hand is drift: it is flagged, or put back.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "The pipeline builds an image and opens a pull request that changes its tag in the config repository.",
+      },
+      {
+        step: 2,
+        description:
+          "Someone reviews and merges it. The merge is the deployment: nobody runs kubectl.",
+      },
+      {
+        step: 3,
+        description:
+          "The agent sees the new commit and applies the difference, and Kubernetes rolls out the pods (#043).",
+      },
+      {
+        step: 4,
+        description:
+          "To undo it, revert the commit. Keep secrets out of Git: store them encrypted, or store only a reference.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

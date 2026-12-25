@@ -85,6 +85,7 @@ import { SIGNAL_BOX } from "./railway/SignalBox";
 import { SIGNAL_BRIDGE } from "./railway/SignalBridge";
 import { TURNTABLE } from "./railway/Turntable";
 import { ENGINE_WORKS } from "./railway/EngineWorks";
+import { TIMETABLE_OFFICE } from "./railway/TimetableOffice";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -170,6 +171,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "feature-flags": SIGNAL_BRIDGE,
   "rollback-strategy": TURNTABLE,
   "ci-cd": ENGINE_WORKS,
+  gitops: TIMETABLE_OFFICE,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;

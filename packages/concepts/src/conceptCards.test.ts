@@ -303,6 +303,7 @@ const expectedCards = [
     "/images/rollback-strategy-thumbnail.webp",
   ],
   ["ci-cd", "#080", "CI/CD", "/images/ci-cd-thumbnail.webp"],
+  ["gitops", "#081", "GitOps", "/images/gitops-thumbnail.webp"],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -375,7 +376,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all eighty concepts in the approved order", () => {
+  it("contains all eighty-one concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1991,5 +1992,20 @@ describe("conceptCards", () => {
     expect(card?.howItWorks[3]?.description).toMatch(
       /#077.*failed stage stops/,
     );
+  });
+
+  it("makes Git the only word on what runs", () => {
+    const card = conceptCards.find(({ id }) => id === "gitops");
+
+    expect(card?.cardNumber).toBe("#081");
+    expect(card?.type).toBe("RELEASE");
+    expect(card?.definition).toMatch(/desired state.*in Git.*pulls that state/);
+    expect(card?.components[1]?.description).toMatch(
+      /Argo CD or Flux.*no cluster credentials/,
+    );
+    expect(card?.components[2]?.description).toMatch(/drift.*put back/);
+    expect(card?.howItWorks[1]?.description).toMatch(/merge is the deployment/);
+    expect(card?.howItWorks[2]?.description).toMatch(/#043/);
+    expect(card?.howItWorks[3]?.description).toMatch(/revert the commit/);
   });
 });

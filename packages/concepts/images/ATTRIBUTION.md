@@ -430,6 +430,10 @@ drawn for DevOps TCG on 2026-12-25.
 The code, the container, the test and the two servers were
 drawn for DevOps TCG on 2026-12-25.
 
+`gitops-thumbnail.webp` and `gitops-sketch.svg` carry no vendor mark.
+The branch, the cluster and the loop between them were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated

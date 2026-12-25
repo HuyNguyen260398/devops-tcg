@@ -197,6 +197,7 @@ const listed: readonly Listed[] = [
     ["feature-flags", "gate", "Signal bridge with a lever for every arm"],
     ["rollback-strategy", "roundhouse", "Turntable that sends an engine back"],
     ["ci-cd", "warehouse", "Engine works with a test at every stage"],
+    ["gitops", "house", "Timetable office the whole yard is set by"],
   ]),
 ];
 
