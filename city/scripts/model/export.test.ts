@@ -127,7 +127,7 @@ describe("the exported city", () => {
 
   it("fits its size limit, and is the same bytes every time", async () => {
     const bytes = encodeModel(model);
-    expect(gzipSync(bytes, { level: 9 }).length).toBeLessThan(105_000);
+    expect(gzipSync(bytes, { level: 9 }).length).toBeLessThan(113_000);
     expect(encodeModel(await exportAfresh())).toEqual(bytes);
   }, 60_000);
 });

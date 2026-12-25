@@ -45,9 +45,9 @@ The cards join the existing `SECURITY` category, so the filter row does not grow
 
 ## Budgets
 
-The first load, the 3D city and the model go up by what the finished corners measure, with the reason written beside each limit. The city does not grow, so the flat map should pan as before; it is timed against `main`.
+The first load, the 3D city and the model go up by what the finished corners measure, with the reason written beside each limit. The city does not grow, but seven buildings are still drawn. On an emulated slow phone the flat map pans about 5% slower than `main`, within the noise of the test, whose floor of 30fps `main` also sits near. Each face's windows share one path to keep it there. Doing the same for the other districts was tried and changed nothing measurable, so it was left out.
 
-It measured MEASURED.
+It measured 8 KB for the 3D city: 243.3 KB with a limit of 244.5, of which the model is 112.2 KB with a limit of 113. The first load grew by 8.8 KB for the seven concepts and their drawings.
 
 ## Contracts
 
