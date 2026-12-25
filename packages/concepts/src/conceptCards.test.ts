@@ -364,6 +364,12 @@ const expectedCards = [
     "Encryption at Rest and in Transit",
     "/images/encryption-at-rest-in-transit-thumbnail.webp",
   ],
+  [
+    "secrets-management",
+    "#092",
+    "Secrets Management",
+    "/images/secrets-management-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -2210,5 +2216,17 @@ describe("conceptCards", () => {
     expect(card?.components[1]?.description).toMatch(/#008/);
     expect(card?.components[2]?.description).toMatch(/KMS keeps the main key/);
     expect(card?.howItWorks[0]?.description).toMatch(/data key.*two copies/);
+  });
+
+  it("keeps secrets out of code", () => {
+    const card = conceptCards.find(({ id }) => id === "secrets-management");
+
+    expect(card?.cardNumber).toBe("#092");
+    expect(card?.type).toBe("SECURITY");
+    expect(card?.definition).toMatch(/out of code.*when they run/);
+    expect(card?.components[0]?.description).toMatch(/#091.*rotate/);
+    expect(card?.components[2]?.description).toMatch(/#015.*#017/);
+    expect(card?.howItWorks[1]?.description).toMatch(/#089/);
+    expect(card?.howItWorks[3]?.description).toMatch(/replace it at once/);
   });
 });

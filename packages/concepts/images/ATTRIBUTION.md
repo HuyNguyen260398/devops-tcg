@@ -474,6 +474,10 @@ drawn for DevOps TCG on 2026-12-25.
 The database, the key and the pipe between two servers were
 drawn for DevOps TCG on 2026-12-25.
 
+`secrets-management-thumbnail.webp` and `secrets-management-sketch.svg` carry no vendor mark.
+The document, the safe and the arrows round it were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated

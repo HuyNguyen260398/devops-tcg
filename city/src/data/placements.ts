@@ -240,6 +240,11 @@ const listed: readonly Listed[] = [
       "house",
       "Shanxi bank that writes its drafts in code",
     ],
+    [
+      "secrets-management",
+      "house",
+      "Lisbon locksmith who changes the locks monthly",
+    ],
   ]),
 ];
 

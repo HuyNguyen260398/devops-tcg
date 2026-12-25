@@ -378,6 +378,10 @@ const images = [
     "A locked database at the top, a key in the middle, and at the bottom two servers joined by a pipe with a padlock on it",
     "/images/encryption-at-rest-in-transit-thumbnail.webp",
   ],
+  [
+    "A code document holding only the name of a secret, an arrow down to a safe with a key inside it, and two curved arrows turning round the safe",
+    "/images/secrets-management-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

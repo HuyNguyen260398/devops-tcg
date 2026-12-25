@@ -5523,4 +5523,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "secrets-management",
+    cardNumber: "#092",
+    type: "SECURITY",
+    title: "Secrets Management",
+    image: {
+      src: "/images/secrets-management-thumbnail.webp",
+      alt: "A code document holding only the name of a secret, an arrow down to a safe with a key inside it, and two curved arrows turning round the safe",
+      sketch: {
+        src: "/images/secrets-management-sketch.svg",
+        alt: "Line drawing of a code document with a name tag, an arrow to a safe holding a key, and two curved arrows around the safe",
+      },
+    },
+    definition:
+      "Secrets management keeps passwords, API keys and tokens out of code and in one guarded store. Programs fetch them when they run, and every read is logged.",
+    keywords: [
+      "Secrets Manager",
+      "Parameter Store",
+      "rotation",
+      "SecureString",
+      "KMS",
+      "secret scanning",
+    ],
+    components: [
+      {
+        name: "Secrets Manager",
+        description:
+          "Stores each secret encrypted with KMS (#091) and can rotate it on a schedule. You pay per secret, per month.",
+      },
+      {
+        name: "Parameter Store",
+        description:
+          "Holds settings and SecureString values, free at the standard tier. It can’t rotate them, so keep passwords in Secrets Manager.",
+      },
+      {
+        name: "No secret at all",
+        description:
+          "An IAM role (#015) or OIDC (#017) gives temporary credentials, so there is nothing to store or to leak.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Put the password in the store. In Git, keep only its name.",
+      },
+      {
+        step: 2,
+        description:
+          "Let the app’s role read that one secret and nothing else (#089).",
+      },
+      {
+        step: 3,
+        description:
+          "The app fetches it at run time and keeps it in memory. Never print it in a log.",
+      },
+      {
+        step: 4,
+        description:
+          "Rotate it on a schedule. If a secret ever reaches Git, replace it at once: deleting the commit does not take it back.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];
