@@ -296,6 +296,12 @@ const expectedCards = [
     "Feature Flags",
     "/images/feature-flags-thumbnail.webp",
   ],
+  [
+    "rollback-strategy",
+    "#079",
+    "Rollback Strategy",
+    "/images/rollback-strategy-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -368,7 +374,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all seventy-eight concepts in the approved order", () => {
+  it("contains all seventy-nine concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1948,5 +1954,21 @@ describe("conceptCards", () => {
     expect(card?.components[2]?.description).toMatch(/AppConfig.*alarm/);
     expect(card?.howItWorks[2]?.description).toMatch(/no rollback/);
     expect(card?.howItWorks[3]?.description).toMatch(/delete the flag/);
+  });
+
+  it("plans the way back before the release", () => {
+    const card = conceptCards.find(({ id }) => id === "rollback-strategy");
+
+    expect(card?.cardNumber).toBe("#079");
+    expect(card?.type).toBe("RELEASE");
+    expect(card?.definition).toMatch(/before you deploy.*cannot be undone/);
+    expect(card?.components[0]?.description).toMatch(/overwritten/);
+    expect(card?.components[1]?.description).toMatch(/ECS and CodeDeploy/);
+    expect(card?.components[2]?.description).toMatch(/data does not/);
+    expect(card?.howItWorks[0]?.description).toMatch(/#075/);
+    expect(card?.howItWorks[2]?.description).toMatch(
+      /traffic back first.*#077/,
+    );
+    expect(card?.howItWorks[3]?.description).toMatch(/roll forward/);
   });
 });

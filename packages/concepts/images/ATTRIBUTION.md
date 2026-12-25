@@ -422,6 +422,10 @@ drawn for DevOps TCG on 2026-12-25.
 The block of code, its three switches and who each one reaches were
 drawn for DevOps TCG on 2026-12-25.
 
+`rollback-strategy-thumbnail.webp` and `rollback-strategy-sketch.svg` carry no vendor mark.
+The three releases, the arrow back and the database that only goes forwards were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated

@@ -4518,7 +4518,7 @@ export const conceptCards = [
       {
         step: 4,
         description:
-          "Watch errors and latency. Once no old copy is left and a rollback is unlikely, drop the old column.",
+          "Watch errors and latency. Once no old copy is left and a rollback (#079) is unlikely, drop the old column.",
       },
     ],
   },
@@ -4639,7 +4639,7 @@ export const conceptCards = [
       {
         step: 3,
         description:
-          "Let it bake. Compare errors and latency with the old version, and go back if an alarm fires.",
+          "Let it bake. Compare errors and latency with the old version, and go back if an alarm fires (#079).",
       },
       {
         step: 4,
@@ -4702,12 +4702,75 @@ export const conceptCards = [
       {
         step: 3,
         description:
-          "Raise the share of users in steps. If errors rise, turn the flag off: no rollback is needed.",
+          "Raise the share of users in steps. If errors rise, turn the flag off: no rollback (#079) is needed.",
       },
       {
         step: 4,
         description:
           "Once everyone has it, delete the flag and the old path. Forgotten flags leave branches nobody tests.",
+      },
+    ],
+  },
+  {
+    id: "rollback-strategy",
+    cardNumber: "#079",
+    type: "RELEASE",
+    title: "Rollback Strategy",
+    image: {
+      src: "/images/rollback-strategy-thumbnail.webp",
+      alt: "Three releases in a row, the newest one failed and marked with a cross, and a bold arrow curving back over the top to the last good one, while below a database has only an arrow pointing forwards",
+      sketch: {
+        src: "/images/rollback-strategy-sketch.svg",
+        alt: "Line drawing of three release boxes, the last crossed out, an arrow curving back to the ticked one before it, and a database below with an arrow going only forwards",
+      },
+    },
+    definition:
+      "A rollback strategy is the way back, chosen before you deploy: how you return to the last good version, who or what decides, and what cannot be undone.",
+    keywords: [
+      "last good version",
+      "roll forward",
+      "CloudWatch alarm",
+      "deployment circuit breaker",
+      "versioned artifact",
+      "revert",
+    ],
+    components: [
+      {
+        name: "Last good version",
+        description:
+          "Keep old images and task definitions, each with its own version. You cannot go back to a tag that was overwritten.",
+      },
+      {
+        name: "Trigger",
+        description:
+          "An alarm on errors or latency, watched during the rollout. ECS and CodeDeploy can roll back on one without a person.",
+      },
+      {
+        name: "Data",
+        description:
+          "Code rolls back; data does not. A dropped column or a changed message format can leave the old version broken.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Before the release, ask whether the old version can still run after it. If not, split the change in two (#075).",
+      },
+      {
+        step: 2,
+        description:
+          "Deploy with alarms attached. The ECS circuit breaker also stops a rollout whose tasks never become healthy.",
+      },
+      {
+        step: 3,
+        description:
+          "On failure, send traffic back first and look for the cause later. With blue/green (#077) the old version is still up.",
+      },
+      {
+        step: 4,
+        description:
+          "Practise it. If going back is impossible, roll forward with a small fix instead.",
       },
     ],
   },

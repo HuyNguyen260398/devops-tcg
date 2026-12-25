@@ -195,6 +195,7 @@ const listed: readonly Listed[] = [
       "Signal box moving trains to the new line",
     ],
     ["feature-flags", "gate", "Signal bridge with a lever for every arm"],
+    ["rollback-strategy", "roundhouse", "Turntable that sends an engine back"],
   ]),
 ];
 
