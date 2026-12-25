@@ -466,6 +466,10 @@ drawn for DevOps TCG on 2026-12-25.
 The key and the four doors were
 drawn for DevOps TCG on 2026-12-25.
 
+`defense-in-depth-thumbnail.webp` and `defense-in-depth-sketch.svg` carry no vendor mark.
+The three walls, the arrow and the database were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated

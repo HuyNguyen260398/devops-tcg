@@ -352,6 +352,12 @@ const expectedCards = [
     "Least Privilege",
     "/images/least-privilege-thumbnail.webp",
   ],
+  [
+    "defense-in-depth",
+    "#090",
+    "Defense in Depth",
+    "/images/defense-in-depth-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -2172,5 +2178,18 @@ describe("conceptCards", () => {
     );
     expect(card?.howItWorks[0]?.description).toMatch(/Start with no access/);
     expect(card?.howItWorks[3]?.description).toMatch(/unused/);
+  });
+
+  it("stacks layers that fail one at a time", () => {
+    const card = conceptCards.find(({ id }) => id === "defense-in-depth");
+
+    expect(card?.cardNumber).toBe("#090");
+    expect(card?.type).toBe("SECURITY");
+    expect(card?.definition).toMatch(
+      /several independent layers.*next still stands/,
+    );
+    expect(card?.components[0]?.description).toMatch(/#037.*#036/);
+    expect(card?.components[1]?.description).toMatch(/SCPs.*#016/);
+    expect(card?.howItWorks[2]?.description).toMatch(/independent/);
   });
 });

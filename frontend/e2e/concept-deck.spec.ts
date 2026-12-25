@@ -370,6 +370,10 @@ const images = [
     "One key pointing down to four doors: the second door is open and ticked, and the other three stay locked",
     "/images/least-privilege-thumbnail.webp",
   ],
+  [
+    "A database inside three walls: an arrow has broken through the outer wall and is stopped by the second",
+    "/images/defense-in-depth-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

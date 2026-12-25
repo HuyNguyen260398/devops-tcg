@@ -274,7 +274,11 @@ test("draws every Beacon Street building rather than a grey block", async ({
   }
 });
 
-const WATCH = ["shared-responsibility-model", "least-privilege"];
+const WATCH = [
+  "shared-responsibility-model",
+  "least-privilege",
+  "defense-in-depth",
+];
 
 test("draws every Watch Corners building rather than a grey block", async ({
   page,

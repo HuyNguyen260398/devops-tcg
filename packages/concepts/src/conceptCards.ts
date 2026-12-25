@@ -5397,4 +5397,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "defense-in-depth",
+    cardNumber: "#090",
+    type: "SECURITY",
+    title: "Defense in Depth",
+    image: {
+      src: "/images/defense-in-depth-thumbnail.webp",
+      alt: "A database inside three walls: an arrow has broken through the outer wall and is stopped by the second",
+      sketch: {
+        src: "/images/defense-in-depth-sketch.svg",
+        alt: "Line drawing of a database inside three nested walls, with an arrow through a gap in the outer one and a cross where the second stops it",
+      },
+    },
+    definition:
+      "Defense in depth puts several independent layers of security between an attacker and your data. Any one can fail or be set up wrong, and the next still stands.",
+    keywords: [
+      "layers",
+      "AWS WAF",
+      "security group",
+      "encryption",
+      "GuardDuty",
+      "SCP",
+    ],
+    components: [
+      {
+        name: "Edge and network",
+        description:
+          "CloudFront, Shield and WAF filter traffic. Network ACLs (#037) and security groups (#036) narrow what is left.",
+      },
+      {
+        name: "Identity",
+        description:
+          "Organization-wide limits (SCPs), then IAM policies (#016). Reaching a server is not the same as being allowed to use it.",
+      },
+      {
+        name: "Data and detection",
+        description:
+          "Encryption makes a stolen disk useless. CloudTrail and GuardDuty tell you that someone got past the rest.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Follow a request from the internet to the database, and note what checks it at each stop.",
+      },
+      {
+        step: 2,
+        description:
+          "Ask of each layer: if this failed tonight, what would stop an attacker? Where the answer is nothing, add a layer.",
+      },
+      {
+        step: 3,
+        description:
+          "Keep the layers independent. Two controls that one admin role can change fall together.",
+      },
+      {
+        step: 4,
+        description:
+          "Test them. In a test account, open a port on purpose: does the next layer hold, and does an alert fire (#085)?",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];
