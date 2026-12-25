@@ -211,6 +211,11 @@ const listed: readonly Listed[] = [
       "hall",
       "Water clock that shows how much is left to spill",
     ],
+    [
+      "monitoring-vs-alerting",
+      "tower",
+      "Five beacons, and fire only when it matters",
+    ],
   ]),
 ];
 

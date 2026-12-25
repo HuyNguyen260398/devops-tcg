@@ -252,7 +252,12 @@ test("draws every Station Street building rather than a grey block", async ({
   }
 });
 
-const JOSEON = ["infrastructure-as-code", "observability", "slo-error-budget"];
+const JOSEON = [
+  "infrastructure-as-code",
+  "observability",
+  "slo-error-budget",
+  "monitoring-vs-alerting",
+];
 
 test("draws every Beacon Street building rather than a grey block", async ({
   page,

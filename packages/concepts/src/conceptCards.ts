@@ -5082,4 +5082,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "monitoring-vs-alerting",
+    cardNumber: "#085",
+    type: "OPS",
+    title: "Monitoring vs Alerting",
+    image: {
+      src: "/images/monitoring-vs-alerting-thumbnail.webp",
+      alt: "A dashboard of four small charts, one of them amber, with only that one sending an arrow down to a ringing bell while the others stop short",
+      sketch: {
+        src: "/images/monitoring-vs-alerting-sketch.svg",
+        alt: "Line drawing of a dashboard with four charts, two dashed lines that stop short and one arrow that reaches a ringing bell",
+      },
+    },
+    definition:
+      "Monitoring collects and shows how a system is doing. Alerting interrupts a person. Watch as much as you like, but page someone only when users are hurt and must be helped now.",
+    keywords: [
+      "symptom",
+      "cause",
+      "page",
+      "on call",
+      "alert fatigue",
+      "runbook",
+    ],
+    components: [
+      {
+        name: "Symptom",
+        description:
+          "What users feel: errors, slow pages, failed payments. Page on these, whatever the cause turns out to be.",
+      },
+      {
+        name: "Cause",
+        description:
+          "High CPU or a full disk elsewhere may hurt no one yet. Put it on a dashboard or in a ticket, and look when a symptom fires.",
+      },
+      {
+        name: "Alert fatigue",
+        description:
+          "Too many false pages teach people to ignore the real one. Fix or delete any alert that nobody acts on.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Collect widely. AWS services send most of their metrics to CloudWatch by themselves, and the app adds its own.",
+      },
+      {
+        step: 2,
+        description:
+          "Alarm when the error budget (#084) burns fast over both a long and a short window, so one spike wakes nobody.",
+      },
+      {
+        step: 3,
+        description:
+          "Route by urgency: a page for now, a ticket for tomorrow, a dashboard for the rest.",
+      },
+      {
+        step: 4,
+        description:
+          "Link every page to its runbook. If there is nothing to do, it should not have been a page.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

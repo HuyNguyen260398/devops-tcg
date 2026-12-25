@@ -350,6 +350,10 @@ const images = [
     "A dial with its needle near the top of the scale, above a chart of a budget running down in steps beside the dashed line of an even spend",
     "/images/slo-error-budget-thumbnail.webp",
   ],
+  [
+    "A dashboard of four small charts, one of them amber, with only that one sending an arrow down to a ringing bell while the others stop short",
+    "/images/monitoring-vs-alerting-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

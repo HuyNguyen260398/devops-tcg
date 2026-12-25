@@ -446,6 +446,10 @@ drawn for DevOps TCG on 2026-12-25.
 The dial and the budget running down were
 drawn for DevOps TCG on 2026-12-25.
 
+`monitoring-vs-alerting-thumbnail.webp` and `monitoring-vs-alerting-sketch.svg` carry no vendor mark.
+The dashboard and the bell were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated

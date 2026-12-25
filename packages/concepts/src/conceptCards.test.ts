@@ -322,6 +322,12 @@ const expectedCards = [
     "SLOs and Error Budgets",
     "/images/slo-error-budget-thumbnail.webp",
   ],
+  [
+    "monitoring-vs-alerting",
+    "#085",
+    "Monitoring vs Alerting",
+    "/images/monitoring-vs-alerting-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -394,7 +400,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all eighty-four concepts in the approved order", () => {
+  it("contains all eighty-five concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -2068,5 +2074,19 @@ describe("conceptCards", () => {
     expect(card?.components[2]?.description).toMatch(/looser than the SLO/);
     expect(card?.howItWorks[2]?.description).toMatch(/at 10.*three days/);
     expect(card?.howItWorks[3]?.description).toMatch(/Budget gone/);
+  });
+
+  it("pages on symptoms and leaves causes to a dashboard", () => {
+    const card = conceptCards.find(({ id }) => id === "monitoring-vs-alerting");
+
+    expect(card?.cardNumber).toBe("#085");
+    expect(card?.type).toBe("OPS");
+    expect(card?.definition).toMatch(/interrupts a person.*users are hurt/);
+    expect(card?.components[0]?.description).toMatch(/Page on these/);
+    expect(card?.components[1]?.description).toMatch(
+      /dashboard or in a ticket/,
+    );
+    expect(card?.howItWorks[1]?.description).toMatch(/#084.*long and a short/);
+    expect(card?.howItWorks[3]?.description).toMatch(/runbook/);
   });
 });
