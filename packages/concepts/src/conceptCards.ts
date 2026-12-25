@@ -5208,4 +5208,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "chaos-engineering",
+    cardNumber: "#087",
+    type: "OPS",
+    title: "Chaos Engineering",
+    image: {
+      src: "/images/chaos-engineering-thumbnail.webp",
+      alt: "A bolt striking one server inside a dashed circle while the four servers around it stay ticked, above a steady heartbeat line and a stop button",
+      sketch: {
+        src: "/images/chaos-engineering-sketch.svg",
+        alt: "Line drawing of a bolt hitting one dashed server inside a dashed ring, four ticked servers around it, a heartbeat line and a stop button",
+      },
+    },
+    definition:
+      "Chaos engineering breaks something on purpose, in a controlled experiment, to check that the system copes. It finds weak spots on a quiet day, not during an outage.",
+    keywords: [
+      "steady state",
+      "hypothesis",
+      "blast radius",
+      "AWS FIS",
+      "stop condition",
+      "game day",
+    ],
+    components: [
+      {
+        name: "Steady state",
+        description:
+          "What normal looks like in a number users care about, such as orders a minute. The system copes if it holds.",
+      },
+      {
+        name: "Blast radius",
+        description:
+          "Start with one instance in a test environment and widen slowly (#057), so the harm stays small if you are wrong.",
+      },
+      {
+        name: "AWS FIS",
+        description:
+          "Fault Injection Service can stop instances, add latency or cut off a subnet. A CloudWatch alarm can stop the experiment.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "State a hypothesis: if one AZ is cut off, orders carry on, because the load balancer uses the others.",
+      },
+      {
+        step: 2,
+        description:
+          "Set a stop condition, tell the people on call, and pick working hours.",
+      },
+      {
+        step: 3,
+        description:
+          "Inject the fault. Watch the steady state, and whether the right alert fires (#085).",
+      },
+      {
+        step: 4,
+        description:
+          "If it held, widen the test or run it on a schedule. If not, fix the weak spot and run it again.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

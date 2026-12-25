@@ -454,6 +454,10 @@ drawn for DevOps TCG on 2026-12-25.
 The warning, the repair, the timeline and the report were
 drawn for DevOps TCG on 2026-12-25.
 
+`chaos-engineering-thumbnail.webp` and `chaos-engineering-sketch.svg` carry no vendor mark.
+The four servers, the fault and the stop button were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated

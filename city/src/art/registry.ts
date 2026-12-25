@@ -91,6 +91,7 @@ import { STAR_TOWER } from "./joseon/StarTower";
 import { WATER_CLOCK } from "./joseon/WaterClock";
 import { BEACON_MOUND } from "./joseon/BeaconMound";
 import { ROYAL_ARCHIVE } from "./joseon/RoyalArchive";
+import { ROCKET_YARD } from "./joseon/RocketYard";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -182,6 +183,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "slo-error-budget": WATER_CLOCK,
   "monitoring-vs-alerting": BEACON_MOUND,
   "incident-management": ROYAL_ARCHIVE,
+  "chaos-engineering": ROCKET_YARD,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;

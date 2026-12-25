@@ -221,6 +221,11 @@ const listed: readonly Listed[] = [
       "hall",
       "Archive that records what happened, not who",
     ],
+    [
+      "chaos-engineering",
+      "warehouse",
+      "Rocket-cart yard that tests its own wall",
+    ],
   ]),
 ];
 

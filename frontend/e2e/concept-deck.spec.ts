@@ -358,6 +358,10 @@ const images = [
     "A warning sign leading to a repair and then a tick, above a timeline of five moments and the report written from it, with two actions done and one open",
     "/images/incident-management-thumbnail.webp",
   ],
+  [
+    "A bolt striking one server inside a dashed circle while the four servers around it stay ticked, above a steady heartbeat line and a stop button",
+    "/images/chaos-engineering-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>
