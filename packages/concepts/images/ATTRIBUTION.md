@@ -410,6 +410,10 @@ drawn for DevOps TCG on 2026-12-23.
 The balancer, the old and new servers and the heartbeat line were
 drawn for DevOps TCG on 2026-12-25.
 
+`graceful-shutdown-thumbnail.webp` and `graceful-shutdown-sketch.svg` carry no vendor mark.
+The closing server, the request led next door, the two finishing and the clock were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated

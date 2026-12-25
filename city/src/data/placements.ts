@@ -184,6 +184,11 @@ const listed: readonly Listed[] = [
       "hall",
       "Station rebuilt while the trains keep running",
     ],
+    [
+      "graceful-shutdown",
+      "warehouse",
+      "Tram shed that lets the last riders off first",
+    ],
   ]),
 ];
 

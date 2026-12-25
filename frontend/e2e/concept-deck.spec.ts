@@ -314,6 +314,10 @@ const images = [
     "One balancer feeding two old servers and two new ones side by side, the old pair dashed and leaving, above a heartbeat line that never stops",
     "/images/zero-downtime-deployment-thumbnail.webp",
   ],
+  [
+    "A server closing for the day: a new request is turned away at a red bar and led to the server beside it, while two requests it already holds run on to their ticks and a clock counts the time left",
+    "/images/graceful-shutdown-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

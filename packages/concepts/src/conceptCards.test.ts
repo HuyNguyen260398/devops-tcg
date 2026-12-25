@@ -278,6 +278,12 @@ const expectedCards = [
     "Zero-Downtime Deployment",
     "/images/zero-downtime-deployment-thumbnail.webp",
   ],
+  [
+    "graceful-shutdown",
+    "#076",
+    "Graceful Shutdown",
+    "/images/graceful-shutdown-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -350,7 +356,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all seventy-five concepts in the approved order", () => {
+  it("contains all seventy-six concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1879,5 +1885,22 @@ describe("conceptCards", () => {
     expect(card?.components[2]?.description).toMatch(/expand and contract/);
     expect(card?.howItWorks[0]?.description).toMatch(/keep the old one/);
     expect(card?.howItWorks[3]?.description).toMatch(/drop the old column/);
+  });
+
+  it("drains, asks, and only then kills", () => {
+    const card = conceptCards.find(({ id }) => id === "graceful-shutdown");
+
+    expect(card?.cardNumber).toBe("#076");
+    expect(card?.type).toBe("RELEASE");
+    expect(card?.definition).toMatch(/no new requests.*in flight/);
+    expect(card?.components[0]?.description).toMatch(/300 seconds/);
+    expect(card?.components[1]?.description).toMatch(/asks a process to stop/);
+    expect(card?.components[2]?.description).toMatch(
+      /cannot be caught.*30 seconds.*stopTimeout/,
+    );
+    expect(card?.howItWorks[1]?.description).toMatch(/SIGTERM/);
+    expect(card?.howItWorks[3]?.description).toMatch(
+      /terminationGracePeriodSeconds/,
+    );
   });
 });

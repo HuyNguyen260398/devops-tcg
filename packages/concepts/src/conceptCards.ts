@@ -4513,12 +4513,75 @@ export const conceptCards = [
       {
         step: 3,
         description:
-          "Send it traffic, and let the old copies finish the requests they hold before they stop.",
+          "Send it traffic, and let the old copies finish the requests they hold before they stop (#076).",
       },
       {
         step: 4,
         description:
           "Watch errors and latency. Once no old copy is left and a rollback is unlikely, drop the old column.",
+      },
+    ],
+  },
+  {
+    id: "graceful-shutdown",
+    cardNumber: "#076",
+    type: "RELEASE",
+    title: "Graceful Shutdown",
+    image: {
+      src: "/images/graceful-shutdown-thumbnail.webp",
+      alt: "A server closing for the day: a new request is turned away at a red bar and led to the server beside it, while two requests it already holds run on to their ticks and a clock counts the time left",
+      sketch: {
+        src: "/images/graceful-shutdown-sketch.svg",
+        alt: "Line drawing of a barred server whose new request is led to its neighbour while its last two requests finish with ticks beside a clock",
+      },
+    },
+    definition:
+      "A graceful shutdown lets a server finish what it has started before it stops. It takes no new requests, completes the ones in flight, then closes its connections and exits.",
+    keywords: [
+      "SIGTERM",
+      "SIGKILL",
+      "connection draining",
+      "deregistration delay",
+      "stopTimeout",
+      "in-flight requests",
+    ],
+    components: [
+      {
+        name: "Draining",
+        description:
+          "The load balancer sends no new requests but lets open ones finish. An ALB allows up to 300 seconds by default.",
+      },
+      {
+        name: "SIGTERM",
+        description:
+          "The signal that asks a process to stop. If the app ignores it, or a shell in front swallows it, every stop is a hard one.",
+      },
+      {
+        name: "SIGKILL",
+        description:
+          "Ends the process at once and cannot be caught. ECS sends it 30 seconds after SIGTERM unless stopTimeout says otherwise.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "A deployment or a scale-in picks a copy to stop, and the load balancer marks it as draining.",
+      },
+      {
+        step: 2,
+        description:
+          "On SIGTERM the app stops taking work, finishes its requests and hands unfinished queue messages back.",
+      },
+      {
+        step: 3,
+        description:
+          "It closes its database connections and exits with code 0 before the time limit runs out.",
+      },
+      {
+        step: 4,
+        description:
+          "Set the limit longer than your slowest request. Kubernetes also allows 30 seconds, in terminationGracePeriodSeconds.",
       },
     ],
   },

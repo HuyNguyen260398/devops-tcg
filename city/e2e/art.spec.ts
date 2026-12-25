@@ -229,7 +229,7 @@ test("draws every World Street building rather than a grey block", async ({
   }
 });
 
-const RAILWAY = ["zero-downtime-deployment"];
+const RAILWAY = ["zero-downtime-deployment", "graceful-shutdown"];
 
 test("draws every Station Street building rather than a grey block", async ({
   page,
