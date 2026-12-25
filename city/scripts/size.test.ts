@@ -14,11 +14,14 @@ const built = existsSync(PAGE);
 // on main at 73b8328, 2026-12-24. The limit is for the 3D: raise this figure
 // only for a feature that visitors get without it, measured before and after.
 // The kinds of vehicle on the drawn map added 1,645 (2026-12-24: 198,675 on
-// main at 97fb2d4, 200,320 with them).
-const BEFORE = 194_738 + 1_645;
+// main at 97fb2d4, 200,320 with them). Station Street's seven concepts and
+// their drawings added 7,407 (2026-12-25: 207,727 with them).
+const BEFORE = 194_738 + 1_645 + 7_407;
 const MAY_GROW = 5_000;
 // Everything the 3D city brings with it: Three.js, the scene and the model.
-const SCENE = 220_000;
+// A street of seven buildings adds about 7 KB of model (2026-12-25: 225,902
+// with Station Street).
+const SCENE = 227_000;
 
 const packed = (path: string) =>
   brotliCompressSync(readFileSync(path)).byteLength;

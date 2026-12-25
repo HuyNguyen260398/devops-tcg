@@ -42,7 +42,7 @@ A ninth category, `RELEASE`. The filter row was already at its width limit, so t
 
 ## The 3D budget
 
-The 3D city stands at about 219 of its 220 KB, and the model at 87.7 of 90. Seven buildings need roughly 1 KB each. Pack the model tighter first; raise the limits only by what is left, and say so in the pull request.
+The 3D city stands at about 219 of its 220 KB, and the model at 87.7 of 90. Seven buildings need roughly 1 KB each. Two tighter packings were tried on the built street. Guessing each quad's last corner from the other three saves under 2 KB. Positions in 1/256 of a tile save 5 KB but lose the 1/512 steps that keep a door in front of its wall. Neither is worth it, so the limits go to 227 KB and 96 KB.
 
 ## Contracts
 
