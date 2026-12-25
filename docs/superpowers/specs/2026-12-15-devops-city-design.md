@@ -237,9 +237,9 @@ Building-by-building proposal:
 | AWS Lambda | Round House Village | Pop-up stall |
 | Lambda Throttle | Round House Village | Queue gate in front of the stalls |
 
-Cultural care *(hard rule)*: draw everyday civic and domestic buildings only,
-never temples, shrines, mosques, churches or other sacred sites; no costumed
-people or caricature; each district's `blurb` names the real tradition it
+Cultural care *(hard rule, amended by the owner 2026-12-25)*: any type of
+building may be drawn, places of worship included; no costumed people or
+caricature; each district's `blurb` names the real tradition it
 borrows from. Before the art phase, collect reference photos per district so
 the shapes are grounded rather than stereotyped.
 

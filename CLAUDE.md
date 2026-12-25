@@ -479,9 +479,13 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   publishes the city through `infra/envs/city-prod`; `deploy.yml` ignores
   paths only the city uses. `packages/**`, the lockfile and `infra/modules/**`
   deploy both. `city/deploy.test.ts` holds the two path filters to that.
-- Only civic and domestic buildings are drawn — never sacred sites — and the
-  visual reference (designed-to-scale) is a style cue only: no assets or code
-  from it.
+- Any type of building may be drawn, places of worship included (the owner's
+  decision, 2026-12-25; older specs and plans that say "civic and domestic
+  only" are out of date on this). Every building still teaches one concept, is
+  grounded in references for its real tradition
+  (`docs/superpowers/assets/devops-city/references.md`), and has no costumed
+  people or caricature. The visual reference (designed-to-scale) is a style
+  cue only: no assets or code from it.
 
 ## Infrastructure
 
