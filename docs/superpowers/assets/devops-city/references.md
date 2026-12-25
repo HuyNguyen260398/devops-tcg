@@ -200,3 +200,21 @@ Shape notes:
 
 Excluded: shrines, torii gates and temples; vermilion is used only on
 banners, curtains and seals.
+
+## Cornerstone (New England white churches)
+
+- [First Congregational Church of Litchfield (Wikipedia)](https://en.wikipedia.org/wiki/First_Congregational_Church_of_Litchfield):
+  a columned front porch and a four-stage tower and spire modelled on
+  St Martin-in-the-Fields, topped by a weathervane.
+- [First Congregational Church, Orwell (University of Vermont)](https://www.uvm.edu/histpres/HPJ/NR/orwell/Orwelldescrip.html):
+  a belfry in stages with clock faces, louvred openings, white clapboard
+  and a slate roof.
+
+Shape notes:
+
+- **Walls:** white boards, tall windows, dark green shutters.
+- **Porch:** a gable on a row of columns. Litchfield has four; ours has
+  six, for the six pillars it teaches.
+- **Steeple:** square stages, each narrower than the last: clock, louvred
+  belfry, lantern, spire, gilded weathervane.
+- **Ground:** a green with a picket fence and one maple in autumn colour.
