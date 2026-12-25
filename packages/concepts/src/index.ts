@@ -1,4 +1,4 @@
-// The concept content both apps read: the 92 cards, their type, and the
+// The concept content both apps read: the 93 cards, their type, and the
 // search that filters them. Shared as TypeScript source, so each Next app
 // compiles it with its own toolchain (see `transpilePackages`).
 export type {

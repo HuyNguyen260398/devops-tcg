@@ -280,6 +280,7 @@ const WATCH = [
   "defense-in-depth",
   "encryption-at-rest-in-transit",
   "secrets-management",
+  "zero-trust",
 ];
 
 test("draws every Watch Corners building rather than a grey block", async ({

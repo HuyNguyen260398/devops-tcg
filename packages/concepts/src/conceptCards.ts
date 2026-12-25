@@ -5586,4 +5586,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "zero-trust",
+    cardNumber: "#093",
+    type: "SECURITY",
+    title: "Zero Trust",
+    image: {
+      src: "/images/zero-trust-thumbnail.webp",
+      alt: "A person and a laptop at the top, then a shield with a tick, an app, a second ticked shield and a database: every step down is checked",
+      sketch: {
+        src: "/images/zero-trust-sketch.svg",
+        alt: "Line drawing of a person and a laptop above a ticked shield, an app window, another ticked shield and a database, in one column",
+      },
+    },
+    definition:
+      "Zero trust means no request is trusted because of where it comes from. Each one must prove who is asking and from what device, and gets only what it needs.",
+    keywords: [
+      "verify every request",
+      "identity",
+      "device posture",
+      "mutual TLS",
+      "Verified Access",
+      "microsegmentation",
+    ],
+    components: [
+      {
+        name: "What it replaces",
+        description:
+          "A firewall round the office and a VPN through it. Once inside, an attacker could move to almost anything.",
+      },
+      {
+        name: "Identity first",
+        description:
+          "People sign in through SSO (#049) with MFA. Services sign their calls with IAM, or show each other certificates (mutual TLS).",
+      },
+      {
+        name: "The network still helps",
+        description:
+          "Security groups (#036) still limit who can connect. They are one layer (#090), not the proof of who you are.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "An engineer opens an internal tool from a café. There is no VPN: the request meets a checkpoint, such as AWS Verified Access.",
+      },
+      {
+        step: 2,
+        description:
+          "The checkpoint tests who they are and the state of their laptop against a policy, on every request.",
+      },
+      {
+        step: 3,
+        description:
+          "The tool calls the orders service with its own role, and that call is checked again. Being inside earns nothing.",
+      },
+      {
+        step: 4,
+        description:
+          "Every decision is logged. If the laptop stops meeting the policy, the next request is refused.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

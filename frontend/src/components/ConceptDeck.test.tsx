@@ -341,10 +341,10 @@ describe("ConceptDeck", () => {
 
     expect(
       screen.getByRole("button", {
-        name: "Secrets Management card, front shown",
+        name: "Zero Trust card, front shown",
       }),
     ).toBeInTheDocument();
-    expect(slotOf("secrets-management")).toBe("0");
+    expect(slotOf("zero-trust")).toBe("0");
   });
 
   it("ignores a drag too short to be a swipe", () => {
@@ -390,7 +390,7 @@ describe("ConceptDeck", () => {
 
     expect(slotOf("proxy")).toBe("0");
     expect(slotOf("cdn")).toBe("1");
-    expect(slotOf("secrets-management")).toBe("-1");
+    expect(slotOf("zero-trust")).toBe("-1");
   });
 
   it("stages the rank beyond the spread so no card can pop in", () => {
@@ -398,7 +398,7 @@ describe("ConceptDeck", () => {
     render(<ConceptDeck cards={conceptCards} random={() => 0.999999} />);
 
     expect(slotOf("nginx")).toBe("2");
-    expect(slotOf("encryption-at-rest-in-transit")).toBe("-2");
+    expect(slotOf("secrets-management")).toBe("-2");
     expect(slot("nginx")).toHaveAttribute("data-staged", "true");
     expect(slot("cdn")).not.toHaveAttribute("data-staged");
     expect(slot("reverse-proxy")).toBeNull();
@@ -444,9 +444,9 @@ describe("ConceptDeck", () => {
 
     expect(depthAndSide("proxy")).toEqual(["0", "0"]);
     expect(depthAndSide("cdn")).toEqual(["1", "1"]);
-    expect(depthAndSide("secrets-management")).toEqual(["1", "-1"]);
+    expect(depthAndSide("zero-trust")).toEqual(["1", "-1"]);
     expect(depthAndSide("nginx")).toEqual(["2", "1"]);
-    expect(depthAndSide("encryption-at-rest-in-transit")).toEqual(["2", "-1"]);
+    expect(depthAndSide("secrets-management")).toEqual(["2", "-1"]);
   });
 
   it("moves the same card element between slots instead of remounting it", async () => {
@@ -478,12 +478,7 @@ describe("ConceptDeck", () => {
   it("hides every off-centre slot from assistive technology and focus", () => {
     render(<ConceptDeck cards={conceptCards} random={() => 0.999999} />);
 
-    for (const id of [
-      "cdn",
-      "nginx",
-      "secrets-management",
-      "encryption-at-rest-in-transit",
-    ]) {
+    for (const id of ["cdn", "nginx", "zero-trust", "secrets-management"]) {
       const card = slot(id)!.querySelector(".concept-card")!;
       expect(card).toHaveAttribute("aria-hidden", "true");
       expect(card).not.toHaveAttribute("tabindex");
@@ -598,10 +593,10 @@ describe("ConceptDeck", () => {
     await user.click(previous);
     expect(
       screen.getByRole("button", {
-        name: "Secrets Management card, front shown",
+        name: "Zero Trust card, front shown",
       }),
     ).toBeInTheDocument();
-    expect(slotOf("secrets-management")).toBe("0");
+    expect(slotOf("zero-trust")).toBe("0");
 
     await user.click(next);
     expect(
@@ -630,14 +625,14 @@ describe("ConceptDeck", () => {
 
     expect(
       screen.getByRole("button", {
-        name: "Secrets Management card, front shown",
+        name: "Zero Trust card, front shown",
       }),
     ).toHaveFocus();
     expect(screen.getByTestId("deck-track")).toHaveAttribute(
       "data-direction",
       "previous",
     );
-    expect(slotOf("secrets-management")).toBe("0");
+    expect(slotOf("zero-trust")).toBe("0");
 
     await user.keyboard("{ArrowRight}");
     expect(

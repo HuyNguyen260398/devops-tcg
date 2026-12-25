@@ -370,6 +370,7 @@ const expectedCards = [
     "Secrets Management",
     "/images/secrets-management-thumbnail.webp",
   ],
+  ["zero-trust", "#093", "Zero Trust", "/images/zero-trust-thumbnail.webp"],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -2228,5 +2229,18 @@ describe("conceptCards", () => {
     expect(card?.components[2]?.description).toMatch(/#015.*#017/);
     expect(card?.howItWorks[1]?.description).toMatch(/#089/);
     expect(card?.howItWorks[3]?.description).toMatch(/replace it at once/);
+  });
+
+  it("trusts no request for where it comes from", () => {
+    const card = conceptCards.find(({ id }) => id === "zero-trust");
+
+    expect(card?.cardNumber).toBe("#093");
+    expect(card?.type).toBe("SECURITY");
+    expect(card?.definition).toMatch(
+      /no request is trusted because of where it comes from/,
+    );
+    expect(card?.components[1]?.description).toMatch(/#049.*mutual TLS/);
+    expect(card?.components[2]?.description).toMatch(/#036.*#090/);
+    expect(card?.howItWorks[1]?.description).toMatch(/every request/);
   });
 });

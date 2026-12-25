@@ -245,6 +245,7 @@ const listed: readonly Listed[] = [
       "house",
       "Lisbon locksmith who changes the locks monthly",
     ],
+    ["zero-trust", "hall", "Brazilian airport that checks you at every door"],
   ]),
 ];
 
