@@ -346,6 +346,10 @@ const images = [
     "Three panels stacked: a metric line with a spike, rows of log text and the bars of a trace, joined by one dashed line that marks the same moment in each",
     "/images/observability-thumbnail.webp",
   ],
+  [
+    "A dial with its needle near the top of the scale, above a chart of a budget running down in steps beside the dashed line of an even spend",
+    "/images/slo-error-budget-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

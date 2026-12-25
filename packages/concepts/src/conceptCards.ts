@@ -5026,4 +5026,60 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "slo-error-budget",
+    cardNumber: "#084",
+    type: "OPS",
+    title: "SLOs and Error Budgets",
+    image: {
+      src: "/images/slo-error-budget-thumbnail.webp",
+      alt: "A dial with its needle near the top of the scale, above a chart of a budget running down in steps beside the dashed line of an even spend",
+      sketch: {
+        src: "/images/slo-error-budget-sketch.svg",
+        alt: "Line drawing of a dial with a needle, above a chart whose line steps down towards zero beside a dashed one",
+      },
+    },
+    definition:
+      "An SLO is the reliability you aim for, measured by an SLI. What it leaves below 100% is the error budget: how much failure you can afford before you slow down.",
+    keywords: ["SLI", "SLO", "SLA", "error budget", "burn rate", "99.9%"],
+    components: [
+      {
+        name: "SLI",
+        description:
+          "The measurement: the share of requests that were good, such as answered without error in under 300 ms.",
+      },
+      {
+        name: "SLO",
+        description:
+          "Your own target for the SLI over a window, such as 99.9% in 30 days. That leaves 43 minutes of full outage to spend.",
+      },
+      {
+        name: "SLA",
+        description:
+          "The promise to customers, with a penalty for breaking it. Make it looser than the SLO, so you hear of trouble first.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Pick what users notice, such as checkout success, and measure it close to them: at the load balancer, not the CPU.",
+      },
+      {
+        step: 2,
+        description:
+          "Set a target below 100%. Each extra nine costs far more, and users rarely see the difference.",
+      },
+      {
+        step: 3,
+        description:
+          "Watch the burn rate. At 1 the budget lasts the whole window; at 10 a 30-day budget is gone in three days.",
+      },
+      {
+        step: 4,
+        description:
+          "Budget left? Ship faster. Budget gone? Pause features and spend the time on reliability.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

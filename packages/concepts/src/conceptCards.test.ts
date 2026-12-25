@@ -316,6 +316,12 @@ const expectedCards = [
     "Observability",
     "/images/observability-thumbnail.webp",
   ],
+  [
+    "slo-error-budget",
+    "#084",
+    "SLOs and Error Budgets",
+    "/images/slo-error-budget-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -388,7 +394,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all eighty-three concepts in the approved order", () => {
+  it("contains all eighty-four concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -2048,5 +2054,19 @@ describe("conceptCards", () => {
     expect(card?.components[0]?.description).toMatch(/#025/);
     expect(card?.components[2]?.description).toMatch(/OpenTelemetry.*X-Ray/);
     expect(card?.howItWorks[1]?.description).toMatch(/trace ID.*log line/);
+  });
+
+  it("spends an error budget rather than chase 100%", () => {
+    const card = conceptCards.find(({ id }) => id === "slo-error-budget");
+
+    expect(card?.cardNumber).toBe("#084");
+    expect(card?.type).toBe("OPS");
+    expect(card?.definition).toMatch(/SLO.*SLI.*error budget/);
+    // 0.1% of 30 days.
+    expect(Math.floor(30 * 24 * 60 * 0.001)).toBe(43);
+    expect(card?.components[1]?.description).toMatch(/99\.9%.*43 minutes/);
+    expect(card?.components[2]?.description).toMatch(/looser than the SLO/);
+    expect(card?.howItWorks[2]?.description).toMatch(/at 10.*three days/);
+    expect(card?.howItWorks[3]?.description).toMatch(/Budget gone/);
   });
 });

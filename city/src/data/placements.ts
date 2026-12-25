@@ -206,6 +206,11 @@ const listed: readonly Listed[] = [
       "Fortress gate rebuilt from its written manual",
     ],
     ["observability", "tower", "Star tower read by three kinds of instrument"],
+    [
+      "slo-error-budget",
+      "hall",
+      "Water clock that shows how much is left to spill",
+    ],
   ]),
 ];
 

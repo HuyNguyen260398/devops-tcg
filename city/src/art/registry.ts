@@ -88,6 +88,7 @@ import { ENGINE_WORKS } from "./railway/EngineWorks";
 import { TIMETABLE_OFFICE } from "./railway/TimetableOffice";
 import { FORTRESS_GATE } from "./joseon/FortressGate";
 import { STAR_TOWER } from "./joseon/StarTower";
+import { WATER_CLOCK } from "./joseon/WaterClock";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -176,6 +177,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   gitops: TIMETABLE_OFFICE,
   "infrastructure-as-code": FORTRESS_GATE,
   observability: STAR_TOWER,
+  "slo-error-budget": WATER_CLOCK,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;
