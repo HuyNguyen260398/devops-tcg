@@ -272,6 +272,12 @@ const expectedCards = [
     "Pets vs Cattle",
     "/images/pets-vs-cattle-thumbnail.webp",
   ],
+  [
+    "zero-downtime-deployment",
+    "#075",
+    "Zero-Downtime Deployment",
+    "/images/zero-downtime-deployment-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -344,7 +350,7 @@ describe("conceptCards", () => {
     expect(conceptCards[0].howItWorks).toHaveLength(4);
   });
 
-  it("contains all seventy-four concepts in the approved order", () => {
+  it("contains all seventy-five concepts in the approved order", () => {
     expect(conceptCards).toHaveLength(expectedCards.length);
     expect(
       conceptCards.map(({ id, cardNumber, title, image }) => [
@@ -1858,5 +1864,20 @@ describe("conceptCards", () => {
       /Auto Scaling group.*#056/,
     );
     expect(cattleMarket?.howItWorks[3]?.description).toMatch(/on purpose/);
+  });
+
+  it("keeps two versions working side by side", () => {
+    const card = conceptCards.find(
+      ({ id }) => id === "zero-downtime-deployment",
+    );
+
+    expect(card?.cardNumber).toBe("#075");
+    expect(card?.type).toBe("RELEASE");
+    expect(card?.definition).toMatch(/side by side.*other’s data/);
+    expect(card?.components[0]?.description).toMatch(/minimum healthy percent/);
+    expect(card?.components[1]?.description).toMatch(/#061.*#024/);
+    expect(card?.components[2]?.description).toMatch(/expand and contract/);
+    expect(card?.howItWorks[0]?.description).toMatch(/keep the old one/);
+    expect(card?.howItWorks[3]?.description).toMatch(/drop the old column/);
   });
 });

@@ -406,6 +406,10 @@ drawn for DevOps TCG on 2026-12-23.
 The cherished server, its name plate and the replaceable herd were
 drawn for DevOps TCG on 2026-12-23.
 
+`zero-downtime-deployment-thumbnail.webp` and `zero-downtime-deployment-sketch.svg` carry no vendor mark.
+The balancer, the old and new servers and the heartbeat line were
+drawn for DevOps TCG on 2026-12-25.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated

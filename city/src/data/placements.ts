@@ -178,6 +178,13 @@ const listed: readonly Listed[] = [
       "Cattle market of numbers beside one named pet",
     ],
   ]),
+  ...district("railway", [
+    [
+      "zero-downtime-deployment",
+      "hall",
+      "Station rebuilt while the trains keep running",
+    ],
+  ]),
 ];
 
 // The styles are mixed across the city grid: each building cell takes a

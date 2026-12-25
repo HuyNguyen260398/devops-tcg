@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-DevOps TCG is a read-only concept study deck (seventy-four hardcoded cards) built
+DevOps TCG is a read-only concept study deck (seventy-five hardcoded cards) built
 as a Next.js 14 static export and served from a private S3 bucket behind
 CloudFront at https://tcg.nghuy.link. There is no backend, API, database, auth,
 cookie, or browser persistence — and adding one is out of scope by design (see
@@ -276,8 +276,8 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   link's position is stable. Adding a card means adding a cell, or turning
   a park into one.
   The districts in `STREETS` are the exception: `aqueduct` lines row 0 and
-  `haveli` and `world` row 8, each in tour order, and the mix runs over `MIXED_CELLS`
-  without them, so a building added to a street moves nothing else.
+  `haveli` and `world` row 8, and `railway` column 11, each in tour order, and the
+  mix runs over `MIXED_CELLS` without them, so a building added to a street moves nothing else.
 - **The layout contract.** `city/src/data/layout.test.ts` is the city's
   content contract:
   - every concept is placed exactly once, and nothing unknown is placed;
@@ -435,6 +435,11 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   style. `world` ("Compute models", `art/world/`) is public buildings people
   know by sight, each from its own culture, so its tokens are named for
   materials and `parts.tsx` holds no shared wall or roof.
+- **Station Street is a railway.** `railway` ("Deployment and release",
+  `art/railway/`) lines the bottom-right edge. `parts.tsx` holds its track,
+  wagons, tank engine and semaphores: each is laid along a `Run` (an axis and
+  where across it the line lies), so a building places rolling stock by its
+  distance along the line. The trains stand still.
 - **The 3D city is lifted from the SVG art.** Everyone gets it;
   `?3d=0` keeps the SVG map.
   `scripts/model/` renders `CityMap` at build time with `art/record.ts`

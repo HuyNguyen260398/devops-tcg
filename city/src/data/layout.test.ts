@@ -108,10 +108,15 @@ describe("city layout contract", () => {
         district,
       ).toEqual(cells.map(plotOf));
     }
-    // One along the top-right edge, two end to end along the bottom-left.
-    expect(
-      STREETS.map(({ cells }) => [...new Set(cells.map(({ row }) => row))]),
-    ).toEqual([[0], [CELLS.rows - 1], [CELLS.rows - 1]]);
+    // One along the top-right edge, two end to end along the bottom-left and
+    // one along the bottom-right.
+    const [aqueduct, haveli, world, railway] = STREETS.map(
+      ({ cells }) => cells,
+    );
+    expect(aqueduct.every(({ row }) => row === 0)).toBe(true);
+    for (const { row } of [...haveli, ...world])
+      expect(row).toBe(CELLS.rows - 1);
+    expect(railway.every(({ col }) => col === CELLS.cols - 1)).toBe(true);
   });
 
   // Where these stood before the streets had a building on them.
@@ -226,6 +231,7 @@ describe("city layout contract", () => {
     ["aqueduct", 7],
     ["haveli", 6],
     ["world", 4],
+    ["railway", 1],
   ] as const)("houses the spec's number of concepts in %s", (id, count) => {
     expect(placementsIn(id)).toHaveLength(count);
   });
@@ -240,6 +246,7 @@ describe("city layout contract", () => {
       RELIABILITY: ["alpine"],
       SCALING: ["aqueduct"],
       DESIGN: ["haveli"],
+      RELEASE: ["railway"],
     };
 
     for (const placement of placements) {

@@ -9,6 +9,7 @@ export const DISTRICT_IDS = [
   "aqueduct",
   "haveli",
   "world",
+  "railway",
 ] as const;
 
 export type DistrictId = (typeof DISTRICT_IDS)[number];
@@ -24,10 +25,10 @@ export interface District {
   readonly colorToken: `district-${DistrictId}`;
 }
 
-// The ten topics. Each is drawn in one world culture's style, but for World
+// The eleven topics. Each is drawn in one world culture's style, but for World
 // Street, whose buildings each come from their own. Buildings are mixed across
-// the city (cityGrid.ts), not grouped, but for the three streets along its
-// edges: Aqueduct Street, Haveli Row and World Street.
+// the city (cityGrid.ts), not grouped, but for the streets along its
+// edges: Aqueduct Street, Haveli Row, World Street and Station Street.
 export const districts: readonly District[] = [
   {
     id: "relay",
@@ -118,6 +119,15 @@ export const districts: readonly District[] = [
     blurb:
       "Every town has a cinema, a school, a museum and a market, each run its own way: four ways to run the machines your code needs.",
     colorToken: "district-world",
+  },
+  {
+    id: "railway",
+    title: "Station Street",
+    topic: "Deployment and release",
+    culture: "Victorian railway towns",
+    blurb:
+      "A railway swaps engines, lines and timetables while the trains still run, which is what a good release does to your software.",
+    colorToken: "district-railway",
   },
 ];
 

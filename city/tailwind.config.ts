@@ -28,6 +28,7 @@ export default {
         "district-aqueduct": "var(--district-aqueduct)",
         "district-haveli": "var(--district-haveli)",
         "district-world": "var(--district-world)",
+        "district-railway": "var(--district-railway)",
       },
       fontFamily: {
         mono: "var(--font-mono)",

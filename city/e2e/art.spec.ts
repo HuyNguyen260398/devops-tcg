@@ -229,6 +229,21 @@ test("draws every World Street building rather than a grey block", async ({
   }
 });
 
+const RAILWAY = ["zero-downtime-deployment"];
+
+test("draws every Station Street building rather than a grey block", async ({
+  page,
+}) => {
+  const map = await openCity(page, "/b/zero-downtime-deployment/");
+
+  for (const id of RAILWAY) {
+    const parts = await map
+      .locator(`[data-building="${id}"] .building-art *`)
+      .count();
+    expect(parts, id).toBeGreaterThan(12);
+  }
+});
+
 test("leaves no grey building anywhere in the city", async ({ page }) => {
   const map = await openCity(page);
 

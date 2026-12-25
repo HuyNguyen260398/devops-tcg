@@ -4459,4 +4459,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "zero-downtime-deployment",
+    cardNumber: "#075",
+    type: "RELEASE",
+    title: "Zero-Downtime Deployment",
+    image: {
+      src: "/images/zero-downtime-deployment-thumbnail.webp",
+      alt: "One balancer feeding two old servers and two new ones side by side, the old pair dashed and leaving, above a heartbeat line that never stops",
+      sketch: {
+        src: "/images/zero-downtime-deployment-sketch.svg",
+        alt: "Line drawing of a balancer sending arrows to two dashed old servers and two ticked new ones, above a steady heartbeat line",
+      },
+    },
+    definition:
+      "A zero-downtime deployment replaces a running version without users noticing. Old and new run side by side for a while, so each must work with the other’s data and API.",
+    keywords: [
+      "readiness",
+      "spare capacity",
+      "expand and contract",
+      "backward compatible",
+      "minimum healthy percent",
+      "release",
+    ],
+    components: [
+      {
+        name: "Spare capacity",
+        description:
+          "Enough healthy copies stay in service while the others change. ECS calls this the minimum healthy percent.",
+      },
+      {
+        name: "Readiness check",
+        description:
+          "Traffic reaches a new copy only once it passes a health check (#061) or a readiness probe (#024), not when it starts.",
+      },
+      {
+        name: "Compatible changes",
+        description:
+          "Both versions share one database, so a change must suit both. Add first, move over, remove last: expand and contract.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Add the new database column and keep the old one. The version now running does not notice.",
+      },
+      {
+        step: 2,
+        description:
+          "Start the new version beside the old one and wait until it is ready.",
+      },
+      {
+        step: 3,
+        description:
+          "Send it traffic, and let the old copies finish the requests they hold before they stop.",
+      },
+      {
+        step: 4,
+        description:
+          "Watch errors and latency. Once no old copy is left and a rollback is unlikely, drop the old column.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

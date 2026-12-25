@@ -310,6 +310,10 @@ const images = [
     "One server with a heart and a name plate on the left, and on the right a grid of identical numbered servers where a failed one is being swapped for another",
     "/images/pets-vs-cattle-thumbnail.webp",
   ],
+  [
+    "One balancer feeding two old servers and two new ones side by side, the old pair dashed and leaving, above a heartbeat line that never stops",
+    "/images/zero-downtime-deployment-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>
