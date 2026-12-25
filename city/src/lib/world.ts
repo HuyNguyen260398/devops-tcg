@@ -73,6 +73,22 @@ export const worldBuildings: readonly WorldBuilding[] = placements
 export const buildingById = (id: string): WorldBuilding | undefined =>
   worldBuildings.find(({ concept }) => concept.id === id);
 
+// The building whose plot a tile is part of, whatever is drawn over it.
+export const buildingOn = ({
+  col,
+  row,
+}: TilePoint): WorldBuilding | undefined =>
+  worldBuildings.find(({ placement }) => {
+    const { cols, rows } = placement.footprint;
+    const at = worldTile(placement);
+    return (
+      col >= at.col &&
+      col < at.col + cols &&
+      row >= at.row &&
+      row < at.row + rows
+    );
+  });
+
 export const worldGround = footprintCorners({ col: 0, row: 0 }, WORLD_SIZE);
 
 const groundBounds = worldBounds(worldGround);

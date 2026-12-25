@@ -12,7 +12,7 @@ import { toScreen, toTile, type Footprint, type TilePoint } from "@/lib/iso";
 import { PropArt } from "@/art/town/Props";
 import { depthKey } from "@/lib/iso";
 import { PROPS, type Prop } from "@/lib/props";
-import { buildingById, slotFor, worldBuildings } from "@/lib/world";
+import { buildingById, buildingOn, slotFor, worldBuildings } from "@/lib/world";
 import { VehicleArt } from "@/art/town/Vehicle";
 import { Avatar } from "./Avatar";
 import { HABITATS } from "@/lib/wildlife";
@@ -91,7 +91,7 @@ export function CityMap({
   const { cars, refFor, seconds } = useTraffic(traffic && !bare);
   const lifted = useLifted(scene, selectedId);
   const onClick = (event: MouseEvent<SVGSVGElement>) => {
-    if (!camera || !onGround) return;
+    if (!camera) return;
     if ((event.target as Element).closest("[data-building]")) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const world = {
@@ -99,7 +99,12 @@ export function CityMap({
       y: (event.clientY - rect.top - camera.y) / camera.zoom,
     };
     const { col, row } = toTile(world);
-    onGround({ col: Math.floor(col), row: Math.floor(row) });
+    const tile = { col: Math.floor(col), row: Math.floor(row) };
+    // Far out the plots catch no taps themselves (globals.css), so one that
+    // lands in the gap of a gate is still that building's.
+    const on = buildingOn(tile);
+    if (on) onSelect(on.concept.id);
+    else onGround?.(tile);
   };
 
   return (

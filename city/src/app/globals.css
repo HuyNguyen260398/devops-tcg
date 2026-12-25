@@ -653,6 +653,15 @@ body {
   transition: transform 150ms ease-out;
 }
 
+/* Far out the gaps are a few pixels wide, and one shape per building that is
+   there only to be tapped costs a third of every frame's layering. The map
+   finds the plot under such a tap itself (CityMap). */
+.city-world[data-zoom-band="far"]
+  .city-building:not(:focus-visible, [aria-pressed="true"])
+  .building-ring {
+  display: none;
+}
+
 .city-building:focus-visible .building-ring,
 .city-building[aria-pressed="true"] .building-ring {
   fill: var(--ring);

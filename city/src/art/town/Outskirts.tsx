@@ -103,6 +103,40 @@ const shadeOf = (n: Vec): "left" | "right" | "top" =>
       ? "left"
       : "right";
 
+// A rock's faces, those turned the same way as one shape: they never overlap,
+// and every shape is redrawn on each step of a pan. A recording takes them one
+// by one, since the 3D city stands each up on its own.
+interface RockFace {
+  readonly d: string;
+  readonly shade: ReturnType<typeof shadeOf>;
+}
+const joined = (faces: readonly RockFace[]): readonly RockFace[] =>
+  recorder
+    ? faces
+    : [...new Set(faces.map(({ shade }) => shade))].map((shade) => ({
+        shade,
+        d: faces
+          .filter((face) => face.shade === shade)
+          .map((face) => face.d)
+          .join(""),
+      }));
+
+function RockFaces({
+  faces,
+  fill,
+}: {
+  readonly faces: readonly RockFace[];
+  readonly fill: string;
+}) {
+  return (
+    <>
+      {joined(faces).map((face, i) => (
+        <Shape key={i} d={face.d} fill={fill} shade={face.shade} />
+      ))}
+    </>
+  );
+}
+
 // A flat-topped rock: its walls in two bands of colour, then its top.
 function Mesa({ form }: { form: Landform }) {
   const base = windsClockwise(form.base) ? form.base : [...form.base].reverse();
@@ -124,25 +158,18 @@ function Mesa({ form }: { form: Landform }) {
     level(h * mid, 1 - (1 - shrink) * mid),
     level(h, shrink),
   ];
-  const walls = (lo: Vec[], hi: Vec[], fill: string) =>
+  const walls = (lo: Vec[], hi: Vec[]): RockFace[] =>
     lo.flatMap((a, i) => {
       const b = lo[(i + 1) % lo.length];
       const n = cross(sub(b, a), [0, 0, 1]);
       if (!facing(n)) return [];
       const quad = [a, b, hi[(i + 1) % hi.length], hi[i]].map(screen);
-      return [
-        <Shape
-          key={`${fill}${i}`}
-          d={`${d(quad)}Z`}
-          fill={fill}
-          shade={shadeOf(n)}
-        />,
-      ];
+      return [{ d: `${d(quad)}Z`, shade: shadeOf(n) }];
     });
   return (
     <g className="landform">
-      {walls(rings[0], rings[1], "mesa")}
-      {walls(rings[1], rings[2], "mesa-band")}
+      <RockFaces faces={walls(rings[0], rings[1])} fill="mesa" />
+      <RockFaces faces={walls(rings[1], rings[2])} fill="mesa-band" />
       <Shape d={`${d(rings[2].map(screen))}Z`} fill="mesa-top" />
     </g>
   );
@@ -165,14 +192,13 @@ function Peak({ form }: { form: Landform }) {
     .filter(({ n }) => facing(n));
   return (
     <g className="landform">
-      {faces.map(({ a, b, n }, i) => (
-        <Shape
-          key={i}
-          d={`${d([a, b, apex].map(screen))}Z`}
-          fill="range"
-          shade={shadeOf(n)}
-        />
-      ))}
+      <RockFaces
+        faces={faces.map(({ a, b, n }) => ({
+          d: `${d([a, b, apex].map(screen))}Z`,
+          shade: shadeOf(n),
+        }))}
+        fill="range"
+      />
     </g>
   );
 }
@@ -181,30 +207,46 @@ const Formation = memo(function Formation({ form }: { form: Landform }) {
   return form.kind === "peak" ? <Peak form={form} /> : <Mesa form={form} />;
 });
 
-// A circle as a path, so a clump of them is one element.
-const circle = (x: number, y: number, r: number) =>
-  `M${round(x - r)} ${round(y)}a${round(r)} ${round(r)} 0 1 0 ${round(r * 2)} 0a${round(r)} ${round(r)} 0 1 0 ${round(-r * 2)} 0Z`;
+// An ellipse as a path, so many of them are one element.
+const oval = (x: number, y: number, rx: number, ry = rx) =>
+  `M${round(x - rx)} ${round(y)}a${round(rx)} ${round(ry)} 0 1 0 ${round(rx * 2)} 0a${round(rx)} ${round(ry)} 0 1 0 ${round(-rx * 2)} 0Z`;
 
-function ScrubArt({ item }: { item: Scrub }) {
-  const { x, y } = toScreen(item.tile);
-  const r = item.size * (item.kind === "shrub" ? 4 : 5);
-  return item.kind === "shrub" ? (
-    <path
-      className="shrub"
-      d={
-        circle(x - r * 0.8, y - r * 0.7, r * 0.8) +
-        circle(x + r * 0.8, y - r * 0.7, r * 0.8) +
-        circle(x, y - r * 1.2, r)
-      }
-    />
-  ) : (
-    <ellipse
-      className="desert-rock"
-      cx={round(x)}
-      cy={round(y - r * 0.3)}
-      rx={round(r)}
-      ry={round(r * 0.6)}
-    />
+const scrubPath = ({ tile, kind, size }: Scrub): string => {
+  const { x, y } = toScreen(tile);
+  const r = size * (kind === "shrub" ? 4 : 5);
+  return kind === "shrub"
+    ? oval(x - r * 0.8, y - r * 0.7, r * 0.8) +
+        oval(x + r * 0.8, y - r * 0.7, r * 0.8) +
+        oval(x, y - r * 1.2, r)
+    : oval(x, y - r * 0.3, r, r * 0.6);
+};
+
+// How big a piece of desert shares one path, in screen pixels: small enough
+// that a piece off the screen costs nothing to draw.
+const PATCH = 640;
+const patches = (items: readonly Scrub[]): Scrub[][] => {
+  // A recording takes each plant by itself, to stand it up on its own.
+  if (recorder) return items.map((item) => [item]);
+  const found = new Map<string, Scrub[]>();
+  for (const item of items) {
+    const { x, y } = toScreen(item.tile);
+    const key = `${item.kind} ${Math.floor(x / PATCH)} ${Math.floor(y / PATCH)}`;
+    found.set(key, [...(found.get(key) ?? []), item]);
+  }
+  return [...found.values()];
+};
+
+function ScrubArt({ items }: { readonly items: readonly Scrub[] }) {
+  return (
+    <g>
+      {patches(items).map((patch, i) => (
+        <path
+          key={i}
+          className={patch[0].kind === "shrub" ? "shrub" : "desert-rock"}
+          d={patch.map(scrubPath).join("")}
+        />
+      ))}
+    </g>
   );
 }
 
@@ -289,11 +331,7 @@ export const DesertBehind = memo(function DesertBehind({
   return (
     <g className="desert" aria-hidden="true">
       <Highway />
-      <g>
-        {BACK_SCRUB.map((item, i) => (
-          <ScrubArt key={i} item={item} />
-        ))}
-      </g>
+      <ScrubArt items={BACK_SCRUB} />
       {POLES.filter((p) => !isFront(p)).map((p, i) => (
         <Pole key={i} tile={p} />
       ))}
@@ -310,11 +348,7 @@ export const DesertInFront = memo(function DesertInFront({
 }) {
   return (
     <g className="desert" aria-hidden="true">
-      <g>
-        {FRONT_SCRUB.map((item, i) => (
-          <ScrubArt key={i} item={item} />
-        ))}
-      </g>
+      <ScrubArt items={FRONT_SCRUB} />
       {POLES.filter(isFront).map((p, i) => (
         <Pole key={i} tile={p} />
       ))}
