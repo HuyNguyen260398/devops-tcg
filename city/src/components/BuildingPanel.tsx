@@ -108,8 +108,13 @@ export function BuildingPanel({
         </button>
       </header>
 
+      {/* A tab stop, or the arrow keys could not scroll it: a peek has nothing
+          inside it to focus. */}
       <div
         ref={bodyRef}
+        role="group"
+        aria-label={`About ${concept.title}`}
+        tabIndex={0}
         className="building-panel-body min-h-0 space-y-5 overflow-y-auto px-5 py-4"
       >
         <p className="text-sm leading-6">{concept.definition}</p>

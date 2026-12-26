@@ -124,6 +124,15 @@ describe("building panel", () => {
     ).toBeNull();
   });
 
+  it("lets the keyboard reach the part that scrolls", () => {
+    renderDns();
+
+    expect(screen.getByRole("group", { name: "About DNS" })).toHaveAttribute(
+      "tabindex",
+      "0",
+    );
+  });
+
   it("closes from its button", () => {
     const { onClose } = renderDns();
 

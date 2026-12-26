@@ -1247,6 +1247,11 @@ body {
   }
 }
 
+.building-panel-body:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -3px;
+}
+
 .panel-more {
   animation: fade-in 150ms ease-out;
 }

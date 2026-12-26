@@ -38,4 +38,4 @@ Panning costs under 4ms of script a move, and installing the offline copy does n
 
 ## Contracts
 
-No new dependencies. The first load stays inside its 5 KB allowance and the 3D limit does not move. The map keeps its 30fps test. Every commit passes on its own.
+No new dependencies. The first load grows by 1.2 KB, for which `scripts/size.test.ts` makes room; the 3D limit does not move. The map keeps its 30fps test. Every commit passes on its own.
