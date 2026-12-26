@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Viewport } from "@/lib/camera";
 import type { ScreenPoint } from "@/lib/iso";
-import { placePopover, popoverWidth } from "@/lib/popover";
+import { placePopover, popoverWidth, type PopoverMode } from "@/lib/popover";
 
 interface BuildingPopoverProps {
   // The top middle of the building's label, on screen.
@@ -12,6 +12,9 @@ interface BuildingPopoverProps {
   readonly ground: ScreenPoint;
   readonly map: Viewport;
   readonly wide: boolean;
+  // Half the building's width, on screen.
+  readonly reach?: number;
+  readonly mode?: PopoverMode;
   // The camera is gliding: the card glides with it, on the same curve.
   readonly flying: boolean;
   // The card's content changed: measure it again.
@@ -37,13 +40,16 @@ function naturalHeight(card: HTMLElement): number {
 }
 
 // The open building's card, hanging above the building with a tail pointing
-// down at its label, or below it when there is no room above. It is placed
+// down at its label, or below it when there is no room above; one being read
+// takes more of the map (lib/popover.ts, PopoverMode). It is placed
 // from the camera, so it follows the building as the map pans and zooms.
 export function BuildingPopover({
   anchor,
   ground,
   map,
   wide,
+  reach,
+  mode = "hang",
   flying,
   contentKey,
   natural,
@@ -72,11 +78,13 @@ export function BuildingPopover({
     return () => observer.disconnect();
   }, [contentKey]);
 
-  const width = popoverWidth(map, wide);
+  const width = popoverWidth(map, wide, mode);
   const place = placePopover({
     anchor,
     ground,
     map,
+    reach,
+    mode,
     card: { width, natural },
   });
 

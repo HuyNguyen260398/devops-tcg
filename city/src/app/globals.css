@@ -415,6 +415,13 @@ body {
   z-index: 2;
 }
 
+/* On a phone an open card lies over them, with their ends sticking out. */
+@media (max-width: 639px), (max-height: 480px) {
+  .city-view[data-open] .map-controls {
+    display: none;
+  }
+}
+
 .building-hit {
   fill: none;
   pointer-events: all;
@@ -1195,6 +1202,29 @@ body {
 .building-popover[data-side="below"] .building-popover-tail {
   bottom: calc(100% - 16px);
   transform: rotate(225deg);
+}
+
+/* A phone on its side: the words need the height more than the header does. */
+@media (max-height: 480px) {
+  .building-panel-header {
+    padding-block: 0.5rem;
+  }
+
+  .building-panel-header h2 {
+    font-size: 1.25rem;
+  }
+
+  .building-panel-header .district-chip {
+    margin-bottom: 0.25rem;
+  }
+
+  .building-panel-header .landmark {
+    display: none;
+  }
+
+  .building-panel-footer {
+    padding-block: 0.5rem;
+  }
 }
 
 .panel-more {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { ConceptCardData } from "@devops/concepts";
 import type { District } from "@/data/districts";
 import type { Placement } from "@/data/placements";
@@ -74,7 +74,7 @@ export function BuildingPanel({
       aria-labelledby={titleId}
       data-concept={concept.id}
     >
-      <header className="flex items-start gap-3 border-b-chunky border-outline px-5 pb-3 pt-4">
+      <header className="building-panel-header flex items-start gap-3 border-b-chunky border-outline px-5 pb-3 pt-4">
         <div className="min-w-0 flex-1">
           <p className="district-chip mb-2 inline-flex items-center gap-2 rounded-full border-chunky border-outline px-2.5 py-0.5 text-xs font-bold">
             <span
@@ -92,7 +92,9 @@ export function BuildingPanel({
           >
             {concept.title}
           </h2>
-          <p className="mt-1 text-xs text-ink-soft">{placement.landmark}</p>
+          <p className="landmark mt-1 text-xs text-ink-soft">
+            {placement.landmark}
+          </p>
         </div>
         <button
           type="button"
@@ -163,10 +165,15 @@ export function BuildingPanel({
             </section>
           </div>
         ) : null}
+      </div>
 
+      {/* Outside the scrolling body, so it is always in reach. A narrow
+          screen has one row for it all: the neighbours are arrows there, and
+          only a screen reader hears their names. */}
+      <footer className="building-panel-footer flex flex-wrap gap-2 border-t-chunky border-outline px-5 py-3">
         <button
           type="button"
-          className="sticker-button w-full"
+          className="sticker-button min-w-0 flex-1 lg:basis-full"
           aria-expanded={expanded}
           aria-controls={`${titleId}-more`}
           onClick={() => {
@@ -176,33 +183,46 @@ export function BuildingPanel({
         >
           {expanded ? "Show less" : "Read more"}
         </button>
-      </div>
-
-      {/* A building alone in its district has nowhere to go on to. */}
-      {next.id === concept.id ? null : (
-        <nav
-          aria-label={`More in ${district.title}`}
-          className="flex gap-2 border-t-chunky border-outline px-5 py-3"
-        >
-          <button
-            type="button"
-            className="sticker-button min-w-0 flex-1 truncate"
-            onClick={onPrevious}
+        {/* A building alone in its district has nowhere to go on to. */}
+        {next.id === concept.id ? null : (
+          <nav
+            aria-label={`More in ${district.title}`}
+            className="flex min-w-0 gap-2 lg:basis-full"
           >
-            ← {previous.title}
-          </button>
-          <button
-            type="button"
-            className="sticker-button min-w-0 flex-1 truncate"
-            onClick={onNext}
-          >
-            {next.title} →
-          </button>
-        </nav>
-      )}
+            <TourButton onClick={onPrevious}>
+              ← <TourTitle>{previous.title}</TourTitle>
+            </TourButton>
+            <TourButton onClick={onNext}>
+              <TourTitle>{next.title}</TourTitle> →
+            </TourButton>
+          </nav>
+        )}
+      </footer>
     </article>
   );
 }
+
+function TourButton({
+  onClick,
+  children,
+}: {
+  readonly onClick: () => void;
+  readonly children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className="sticker-button relative min-w-[3.25rem] truncate lg:min-w-0 lg:flex-1"
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
+const TourTitle = ({ children }: { readonly children: string }) => (
+  <span className="sr-only lg:not-sr-only">{children}</span>
+);
 
 // The card's line drawing, framed like a blueprint plate. A drawing that fails
 // to load takes its frame with it, so the definition simply moves up.

@@ -114,6 +114,16 @@ describe("building panel", () => {
     expect(onToggleExpanded).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps Read more out of the part that scrolls", () => {
+    renderDns();
+
+    expect(
+      screen
+        .getByRole("button", { name: "Read more" })
+        .closest(".building-panel-body"),
+    ).toBeNull();
+  });
+
   it("closes from its button", () => {
     const { onClose } = renderDns();
 

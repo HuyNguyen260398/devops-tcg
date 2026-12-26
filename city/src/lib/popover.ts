@@ -2,9 +2,10 @@ import type { Viewport } from "./camera";
 import type { ScreenPoint } from "./iso";
 
 // Where a building's card sits on screen, all in the map's own pixels.
-// The card hangs above the building's label with a tail pointing down at it,
+// A peek hangs above the building's label with a tail pointing down at it,
 // flips below the building when there is no room above, and never leaves the
-// map: a building panned out of view keeps its card, without the tail.
+// map: a building panned out of view keeps its card, without the tail. A card
+// that is being read takes the map's height instead (PopoverMode).
 
 // Between the card and the point its tail touches: the tail's length.
 export const POPOVER_GAP = 18;
@@ -19,7 +20,26 @@ export const MIN_ROOM = 160;
 // A wide screen's card.
 export const POPOVER_WIDTH = 380;
 
-export type PopoverSide = "above" | "below";
+// Under this height a map (a phone on its side) has no room over a building.
+export const SHORT_MAP = 420;
+
+// hang: over the building, its tail on the label.
+// fill: the whole height of the map, over the building.
+// beside: next to the building, as tall as the map allows.
+export type PopoverMode = "hang" | "fill" | "beside";
+
+export const popoverMode = (
+  map: Viewport,
+  wide: boolean,
+  expanded: boolean,
+): PopoverMode => {
+  if (map.height < SHORT_MAP && map.width >= POPOVER_WIDTH * 1.5)
+    return "beside";
+  if (!expanded) return "hang";
+  return wide ? "beside" : "fill";
+};
+
+export type PopoverSide = "above" | "below" | "beside" | "over";
 
 export interface PopoverPlacement {
   readonly left: number;
@@ -36,12 +56,19 @@ export interface PopoverInput {
   // The building's lowest point, which a card flipped below hangs from.
   readonly ground: ScreenPoint;
   readonly map: Viewport;
+  // Half the building's width on screen, which a card beside it keeps off.
+  readonly reach?: number;
+  readonly mode?: PopoverMode;
   // The card's width and the height its content would take uncapped.
   readonly card: { readonly width: number; readonly natural: number };
 }
 
-export const popoverWidth = (map: Viewport, wide: boolean): number =>
-  wide
+export const popoverWidth = (
+  map: Viewport,
+  wide: boolean,
+  mode: PopoverMode = "hang",
+): number =>
+  wide || mode === "beside"
     ? Math.min(POPOVER_WIDTH, map.width - POPOVER_MARGIN * 2)
     : map.width - POPOVER_MARGIN * 2;
 
@@ -53,7 +80,33 @@ export function placePopover({
   ground,
   map,
   card,
+  reach = 0,
+  mode = "hang",
 }: PopoverInput): PopoverPlacement {
+  if (mode !== "hang") {
+    const maxHeight = map.height - POPOVER_TOP - POPOVER_MARGIN;
+    const height = Math.min(card.natural, maxHeight);
+    const last = map.width - POPOVER_MARGIN - card.width;
+    const right = anchor.x + reach + POPOVER_GAP;
+    const left = anchor.x - reach - POPOVER_GAP - card.width;
+    const beside = right > last && left >= POPOVER_MARGIN ? left : right;
+    return {
+      left:
+        mode === "fill" ? POPOVER_MARGIN : clamp(beside, POPOVER_MARGIN, last),
+      top:
+        mode === "fill"
+          ? POPOVER_TOP
+          : clamp(
+              (anchor.y + ground.y - height) / 2,
+              POPOVER_TOP,
+              map.height - POPOVER_MARGIN - height,
+            ),
+      maxHeight,
+      side: mode === "fill" ? "over" : "beside",
+      tail: null,
+    };
+  }
+
   const roomAbove = anchor.y - POPOVER_GAP - POPOVER_TOP;
   const roomBelow = map.height - POPOVER_MARGIN - (ground.y + POPOVER_GAP);
 
@@ -89,4 +142,42 @@ export function placePopover({
     tailX <= card.width - TAIL_REACH;
 
   return { left, top, maxHeight, side, tail: reaches ? tailX : null };
+}
+
+// Where the camera puts a building's label for its card: under a hanging one,
+// or so that the building and a card beside it stand in the map's middle.
+export function flightTarget({
+  map,
+  card,
+  below,
+  reach,
+  left,
+  mode,
+}: {
+  readonly map: Viewport;
+  readonly card: { readonly width: number; readonly natural: number };
+  // From the label's top to the building's lowest point, on screen.
+  readonly below: number;
+  readonly reach: number;
+  // What already covers the map's left edge.
+  readonly left: number;
+  readonly mode: PopoverMode;
+}): ScreenPoint {
+  const middle = (left + map.width) / 2;
+  if (mode === "beside") {
+    const both = reach * 2 + POPOVER_GAP + card.width;
+    return {
+      x: Math.max(left + reach, middle - both / 2 + reach),
+      y: (map.height - below) / 2,
+    };
+  }
+  return {
+    x: middle,
+    // Low enough for the card to fit above it, unless that would push the
+    // building off the bottom.
+    y: Math.min(
+      POPOVER_TOP + card.natural + POPOVER_GAP,
+      map.height - below - POPOVER_MARGIN,
+    ),
+  };
 }

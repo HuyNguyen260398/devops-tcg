@@ -115,6 +115,7 @@ export function CityMap({
       className="city-view relative h-full w-full overflow-hidden"
       data-scene={status}
       data-bare={bare ? "" : undefined}
+      data-open={selectedId ? "" : undefined}
     >
       {inDepth ? (
         <SceneCanvas
