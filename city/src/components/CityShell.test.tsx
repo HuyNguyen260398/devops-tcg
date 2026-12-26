@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { conceptCards } from "@devops/concepts";
 import { idFromPath, pathFor } from "@/data/placements";
 import { SPAWN } from "@/data/roads";
-import type { TilePoint } from "@/lib/iso";
+import { toScreen, type TilePoint } from "@/lib/iso";
 import { DOORS, buildingsAtDoor, isRoad } from "@/lib/roads";
 import { buildingById } from "@/lib/world";
 import { CityShell } from "./CityShell";
@@ -330,6 +330,41 @@ describe("the courier robot", () => {
     );
     expect(robot(container)).not.toHaveAttribute("data-walking");
     expect(said()).toBe("Arrived at DNS");
+  });
+
+  it("stops following the robot once the reader drags the map", () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.mocked(window.requestAnimationFrame).mockImplementation((callback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    const { container } = render(<CityShell />);
+    const world = () =>
+      (container.querySelector(".city-world") as SVGGElement).style.transform;
+    const run = (now: number) =>
+      act(() => {
+        frames.splice(0).forEach((frame) => frame(now));
+      });
+    // A road tile a walk away from the square, where it is on the screen.
+    const [x, y, zoom] = world()
+      .match(/-?[\d.]+/g)!
+      .map(Number);
+    const point = toScreen({ col: 24.5, row: 21.5 });
+    const click = { clientX: point.x * zoom + x, clientY: point.y * zoom + y };
+    fireEvent.click(map(), click);
+    expect(robot(container)).toHaveAttribute("data-walking", "");
+    run(1000);
+
+    // Far enough that the robot leaves the screen.
+    fireEvent.pointerDown(map(), { clientX: 700, clientY: 400, button: 0 });
+    fireEvent.pointerMove(map(), { clientX: 1400, clientY: 780 });
+    fireEvent.pointerMove(map(), { clientX: 2800, clientY: 1400 });
+    const held = world();
+    run(1200);
+    run(60_000);
+
+    expect(robot(container)).not.toHaveAttribute("data-walking");
+    expect(world()).toBe(held);
   });
 
   describe("walk mode", () => {

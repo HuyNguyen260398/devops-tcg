@@ -482,14 +482,14 @@ body {
 .desert .critter > :is(path, ellipse, circle) {
   fill: var(--critter-fill);
   stroke: var(--outline);
-  stroke-width: 0.6;
+  stroke-width: 1.2;
   stroke-linejoin: round;
 }
 .desert .critter > .critter-leg,
 .desert .critter > .critter-tail {
   fill: none;
   stroke: var(--outline);
-  stroke-width: 0.8;
+  stroke-width: 1.6;
   stroke-linecap: round;
 }
 .desert .critter > .critter-eye {
@@ -499,7 +499,7 @@ body {
 .desert .critter > .critter-belly {
   fill: none;
   stroke: var(--critter-light);
-  stroke-width: 0.9;
+  stroke-width: 1.8;
 }
 .oasis-grass {
   fill: var(--oasis-grass);
@@ -518,10 +518,10 @@ body {
 .burrow {
   fill: var(--desert-rock);
   stroke: var(--outline);
-  stroke-width: 0.6;
+  stroke-width: 1.2;
 }
 .habitat .desert-rock {
-  stroke-width: 0.6;
+  stroke-width: 1.2;
 }
 .burrow-hole {
   fill: var(--outline);
@@ -529,7 +529,7 @@ body {
 .den-rock {
   fill: var(--mesa);
   stroke: var(--outline);
-  stroke-width: 0.6;
+  stroke-width: 1.2;
 }
 .saguaro path {
   fill: none;
@@ -538,40 +538,40 @@ body {
 }
 .saguaro-outline {
   stroke: var(--outline);
-  stroke-width: 5;
+  stroke-width: 10;
 }
 .saguaro-fill {
   stroke: var(--cactus);
-  stroke-width: 3.6;
+  stroke-width: 7.2;
 }
 .palm-trunk-outline {
   fill: none;
   stroke: var(--outline);
-  stroke-width: 3.2;
+  stroke-width: 6.4;
   stroke-linecap: round;
 }
 .palm-trunk {
   fill: none;
   stroke: var(--timber);
-  stroke-width: 1.8;
+  stroke-width: 3.6;
   stroke-linecap: round;
 }
 .palm-frond {
   fill: var(--palm);
   stroke: var(--outline);
-  stroke-width: 0.6;
+  stroke-width: 1.2;
   stroke-linejoin: round;
 }
 .reeds {
   fill: none;
   stroke: var(--pine);
-  stroke-width: 0.9;
+  stroke-width: 1.8;
   stroke-linecap: round;
 }
 .nest {
   fill: var(--timber);
   stroke: var(--outline);
-  stroke-width: 0.6;
+  stroke-width: 1.2;
 }
 .hawk {
   fill: var(--ink-soft);
@@ -592,6 +592,12 @@ body {
   font-family: var(--font-mono);
   font-size: 9px;
   font-weight: 700;
+}
+
+/* Too small to read from far out, and its skew would have the browser paint the
+   whole city again on every step of a pan (see Wildlife.tsx). */
+.city-world[data-zoom-band="far"] .welcome-text {
+  display: none;
 }
 
 .welcome-text .welcome-name {
@@ -1021,6 +1027,13 @@ body {
 
 .city-avatar[data-walking] .robot-lamp {
   animation: robot-blink 0.64s steps(2, jump-none) infinite;
+}
+
+/* Far out neither can be seen, and an animation of its own makes the browser
+   layer the whole city again on every frame of a pan, as the windmill's did. */
+.city-world[data-zoom-band="far"] .city-avatar[data-walking] .robot-bob,
+.city-world[data-zoom-band="far"] .city-avatar[data-walking] .robot-lamp {
+  animation: none;
 }
 
 @keyframes robot-bob {

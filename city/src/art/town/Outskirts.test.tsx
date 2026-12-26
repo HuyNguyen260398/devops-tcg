@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { LANDFORMS, POLES } from "@/lib/outskirts";
 import { HABITATS, SCRUB_CLEAR, inFront } from "@/lib/wildlife";
+import { scaled } from "./Wildlife";
 import { DesertBehind, DesertInFront } from "./Outskirts";
 
 const both = () =>
@@ -120,8 +121,34 @@ describe("the desert art", () => {
           <DesertBehind moving={moving} />
           <DesertInFront moving={moving} />
         </svg>,
-      ).container.querySelectorAll("animateMotion").length;
+      ).container.querySelectorAll("animateTransform").length;
     expect(hawks(true)).toBe(2);
     expect(hawks(false)).toBe(0);
+  });
+
+  // Any of these has Chromium paint the whole city again on every step of a
+  // pan. The welcome sign's text is the one exception, and it is left out from
+  // far away, where the most is on the screen.
+  it("moves its pieces by plain translates only", () => {
+    const { container } = render(
+      <svg>
+        <DesertBehind moving />
+        <DesertInFront moving />
+      </svg>,
+    );
+    const others = [...container.querySelectorAll("[transform]")]
+      .filter((e) => !/^translate\([^)]*\)$/.test(e.getAttribute("transform")!))
+      .map((e) => e.getAttribute("class"));
+
+    expect(others).toEqual(["welcome-text"]);
+    expect(container.querySelector("animateMotion")).toBeNull();
+    for (const e of container.querySelectorAll("animateTransform"))
+      expect(e).toHaveAttribute("type", "translate");
+  });
+
+  it("multiplies a drawing out, flipped or not", () => {
+    expect(scaled("M1 -2H3V-4Q1 2 3 4Z", -2, 2)).toBe(
+      "M-2 -4H-6V-8Q-2 4 -6 8Z",
+    );
   });
 });

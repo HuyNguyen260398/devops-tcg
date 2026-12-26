@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import type { ScreenPoint, TilePoint } from "@/lib/iso";
 import { lift, randomFrom } from "@/lib/outskirts";
 import type { Habitat } from "@/lib/wildlife";
@@ -20,10 +20,63 @@ const at = (h: Habitat, dc: number, dr: number): TilePoint => ({
   row: h.centre.row + dr,
 });
 
-// Animals and plants are drawn at twice their path's size.
+const place = (p: ScreenPoint) => `translate(${round(p.x)} ${round(p.y)})`;
+
+// Animals and plants are drawn at twice their path's size, and some of them
+// facing left. Their coordinates are multiplied out here: one `scale` or skew
+// anywhere on the map, or a hawk on an `animateMotion`, makes the browser paint
+// the whole city again on every step of a pan. A plain `translate` does not.
 const SCALE = 2;
-const place = (p: ScreenPoint, flip = false) =>
-  `translate(${round(p.x)} ${round(p.y)}) scale(${flip ? -SCALE : SCALE} ${SCALE})`;
+const Flipped = createContext(false);
+const useScaleX = () => (useContext(Flipped) ? -SCALE : SCALE);
+
+// Takes the absolute M, L, H, V, C, Q and Z that the drawings are made of.
+export const scaled = (d: string, sx: number, sy: number): string =>
+  d.replace(/([MLHVCQZ])([^MLHVCQZ]*)/g, (_, command: string, rest: string) => {
+    const numbers = rest.match(/-?[\d.]+/g) ?? [];
+    const by = (i: number) =>
+      command === "H" ? sx : command === "V" ? sy : i % 2 ? sy : sx;
+    return command + numbers.map((n, i) => round(Number(n) * by(i))).join(" ");
+  });
+
+function Path({ className, d }: { className?: string; d: string }) {
+  return <path className={className} d={scaled(d, useScaleX(), SCALE)} />;
+}
+
+interface Oval {
+  readonly className?: string;
+  readonly cx: string;
+  readonly cy: string;
+}
+
+function Ellipse({
+  cx,
+  cy,
+  rx,
+  ry,
+  className,
+}: Oval & { readonly rx: string; readonly ry: string }) {
+  return (
+    <ellipse
+      className={className}
+      cx={round(Number(cx) * useScaleX())}
+      cy={round(Number(cy) * SCALE)}
+      rx={round(Number(rx) * SCALE)}
+      ry={round(Number(ry) * SCALE)}
+    />
+  );
+}
+
+function Circle({ cx, cy, r, className }: Oval & { readonly r: string }) {
+  return (
+    <circle
+      className={className}
+      cx={round(Number(cx) * useScaleX())}
+      cy={round(Number(cy) * SCALE)}
+      r={round(Number(r) * SCALE)}
+    />
+  );
+}
 
 // A blob on the ground round a tile, as a path, in screen space.
 const groundBlob = (
@@ -62,21 +115,21 @@ const groundBlob = (
 function Pronghorn({ drinking = false }: { drinking?: boolean }) {
   return (
     <g className="critter pronghorn">
-      <path className="critter-leg" d="M-5 -6V0M-2.5 -6V0M3.5 -6V0M6 -6V0" />
-      <ellipse cx="0" cy="-8.5" rx="7.5" ry="3.6" />
-      <path className="critter-belly" d="M-5 -6.2Q0 -4.4 5 -6.2" />
+      <Path className="critter-leg" d="M-5 -6V0M-2.5 -6V0M3.5 -6V0M6 -6V0" />
+      <Ellipse cx="0" cy="-8.5" rx="7.5" ry="3.6" />
+      <Path className="critter-belly" d="M-5 -6.2Q0 -4.4 5 -6.2" />
       {drinking ? (
-        <path d="M4 -10.6L7 -10.2L11 -3.8L13.2 -2.8L12.8 -1.2L9.8 -2.2L5.2 -7Z" />
+        <Path d="M4 -10.6L7 -10.2L11 -3.8L13.2 -2.8L12.8 -1.2L9.8 -2.2L5.2 -7Z" />
       ) : (
-        <path d="M4.5 -10.5L7.5 -16.5L11.5 -16.8L11.6 -15L8.6 -14.2L7 -9.5Z" />
+        <Path d="M4.5 -10.5L7.5 -16.5L11.5 -16.8L11.6 -15L8.6 -14.2L7 -9.5Z" />
       )}
       {drinking ? (
-        <path
+        <Path
           className="critter-leg"
           d="M10.6 -3.6L12.4 -6.4M11.4 -3.4L13.8 -5.4"
         />
       ) : (
-        <path
+        <Path
           className="critter-leg"
           d="M8 -16.6L7.6 -20M9.2 -16.8L9.4 -20.2"
         />
@@ -88,14 +141,14 @@ function Pronghorn({ drinking = false }: { drinking?: boolean }) {
 function PrairieDog({ up = true }: { up?: boolean }) {
   return up ? (
     <g className="critter prairie-dog">
-      <path d="M-2.6 0C-3.2 -4.5 -2.6 -7.8 0 -8.6C2.6 -7.8 3.2 -4.5 2.6 0Z" />
-      <ellipse cx="0.5" cy="-9.8" rx="2.5" ry="2" />
-      <path className="critter-leg" d="M0.6 -6.2L2.4 -5.4" />
-      <circle className="critter-eye" cx="1.6" cy="-10.2" r="0.45" />
+      <Path d="M-2.6 0C-3.2 -4.5 -2.6 -7.8 0 -8.6C2.6 -7.8 3.2 -4.5 2.6 0Z" />
+      <Ellipse cx="0.5" cy="-9.8" rx="2.5" ry="2" />
+      <Path className="critter-leg" d="M0.6 -6.2L2.4 -5.4" />
+      <Circle className="critter-eye" cx="1.6" cy="-10.2" r="0.45" />
     </g>
   ) : (
     <g className="critter prairie-dog">
-      <path d="M-3.5 0C-3.5 -2.8 0 -3.6 2.8 -2.8C4.6 -2.2 4.4 0 3.4 0Z" />
+      <Path d="M-3.5 0C-3.5 -2.8 0 -3.6 2.8 -2.8C4.6 -2.2 4.4 0 3.4 0Z" />
     </g>
   );
 }
@@ -103,14 +156,14 @@ function PrairieDog({ up = true }: { up?: boolean }) {
 function CoyoteSitting() {
   return (
     <g className="critter coyote">
-      <path
+      <Path
         className="critter-tail"
         d="M-4.5 -0.6C-7.5 -0.2 -9.5 -1 -10.5 -2.6"
       />
-      <path d="M-5 0C-6 -4.4 -3 -9 0 -10.2C2.2 -10.6 2.8 -7 2.2 -4C2 -2 3 0 3 0Z" />
-      <path d="M-0.4 -9.6L0.6 -14L4.6 -17.4L5.4 -16L2.6 -12.6L2.2 -9.8Z" />
-      <path d="M0.6 -14L-0.6 -16.8L1.6 -14.8Z" />
-      <path className="critter-leg" d="M1.6 -6V0M0 -5.6V0" />
+      <Path d="M-5 0C-6 -4.4 -3 -9 0 -10.2C2.2 -10.6 2.8 -7 2.2 -4C2 -2 3 0 3 0Z" />
+      <Path d="M-0.4 -9.6L0.6 -14L4.6 -17.4L5.4 -16L2.6 -12.6L2.2 -9.8Z" />
+      <Path d="M0.6 -14L-0.6 -16.8L1.6 -14.8Z" />
+      <Path className="critter-leg" d="M1.6 -6V0M0 -5.6V0" />
     </g>
   );
 }
@@ -118,10 +171,10 @@ function CoyoteSitting() {
 function CoyoteLying() {
   return (
     <g className="critter coyote">
-      <path className="critter-tail" d="M-6.5 -1.4C-9 -1 -10.5 -0.4 -11.5 0" />
-      <ellipse cx="0" cy="-2.6" rx="7" ry="2.7" />
-      <path d="M5 -3.4C6 -6.2 9 -6.6 10 -5L12.8 -3.6L12.4 -2.2L9.2 -2.4Z" />
-      <path d="M6.8 -5.8L6.8 -8.4L8.6 -6.2Z" />
+      <Path className="critter-tail" d="M-6.5 -1.4C-9 -1 -10.5 -0.4 -11.5 0" />
+      <Ellipse cx="0" cy="-2.6" rx="7" ry="2.7" />
+      <Path d="M5 -3.4C6 -6.2 9 -6.6 10 -5L12.8 -3.6L12.4 -2.2L9.2 -2.4Z" />
+      <Path d="M6.8 -5.8L6.8 -8.4L8.6 -6.2Z" />
     </g>
   );
 }
@@ -144,8 +197,8 @@ function Saguaro({ h, arms }: { h: number; arms: number }) {
     (arms > 1 ? `M0 ${round(-h * 0.55)}H4V${round(-h * 0.84)}` : "");
   return (
     <g className="saguaro">
-      <path className="saguaro-outline" d={d} />
-      <path className="saguaro-fill" d={d} />
+      <Path className="saguaro-outline" d={d} />
+      <Path className="saguaro-fill" d={d} />
     </g>
   );
 }
@@ -162,9 +215,9 @@ function Palm({ h, lean }: { h: number; lean: number }) {
   };
   return (
     <g className="palm">
-      <path className="palm-trunk-outline" d={trunk} />
-      <path className="palm-trunk" d={trunk} />
-      <path
+      <Path className="palm-trunk-outline" d={trunk} />
+      <Path className="palm-trunk" d={trunk} />
+      <Path
         className="palm-frond"
         d={[0.2, 1.1, 2.0, 2.9, 3.8, 4.7, 5.6].map(frond).join("")}
       />
@@ -174,7 +227,7 @@ function Palm({ h, lean }: { h: number; lean: number }) {
 
 function Reeds() {
   return (
-    <path
+    <Path
       className="reeds"
       d="M-2 0Q-2.3 -3 -3.3 -5M0 0V-6M2 0Q2.4 -3.3 3.6 -5M1 0Q1.2 -2.6 1.6 -4"
     />
@@ -196,7 +249,11 @@ const piece = (
   const p = lift(at(h, dc, dr), 0);
   return {
     y: p.y,
-    node: <g transform={place(p, flip)}>{node}</g>,
+    node: (
+      <g transform={place(p)}>
+        <Flipped.Provider value={flip}>{node}</Flipped.Provider>
+      </g>
+    ),
   };
 };
 
@@ -237,8 +294,8 @@ function PrairieTown({ h }: { h: Habitat }) {
             dc,
             dr,
             <>
-              <ellipse className="burrow" cx="0" cy="0" rx="5" ry="2.3" />
-              <ellipse
+              <Ellipse className="burrow" cx="0" cy="0" rx="5" ry="2.3" />
+              <Ellipse
                 className="burrow-hole"
                 cx="0"
                 cy="-0.6"
@@ -246,7 +303,7 @@ function PrairieTown({ h }: { h: Habitat }) {
                 ry="0.9"
               />
               {up < 0.6 ? (
-                <g transform="translate(0 -0.6)">
+                <g transform="translate(0 -1.2)">
                   <PrairieDog up={up < 0.4} />
                 </g>
               ) : null}
@@ -259,6 +316,13 @@ function PrairieTown({ h }: { h: Habitat }) {
   );
 }
 
+// Once round an oval, as the points of a `translate`.
+const circuit = (x: number, y: number, rx: number, ry: number, turn: 1 | -1) =>
+  Array.from({ length: 33 }, (_, i) => {
+    const a = (i / 32) * Math.PI * 2 * turn;
+    return `${round(x + Math.cos(a) * rx)} ${round(y + Math.sin(a) * ry)}`;
+  }).join(";");
+
 // The two hawks that circle over the saguaros. The 3D city leaves them out,
 // so the map draws them over it.
 export function Hawks({ h, moving }: { h: Habitat; moving: boolean }) {
@@ -268,20 +332,26 @@ export function Hawks({ h, moving }: { h: Habitat; moving: boolean }) {
       <g className="hawk-flight">
         <Hawk />
         {moving ? (
-          <animateMotion
+          <animateTransform
+            attributeName="transform"
+            type="translate"
+            calcMode="paced"
             dur="16s"
             repeatCount="indefinite"
-            path="M-60 0A60 30 0 1 1 60 0A60 30 0 1 1 -60 0Z"
+            values={circuit(0, 0, 60, 30, 1)}
           />
         ) : null}
       </g>
       <g className="hawk-flight">
         <Hawk />
         {moving ? (
-          <animateMotion
+          <animateTransform
+            attributeName="transform"
+            type="translate"
+            calcMode="paced"
             dur="22s"
             repeatCount="indefinite"
-            path="M50 -20A45 22 0 1 0 -40 -20A45 22 0 1 0 50 -20Z"
+            values={circuit(5, -20, 45, 22, -1)}
           />
         ) : null}
       </g>
@@ -304,11 +374,11 @@ function SaguaroStand({ h, moving }: { h: Habitat; moving: boolean }) {
           h,
           1.2,
           1.0,
-          <ellipse className="desert-rock" cx="0" cy="-1.2" rx="3.4" ry="2" />,
+          <Ellipse className="desert-rock" cx="0" cy="-1.2" rx="3.4" ry="2" />,
         ),
       ])}
       <g transform={place(nest)}>
-        <ellipse className="nest" cx="0" cy="0" rx="4" ry="1.7" />
+        <Ellipse className="nest" cx="0" cy="0" rx="4" ry="1.7" />
       </g>
       <Hawks h={h} moving={moving} />
     </g>
@@ -325,28 +395,28 @@ function Den({ h }: { h: Habitat }) {
           -0.6,
           -0.8,
           <>
-            <path
+            <Path
               className="den-rock"
               d="M-16 0C-16 -8 -9 -15 0 -15C9 -15 15 -8 16 0Z"
             />
-            <path
+            <Path
               className="den-rock"
               d="M4 -12C4 -17 8 -20 12 -20C16 -20 19 -16 18 -9C16 -10 10 -11 4 -12Z"
             />
-            <path className="burrow-hole" d="M-3 0C-3 -3.2 3 -3.2 3 0Z" />
+            <Path className="burrow-hole" d="M-3 0C-3 -3.2 3 -3.2 3 0Z" />
           </>,
         ),
         piece(
           h,
           1.6,
           -1.4,
-          <ellipse className="desert-rock" cx="0" cy="-2" rx="5" ry="3" />,
+          <Ellipse className="desert-rock" cx="0" cy="-2" rx="5" ry="3" />,
         ),
         piece(
           h,
           -1.8,
           0.4,
-          <ellipse className="desert-rock" cx="0" cy="-1.4" rx="3.4" ry="2" />,
+          <Ellipse className="desert-rock" cx="0" cy="-1.4" rx="3.4" ry="2" />,
         ),
         piece(h, 0.6, 1.0, <CoyoteSitting />),
         piece(h, 1.9, 0.6, <CoyoteLying />, true),
