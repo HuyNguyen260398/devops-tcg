@@ -171,6 +171,29 @@ describe("city map", () => {
     expect(world).toHaveAttribute("data-flying");
   });
 
+  it("leaves out the drawings past the edge of the screen, but no button", () => {
+    render(<Harness />);
+    const off = () => map().querySelectorAll("[data-off-screen]").length;
+    const drag = (dx: number) => {
+      fireEvent.pointerDown(map(), { pointerId: 1, clientX: 0, clientY: 0 });
+      fireEvent.pointerMove(map(), { pointerId: 1, clientX: dx, clientY: 0 });
+      fireEvent.pointerUp(map(), { pointerId: 1 });
+    };
+    expect(off()).toBe(0);
+
+    drag(700);
+    const some = off();
+    expect(some).toBeGreaterThan(0);
+    expect(some).toBeLessThan(worldBuildings.length);
+    expect(within(map()).getAllByRole("button")).toHaveLength(
+      worldBuildings.length,
+    );
+
+    // A glide may pass over any of them.
+    act(() => controls.fitAll());
+    expect(off()).toBe(0);
+  });
+
   it("stands the robot among the buildings, at its place in the painter's order", () => {
     const big = worldBuildings.find(
       ({ placement }) => placement.footprint.rows >= 2,

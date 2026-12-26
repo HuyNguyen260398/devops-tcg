@@ -296,7 +296,9 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   8,000 elements and each building at 40 (Phase 4's art raises the per-building
   cap to about 120 in its own spec); `e2e/perf.spec.ts` holds 30fps panning on
   a 4× throttled phone. Ground is a pattern, not a tile per cell, for the same
-  reason.
+  reason. A pan paints every drawn element again, so `useOffScreen` marks the
+  buildings past the screen's edge (`data-off-screen`) and CSS drops their
+  drawing, never their button, except while the camera glides.
 - **The camera is a transform, not a viewBox.** `lib/camera.ts` is pure
   (clamp, zoom about a point, fit, focus) and `useCamera` applies it as one
   inline CSS transform on `.city-world`. Zoom runs 0.35–2.5; building labels

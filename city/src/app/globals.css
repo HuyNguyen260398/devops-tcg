@@ -771,6 +771,12 @@ body {
   display: none;
 }
 
+/* A drawing past the edge of the screen still costs its share of every frame of
+   a pan. useOffScreen marks it; its button stays, for the keyboard. */
+.city-building[data-off-screen] .building-art {
+  display: none;
+}
+
 .city-building:focus-visible .building-ring,
 .city-building[aria-pressed="true"] .building-ring {
   fill: var(--ring);
@@ -954,6 +960,12 @@ body {
   transform-box: fill-box;
   transform-origin: center;
   animation: windmill-turn 9s linear infinite;
+}
+
+/* Far out they are a few pixels wide, and a moving part makes the browser layer
+   the city afresh on every frame. */
+.city-world[data-zoom-band="far"] .windmill-sails {
+  animation: none;
 }
 
 @keyframes windmill-turn {

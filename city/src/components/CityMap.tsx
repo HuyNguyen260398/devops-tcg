@@ -24,6 +24,7 @@ import { TimeButton } from "./TimeButton";
 import type { CameraControls } from "./useCamera";
 import { useCityScene } from "./useCityScene";
 import { useLifted } from "./useLifted";
+import { useOffScreen } from "./useOffScreen";
 import { VEHICLES, useTraffic, type Traffic } from "./useTraffic";
 import type { Facing } from "@/lib/walk";
 import type { Walker } from "./useWalker";
@@ -90,6 +91,8 @@ export function CityMap({
   }, [status, traffic]);
   const { cars, refFor, seconds } = useTraffic(traffic && !bare);
   const lifted = useLifted(scene, selectedId);
+  // A glide passes over buildings that neither of its ends shows.
+  useOffScreen(world, camera, viewport, !bare && !flying);
   const onClick = (event: MouseEvent<SVGSVGElement>) => {
     if (!camera) return;
     if ((event.target as Element).closest("[data-building]")) return;
