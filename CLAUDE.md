@@ -298,7 +298,13 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   a 4× throttled phone. Ground is a pattern, not a tile per cell, for the same
   reason. A pan paints every drawn element again, so `useOffScreen` marks the
   buildings past the screen's edge (`data-off-screen`) and CSS drops their
-  drawing, never their button, except while the camera glides.
+  drawing, never their button, except while the camera glides. A camera that
+  flies during a pan therefore costs twice, so a drag ends the following of
+  the robot (`onGrab` in `useCamera`).
+  Nothing always on the map may use `scale`, a skew or `animateMotion`: one
+  drawn anywhere makes Chromium paint the whole city again on every step of a
+  pan. `Wildlife.tsx` multiplies its coordinates out instead, and
+  `Outskirts.test.tsx` holds the desert to plain `translate`s.
 - **The camera is a transform, not a viewBox.** `lib/camera.ts` is pure
   (clamp, zoom about a point, fit, focus) and `useCamera` applies it as one
   inline CSS transform on `.city-world`. Zoom runs 0.35–2.5, and
@@ -494,7 +500,9 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   together. It reads `out/`, so run it after a build. `scene/quality.ts` lowers
   the pixel density when a device drops under 30fps. The `chromium-3d`
   Playwright project runs the suite on the 3D city with software WebGL; the
-  other two run with WebGL off.
+  others run with WebGL off. `perf.spec.ts` has a project of its own,
+  `speed`, which starts when the others have ended so nothing shares the
+  machine with it, and goes by the middle of three pans.
 - **Two deploys from one `main`.** `deploy-city.yml` gates, builds and
   publishes the city through `infra/envs/city-prod`; `deploy.yml` ignores
   paths only the city uses. `packages/**`, the lockfile and `infra/modules/**`
