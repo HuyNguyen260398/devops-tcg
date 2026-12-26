@@ -132,7 +132,10 @@ describe("city layout contract", () => {
       expect(row === 0 ? col <= 3 : row >= 7 && col <= 1).toBe(true);
     expect(cornerstone).toEqual([{ col: CELLS.cols - 1, row: 0 }]);
     // Crossroads is no street: the front corner, then where there was room.
-    expect(crossroads).toEqual([{ col: 12, row: 8 }]);
+    expect(crossroads).toEqual([
+      { col: 12, row: 8 },
+      { col: 11, row: 0 },
+    ]);
   });
 
   // Where these stood before the streets had a building on them.
@@ -251,7 +254,7 @@ describe("city layout contract", () => {
     ["joseon", 6],
     ["watch", 7],
     ["cornerstone", 1],
-    ["crossroads", 1],
+    ["crossroads", 2],
   ] as const)("houses the spec's number of concepts in %s", (id, count) => {
     expect(placementsIn(id)).toHaveLength(count);
   });

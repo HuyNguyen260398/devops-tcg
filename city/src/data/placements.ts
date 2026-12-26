@@ -265,6 +265,11 @@ const listed: readonly Listed[] = [
       "hall",
       "Saigon post office: three halls, many postboxes",
     ],
+    [
+      "route-53-routing-failover",
+      "tower",
+      "Stockholm phone tower that rings a working line",
+    ],
   ]),
 ];
 

@@ -5838,4 +5838,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "route-53-routing-failover",
+    cardNumber: "#097",
+    type: "NETWORK",
+    title: "Route 53 Routing and Failover",
+    image: {
+      src: "/images/route-53-routing-failover-thumbnail.webp",
+      alt: "A name at the top asks a gold junction which way to go: the path to the left server is crossed out and its pulse is flat, so the answer is the green server on the right, whose pulse is beating",
+      sketch: {
+        src: "/images/route-53-routing-failover-sketch.svg",
+        alt: "Line drawing of a name box over a diamond, with a crossed-out dashed line to a silent server and a solid arrow to one with a beating pulse",
+      },
+    },
+    definition:
+      "DNS can do more than look up a name. Route 53 picks which address to answer with, by health, distance or share of traffic, and stops giving out one that fails its checks.",
+    keywords: [
+      "Route 53",
+      "routing policy",
+      "failover",
+      "health check",
+      "latency routing",
+      "weighted routing",
+    ],
+    components: [
+      {
+        name: "Failover Routing",
+        description:
+          "Answers with the primary while it is healthy, and with the standby when it is not. This is active-passive.",
+      },
+      {
+        name: "Latency and Geolocation Routing",
+        description:
+          "Latency picks the Region that answers fastest. Geolocation goes by where the user is, for language or law.",
+      },
+      {
+        name: "Weighted Routing",
+        description:
+          "Splits traffic in the shares you set, such as 95 to 5, for a canary release (#077) or a slow move.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Create several records with the same name, one for each place that can answer.",
+      },
+      {
+        step: 2,
+        description:
+          "Attach a health check to each. A record without one always counts as healthy.",
+      },
+      {
+        step: 3,
+        description:
+          "Keep the TTL short, such as 60 seconds: resolvers go on using the old answer (#006) until it runs out.",
+      },
+      {
+        step: 4,
+        description:
+          "Test the failover. If every record is unhealthy, Route 53 treats them all as healthy and still answers.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

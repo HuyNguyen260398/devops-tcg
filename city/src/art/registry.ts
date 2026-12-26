@@ -101,6 +101,7 @@ import { AIRPORT } from "./watch/Airport";
 import { WHARF } from "./watch/Wharf";
 import { CHURCH } from "./cornerstone/Church";
 import { POST_OFFICE } from "./crossroads/PostOffice";
+import { PHONE_TOWER } from "./crossroads/PhoneTower";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -202,6 +203,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "multi-account-strategy": WHARF,
   "well-architected-framework": CHURCH,
   "regions-azs-edge-locations": POST_OFFICE,
+  "route-53-routing-failover": PHONE_TOWER,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;

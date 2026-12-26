@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 220">
+  <g transform="translate(13.9 11) scale(0.9)" fill="none" stroke="#1d1d1b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M91.6 22.3 L185.6 21.9 L186.2 56.0 L92.0 56.3 Z" fill="#dbe7ff" />
+    <path d="M103.7 38.8 L112.2 38.8" />
+    <path d="M119.7 39.3 L174.1 39.1" />
+    <path d="M138.8 56.4 L138.9 76.3" />
+    <path d="M138.9 73.9 L159.0 92.4 L139.4 110.0 L119.0 91.8 Z" fill="#fff2c4" />
+    <path d="M133.3 92.0 L145.2 91.7" />
+    <path d="M138.6 86.2 L139.3 98.3" />
+    <path d="M119.3 91.9 L80.2 92.0 L79.7 112.4" stroke-dasharray="5 6" />
+    <path d="M74.2 96.4 L85.1 107.4" stroke-width="3.1" />
+    <path d="M85.8 96.8 L74.6 107.3" stroke-width="3.1" />
+    <path d="M159.3 92.3 L197.6 91.6 L198.3 122.1" stroke-width="3.4" />
+    <path d="M192.3 114.8 L197.8 123.4 L203.8 114.9" stroke-width="3.4" />
+    <path d="M52.2 127.8 L107.7 128.4 L108.4 141.1 L52.4 140.7 Z" fill="#f1eee6" />
+    <path d="M56.8 134.5 L60.2 134.4" />
+    <path d="M77.0 134.7 L101.6 134.6" />
+    <path d="M51.8 144.1 L108.2 144.3 L107.8 157.0 L51.9 157.0 Z" fill="#f1eee6" />
+    <path d="M56.8 150.3 L59.7 150.4" />
+    <path d="M77.3 150.4 L101.9 150.1" />
+    <path d="M170.4 128.0 L226.1 127.7 L226.4 141.1 L170.0 141.0 Z" fill="#dff3df" />
+    <path d="M175.4 134.3 L178.4 134.6" />
+    <path d="M194.8 134.5 L219.7 134.9" />
+    <path d="M170.1 144.2 L226.2 144.0 L226.2 156.9 L169.6 156.7 Z" fill="#dff3df" />
+    <path d="M175.3 150.9 L178.3 150.7" />
+    <path d="M194.8 150.7 L220.0 150.9" />
+    <path d="M51.7 182.4 L108.1 181.8" />
+    <path d="M169.8 182.1 L183.8 181.7 L189.9 171.8 L197.1 192.3 L202.6 181.6 L225.6 182.3" stroke-width="3.1" />
+  </g>
+</svg>

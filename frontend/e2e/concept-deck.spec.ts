@@ -398,6 +398,10 @@ const images = [
     "A Region drawn as one frame around three separate zones: the middle one is struck by lightning while the other two carry on, and dashed lines run down to five small edge sites",
     "/images/regions-azs-edge-locations-thumbnail.webp",
   ],
+  [
+    "A name at the top asks a gold junction which way to go: the path to the left server is crossed out and its pulse is flat, so the answer is the green server on the right, whose pulse is beating",
+    "/images/route-53-routing-failover-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

@@ -77,7 +77,7 @@ const CORNERS: readonly TilePoint[] = [
 // The last two plots on the edges: the front corner, and the one beside the
 // church. After them come parks beside the highway, which the mix never saw, so
 // building on them moves nothing.
-const CROSSROADS: readonly TilePoint[] = [FRONT_ROW[12]];
+const CROSSROADS: readonly TilePoint[] = [FRONT_ROW[12], BACK_ROW[11]];
 
 // A street belongs to one district, so its buildings stand side by side on
 // `cells`, in tour order, instead of being mixed in with the rest.

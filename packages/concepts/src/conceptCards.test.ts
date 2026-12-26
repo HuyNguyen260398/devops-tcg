@@ -389,6 +389,12 @@ const expectedCards = [
     "Regions, AZs and Edge Locations",
     "/images/regions-azs-edge-locations-thumbnail.webp",
   ],
+  [
+    "route-53-routing-failover",
+    "#097",
+    "Route 53 Routing and Failover",
+    "/images/route-53-routing-failover-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -2309,5 +2315,24 @@ describe("conceptCards", () => {
     expect(card?.components[2]?.description).toMatch(/#002.*#006/);
     expect(card?.howItWorks[1]?.description).toMatch(/at least two.*#050/);
     expect(card?.howItWorks[3]?.description).toMatch(/second Region.*#053/);
+  });
+
+  it("answers a name with a place that works", () => {
+    const card = conceptCards.find(
+      ({ id }) => id === "route-53-routing-failover",
+    );
+
+    expect(card?.cardNumber).toBe("#097");
+    expect(card?.type).toBe("NETWORK");
+    expect(card?.definition).toMatch(/health, distance or share of traffic/);
+    expect(card?.components[0]?.description).toMatch(/active-passive/);
+    expect(card?.components[2]?.description).toMatch(/#077/);
+    expect(card?.howItWorks[1]?.description).toMatch(
+      /always counts as healthy/,
+    );
+    expect(card?.howItWorks[2]?.description).toMatch(/TTL.*#006/);
+    expect(card?.howItWorks[3]?.description).toMatch(
+      /every record is unhealthy.*still answers/,
+    );
   });
 });

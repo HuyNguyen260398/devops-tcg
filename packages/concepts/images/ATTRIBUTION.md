@@ -494,6 +494,10 @@ drawn for DevOps TCG on 2026-12-25.
 The three zones and the edge sites below them were
 drawn for DevOps TCG on 2026-12-26.
 
+`route-53-routing-failover-thumbnail.webp` and `route-53-routing-failover-sketch.svg` carry no vendor mark.
+The junction, the two servers and their pulses were
+drawn for DevOps TCG on 2026-12-26.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated
