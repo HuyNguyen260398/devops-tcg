@@ -394,6 +394,22 @@ const images = [
     "A gabled roof with a tick in it, held up by six glowing pillars of equal height on one wide step",
     "/images/well-architected-framework-thumbnail.webp",
   ],
+  [
+    "A Region drawn as one frame around three separate zones: the middle one is struck by lightning while the other two carry on, and dashed lines run down to five small edge sites",
+    "/images/regions-azs-edge-locations-thumbnail.webp",
+  ],
+  [
+    "A name at the top asks a gold junction which way to go: the path to the left server is crossed out and its pulse is flat, so the answer is the green server on the right, whose pulse is beating",
+    "/images/route-53-routing-failover-thumbnail.webp",
+  ],
+  [
+    "A large dashed outline shrinks to fit a small green stack of servers, a gold tag hangs from the stack, and beside it three bars of cost step down",
+    "/images/cost-optimization-thumbnail.webp",
+  ],
+  [
+    "A balance under a running meter: two green servers sit in the left pan and a stack of gold coins in the right one, which hangs lower",
+    "/images/pay-as-you-go-trade-offs-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

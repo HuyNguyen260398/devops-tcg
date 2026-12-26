@@ -383,6 +383,30 @@ const expectedCards = [
     "Well-Architected Framework",
     "/images/well-architected-framework-thumbnail.webp",
   ],
+  [
+    "regions-azs-edge-locations",
+    "#096",
+    "Regions, AZs and Edge Locations",
+    "/images/regions-azs-edge-locations-thumbnail.webp",
+  ],
+  [
+    "route-53-routing-failover",
+    "#097",
+    "Route 53 Routing and Failover",
+    "/images/route-53-routing-failover-thumbnail.webp",
+  ],
+  [
+    "cost-optimization",
+    "#098",
+    "Cost Optimization (FinOps)",
+    "/images/cost-optimization-thumbnail.webp",
+  ],
+  [
+    "pay-as-you-go-trade-offs",
+    "#099",
+    "Pay-as-You-Go Trade-Offs",
+    "/images/pay-as-you-go-trade-offs-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -2289,5 +2313,65 @@ describe("conceptCards", () => {
     }
     expect(card?.howItWorks[1]?.description).toMatch(/not an audit/);
     expect(card?.howItWorks[2]?.description).toMatch(/#050/);
+  });
+
+  it("tells the zones that fail apart from the edge that answers", () => {
+    const card = conceptCards.find(
+      ({ id }) => id === "regions-azs-edge-locations",
+    );
+
+    expect(card?.cardNumber).toBe("#096");
+    expect(card?.type).toBe("NETWORK");
+    expect(card?.definition).toMatch(/fail separately.*close to users/);
+    expect(card?.components[1]?.description).toMatch(/own power and network/);
+    expect(card?.components[2]?.description).toMatch(/#002.*#006/);
+    expect(card?.howItWorks[1]?.description).toMatch(/at least two.*#050/);
+    expect(card?.howItWorks[3]?.description).toMatch(/second Region.*#053/);
+  });
+
+  it("answers a name with a place that works", () => {
+    const card = conceptCards.find(
+      ({ id }) => id === "route-53-routing-failover",
+    );
+
+    expect(card?.cardNumber).toBe("#097");
+    expect(card?.type).toBe("NETWORK");
+    expect(card?.definition).toMatch(/health, distance or share of traffic/);
+    expect(card?.components[0]?.description).toMatch(/active-passive/);
+    expect(card?.components[2]?.description).toMatch(/#077/);
+    expect(card?.howItWorks[1]?.description).toMatch(
+      /always counts as healthy/,
+    );
+    expect(card?.howItWorks[2]?.description).toMatch(/TTL.*#006/);
+    expect(card?.howItWorks[3]?.description).toMatch(
+      /every record is unhealthy.*still answers/,
+    );
+  });
+
+  it("right-sizes before it commits", () => {
+    const card = conceptCards.find(({ id }) => id === "cost-optimization");
+
+    expect(card?.cardNumber).toBe("#098");
+    expect(card?.type).toBe("DESIGN");
+    expect(card?.definition).toMatch(/FinOps.*own that number/);
+    expect(card?.components[1]?.description).toMatch(/one or three years/);
+    expect(card?.components[2]?.description).toMatch(/two minutes’ notice/);
+    expect(card?.howItWorks[0]?.description).toMatch(/Tag.*owner/);
+    expect(card?.howItWorks[2]?.description).toMatch(/only then commit/);
+    expect(card?.howItWorks[3]?.description).toMatch(/lifecycle policies/);
+  });
+
+  it("buys no more recovery than the business needs", () => {
+    const card = conceptCards.find(
+      ({ id }) => id === "pay-as-you-go-trade-offs",
+    );
+
+    expect(card?.cardNumber).toBe("#099");
+    expect(card?.type).toBe("DESIGN");
+    expect(card?.definition).toMatch(/spare copy.*on the bill/);
+    expect(card?.components[1]?.description).toMatch(/doubles.*#050/);
+    expect(card?.components[2]?.description).toMatch(/#053.*costs more/);
+    expect(card?.howItWorks[0]?.description).toMatch(/RTO and RPO.*#054/);
+    expect(card?.howItWorks[1]?.description).toMatch(/take the cheapest/);
   });
 });

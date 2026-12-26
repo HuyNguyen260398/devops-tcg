@@ -18,16 +18,18 @@ const built = existsSync(PAGE);
 // their drawings added 7,407 (2026-12-25: 207,727 with them), and Beacon
 // Street's six added 7,290 (2026-12-25: 215,017 with them). Watch Corners'
 // seven added 8,794 (2026-12-25: 223,811 with them), and the Cornerstone
-// church 1,445 (2026-12-25: 225,256 with it).
-const BEFORE = 194_738 + 1_645 + 7_407 + 7_290 + 8_794 + 1_445;
+// church 1,445 (2026-12-25: 225,256 with it), and Crossroads' four 5,167
+// (2026-12-26: 230,423 with them).
+const BEFORE = 194_738 + 1_645 + 7_407 + 7_290 + 8_794 + 1_445 + 5_167;
 const MAY_GROW = 5_000;
 // Everything the 3D city brings with it: Three.js, the scene and the model.
 // A street of seven buildings adds about 7 KB of model (2026-12-25: 225,902
 // with Station Street), and Beacon Street's six, which have more stone and
 // tile in them, 9 KB (2026-12-25: 234,974 with both). Watch Corners' seven added 8 KB
 // (2026-12-25: 243,339 with them), and the Cornerstone church 1.4 KB
-// (2026-12-25: 244,698 with it).
-const SCENE = 245_900;
+// (2026-12-25: 244,698 with it). Crossroads' four added 3.9 KB (2026-12-26: 248,580
+// with them).
+const SCENE = 249_600;
 
 const packed = (path: string) =>
   brotliCompressSync(readFileSync(path)).byteLength;

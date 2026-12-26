@@ -93,6 +93,7 @@
   --district-joseon: #a9c8b4;
   --district-watch: #9fb4c9;
   --district-cornerstone: #dfd79a;
+  --district-crossroads: #e5b98f;
 
   /* Helmsman Harbour: Cycladic whitewash, painted trim, quay stone, sea. */
   --harbour-wall: #f8f4ec;
@@ -265,6 +266,28 @@
   --cornerstone-lawn: #a6ca86;
   --cornerstone-maple: #e8874a;
   --cornerstone-bark: #8a5f40;
+
+  /* Crossroads: four cultures, so its paints are named for materials too. */
+  --crossroads-yellow: #f4c65a;
+  --crossroads-cream: #fdf4df;
+  --crossroads-white: #fdfcf8;
+  --crossroads-shutter: #4c9a72;
+  --crossroads-tile: #cc7350;
+  --crossroads-stone: #d8cfc0;
+  --crossroads-paving: #eadfce;
+  --crossroads-glass: #bfdfe8;
+  --crossroads-red: #d4553f;
+  --crossroads-blue: #4f82bd;
+  --crossroads-ochre: #e0a468;
+  --crossroads-slate: #7c8791;
+  --crossroads-iron: #6a7280;
+  --crossroads-copper: #6fb39a;
+  --crossroads-timber: #9a6a46;
+  --crossroads-lamp: #5cc777;
+  --crossroads-jade: #9fd2bf;
+  --crossroads-lit: #ffe3a1;
+  --crossroads-neon: #ff6f91;
+  --crossroads-sheet: #b9b6c6;
 
   --outline-width: 2px;
   --sticker-shadow: 0 3px 0 0 var(--outline);
@@ -718,6 +741,45 @@ body {
 .building-body .watch-azulejo {
   stroke: var(--watch-blue);
   stroke-width: 1.2;
+}
+
+/* Crossroads: small things take a thinner outline, the phone tower's braces
+   and wires are finer than its posts, and the tailor's scissors are neon. */
+.building-body .crossroads-fine :is(polygon, path) {
+  stroke-width: 0.8;
+}
+
+.building-body .crossroads-brace {
+  stroke: var(--crossroads-iron);
+  stroke-width: 1.4;
+}
+
+.building-body .crossroads-fine .crossroads-wire {
+  stroke-width: 0.6;
+}
+
+.building-body .crossroads-fine .crossroads-route {
+  stroke: var(--crossroads-red);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3;
+}
+
+.building-body .crossroads-fine .crossroads-neon {
+  stroke: var(--crossroads-neon);
+  stroke-width: 1.8;
+}
+
+.building-body .crossroads-fine .crossroads-tiles {
+  stroke: var(--crossroads-stone);
+}
+
+.building-body .crossroads-fine .crossroads-rim {
+  stroke: var(--crossroads-red);
+  stroke-width: 1.6;
+}
+
+.building-body .crossroads-fine .crossroads-hose {
+  stroke-width: 1.4;
 }
 
 /* The cattle market's rails are bare timber, or the herd is lost in outlines. */

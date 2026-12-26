@@ -5775,4 +5775,256 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "regions-azs-edge-locations",
+    cardNumber: "#096",
+    type: "NETWORK",
+    title: "Regions, AZs and Edge Locations",
+    image: {
+      src: "/images/regions-azs-edge-locations-thumbnail.webp",
+      alt: "A Region drawn as one frame around three separate zones: the middle one is struck by lightning while the other two carry on, and dashed lines run down to five small edge sites",
+      sketch: {
+        src: "/images/regions-azs-edge-locations-sketch.svg",
+        alt: "Line drawing of a box holding three smaller boxes, the middle one struck by a bolt and the outer two ticked, with dashed lines down to five small rings",
+      },
+    },
+    definition:
+      "AWS runs in Regions around the world. Each Region is split into Availability Zones that fail separately, and edge locations sit close to users to answer them faster.",
+    keywords: [
+      "Region",
+      "Availability Zone",
+      "AZ",
+      "edge location",
+      "point of presence",
+      "latency",
+    ],
+    components: [
+      {
+        name: "Region",
+        description:
+          "A separate geographic area. Your data stays in the Region you pick unless you copy it out.",
+      },
+      {
+        name: "Availability Zone",
+        description:
+          "One or more data centers with their own power and network. Zones sit up to 100 km apart, a few milliseconds from each other.",
+      },
+      {
+        name: "Edge Location",
+        description:
+          "A small site near users, one of hundreds. CloudFront caches content there (#002), and Route 53 answers DNS from there (#006).",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Pick a Region by where your users are, what the law says about their data, the services it has, and the price.",
+      },
+      {
+        step: 2,
+        description:
+          "Run each part in at least two Availability Zones, so losing one leaves the rest serving (#050).",
+      },
+      {
+        step: 3,
+        description:
+          "Put CloudFront in front, so users reach a nearby edge location instead of crossing the world.",
+      },
+      {
+        step: 4,
+        description:
+          "Add a second Region only if surviving the loss of a whole Region is worth its cost (#053).",
+      },
+    ],
+  },
+  {
+    id: "route-53-routing-failover",
+    cardNumber: "#097",
+    type: "NETWORK",
+    title: "Route 53 Routing and Failover",
+    image: {
+      src: "/images/route-53-routing-failover-thumbnail.webp",
+      alt: "A name at the top asks a gold junction which way to go: the path to the left server is crossed out and its pulse is flat, so the answer is the green server on the right, whose pulse is beating",
+      sketch: {
+        src: "/images/route-53-routing-failover-sketch.svg",
+        alt: "Line drawing of a name box over a diamond, with a crossed-out dashed line to a silent server and a solid arrow to one with a beating pulse",
+      },
+    },
+    definition:
+      "DNS can do more than look up a name. Route 53 picks which address to answer with, by health, distance or share of traffic, and stops giving out one that fails its checks.",
+    keywords: [
+      "Route 53",
+      "routing policy",
+      "failover",
+      "health check",
+      "latency routing",
+      "weighted routing",
+    ],
+    components: [
+      {
+        name: "Failover Routing",
+        description:
+          "Answers with the primary while it is healthy, and with the standby when it is not. This is active-passive.",
+      },
+      {
+        name: "Latency and Geolocation Routing",
+        description:
+          "Latency picks the Region that answers fastest. Geolocation goes by where the user is, for language or law.",
+      },
+      {
+        name: "Weighted Routing",
+        description:
+          "Splits traffic in the shares you set, such as 95 to 5, for a canary release (#077) or a slow move.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Create several records with the same name, one for each place that can answer.",
+      },
+      {
+        step: 2,
+        description:
+          "Attach a health check to each. A record without one always counts as healthy.",
+      },
+      {
+        step: 3,
+        description:
+          "Keep the TTL short, such as 60 seconds: resolvers go on using the old answer (#006) until it runs out.",
+      },
+      {
+        step: 4,
+        description:
+          "Test the failover. If every record is unhealthy, Route 53 treats them all as healthy and still answers.",
+      },
+    ],
+  },
+  {
+    id: "cost-optimization",
+    cardNumber: "#098",
+    type: "DESIGN",
+    title: "Cost Optimization (FinOps)",
+    image: {
+      src: "/images/cost-optimization-thumbnail.webp",
+      alt: "A large dashed outline shrinks to fit a small green stack of servers, a gold tag hangs from the stack, and beside it three bars of cost step down",
+      sketch: {
+        src: "/images/cost-optimization-sketch.svg",
+        alt: "Line drawing of a dashed box with arrows pointing in to a smaller stack of servers, a tag tied to it, a ruler underneath and three bars getting shorter",
+      },
+    },
+    definition:
+      "Cost optimization is paying only for what you need. FinOps is the habit behind it: the engineers who build a system see what it costs, and own that number.",
+    keywords: [
+      "FinOps",
+      "right-sizing",
+      "Savings Plans",
+      "Reserved Instances",
+      "Spot",
+      "cost allocation tags",
+    ],
+    components: [
+      {
+        name: "Right-Sizing",
+        description:
+          "Match the size to measured use. Compute Optimizer reads your metrics and suggests a smaller, or larger, instance.",
+      },
+      {
+        name: "Commitments",
+        description:
+          "Savings Plans and Reserved Instances cut the price, by up to 72%, if you commit to one or three years of use.",
+      },
+      {
+        name: "Spot Instances",
+        description:
+          "Spare capacity at up to 90% off. AWS can take it back with two minutes’ notice, so use it for work that can stop.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Tag everything by team and environment, then turn the tags on for billing, so each cost has an owner.",
+      },
+      {
+        step: 2,
+        description:
+          "Remove waste first: idle instances, unattached volumes, old snapshots.",
+      },
+      {
+        step: 3,
+        description:
+          "Right-size what is left, and only then commit to it. Otherwise you lock in the waste.",
+      },
+      {
+        step: 4,
+        description:
+          "Let lifecycle policies move old S3 data to cheaper storage, and set a budget alert for surprises.",
+      },
+    ],
+  },
+  {
+    id: "pay-as-you-go-trade-offs",
+    cardNumber: "#099",
+    type: "DESIGN",
+    title: "Pay-as-You-Go Trade-Offs",
+    image: {
+      src: "/images/pay-as-you-go-trade-offs-thumbnail.webp",
+      alt: "A balance under a running meter: two green servers sit in the left pan and a stack of gold coins in the right one, which hangs lower",
+      sketch: {
+        src: "/images/pay-as-you-go-trade-offs-sketch.svg",
+        alt: "Line drawing of a balance with a meter on top, a pair of servers in one pan and a heavier pile of coins in the other",
+      },
+    },
+    definition:
+      "In the cloud you pay for what runs, for as long as it runs. Every spare copy kept for safety is on the bill too, so buy only the recovery your business needs.",
+    keywords: [
+      "pay as you go",
+      "on-demand",
+      "cost of availability",
+      "RTO",
+      "RPO",
+      "standby",
+    ],
+    components: [
+      {
+        name: "Pay as You Go",
+        description:
+          "No upfront cost: start a server, stop it, and its compute charge stops. Its disk keeps costing until you delete it.",
+      },
+      {
+        name: "The Price of High Availability",
+        description:
+          "A second copy in another zone about doubles that part’s cost, and traffic between zones is usually charged too (#050).",
+      },
+      {
+        name: "The Price of Disaster Recovery",
+        description:
+          "From backups to a live second Region, each strategy (#053) recovers faster and costs more, every month.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Ask what an hour of downtime costs, and set the RTO and RPO from that (#054).",
+      },
+      {
+        step: 2,
+        description:
+          "Price each design that meets them and take the cheapest. Recovering faster than you need is money wasted.",
+      },
+      {
+        step: 3,
+        description:
+          "Treat workloads differently: payments may need two Regions, while a test environment can be off at night.",
+      },
+      {
+        step: 4,
+        description:
+          "Look again when the business changes, or when the bill does. Last year’s targets may not fit.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

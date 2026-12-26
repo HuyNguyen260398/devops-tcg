@@ -259,6 +259,28 @@ const listed: readonly Listed[] = [
       "New England church on six equal pillars",
     ],
   ]),
+  ...district("crossroads", [
+    [
+      "regions-azs-edge-locations",
+      "hall",
+      "Saigon post office: three halls, many postboxes",
+    ],
+    [
+      "route-53-routing-failover",
+      "tower",
+      "Stockholm phone tower that rings a working line",
+    ],
+    [
+      "cost-optimization",
+      "house",
+      "Hong Kong tailor: cut to fit, every bolt tagged",
+    ],
+    [
+      "pay-as-you-go-trade-offs",
+      "stall",
+      "Danish petrol station: pay for what you pump",
+    ],
+  ]),
 ];
 
 // The styles are mixed across the city grid: each building cell takes a
