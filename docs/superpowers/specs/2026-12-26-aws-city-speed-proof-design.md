@@ -1,6 +1,6 @@
 # AWS city, step 1: speed proof
 
-Date: 2026-12-26. Status: draft, waiting for Huy's approval. Huy chose "Every service, shared building set" on a card on 2026-12-26. The whole plan is in the project's doc "A second city for AWS services: plan"; this spec covers its first step only.
+Date: 2026-12-26. Status: test page built, waiting for Huy's phone results. Huy has not yet approved this design; the project's coordinator had the private page built so that Huy could judge both together. Huy chose "Every service, shared building set" on a card on 2026-12-26. The whole plan is in the project's doc "A second city for AWS services: plan"; this spec covers its first step only.
 
 ## Intent
 
@@ -33,7 +33,7 @@ New art, the AWS cards, links, search, the road sign, cars in the new city, and 
 
 - The city nearer the middle of the screen is drawn in full. The other is a skyline: walls and roofs in flat colour, without shadows, edges or small details.
 - The change happens halfway along the highway, where neither city fills the screen.
-- When both are in view far out, both are skylines.
+- Below zoom 0.1, where a phone shows both, both are skylines. A wide screen can show both nearer than that, and then the nearer city stays in full.
 
 ## What is measured
 
@@ -59,3 +59,14 @@ Try these in order, and test again after each: fewer pixels on phones, no edges 
 - Stand-ins are today's buildings rather than the plain blocks the plan mentioned.
 - The robot stands still, and no cars drive in the new city. Cars there are step 2's question.
 - The page is private to Huy and is replaced, not kept, when step 2 starts.
+
+## Results so far
+
+Measured in the cloud container on 2026-12-26. Its 3D is drawn without a graphics chip, so only the comparison between cities means anything there.
+
+- **3D file:** 69 KB with each drawing stored once, 75 KB with all 282 written out. The zip finds the repeats by itself, so storing them once is worth little in download.
+- **3D frame rate, no graphics chip:** the new city ran at 9 to 11 fps against 12 to 13 for today's. Placing repeated buildings was no slower than one merged mesh.
+- **Drawn map with `<use>`: fails.** 15 to 22 fps on the four times slower CPU, against 56 to 59 for today's map in the same runs. Copying each drawing out in full gave 23 to 32 and 15,400 elements.
+- **Drawn map with one small picture per building: passes** at 59 to 60 fps. The pictures were stand-ins of the right size, so their real download still has to be measured. Step 2 should use pictures for the new city wherever 3D does not run.
+- The page builds the new city while it loads. On the real site that work happens on the way there, so its pause is not measured yet.
+- A model holds at most 255 numbered buildings today (`parts` is one byte), so the new city needs a wider number.
