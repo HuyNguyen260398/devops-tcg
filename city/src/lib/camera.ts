@@ -20,6 +20,9 @@ export interface Inset {
   readonly bottom: number;
 }
 
+// As far out as the camera goes, unless the whole city needs it further
+// (minZoomFor). A phone opens here: nearer than the whole city, but its
+// buildings can be told apart.
 export const MIN_ZOOM = 0.35;
 export const MAX_ZOOM = 2.5;
 // Below this zoom only district names show; building labels need room.
@@ -38,8 +41,22 @@ export const zoomBand = (zoom: number): ZoomBand =>
 
 export const NO_INSET: Inset = { right: 0, bottom: 0 };
 
-export const clampZoom = (zoom: number): number =>
-  Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+export const clampZoom = (zoom: number, least = MIN_ZOOM): number =>
+  Math.min(MAX_ZOOM, Math.max(least, zoom));
+
+// Kept clear round the whole city.
+const FIT_PADDING = 24;
+
+// The zoom at which the whole world just fits inside the padding.
+const fitZoom = (bounds: Bounds, viewport: Viewport, padding: number) =>
+  Math.min(
+    (viewport.width - padding * 2) / Math.max(1, bounds.maxX - bounds.minX),
+    (viewport.height - padding * 2) / Math.max(1, bounds.maxY - bounds.minY),
+  );
+
+// A small screen may go further out, to where it shows the whole world.
+export const minZoomFor = (bounds: Bounds, viewport: Viewport): number =>
+  Math.min(MIN_ZOOM, Math.max(0.05, fitZoom(bounds, viewport, FIT_PADDING)));
 
 // However far it is dragged, part of the world stays on screen: at least a
 // quarter of the viewport (or 80px, whichever is smaller) on each axis.
@@ -85,7 +102,7 @@ export const zoomAt = (
   bounds: Bounds,
   viewport: Viewport,
 ): Camera => {
-  const zoom = clampZoom(camera.zoom * factor);
+  const zoom = clampZoom(camera.zoom * factor, minZoomFor(bounds, viewport));
   const scale = zoom / camera.zoom;
 
   return clampPosition(
@@ -103,23 +120,24 @@ export const zoomAt = (
 export const fit = (
   bounds: Bounds,
   viewport: Viewport,
-  padding = 24,
-): Camera => {
-  const width = Math.max(1, bounds.maxX - bounds.minX);
-  const height = Math.max(1, bounds.maxY - bounds.minY);
-  const zoom = clampZoom(
-    Math.min(
-      (viewport.width - padding * 2) / width,
-      (viewport.height - padding * 2) / height,
-    ),
+  padding = FIT_PADDING,
+): Camera =>
+  centred(
+    bounds,
+    viewport,
+    clampZoom(fitZoom(bounds, viewport, padding), minZoomFor(bounds, viewport)),
   );
 
-  return {
-    x: viewport.width / 2 - ((bounds.minX + bounds.maxX) / 2) * zoom,
-    y: viewport.height / 2 - ((bounds.minY + bounds.maxY) / 2) * zoom,
-    zoom,
-  };
-};
+// Where the city opens: all of it, or its middle on a screen too small to
+// tell the buildings apart that far out.
+export const opening = (bounds: Bounds, viewport: Viewport): Camera =>
+  centred(bounds, viewport, Math.max(MIN_ZOOM, fit(bounds, viewport).zoom));
+
+const centred = (bounds: Bounds, viewport: Viewport, zoom: number): Camera => ({
+  x: viewport.width / 2 - ((bounds.minX + bounds.maxX) / 2) * zoom,
+  y: viewport.height / 2 - ((bounds.minY + bounds.maxY) / 2) * zoom,
+  zoom,
+});
 
 // Put a world point on a chosen spot on screen, coming in at least to
 // FOCUS_ZOOM so its label shows.
