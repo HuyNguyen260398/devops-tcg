@@ -301,11 +301,15 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   drawing, never their button, except while the camera glides.
 - **The camera is a transform, not a viewBox.** `lib/camera.ts` is pure
   (clamp, zoom about a point, fit, focus) and `useCamera` applies it as one
-  inline CSS transform on `.city-world`. Zoom runs 0.35–2.5; building labels
+  inline CSS transform on `.city-world`. Zoom runs 0.35–2.5, and
+  further out where a small screen needs it to show the whole city
+  (`minZoomFor`); a phone still opens at 0.35 (`opening`). Building labels
   appear from `LABEL_ZOOM` (1.6), a focused building comes in to at least
   `FOCUS_ZOOM`, and a pointer that moves more than `CLICK_SLOP` (6px) is a pan,
   not a click — the pan starts from the pointer-down point so it does not lag
-  by the slop. The selected label draws in a top layer so buildings never
+  by the slop. A flicked touch leaves the map gliding (`lib/glide.ts`); any
+  other move of the camera ends the glide first (`fly` in `useCamera`), and a
+  touch that catches it is not a tap. The selected label draws in a top layer so buildings never
   cover it; districts have no name panels on the map.
 - **Deep links are static pages.** `app/b/[id]/page.tsx` exports one page per
   card (`trailingSlash: true`, so `/b/dns/`), which opens with that building's
@@ -320,7 +324,10 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   with a tail pointing down at the label pill (`labelAnchor` in
   `BuildingShell.tsx`). It opens as a peek (definition and keywords);
   `Read more` adds the sketch, components and how it works, and stays on
-  through Previous/Next but not for a new pick. `lib/popover.ts` is pure: it
+  through Previous/Next but not for a new pick. It sits in the footer, outside
+  the scrolling body, so it is in reach on any screen. A card being read, and
+  any card on a phone on its side, takes the map's height instead of hanging:
+  `popoverMode` says `fill` below 1024px and `beside` the building otherwise. `lib/popover.ts` is pure: it
   places the card above, or below when there is no room above, caps its
   height to that room and keeps it inside the map, dropping the tail when it
   cannot reach the building. The card is placed from the camera state, so it
@@ -329,7 +336,8 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   its natural height first, and `CityShell` then `flyToAt`s the label to the
   map's middle, just low enough for that height to fit above it. The card is
   non-modal (no `Dialog`): opening focuses its heading, Escape closes it and
-  refocuses the building. The directory keeps its side panel and sheet.
+  refocuses the building. The directory keeps its side panel and sheet; `lib/directory.ts` puts the
+  best match first, which Enter opens.
 - **Artwork is copied in, never committed twice.** The card art lives in
   `packages/concepts/images/`; each app's `dev` and `build` start with
   `pnpm images` (`packages/concepts/scripts/copy-images.mjs`), which replaces
@@ -471,8 +479,8 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   New art needs nothing extra if it is drawn with the kit. A shape the kit
   did not project is laid on the surface behind it or stands up facing the
   viewer, so look at a new building at `/` as well as at `/?3d=0`.
-- **The SVG map stays in charge.** `useCityScene` loads the scene once the
-  map is up and the browser is idle, and any failure (no WebGL 2, software
+- **The SVG map stays in charge.** `useCityScene` asks for the scene's files
+  once the map is up and builds it once the browser is idle, and any failure (no WebGL 2, software
   WebGL, data saver, a bad model, a lost graphics context) leaves or brings
   back the SVG. 400ms after the 3D is ready `CityMap` sets `data-bare`: the
   drawing leaves the DOM, while the same building buttons, labels and

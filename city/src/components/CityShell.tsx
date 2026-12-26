@@ -19,10 +19,10 @@ import {
 import { SPAWN } from "@/data/roads";
 import { FOCUS_ZOOM, NO_INSET, clampZoom } from "@/lib/camera";
 import { toScreen, type ScreenPoint, type TilePoint } from "@/lib/iso";
-import { POPOVER_GAP, POPOVER_MARGIN, POPOVER_TOP } from "@/lib/popover";
+import { flightTarget, popoverMode, popoverWidth } from "@/lib/popover";
 import { DOORS, buildingsAtDoor, isRoad } from "@/lib/roads";
 import type { Facing } from "@/lib/walk";
-import { WORLD_BOUNDS, buildingById } from "@/lib/world";
+import { WORLD_BOUNDS, buildingById, type WorldBuilding } from "@/lib/world";
 import { BuildingPanel } from "./BuildingPanel";
 import { BuildingPopover } from "./BuildingPopover";
 import { groundBottom, labelAnchor } from "./BuildingShell";
@@ -75,6 +75,9 @@ const FOLLOW_MARGIN = 0.2;
 
 const tileCentre = ({ col, row }: TilePoint) =>
   toScreen({ col: col + 0.5, row: row + 0.5 });
+
+// Half the width of a building's plot, in world pixels.
+const reachOf = ({ ground }: WorldBuilding) => (ground[1].x - ground[3].x) / 2;
 
 const titleOf = (id: string) => buildingById(id)?.concept.title ?? id;
 
@@ -251,10 +254,9 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     document.title = title ? `${title} · ${BASE_TITLE}` : BASE_TITLE;
   }, [selectedId]);
 
-  // A picked building is flown to once its card has been measured: the label
-  // goes to the middle of the map, low enough for the card to fit above it,
-  // unless that would push the building off the bottom. A deep link waits for
-  // the map to be measured too. Expanding the card never moves the camera.
+  // A picked building is flown to once its card has been measured, to where
+  // both fit (flightTarget). A deep link waits for the map to be measured too.
+  // Expanding the card never moves the camera.
   const directoryBeside = directoryOpen && wide === true;
   useLayoutEffect(() => {
     if (!measured || !camera || !viewport || !selectedId) return;
@@ -265,14 +267,21 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     const anchor = labelAnchor(building);
     const zoom = clampZoom(Math.max(camera.zoom, FOCUS_ZOOM));
     const below = (groundBottom(building) - anchor.y) * zoom;
-    const left = directoryBeside ? DIRECTORY_WIDTH + 12 : 0;
-    flyToAt(anchor, {
-      x: (left + viewport.width) / 2,
-      y: Math.min(
-        POPOVER_TOP + card.height + POPOVER_GAP,
-        viewport.height - below - POPOVER_MARGIN,
-      ),
-    });
+    const mode = popoverMode(viewport, wide === true, expanded);
+    flyToAt(
+      anchor,
+      flightTarget({
+        map: viewport,
+        card: {
+          width: popoverWidth(viewport, wide === true, mode),
+          natural: card.height,
+        },
+        below,
+        reach: reachOf(building) * zoom,
+        left: directoryBeside ? DIRECTORY_WIDTH + 12 : 0,
+        mode,
+      }),
+    );
     setFlownTo(selectedId);
   }, [
     measured,
@@ -283,6 +292,8 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     card,
     flyToAt,
     directoryBeside,
+    wide,
+    expanded,
   ]);
 
   const close = useCallback(() => {
@@ -375,6 +386,8 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
         )}
         map={viewport}
         wide={wide}
+        reach={reachOf(panel.building) * camera.zoom}
+        mode={popoverMode(viewport, wide, expanded)}
         flying={flying}
         contentKey={`${panel.building.concept.id}:${expanded}`}
         natural={card?.id === selectedId ? card.height : 0}

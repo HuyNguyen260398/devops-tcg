@@ -49,8 +49,15 @@ const canDraw = (): boolean => {
   return Boolean(context);
 };
 
-// Brings in the 3D city once the map is on screen and the browser has nothing
-// better to do. Whatever goes wrong, the reader keeps the SVG map.
+// Everything the 3D city is made from.
+const fetchParts = () =>
+  Promise.all([
+    import("@/scene/CityScene"),
+    import("@/scene/loadModel").then(({ loadModel }) => loadModel()),
+  ]);
+
+// Asks for the 3D city as soon as the map is on screen, and builds it once the
+// browser has nothing better to do. Whatever goes wrong, the reader keeps the SVG map.
 export function useCityScene({
   enabled,
   canvas,
@@ -72,17 +79,9 @@ export function useCityScene({
       setState(OFF);
     };
 
-    const load = async () => {
-      if (!live) return;
-      if (!canDraw()) {
-        stop();
-        return;
-      }
+    const build = async (parts: ReturnType<typeof fetchParts>) => {
       try {
-        const [{ createScene }, model] = await Promise.all([
-          import("@/scene/CityScene"),
-          import("@/scene/loadModel").then(({ loadModel }) => loadModel()),
-        ]);
+        const [{ createScene }, model] = await parts;
         if (!live) return;
         const scene = await createScene(canvas, model);
         if (!live) {
@@ -99,8 +98,12 @@ export function useCityScene({
       }
     };
 
+    if (!canDraw()) return;
     setState(LOADING);
-    const cancel = whenIdle(() => void load());
+    const parts = fetchParts();
+    // build() answers for a failure; this one may come before it runs.
+    parts.catch(() => {});
+    const cancel = whenIdle(() => void build(parts));
     return () => {
       cancel();
       stop();

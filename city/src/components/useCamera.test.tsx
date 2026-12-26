@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FOCUS_ZOOM, MAX_ZOOM, type Camera } from "@/lib/camera";
 import type { Bounds } from "@/lib/iso";
 import { useCamera, type CameraControls } from "./useCamera";
@@ -223,5 +223,96 @@ describe("useCamera", () => {
 
     expect(controls.viewport).toEqual({ width: 400, height: 700 });
     expect(current()).toEqual(before);
+  });
+
+  describe("after a flick", () => {
+    let frames: FrameRequestCallback[] = [];
+    let now = 0;
+    const pass = (ms: number) =>
+      act(() => {
+        now += ms;
+        frames.splice(0).forEach((run) => run(now));
+      });
+    const flick = (target: Element, pointerType = "touch") => {
+      const at = (x: number) => ({
+        clientX: x,
+        clientY: 100,
+        pointerId: 1,
+        pointerType,
+        button: 0,
+      });
+      fireEvent.pointerDown(target, at(100));
+      for (let i = 1; i <= 5; i += 1) {
+        now += 16;
+        fireEvent.pointerMove(target, at(100 + i * 16));
+      }
+      fireEvent.pointerUp(target, at(180));
+      fireEvent.click(target);
+    };
+
+    beforeEach(() => {
+      frames = [];
+      now = 1000;
+      vi.spyOn(performance, "now").mockImplementation(() => now);
+      vi.spyOn(window, "requestAnimationFrame").mockImplementation((run) =>
+        frames.push(run),
+      );
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    it("glides on the way the finger went, and stops", () => {
+      render(<Harness />);
+      const start = current();
+      flick(screen.getByTestId("target"));
+      expect(current().x).toBeCloseTo(start.x + 80);
+
+      pass(16);
+      const early = current().x;
+      expect(early).toBeGreaterThan(start.x + 80);
+      for (let i = 0; i < 120; i += 1) pass(16);
+      expect(current().x).toBeGreaterThan(early + 50);
+      expect(frames).toHaveLength(0);
+    });
+
+    it("is caught by a touch, which opens nothing", () => {
+      render(<Harness />);
+      const target = screen.getByTestId("target");
+      flick(target);
+      pass(16);
+      const caught = current();
+
+      pointer("pointerDown", target, 100, 100);
+      pointer("pointerUp", target, 100, 100);
+      fireEvent.click(target);
+      pass(16);
+      expect(current()).toEqual(caught);
+      expect(onTarget).not.toHaveBeenCalled();
+
+      pointer("pointerDown", target, 100, 100);
+      pointer("pointerUp", target, 100, 100);
+      fireEvent.click(target);
+      expect(onTarget).toHaveBeenCalledTimes(1);
+    });
+
+    it("gives way to a flight", () => {
+      render(<Harness />);
+      flick(screen.getByTestId("target"));
+      act(() => controls.fitAll());
+      const fitted = current();
+      pass(16);
+      expect(current()).toEqual(fitted);
+    });
+
+    it("does not glide for a mouse, or for a reader who wants stillness", () => {
+      render(<Harness />);
+      flick(screen.getByTestId("target"), "mouse");
+      expect(frames).toHaveLength(0);
+
+      vi.spyOn(window, "matchMedia").mockReturnValue({
+        matches: true,
+      } as MediaQueryList);
+      flick(screen.getByTestId("target"));
+      expect(frames).toHaveLength(0);
+    });
   });
 });

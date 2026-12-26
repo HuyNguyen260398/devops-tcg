@@ -10,6 +10,8 @@ import {
   fit,
   focus,
   focusAt,
+  minZoomFor,
+  opening,
   isClick,
   panBy,
   transformAttr,
@@ -104,13 +106,29 @@ describe("fit", () => {
     const topLeft = toScreen(camera, { x: world.minX, y: world.minY });
     const bottomRight = toScreen(camera, { x: world.maxX, y: world.maxY });
 
-    if (camera.zoom > MIN_ZOOM) {
-      expect(topLeft.x).toBeGreaterThanOrEqual(23.9);
-      expect(topLeft.y).toBeGreaterThanOrEqual(23.9);
-      expect(bottomRight.x).toBeLessThanOrEqual(viewport.width - 23.9);
-      expect(bottomRight.y).toBeLessThanOrEqual(viewport.height - 23.9);
-    }
+    expect(topLeft.x).toBeGreaterThanOrEqual(23.9);
+    expect(topLeft.y).toBeGreaterThanOrEqual(23.9);
+    expect(bottomRight.x).toBeLessThanOrEqual(viewport.width - 23.9);
+    expect(bottomRight.y).toBeLessThanOrEqual(viewport.height - 23.9);
     expect((topLeft.x + bottomRight.x) / 2).toBeCloseTo(viewport.width / 2);
+  });
+
+  it("lets a phone zoom out to the whole world and no further", () => {
+    const start = opening(world, phone);
+    const far = zoomAt(start, 0.001, { x: 0, y: 0 }, world, phone).zoom;
+
+    expect(far).toBe(fit(world, phone).zoom);
+    expect(far).toBe(minZoomFor(world, phone));
+    expect(far).toBeLessThan(MIN_ZOOM);
+    expect(minZoomFor(world, desktop)).toBe(MIN_ZOOM);
+  });
+
+  it("opens nearer than that on a phone, on the same middle", () => {
+    const camera = opening(world, phone);
+
+    expect(camera.zoom).toBe(MIN_ZOOM);
+    expect(toScreen(camera, { x: 0, y: 450 })).toEqual({ x: 160, y: 350 });
+    expect(opening(world, desktop)).toEqual(fit(world, desktop));
   });
 
   it("survives an empty world", () => {

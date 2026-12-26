@@ -411,8 +411,27 @@ body {
   opacity: 0;
 }
 
+/* Until the map's first drawing. It waits a moment, so a fast load never
+   flashes it. */
+.map-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  pointer-events: none;
+  animation: fade-in 200ms ease-out 300ms backwards;
+}
+
 .map-controls {
   z-index: 2;
+}
+
+/* On a phone an open card lies over them, with their ends sticking out. */
+@media (max-width: 639px), (max-height: 480px) {
+  .city-view[data-open] .map-controls {
+    display: none;
+  }
 }
 
 .building-hit {
@@ -1185,6 +1204,14 @@ body {
   border-bottom-right-radius: 4px;
   background: var(--paper-raised);
   animation: popover-in 150ms ease-out;
+  /* Only the half that points: the rest would lie over the card's buttons. */
+  clip-path: polygon(
+    calc(100% - 5px) 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 calc(100% - 5px)
+  );
 }
 
 .building-popover[data-side="above"] .building-popover-tail {
@@ -1195,6 +1222,34 @@ body {
 .building-popover[data-side="below"] .building-popover-tail {
   bottom: calc(100% - 16px);
   transform: rotate(225deg);
+}
+
+/* A phone on its side: the words need the height more than the header does. */
+@media (max-height: 480px) {
+  .building-panel-header {
+    padding-block: 0.5rem;
+  }
+
+  .building-panel-header h2 {
+    font-size: 1.25rem;
+  }
+
+  .building-panel-header .district-chip {
+    margin-bottom: 0.25rem;
+  }
+
+  .building-panel-header .landmark {
+    display: none;
+  }
+
+  .building-panel-footer {
+    padding-block: 0.5rem;
+  }
+}
+
+.building-panel-body:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -3px;
 }
 
 .panel-more {

@@ -50,3 +50,16 @@ test("types at 16px so a phone never zooms into the field", async ({
     .evaluate((field) => getComputedStyle(field).fontSize);
   expect(size).toBe("16px");
 });
+
+test("opens the best match on Enter", async ({ page }) => {
+  await openCity(page);
+  await page.getByRole("button", { name: "All buildings" }).click();
+
+  const search = page.getByRole("searchbox", { name: "Find a building" });
+  await search.fill("load balancing");
+  await search.press("Enter");
+
+  await expect(
+    page.getByRole("article", { name: "Load Balancing" }),
+  ).toBeVisible();
+});

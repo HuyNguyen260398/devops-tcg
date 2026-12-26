@@ -1,6 +1,7 @@
 import { conceptCards } from "@devops/concepts";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { districts } from "@/data/districts";
 import { Directory } from "./Directory";
 
 const nav = () =>
@@ -87,5 +88,29 @@ describe("directory", () => {
     render(<Directory selectedId={null} onChoose={() => {}} autoFocusSearch />);
 
     expect(screen.getByRole("searchbox")).toHaveFocus();
+  });
+
+  it("names each district's topic", () => {
+    render(<Directory selectedId={null} onChoose={() => {}} />);
+
+    for (const { topic } of districts)
+      expect(within(nav()).getByText(topic)).toBeInTheDocument();
+  });
+
+  it("opens the best match on Enter, and nothing when there is none", () => {
+    const onChoose = vi.fn();
+    render(<Directory selectedId={null} onChoose={onChoose} />);
+    const field = screen.getByRole("searchbox");
+    const search = screen.getByRole("search");
+
+    fireEvent.submit(search);
+    fireEvent.change(field, { target: { value: "zzzz" } });
+    fireEvent.submit(search);
+    expect(onChoose).not.toHaveBeenCalled();
+
+    fireEvent.change(field, { target: { value: "load balancing" } });
+    fireEvent.submit(search);
+    expect(onChoose).toHaveBeenCalledWith("load-balancing");
+    expect(onChoose).toHaveBeenCalledTimes(1);
   });
 });

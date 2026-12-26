@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { conceptCards } from "@devops/concepts";
-import { openCity } from "./city";
+import { cameraOf, openCity } from "./city";
 
 const openDns = async (page: Page) => {
   const map = await openCity(page);
@@ -121,4 +121,54 @@ test("serves every building's sketch", async ({ request }) => {
     expect(response.status(), card.id).toBe(200);
     expect(response.headers()["content-type"], card.id).toContain("svg");
   }
+});
+
+test("keeps every button of a card in sight, however small the screen", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "mobile", "phone only");
+  for (const size of [
+    { width: 320, height: 568 },
+    { width: 390, height: 664 },
+    { width: 740, height: 320 },
+  ]) {
+    await page.setViewportSize(size);
+    await openCity(page, "/b/kafka/");
+    const card = page.locator(".building-popover-card");
+    await expect(card).toBeVisible();
+    // All measured at once: the card may still be gliding to its place.
+    const { outside, body } = await card.evaluate((element) => {
+      const frame = element.getBoundingClientRect();
+      const buttons = [...element.querySelectorAll("button")];
+      return {
+        outside: buttons
+          .filter((button) => {
+            const box = button.getBoundingClientRect();
+            return box.top < frame.top || box.bottom > frame.bottom;
+          })
+          .map((button) => button.textContent),
+        body: element
+          .querySelector(".building-panel-body")!
+          .getBoundingClientRect().height,
+      };
+    });
+    expect(outside, `${size.width} wide`).toEqual([]);
+    expect(body, `${size.width} wide`).toBeGreaterThan(95);
+  }
+});
+
+test("gives a card being read the map's height", async ({ page }) => {
+  const panel = await openDns(page);
+  const camera = await cameraOf(page);
+  await panel.getByRole("button", { name: "Read more" }).click();
+
+  const map = await page.locator(".city-map").boundingBox();
+  if (!map) throw new Error("no map");
+  await expect
+    .poll(
+      async () =>
+        (await page.locator(".building-popover-card").boundingBox())?.height,
+    )
+    .toBeGreaterThan(map.height - 30);
+  expect(await cameraOf(page)).toEqual(camera);
 });

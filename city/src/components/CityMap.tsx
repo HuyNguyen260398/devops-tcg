@@ -115,6 +115,7 @@ export function CityMap({
       className="city-view relative h-full w-full overflow-hidden"
       data-scene={status}
       data-bare={bare ? "" : undefined}
+      data-open={selectedId ? "" : undefined}
     >
       {inDepth ? (
         <SceneCanvas
@@ -187,6 +188,8 @@ export function CityMap({
           </g>
         ) : null}
       </svg>
+      {/* In the page's own HTML, so it is there before any script is. */}
+      {camera ? null : <p className="map-loading">Drawing the city…</p>}
       <div className="map-controls absolute bottom-3 right-3 flex flex-col gap-2">
         {scene ? <TimeButton scene={scene} fades={traffic} /> : null}
         {onWalkModeChange ? (

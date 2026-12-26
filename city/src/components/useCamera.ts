@@ -15,12 +15,14 @@ import {
   focus,
   focusAt,
   isClick,
+  opening,
   panBy,
   zoomAt,
   type Camera,
   type Inset,
   type Viewport,
 } from "@/lib/camera";
+import { glideOn, recent, speedAtLift, type Sample } from "@/lib/glide";
 import type { Bounds, ScreenPoint } from "@/lib/iso";
 
 const KEY_PAN = 80;
@@ -73,9 +75,13 @@ export function useCamera(bounds: Bounds): CameraControls {
   const pointers = useRef(new Map<number, ScreenPoint>());
   const downAt = useRef<ScreenPoint | null>(null);
   const dragged = useRef(false);
+  // Where the one finger on the map has just been, for the flick it may end in.
+  const trail = useRef<Sample[]>([]);
+  // Ends the glide after a flick, and says whether there was one.
+  const stopGlide = useRef<() => boolean>(() => false);
 
-  // Measure on mount and on every resize; the first measurement fits the
-  // whole city on screen.
+  // Measure on mount and on every resize; the first measurement
+  // opens the city.
   useEffect(() => {
     if (!element) return;
 
@@ -83,7 +89,7 @@ export function useCamera(bounds: Bounds): CameraControls {
       const next = measure(element);
       viewportRef.current = next;
       setViewport(next);
-      setCamera((current) => current ?? fit(boundsRef.current, next));
+      setCamera((current) => current ?? opening(boundsRef.current, next));
     };
 
     update();
@@ -116,12 +122,51 @@ export function useCamera(bounds: Bounds): CameraControls {
     [],
   );
 
+  // The map goes on in the flick's direction and slows to a stop.
+  const glide = useCallback(
+    (from: ScreenPoint) => {
+      let speed: ScreenPoint | null = from;
+      let last = performance.now();
+      let frame = 0;
+      const tick = (now: number) => {
+        if (!speed) return;
+        const step = glideOn(speed, Math.max(0, now - last));
+        last = Math.max(last, now);
+        speed = step.speed;
+        update((current, view) =>
+          panBy(current, step.by.x, step.by.y, boundsRef.current, view),
+        );
+        if (speed) frame = requestAnimationFrame(tick);
+      };
+      stopGlide.current = () => {
+        const was = speed !== null;
+        speed = null;
+        cancelAnimationFrame(frame);
+        return was;
+      };
+      frame = requestAnimationFrame(tick);
+    },
+    [update],
+  );
+  useEffect(() => () => void stopGlide.current(), []);
+
+  // Every move the reader or the city makes on purpose ends a glide first.
+  const fly = useCallback(
+    (change: (camera: Camera, viewport: Viewport) => Camera) => {
+      stopGlide.current();
+      setFlying(true);
+      update(change);
+    },
+    [update],
+  );
+
   // React's onWheel is passive, so the page would scroll as the map zooms.
   useEffect(() => {
     if (!element) return;
 
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
+      stopGlide.current();
       setFlying(false);
       const anchor = local(event.clientX, event.clientY);
       update((current, view) =>
@@ -145,10 +190,13 @@ export function useCamera(bounds: Bounds): CameraControls {
 
       const point = local(event.clientX, event.clientY);
       pointers.current.set(event.pointerId, point);
+      const caught = stopGlide.current();
 
       if (pointers.current.size === 1) {
         downAt.current = point;
-        dragged.current = false;
+        // A touch that catches the gliding map is not a tap on a building.
+        dragged.current = caught;
+        trail.current = [{ ...point, t: performance.now() }];
       }
       setFlying(false);
     },
@@ -171,6 +219,8 @@ export function useCamera(bounds: Bounds): CameraControls {
           dragged.current = !isClick(downAt.current, point);
           from = downAt.current;
         }
+        const now = performance.now();
+        trail.current = [...recent(trail.current, now), { ...point, t: now }];
         if (dragged.current) {
           update((current, view) =>
             panBy(
@@ -193,6 +243,8 @@ export function useCamera(bounds: Bounds): CameraControls {
       if (!other) return;
 
       dragged.current = true;
+      // What is left of a pinch is not a flick.
+      trail.current = [];
       const before = midpoint(previous, other);
       const after = midpoint(point, other);
       const spreadBefore = distance(previous, other);
@@ -214,7 +266,20 @@ export function useCamera(bounds: Bounds): CameraControls {
 
   const release = useCallback((event: PointerEvent<SVGSVGElement>) => {
     pointers.current.delete(event.pointerId);
+    trail.current = [];
   }, []);
+
+  const onPointerUp = useCallback(
+    (event: PointerEvent<SVGSVGElement>) => {
+      const speed = speedAtLift(trail.current, performance.now());
+      const alone = pointers.current.size === 1;
+      release(event);
+      if (!alone || !dragged.current || !speed) return;
+      if (event.pointerType !== "touch" || prefersStill()) return;
+      glide(speed);
+    },
+    [glide, release],
+  );
 
   // A drag that ends over a building must not open it.
   const onClickCapture = useCallback((event: MouseEvent<SVGSVGElement>) => {
@@ -227,8 +292,7 @@ export function useCamera(bounds: Bounds): CameraControls {
 
   const zoomBy = useCallback(
     (factor: number) => {
-      setFlying(true);
-      update((current, view) =>
+      fly((current, view) =>
         zoomAt(
           current,
           factor,
@@ -238,28 +302,25 @@ export function useCamera(bounds: Bounds): CameraControls {
         ),
       );
     },
-    [update],
+    [fly],
   );
 
   const fitAll = useCallback(() => {
-    setFlying(true);
-    update((_current, view) => fit(boundsRef.current, view));
-  }, [update]);
+    fly((_current, view) => fit(boundsRef.current, view));
+  }, [fly]);
 
   const flyTo = useCallback(
     (point: ScreenPoint, inset: Inset = NO_INSET) => {
-      setFlying(true);
-      update((current, view) => focus(current, point, view, inset));
+      fly((current, view) => focus(current, point, view, inset));
     },
-    [update],
+    [fly],
   );
 
   const flyToAt = useCallback(
     (point: ScreenPoint, at: ScreenPoint) => {
-      setFlying(true);
-      update((current, view) => focusAt(current, point, view, at));
+      fly((current, view) => focusAt(current, point, view, at));
     },
-    [update],
+    [fly],
   );
 
   const onKeyDown = useCallback(
@@ -273,10 +334,7 @@ export function useCamera(bounds: Bounds): CameraControls {
 
       if (event.key in pan) {
         const [dx, dy] = pan[event.key];
-        setFlying(true);
-        update((current, view) =>
-          panBy(current, dx, dy, boundsRef.current, view),
-        );
+        fly((current, view) => panBy(current, dx, dy, boundsRef.current, view));
       } else if (event.key === "+" || event.key === "=") {
         zoomBy(KEY_ZOOM);
       } else if (event.key === "-" || event.key === "_") {
@@ -288,7 +346,7 @@ export function useCamera(bounds: Bounds): CameraControls {
       }
       event.preventDefault();
     },
-    [fitAll, update, zoomBy],
+    [fitAll, fly, zoomBy],
   );
 
   return {
@@ -299,7 +357,7 @@ export function useCamera(bounds: Bounds): CameraControls {
     handlers: {
       onPointerDown,
       onPointerMove,
-      onPointerUp: release,
+      onPointerUp,
       onPointerCancel: release,
       onClickCapture,
       onKeyDown,
@@ -310,6 +368,9 @@ export function useCamera(bounds: Bounds): CameraControls {
     zoomBy,
   };
 }
+
+const prefersStill = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const midpoint = (a: ScreenPoint, b: ScreenPoint): ScreenPoint => ({
   x: (a.x + b.x) / 2,
