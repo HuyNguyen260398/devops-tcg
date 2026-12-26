@@ -1,5 +1,6 @@
 import { conceptCards } from "@devops/concepts";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { districts } from "@/data/districts";
 import { BUILDING_ART } from "@/art/registry";
@@ -73,6 +74,13 @@ describe("city map", () => {
     expect(
       buttons.map((button) => button.getAttribute("aria-label")).sort(),
     ).toEqual(conceptCards.map((card) => card.title).sort());
+  });
+
+  it("says it is on its way until the map is drawn", () => {
+    expect(renderToString(<Harness />)).toContain("Drawing the city…");
+
+    render(<Harness />);
+    expect(screen.queryByText("Drawing the city…")).not.toBeInTheDocument();
   });
 
   it("draws buildings in painter's order", () => {

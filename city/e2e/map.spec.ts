@@ -162,7 +162,35 @@ test("zooms with the buttons and back out to the whole city", async ({
   await page.getByRole("button", { name: "Show the whole city" }).click();
   await expect
     .poll(async () => (await cameraOf(page)).zoom)
-    .toBeCloseTo(start.zoom, 3);
+    // A phone opens nearer than the whole city.
+    .toBeLessThanOrEqual(start.zoom + 0.001);
+});
+
+test("shows the whole city on any screen", async ({ page }) => {
+  await openCity(page);
+  await page.getByRole("button", { name: "Show the whole city" }).click();
+
+  // How many buildings are cut off, once the glide is over.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const map = document
+          .querySelector(".city-map")!
+          .getBoundingClientRect();
+        return [...document.querySelectorAll("[data-building]")].filter(
+          (building) => {
+            const box = building.getBoundingClientRect();
+            return (
+              box.left < map.left ||
+              box.right > map.right ||
+              box.top < map.top ||
+              box.bottom > map.bottom
+            );
+          },
+        ).length;
+      }),
+    )
+    .toBe(0);
 });
 
 test("adds no horizontal overflow to the page", async ({ page }) => {

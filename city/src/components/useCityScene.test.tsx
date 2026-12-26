@@ -51,14 +51,15 @@ const use = (options: Partial<Parameters<typeof useCityScene>[0]> = {}) =>
   });
 
 describe("loading the 3D city", () => {
-  it("waits for the map, then for a quiet moment, then loads once", async () => {
+  it("fetches once the map is up, and builds in a quiet moment, once", async () => {
     const { result, rerender } = use({ mapShown: false });
     expect(result.current.status).toBe("off");
     expect(idle).toHaveLength(0);
 
     rerender({ enabled: true, canvas, mapShown: true });
     expect(result.current.status).toBe("loading");
-    expect(loadModel).not.toHaveBeenCalled();
+    await waitFor(() => expect(loadModel).toHaveBeenCalledTimes(1));
+    expect(createScene).not.toHaveBeenCalled();
 
     await runIdle();
     await waitFor(() => expect(result.current.status).toBe("ready"));
@@ -74,7 +75,7 @@ describe("loading the 3D city", () => {
     vi.stubGlobal("requestIdleCallback", undefined);
     vi.useFakeTimers();
     const { result } = use();
-    expect(loadModel).not.toHaveBeenCalled();
+    expect(createScene).not.toHaveBeenCalled();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(300);
     });

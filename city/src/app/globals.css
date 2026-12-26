@@ -411,6 +411,18 @@ body {
   opacity: 0;
 }
 
+/* Until the map's first drawing. It waits a moment, so a fast load never
+   flashes it. */
+.map-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  pointer-events: none;
+  animation: fade-in 200ms ease-out 300ms backwards;
+}
+
 .map-controls {
   z-index: 2;
 }
@@ -1192,6 +1204,14 @@ body {
   border-bottom-right-radius: 4px;
   background: var(--paper-raised);
   animation: popover-in 150ms ease-out;
+  /* Only the half that points: the rest would lie over the card's buttons. */
+  clip-path: polygon(
+    calc(100% - 5px) 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 calc(100% - 5px)
+  );
 }
 
 .building-popover[data-side="above"] .building-popover-tail {
