@@ -297,7 +297,11 @@ test("draws every Watch Corners building rather than a grey block", async ({
   }
 });
 
-const CROSSROADS = ["regions-azs-edge-locations", "route-53-routing-failover"];
+const CROSSROADS = [
+  "regions-azs-edge-locations",
+  "route-53-routing-failover",
+  "cost-optimization",
+];
 
 test("draws the Crossroads buildings rather than grey blocks", async ({
   page,

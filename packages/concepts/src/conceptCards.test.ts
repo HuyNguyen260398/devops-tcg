@@ -395,6 +395,12 @@ const expectedCards = [
     "Route 53 Routing and Failover",
     "/images/route-53-routing-failover-thumbnail.webp",
   ],
+  [
+    "cost-optimization",
+    "#098",
+    "Cost Optimization (FinOps)",
+    "/images/cost-optimization-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -2334,5 +2340,18 @@ describe("conceptCards", () => {
     expect(card?.howItWorks[3]?.description).toMatch(
       /every record is unhealthy.*still answers/,
     );
+  });
+
+  it("right-sizes before it commits", () => {
+    const card = conceptCards.find(({ id }) => id === "cost-optimization");
+
+    expect(card?.cardNumber).toBe("#098");
+    expect(card?.type).toBe("DESIGN");
+    expect(card?.definition).toMatch(/FinOps.*own that number/);
+    expect(card?.components[1]?.description).toMatch(/one or three years/);
+    expect(card?.components[2]?.description).toMatch(/two minutes’ notice/);
+    expect(card?.howItWorks[0]?.description).toMatch(/Tag.*owner/);
+    expect(card?.howItWorks[2]?.description).toMatch(/only then commit/);
+    expect(card?.howItWorks[3]?.description).toMatch(/lifecycle policies/);
   });
 });

@@ -135,6 +135,7 @@ describe("city layout contract", () => {
     expect(crossroads).toEqual([
       { col: 12, row: 8 },
       { col: 11, row: 0 },
+      { col: 2, row: 2 },
     ]);
   });
 
@@ -254,7 +255,7 @@ describe("city layout contract", () => {
     ["joseon", 6],
     ["watch", 7],
     ["cornerstone", 1],
-    ["crossroads", 2],
+    ["crossroads", 3],
   ] as const)("houses the spec's number of concepts in %s", (id, count) => {
     expect(placementsIn(id)).toHaveLength(count);
   });
@@ -268,7 +269,7 @@ describe("city layout contract", () => {
       COMPUTE: ["village", "world"],
       RELIABILITY: ["alpine"],
       SCALING: ["aqueduct"],
-      DESIGN: ["haveli", "cornerstone"],
+      DESIGN: ["haveli", "cornerstone", "crossroads"],
       RELEASE: ["railway"],
       OPS: ["joseon"],
     };

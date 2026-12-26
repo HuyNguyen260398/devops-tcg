@@ -77,7 +77,11 @@ const CORNERS: readonly TilePoint[] = [
 // The last two plots on the edges: the front corner, and the one beside the
 // church. After them come parks beside the highway, which the mix never saw, so
 // building on them moves nothing.
-const CROSSROADS: readonly TilePoint[] = [FRONT_ROW[12], BACK_ROW[11]];
+const CROSSROADS: readonly TilePoint[] = [
+  FRONT_ROW[12],
+  BACK_ROW[11],
+  { col: 2, row: 2 },
+];
 
 // A street belongs to one district, so its buildings stand side by side on
 // `cells`, in tour order, instead of being mixed in with the rest.
@@ -101,7 +105,6 @@ const onStreet = (cell: TilePoint) =>
 // Cells left as parks. Building on one can put two buildings of a style side
 // by side, since it deals the whole city again: layout.test.ts says if it does.
 export const PARK_CELLS: readonly TilePoint[] = [
-  { col: 2, row: 2 },
   { col: 10, row: 2 },
   { col: 2, row: 6 },
   { col: 10, row: 6 },

@@ -402,6 +402,10 @@ const images = [
     "A name at the top asks a gold junction which way to go: the path to the left server is crossed out and its pulse is flat, so the answer is the green server on the right, whose pulse is beating",
     "/images/route-53-routing-failover-thumbnail.webp",
   ],
+  [
+    "A large dashed outline shrinks to fit a small green stack of servers, a gold tag hangs from the stack, and beside it three bars of cost step down",
+    "/images/cost-optimization-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

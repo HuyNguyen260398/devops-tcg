@@ -270,6 +270,11 @@ const listed: readonly Listed[] = [
       "tower",
       "Stockholm phone tower that rings a working line",
     ],
+    [
+      "cost-optimization",
+      "house",
+      "Hong Kong tailor: cut to fit, every bolt tagged",
+    ],
   ]),
 ];
 

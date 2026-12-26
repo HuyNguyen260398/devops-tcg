@@ -5901,4 +5901,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "cost-optimization",
+    cardNumber: "#098",
+    type: "DESIGN",
+    title: "Cost Optimization (FinOps)",
+    image: {
+      src: "/images/cost-optimization-thumbnail.webp",
+      alt: "A large dashed outline shrinks to fit a small green stack of servers, a gold tag hangs from the stack, and beside it three bars of cost step down",
+      sketch: {
+        src: "/images/cost-optimization-sketch.svg",
+        alt: "Line drawing of a dashed box with arrows pointing in to a smaller stack of servers, a tag tied to it, a ruler underneath and three bars getting shorter",
+      },
+    },
+    definition:
+      "Cost optimization is paying only for what you need. FinOps is the habit behind it: the engineers who build a system see what it costs, and own that number.",
+    keywords: [
+      "FinOps",
+      "right-sizing",
+      "Savings Plans",
+      "Reserved Instances",
+      "Spot",
+      "cost allocation tags",
+    ],
+    components: [
+      {
+        name: "Right-Sizing",
+        description:
+          "Match the size to measured use. Compute Optimizer reads your metrics and suggests a smaller, or larger, instance.",
+      },
+      {
+        name: "Commitments",
+        description:
+          "Savings Plans and Reserved Instances cut the price, by up to 72%, if you commit to one or three years of use.",
+      },
+      {
+        name: "Spot Instances",
+        description:
+          "Spare capacity at up to 90% off. AWS can take it back with two minutes’ notice, so use it for work that can stop.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Tag everything by team and environment, then turn the tags on for billing, so each cost has an owner.",
+      },
+      {
+        step: 2,
+        description:
+          "Remove waste first: idle instances, unattached volumes, old snapshots.",
+      },
+      {
+        step: 3,
+        description:
+          "Right-size what is left, and only then commit to it. Otherwise you lock in the waste.",
+      },
+      {
+        step: 4,
+        description:
+          "Let lifecycle policies move old S3 data to cheaper storage, and set a budget alert for surprises.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

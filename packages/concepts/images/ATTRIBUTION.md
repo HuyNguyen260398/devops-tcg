@@ -498,6 +498,10 @@ drawn for DevOps TCG on 2026-12-26.
 The junction, the two servers and their pulses were
 drawn for DevOps TCG on 2026-12-26.
 
+`cost-optimization-thumbnail.webp` and `cost-optimization-sketch.svg` carry no vendor mark.
+The outline, the tag and the falling bars were
+drawn for DevOps TCG on 2026-12-26.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated
