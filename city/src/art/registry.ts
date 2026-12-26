@@ -103,6 +103,7 @@ import { CHURCH } from "./cornerstone/Church";
 import { POST_OFFICE } from "./crossroads/PostOffice";
 import { PHONE_TOWER } from "./crossroads/PhoneTower";
 import { TAILOR } from "./crossroads/Tailor";
+import { PETROL_STATION } from "./crossroads/PetrolStation";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -206,6 +207,7 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "regions-azs-edge-locations": POST_OFFICE,
   "route-53-routing-failover": PHONE_TOWER,
   "cost-optimization": TAILOR,
+  "pay-as-you-go-trade-offs": PETROL_STATION,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;

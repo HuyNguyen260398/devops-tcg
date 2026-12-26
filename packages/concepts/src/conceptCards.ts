@@ -5964,4 +5964,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "pay-as-you-go-trade-offs",
+    cardNumber: "#099",
+    type: "DESIGN",
+    title: "Pay-as-You-Go Trade-Offs",
+    image: {
+      src: "/images/pay-as-you-go-trade-offs-thumbnail.webp",
+      alt: "A balance under a running meter: two green servers sit in the left pan and a stack of gold coins in the right one, which hangs lower",
+      sketch: {
+        src: "/images/pay-as-you-go-trade-offs-sketch.svg",
+        alt: "Line drawing of a balance with a meter on top, a pair of servers in one pan and a heavier pile of coins in the other",
+      },
+    },
+    definition:
+      "In the cloud you pay for what runs, for as long as it runs. Every spare copy kept for safety is on the bill too, so buy only the recovery your business needs.",
+    keywords: [
+      "pay as you go",
+      "on-demand",
+      "cost of availability",
+      "RTO",
+      "RPO",
+      "standby",
+    ],
+    components: [
+      {
+        name: "Pay as You Go",
+        description:
+          "No upfront cost: start a server, stop it, and its compute charge stops. Its disk keeps costing until you delete it.",
+      },
+      {
+        name: "The Price of High Availability",
+        description:
+          "A second copy in another zone about doubles that part’s cost, and traffic between zones is usually charged too (#050).",
+      },
+      {
+        name: "The Price of Disaster Recovery",
+        description:
+          "From backups to a live second Region, each strategy (#053) recovers faster and costs more, every month.",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Ask what an hour of downtime costs, and set the RTO and RPO from that (#054).",
+      },
+      {
+        step: 2,
+        description:
+          "Price each design that meets them and take the cheapest. Recovering faster than you need is money wasted.",
+      },
+      {
+        step: 3,
+        description:
+          "Treat workloads differently: payments may need two Regions, while a test environment can be off at night.",
+      },
+      {
+        step: 4,
+        description:
+          "Look again when the business changes, or when the bill does. Last year’s targets may not fit.",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

@@ -401,6 +401,12 @@ const expectedCards = [
     "Cost Optimization (FinOps)",
     "/images/cost-optimization-thumbnail.webp",
   ],
+  [
+    "pay-as-you-go-trade-offs",
+    "#099",
+    "Pay-as-You-Go Trade-Offs",
+    "/images/pay-as-you-go-trade-offs-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -2353,5 +2359,19 @@ describe("conceptCards", () => {
     expect(card?.howItWorks[0]?.description).toMatch(/Tag.*owner/);
     expect(card?.howItWorks[2]?.description).toMatch(/only then commit/);
     expect(card?.howItWorks[3]?.description).toMatch(/lifecycle policies/);
+  });
+
+  it("buys no more recovery than the business needs", () => {
+    const card = conceptCards.find(
+      ({ id }) => id === "pay-as-you-go-trade-offs",
+    );
+
+    expect(card?.cardNumber).toBe("#099");
+    expect(card?.type).toBe("DESIGN");
+    expect(card?.definition).toMatch(/spare copy.*on the bill/);
+    expect(card?.components[1]?.description).toMatch(/doubles.*#050/);
+    expect(card?.components[2]?.description).toMatch(/#053.*costs more/);
+    expect(card?.howItWorks[0]?.description).toMatch(/RTO and RPO.*#054/);
+    expect(card?.howItWorks[1]?.description).toMatch(/take the cheapest/);
   });
 });

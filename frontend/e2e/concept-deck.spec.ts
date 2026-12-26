@@ -406,6 +406,10 @@ const images = [
     "A large dashed outline shrinks to fit a small green stack of servers, a gold tag hangs from the stack, and beside it three bars of cost step down",
     "/images/cost-optimization-thumbnail.webp",
   ],
+  [
+    "A balance under a running meter: two green servers sit in the left pan and a stack of gold coins in the right one, which hangs lower",
+    "/images/pay-as-you-go-trade-offs-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

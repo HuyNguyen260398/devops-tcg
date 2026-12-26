@@ -275,6 +275,11 @@ const listed: readonly Listed[] = [
       "house",
       "Hong Kong tailor: cut to fit, every bolt tagged",
     ],
+    [
+      "pay-as-you-go-trade-offs",
+      "stall",
+      "Danish petrol station: pay for what you pump",
+    ],
   ]),
 ];
 

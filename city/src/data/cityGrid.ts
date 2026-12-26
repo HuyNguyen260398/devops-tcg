@@ -81,6 +81,7 @@ const CROSSROADS: readonly TilePoint[] = [
   FRONT_ROW[12],
   BACK_ROW[11],
   { col: 2, row: 2 },
+  { col: 10, row: 2 },
 ];
 
 // A street belongs to one district, so its buildings stand side by side on
@@ -105,7 +106,6 @@ const onStreet = (cell: TilePoint) =>
 // Cells left as parks. Building on one can put two buildings of a style side
 // by side, since it deals the whole city again: layout.test.ts says if it does.
 export const PARK_CELLS: readonly TilePoint[] = [
-  { col: 10, row: 2 },
   { col: 2, row: 6 },
   { col: 10, row: 6 },
   { col: 6, row: 1 },

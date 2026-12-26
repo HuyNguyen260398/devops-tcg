@@ -136,6 +136,7 @@ describe("city layout contract", () => {
       { col: 12, row: 8 },
       { col: 11, row: 0 },
       { col: 2, row: 2 },
+      { col: 10, row: 2 },
     ]);
   });
 
@@ -255,7 +256,7 @@ describe("city layout contract", () => {
     ["joseon", 6],
     ["watch", 7],
     ["cornerstone", 1],
-    ["crossroads", 3],
+    ["crossroads", 4],
   ] as const)("houses the spec's number of concepts in %s", (id, count) => {
     expect(placementsIn(id)).toHaveLength(count);
   });

@@ -301,6 +301,7 @@ const CROSSROADS = [
   "regions-azs-edge-locations",
   "route-53-routing-failover",
   "cost-optimization",
+  "pay-as-you-go-trade-offs",
 ];
 
 test("draws the Crossroads buildings rather than grey blocks", async ({
