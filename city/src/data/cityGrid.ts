@@ -5,7 +5,8 @@ import type { DistrictId } from "./districts";
 // of the 13x9 grid, with a lane of its own width before each cell along both
 // axes (see COL_LANES). A two-tile ring avenue goes round the outside.
 // Districts are topics, not places: their buildings are mixed across the
-// cells, except on the streets along the city's four edges and at three corners.
+// cells, except on the streets along the city's four edges and at its
+// four corners.
 
 export interface TileRect extends TilePoint, Footprint {}
 
@@ -73,6 +74,11 @@ const CORNERS: readonly TilePoint[] = [
   FRONT_ROW[1],
 ];
 
+// The last two plots on the edges: the front corner, and the one beside the
+// church. After them come parks beside the highway, which the mix never saw, so
+// building on them moves nothing.
+const CROSSROADS: readonly TilePoint[] = [FRONT_ROW[12]];
+
 // A street belongs to one district, so its buildings stand side by side on
 // `cells`, in tour order, instead of being mixed in with the rest.
 export interface Street {
@@ -87,6 +93,7 @@ export const STREETS: readonly Street[] = [
   { district: "joseon", cells: LEFT_COL.slice(0, 6) },
   { district: "watch", cells: CORNERS },
   { district: "cornerstone", cells: BACK_ROW.slice(12) },
+  { district: "crossroads", cells: CROSSROADS },
 ];
 const onStreet = (cell: TilePoint) =>
   STREETS.some(({ cells }) => cells.some((street) => same(street, cell)));

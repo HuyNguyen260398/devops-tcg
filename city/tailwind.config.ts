@@ -32,6 +32,7 @@ export default {
         "district-joseon": "var(--district-joseon)",
         "district-watch": "var(--district-watch)",
         "district-cornerstone": "var(--district-cornerstone)",
+        "district-crossroads": "var(--district-crossroads)",
       },
       fontFamily: {
         mono: "var(--font-mono)",

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-DevOps TCG is a read-only concept study deck (ninety-five hardcoded cards) built
+DevOps TCG is a read-only concept study deck (ninety-six hardcoded cards) built
 as a Next.js 14 static export and served from a private S3 bucket behind
 CloudFront at https://tcg.nghuy.link. There is no backend, API, database, auth,
 cookie, or browser persistence — and adding one is out of scope by design (see
@@ -277,7 +277,7 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   The districts in `STREETS` are the exception: `aqueduct` lines row 0 and
   `haveli` and `world` row 8, `railway` column 12 and `joseon` column 0, each in tour order,
   `watch` the spare plots at the top and left corners, `cornerstone` the right
-  corner, and the
+  corner, `crossroads` the front corner and three plots elsewhere, and the
   mix runs over `MIXED_CELLS` without them, so a building added to a street moves nothing else.
 - **The layout contract.** `city/src/data/layout.test.ts` is the city's
   content contract:
@@ -455,8 +455,13 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   `Fine` is its `.detail` group with thinner outlines.
 - **Cornerstone holds the right corner.** `cornerstone` ("Architecture",
   `art/cornerstone/`) is one New England church so far, on row 0, column 12,
-  where its steeple stands behind no other building. Columns 11 of row 0 and 12
-  of row 8 are the last spare street plots.
+  where its steeple stands behind no other building.
+- **Crossroads fills the last plots.** `crossroads` ("Networking and cost",
+  `art/crossroads/`) is four buildings, each from its own culture, on the front
+  corner, the plot beside the church and two former parks along the highway
+  (`CROSSROADS` in `cityGrid.ts`). A park listed in `STREETS` is outside the
+  mix, so building on one that way moves nothing. No street plot is spare now.
+  The front corner's building stays low, since the city stands behind it.
 - **The 3D city is lifted from the SVG art.** Everyone gets it;
   `?3d=0` keeps the SVG map.
   `scripts/model/` renders `CityMap` at build time with `art/record.ts`
@@ -477,7 +482,7 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   imports `three`, and `scene/light.ts` the only place with light colours.
   Under reduced motion it draws only when something changes.
 - **The 3D has a budget.** `scripts/size.test.ts` holds the first load to 5 KB
-  over what it was without the 3D, and Three.js, scene and model to 245.9 KB
+  over what it was without the 3D, and Three.js, scene and model to 249.6 KB
   together. It reads `out/`, so run it after a build. `scene/quality.ts` lowers
   the pixel density when a device drops under 30fps. The `chromium-3d`
   Playwright project runs the suite on the 3D city with software WebGL; the

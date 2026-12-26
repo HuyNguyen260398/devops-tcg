@@ -218,3 +218,29 @@ Shape notes:
 - **Steeple:** square stages, each narrower than the last: clock, louvred
   belfry, lantern, spire, gilded weathervane.
 - **Ground:** a green with a picket fence and one maple in autumn colour.
+
+## Crossroads (four cultures)
+
+- [Saigon Central Post Office (Culture Trip)](https://theculturetrip.com/asia/vietnam/articles/the-history-of-the-saigon-central-post-office):
+  built 1886 to 1891; a bright yellow front with white trim, curved windows with
+  green shutters and a large clock over the entrance.
+- [Old Stockholm telephone tower (Wikipedia)](https://en.wikipedia.org/wiki/Old_Stockholm_telephone_tower):
+  a square metal frame on the exchange's roof, finished in 1887, that carried
+  about 5,500 overhead lines; four turrets were added later.
+- [Tong lau (Wikipedia)](https://en.wikipedia.org/wiki/Tong_lau):
+  narrow Hong Kong shophouses of two to four storeys, a shop at street level and
+  flats above standing out over the pavement on pillars.
+- [Skovshoved Petrol Station (Wikipedia)](https://en.wikipedia.org/wiki/Skovshoved_Petrol_Station):
+  Arne Jacobsen, 1936; a plain white building whose oval canopy is known as the
+  Mushroom.
+
+Shape notes:
+
+- **Post office:** three halls that do not touch, the middle one under a round
+  roof, and red postboxes out on the pavement.
+- **Telephone tower:** ochre exchange, crossed iron braces, a deck of
+  insulators, a turret on each corner. One line's lamp is red, the other green.
+- **Tailor:** jade walls, cream verandahs, a neon sign of scissors, bolts of
+  cloth with tags, and a tape measure along the pavement.
+- **Petrol station:** white tiles, a red clock, one pump in use and a spare one
+  under a dust sheet, and a meter beside them.

@@ -297,6 +297,21 @@ test("draws every Watch Corners building rather than a grey block", async ({
   }
 });
 
+const CROSSROADS = ["regions-azs-edge-locations"];
+
+test("draws the Crossroads buildings rather than grey blocks", async ({
+  page,
+}) => {
+  const map = await openCity(page, "/b/regions-azs-edge-locations/");
+
+  for (const id of CROSSROADS) {
+    const parts = await map
+      .locator(`[data-building="${id}"] .building-art *`)
+      .count();
+    expect(parts, id).toBeGreaterThan(12);
+  }
+});
+
 test("leaves no grey building anywhere in the city", async ({ page }) => {
   const map = await openCity(page);
 

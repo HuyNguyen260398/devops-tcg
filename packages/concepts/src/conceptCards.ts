@@ -5775,4 +5775,67 @@ export const conceptCards = [
       },
     ],
   },
+  {
+    id: "regions-azs-edge-locations",
+    cardNumber: "#096",
+    type: "NETWORK",
+    title: "Regions, AZs and Edge Locations",
+    image: {
+      src: "/images/regions-azs-edge-locations-thumbnail.webp",
+      alt: "A Region drawn as one frame around three separate zones: the middle one is struck by lightning while the other two carry on, and dashed lines run down to five small edge sites",
+      sketch: {
+        src: "/images/regions-azs-edge-locations-sketch.svg",
+        alt: "Line drawing of a box holding three smaller boxes, the middle one struck by a bolt and the outer two ticked, with dashed lines down to five small rings",
+      },
+    },
+    definition:
+      "AWS runs in Regions around the world. Each Region is split into Availability Zones that fail separately, and edge locations sit close to users to answer them faster.",
+    keywords: [
+      "Region",
+      "Availability Zone",
+      "AZ",
+      "edge location",
+      "point of presence",
+      "latency",
+    ],
+    components: [
+      {
+        name: "Region",
+        description:
+          "A separate geographic area. Your data stays in the Region you pick unless you copy it out.",
+      },
+      {
+        name: "Availability Zone",
+        description:
+          "One or more data centers with their own power and network. Zones sit up to 100 km apart, a few milliseconds from each other.",
+      },
+      {
+        name: "Edge Location",
+        description:
+          "A small site near users, one of hundreds. CloudFront caches content there (#002), and Route 53 answers DNS from there (#006).",
+      },
+    ],
+    howItWorks: [
+      {
+        step: 1,
+        description:
+          "Pick a Region by where your users are, what the law says about their data, the services it has, and the price.",
+      },
+      {
+        step: 2,
+        description:
+          "Run each part in at least two Availability Zones, so losing one leaves the rest serving (#050).",
+      },
+      {
+        step: 3,
+        description:
+          "Put CloudFront in front, so users reach a nearby edge location instead of crossing the world.",
+      },
+      {
+        step: 4,
+        description:
+          "Add a second Region only if surviving the loss of a whole Region is worth its cost (#053).",
+      },
+    ],
+  },
 ] as const satisfies readonly ConceptCardData[];

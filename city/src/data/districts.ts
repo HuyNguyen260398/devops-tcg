@@ -13,6 +13,7 @@ export const DISTRICT_IDS = [
   "joseon",
   "watch",
   "cornerstone",
+  "crossroads",
 ] as const;
 
 export type DistrictId = (typeof DISTRICT_IDS)[number];
@@ -28,11 +29,12 @@ export interface District {
   readonly colorToken: `district-${DistrictId}`;
 }
 
-// The fourteen topics. Each is drawn in one world culture's style, but for World
-// Street and Watch Corners, whose buildings each come from their own. Buildings are mixed across
+// The fifteen topics. Each is drawn in one world culture's style, but for World
+// Street, Watch Corners and Crossroads, whose buildings each come from their own. Buildings are mixed across
 // the city (cityGrid.ts), not grouped, but for the streets along its
 // edges (Aqueduct Street, Haveli Row, World Street, Station Street and Beacon
-// Street) Watch Corners at two of its corners and Cornerstone at a third.
+// Street), Watch Corners at two of its corners, Cornerstone at a third, and
+// Crossroads at the fourth and beside the highway.
 export const districts: readonly District[] = [
   {
     id: "relay",
@@ -159,6 +161,15 @@ export const districts: readonly District[] = [
     blurb:
       "A town sets its best stone at the corner. This one carries a church on six pillars, as a sound design on AWS rests on six.",
     colorToken: "district-cornerstone",
+  },
+  {
+    id: "crossroads",
+    title: "Crossroads",
+    topic: "Networking and cost",
+    culture: "One building from each of four cultures",
+    blurb:
+      "Where roads meet, messages find their way and every trip has a price: post, phone lines, a suit cut to fit, a metered pump.",
+    colorToken: "district-crossroads",
   },
 ];
 

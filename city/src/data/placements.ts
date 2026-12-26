@@ -259,6 +259,13 @@ const listed: readonly Listed[] = [
       "New England church on six equal pillars",
     ],
   ]),
+  ...district("crossroads", [
+    [
+      "regions-azs-edge-locations",
+      "hall",
+      "Saigon post office: three halls, many postboxes",
+    ],
+  ]),
 ];
 
 // The styles are mixed across the city grid: each building cell takes a

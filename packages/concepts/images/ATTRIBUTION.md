@@ -490,6 +490,10 @@ drawn for DevOps TCG on 2026-12-25.
 The gable, the steeple and the six pillars were
 drawn for DevOps TCG on 2026-12-25.
 
+`regions-azs-edge-locations-thumbnail.webp` and `regions-azs-edge-locations-sketch.svg` carry no vendor mark.
+The three zones and the edge sites below them were
+drawn for DevOps TCG on 2026-12-26.
+
 AWS, AWS Lambda, AWS Identity and Access Management, Elastic Load Balancing,
 Amazon VPC and AWS Transit Gateway are trademarks of Amazon.com, Inc. or its
 affiliates. This deck is an independent study project and is not affiliated

@@ -100,6 +100,7 @@ import { LOCKSMITH } from "./watch/Locksmith";
 import { AIRPORT } from "./watch/Airport";
 import { WHARF } from "./watch/Wharf";
 import { CHURCH } from "./cornerstone/Church";
+import { POST_OFFICE } from "./crossroads/PostOffice";
 import type { ArtEntry } from "./types";
 
 // Drawn art by concept id. A concept with no entry is still a grey block,
@@ -200,13 +201,14 @@ export const BUILDING_ART: Readonly<Partial<Record<string, ArtEntry>>> = {
   "zero-trust": AIRPORT,
   "multi-account-strategy": WHARF,
   "well-architected-framework": CHURCH,
+  "regions-azs-edge-locations": POST_OFFICE,
 };
 
 export const artFor = (id: string): ArtEntry => BUILDING_ART[id] ?? GREY_ART;
 
 // Districts whose every building is drawn. The layout contract holds each
 // of their concepts to an entry in BUILDING_ART, so a district joins this
-// list in the commit that draws its last building. When all fourteen are here,
+// list in the commit that draws its last building. When all fifteen are here,
 // GreyArt is dead and goes.
 export const DRAWN_DISTRICTS: readonly DistrictId[] = [
   "harbour",
@@ -220,6 +222,7 @@ export const DRAWN_DISTRICTS: readonly DistrictId[] = [
   "joseon",
   "watch",
   "cornerstone",
+  "crossroads",
 ];
 
 // The art half of the layout contract, as functions so a test can feed them

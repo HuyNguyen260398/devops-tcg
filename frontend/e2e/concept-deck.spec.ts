@@ -394,6 +394,10 @@ const images = [
     "A gabled roof with a tick in it, held up by six glowing pillars of equal height on one wide step",
     "/images/well-architected-framework-thumbnail.webp",
   ],
+  [
+    "A Region drawn as one frame around three separate zones: the middle one is struck by lightning while the other two carry on, and dashed lines run down to five small edge sites",
+    "/images/regions-azs-edge-locations-thumbnail.webp",
+  ],
 ] as const;
 
 const card = (page: import("@playwright/test").Page) =>

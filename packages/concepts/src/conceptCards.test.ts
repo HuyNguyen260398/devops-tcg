@@ -383,6 +383,12 @@ const expectedCards = [
     "Well-Architected Framework",
     "/images/well-architected-framework-thumbnail.webp",
   ],
+  [
+    "regions-azs-edge-locations",
+    "#096",
+    "Regions, AZs and Edge Locations",
+    "/images/regions-azs-edge-locations-thumbnail.webp",
+  ],
 ] as const;
 
 // A face scrolls, but a card is meant to be read at a glance: these are the
@@ -2289,5 +2295,19 @@ describe("conceptCards", () => {
     }
     expect(card?.howItWorks[1]?.description).toMatch(/not an audit/);
     expect(card?.howItWorks[2]?.description).toMatch(/#050/);
+  });
+
+  it("tells the zones that fail apart from the edge that answers", () => {
+    const card = conceptCards.find(
+      ({ id }) => id === "regions-azs-edge-locations",
+    );
+
+    expect(card?.cardNumber).toBe("#096");
+    expect(card?.type).toBe("NETWORK");
+    expect(card?.definition).toMatch(/fail separately.*close to users/);
+    expect(card?.components[1]?.description).toMatch(/own power and network/);
+    expect(card?.components[2]?.description).toMatch(/#002.*#006/);
+    expect(card?.howItWorks[1]?.description).toMatch(/at least two.*#050/);
+    expect(card?.howItWorks[3]?.description).toMatch(/second Region.*#053/);
   });
 });
