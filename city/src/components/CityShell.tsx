@@ -88,7 +88,14 @@ const focusBuilding = (id: string) => {
 };
 
 export function CityShell({ initialSelectedId = null }: CityShellProps) {
-  const controls = useCamera(WORLD_BOUNDS);
+  // Robot moves the reader started on the ground or with the keys pull the
+  // camera along, until the reader moves the map by hand: the two would pull
+  // it back and forth. A picked building has already been flown to.
+  const following = useRef(false);
+  const letGo = useCallback(() => {
+    following.current = false;
+  }, []);
+  const controls = useCamera(WORLD_BOUNDS, letGo);
   const wide = useIsWide();
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId,
@@ -129,10 +136,6 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     },
   });
   const { walkTo, step, tile: robotTile, walking } = walker;
-
-  // Robot moves the reader started on the ground or with the keys pull the
-  // camera along; a picked building has already been flown to.
-  const following = useRef(false);
 
   const select = useCallback(
     (id: string, { keepExpanded = false } = {}) => {

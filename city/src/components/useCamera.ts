@@ -62,7 +62,11 @@ const measure = (element: Element): Viewport => {
     : { width: window.innerWidth, height: window.innerHeight };
 };
 
-export function useCamera(bounds: Bounds): CameraControls {
+export function useCamera(
+  bounds: Bounds,
+  // The reader has taken hold of the map and is moving it by hand.
+  onGrab?: () => void,
+): CameraControls {
   const [element, setElement] = useState<SVGSVGElement | null>(null);
   const [viewport, setViewport] = useState<Viewport | null>(null);
   const [camera, setCamera] = useState<Camera | null>(null);
@@ -75,6 +79,8 @@ export function useCamera(bounds: Bounds): CameraControls {
   const pointers = useRef(new Map<number, ScreenPoint>());
   const downAt = useRef<ScreenPoint | null>(null);
   const dragged = useRef(false);
+  const grabbed = useRef(onGrab);
+  grabbed.current = onGrab;
   // Where the one finger on the map has just been, for the flick it may end in.
   const trail = useRef<Sample[]>([]);
   // Ends the glide after a flick, and says whether there was one.
@@ -222,6 +228,7 @@ export function useCamera(bounds: Bounds): CameraControls {
         const now = performance.now();
         trail.current = [...recent(trail.current, now), { ...point, t: now }];
         if (dragged.current) {
+          grabbed.current?.();
           update((current, view) =>
             panBy(
               current,
@@ -243,6 +250,7 @@ export function useCamera(bounds: Bounds): CameraControls {
       if (!other) return;
 
       dragged.current = true;
+      grabbed.current?.();
       // What is left of a pinch is not a flick.
       trail.current = [];
       const before = midpoint(previous, other);
