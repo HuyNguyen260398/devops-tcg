@@ -1,9 +1,15 @@
 "use client";
 
-import { useId, useMemo, useState, type MouseEvent } from "react";
-import { conceptCards, filterCards } from "@devops/concepts";
-import { districts } from "@/data/districts";
-import { conceptFor, pathFor, placementsIn } from "@/data/placements";
+import {
+  useId,
+  useMemo,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+} from "react";
+import { conceptCards } from "@devops/concepts";
+import { conceptFor, pathFor } from "@/data/placements";
+import { searchDirectory } from "@/lib/directory";
 
 interface DirectoryProps {
   readonly selectedId: string | null;
@@ -23,22 +29,19 @@ export function Directory({
   const searchId = useId();
   const countId = useId();
 
-  const matching = useMemo(
-    () =>
-      new Set(
-        filterCards(conceptCards, { query, type: null }).map((card) => card.id),
-      ),
-    [query],
+  const groups = useMemo(() => searchDirectory(query), [query]);
+  const count = groups.reduce(
+    (sum, { placements }) => sum + placements.length,
+    0,
   );
 
-  const groups = districts
-    .map((district) => ({
-      district,
-      placements: placementsIn(district.id).filter(({ conceptId }) =>
-        matching.has(conceptId),
-      ),
-    }))
-    .filter(({ placements }) => placements.length > 0);
+  // Enter, or the phone keyboard's Go, opens the best match.
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (query.trim() && groups.length > 0) {
+      onChoose(groups[0].placements[0].conceptId);
+    }
+  };
 
   const choose = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
     // A plain click opens the building in place; a modified click is left to
@@ -52,7 +55,11 @@ export function Directory({
 
   return (
     <div className="directory flex h-full flex-col">
-      <div className="border-b-chunky border-outline p-3">
+      <form
+        role="search"
+        className="border-b-chunky border-outline p-3"
+        onSubmit={onSubmit}
+      >
         <label htmlFor={searchId} className="panel-heading block">
           Find a building
         </label>
@@ -64,6 +71,7 @@ export function Directory({
           placeholder="dns, gateway, cache…"
           aria-describedby={countId}
           autoComplete="off"
+          enterKeyHint="go"
           spellCheck={false}
           // The phone's sheet opens on the field; the desktop rail does not
           // steal focus from the map.
@@ -75,11 +83,11 @@ export function Directory({
           className="mt-2 text-xs text-ink-soft"
           aria-live="polite"
         >
-          {matching.size === conceptCards.length
+          {count === conceptCards.length
             ? `${conceptCards.length} buildings`
-            : `${matching.size} of ${conceptCards.length} buildings`}
+            : `${count} of ${conceptCards.length} buildings`}
         </p>
-      </div>
+      </form>
       <nav
         aria-label="Buildings by district"
         className="min-h-0 flex-1 overflow-y-auto p-3"
@@ -91,7 +99,7 @@ export function Directory({
         ) : (
           groups.map(({ district, placements }) => (
             <section key={district.id} className="mb-4">
-              <h2 className="mb-1.5 flex items-center gap-2 text-sm font-bold">
+              <h2 className="flex items-center gap-2 text-sm font-bold">
                 <span
                   aria-hidden="true"
                   className="h-3 w-3 rounded-full border border-outline"
@@ -99,6 +107,7 @@ export function Directory({
                 />
                 {district.title}
               </h2>
+              <p className="mb-1.5 text-xs text-ink-soft">{district.topic}</p>
               <ul>
                 {placements.map((placement) => {
                   const concept = conceptFor(placement);
