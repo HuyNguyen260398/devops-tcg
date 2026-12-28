@@ -447,7 +447,7 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   coyote den) are drawn by `art/town/Wildlife.tsx` among the landforms in
   depth order; `clashes` keeps each clear of the city, the highway and the
   rocks, and scrub keeps off them. The two hawks over the saguaros are the
-  only moving animals (SMIL `animateMotion`), and only when traffic moves.
+  only moving animals (SMIL `animateTransform`), and only when traffic moves.
 - **World Street mixes cultures.** Every other district is one culture's
   style. `world` ("Compute models", `art/world/`) is public buildings people
   know by sight, each from its own culture, so its tokens are named for
@@ -495,9 +495,37 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   asks for it before every picture. `CityScene.ts` is the only file that
   imports `three`, and `scene/light.ts` the only place with light colours.
   Under reduced motion it draws only when something changes.
+- **Two cities, one map.** With `?aws=1` in the address a second city stands
+  across the desert: 282 AWS services in 23 quarters, called "Cloud City" on
+  screen (`AWS_NAME`) and `aws` in the code. A `Town` (`towns/town.ts`) is all
+  the map, camera, robot and cards know of a city, in world tiles, so
+  neither knows of the other; a `TownDrawing` is how it looks without 3D.
+  Building ids are unique across the map: a service's is `aws/<slug>`.
+  - Everything lives in `towns/aws/`. `services.ts` lists the services and
+    `layout.ts` deals them plots; its buildings are the first city's, restamped
+    in each quarter's colours at build time (`scripts/model/aws.ts`), into
+    `aws.model` for the 3D and one SVG picture a shape for the drawn map. Its
+    parts are numbered from `firstPart` 1000, past the first city's.
+  - Nobody pays for it without asking. `useTowns` imports `gate.ts` (chunk
+    `town-aws-gate`) only for `?aws=1`; `Travel.tsx` in it loads `town-aws` and
+    the model on the way there, unpacked in a worker (`scene/unpack.ts`), and
+    puts the right city in front. The service worker keeps these files once
+    fetched and never installs them.
+  - Its code takes what it needs of the first load from `towns/lent.ts`, lent by
+    `useTowns.ts`, and must not import the art, `devops.tsx` or a component
+    itself: the bundler cannot merge a module that two chunks import, and every
+    visitor would pay. `import type` is fine. A test of that code
+    imports `@/components/useTowns` first.
+  - `towns/aws/stand.ts` adds it to the running scene, a part a frame, with
+    the scene's own `workshop`, so it needs no Three.js import.
+  - `&fps=1` beside `?aws=1` shows the frame rate and the longest pause.
+- **The city ships no photographs.** `scripts/without-photos.mjs`, a webpack
+  loader, leaves each card's `image.src` and `image.alt` out of the bundle,
+  since only the drawings are shown. It stops the build when a card is written
+  so that it cannot find them.
 - **The 3D has a budget.** `scripts/size.test.ts` holds the first load to 5 KB
   over what it was without the 3D, and Three.js, scene and model to 249.6 KB
-  together. It reads `out/`, so run it after a build. `scene/quality.ts` lowers
+  together. The second city's model has 90 KB of its own. It reads `out/`, so run it after a build. `scene/quality.ts` lowers
   the pixel density when a device drops under 30fps. The `chromium-3d`
   Playwright project runs the suite on the 3D city with software WebGL; the
   others run with WebGL off. `perf.spec.ts` has a project of its own,

@@ -138,7 +138,7 @@ is on screen and the browser is idle. `?3d=0` in the address keeps the SVG.
 
 ```mermaid
 flowchart LR
-    Art[city/src/art<br/>SVG drawings] -- build time --> Model[city.model<br/>about 82 KB]
+    Art[city/src/art<br/>SVG drawings] -- build time --> Model[city.model<br/>about 116 KB]
     Model --> Scene[city/src/scene<br/>Three.js]
     Scene --> Canvas[canvas under the map]
     Map[SVG map<br/>camera, buttons, labels] --> Canvas
@@ -148,7 +148,27 @@ The SVG map stays in charge: it owns the camera, every button and every
 label, and it is what a visitor gets when WebGL 2, the model or the graphics
 chip is missing. The model is lifted from the same drawings at build time, so
 there is no second set of art. Three.js, the scene and the model stay under
-220 KB together and are never part of the first load.
+250 KB together and are never part of the first load.
+
+### The second city
+
+`https://city.nghuy.link/?aws=1` shows a second city across the desert, with a
+plain building for each of 282 AWS services. It is a trial: no link leads to it,
+and without `?aws=1` the page asks for none of its files.
+
+```mermaid
+flowchart LR
+    Model[city.model] -- stamped at build time --> Aws[aws.model<br/>about 86 KB]
+    Model --> Pictures[public/towns/aws<br/>a picture for each shape]
+    Gate[gate chunk<br/>travel, blocks, list] -- on the way there --> Aws
+    Gate -- without 3D --> Pictures
+    Aws -- unpacked in a worker --> Scene[the running scene]
+```
+
+Each city is a `Town` in the same world coordinates, on one map with one camera.
+Only the city in front has its buttons on the page. The offline worker keeps the
+second city's files once somebody has been there, and does not install them for
+everybody.
 
 ## Intentionally Absent
 
