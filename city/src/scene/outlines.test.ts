@@ -16,7 +16,7 @@ const meshOf = (
     normals: new Int8Array(corners.length * 3),
     colours: new Uint8Array(corners.length * 3),
     materials: new Uint8Array(corners.length),
-    parts: new Uint8Array(
+    parts: new Uint16Array(
       triangles.flatMap(({ part, at }) => at.map(() => part)),
     ),
     index: Uint32Array.from(corners, (_, i) => i),
@@ -84,5 +84,18 @@ describe("where the 3D city's buildings answer a tap", () => {
     expect(inside(first, other.x, other.y)).toBe(false);
     const scenery = toScreen({ col: 11, row: 10 });
     expect(inside(first + second, scenery.x, scenery.y)).toBe(false);
+  });
+
+  it("counts from the city's own first part", () => {
+    const numbered = [
+      { ...wall[0], part: 1000 },
+      { ...wall[2], part: 65535 },
+    ];
+    const paths = outlinesOf(meshOf(numbered), 1, 1000);
+    expect(paths).toHaveLength(1);
+    const { x, y } = toScreen({ col: 1.8, row: 2 });
+    expect(inside(paths[0], x, y - 4)).toBe(true);
+    const other = toScreen({ col: 5.8, row: 5.3 });
+    expect(inside(paths[0], other.x, other.y)).toBe(false);
   });
 });

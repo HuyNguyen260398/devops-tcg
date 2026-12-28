@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toScreen, type TilePoint } from "@/lib/iso";
-import { neighbours, route } from "@/lib/roads";
+import { DEVOPS_ROADS, type RoadNetwork } from "@/lib/roads";
 import {
   STEP,
   joinRoute,
@@ -18,6 +18,8 @@ export interface WalkerOptions {
   readonly start: TilePoint;
   // Under prefers-reduced-motion the robot arrives at once.
   readonly reducedMotion: boolean;
+  // The roads it walks: those of the city it is in.
+  readonly roads?: RoadNetwork;
   readonly onArrive?: (tile: TilePoint) => void;
 }
 
@@ -43,6 +45,8 @@ export interface Walker {
   readonly stance: () => RobotStance;
   // One tile in a facing, if the road goes that way.
   readonly step: (facing: Facing) => boolean;
+  // Puts it down on a tile at once, as when it changes cities.
+  readonly moveTo: (tile: TilePoint) => void;
 }
 
 const transformFor = (at: TilePoint) => {
@@ -53,6 +57,7 @@ const transformFor = (at: TilePoint) => {
 export function useWalker({
   start,
   reducedMotion,
+  roads = DEVOPS_ROADS,
   onArrive,
 }: WalkerOptions): Walker {
   const [tile, setTile] = useState(start);
@@ -124,7 +129,7 @@ export function useWalker({
   const walkTo = useCallback(
     (destination: TilePoint) => {
       const from = nearestTile(at.current);
-      const found = route(from, destination);
+      const found = roads.route(from, destination);
       if (!found) return false;
 
       const path = joinRoute(at.current, found);
@@ -150,7 +155,7 @@ export function useWalker({
       frame.current = requestAnimationFrame(tick);
       return true;
     },
-    [place, reducedMotion, stop, tick],
+    [place, reducedMotion, roads, stop, tick],
   );
 
   const step = useCallback(
@@ -161,14 +166,24 @@ export function useWalker({
       const { col, row } = STEP[towards];
       const next = { col: from.col + col, row: from.row + row };
 
-      if (!neighbours(from).some((tile) => sameTile(tile, next))) {
+      if (!roads.neighbours(from).some((tile) => sameTile(tile, next))) {
         // Turning on the spot says "not this way" without moving.
         if (!walk.current) place(at.current, towards);
         return false;
       }
       return walkTo(next);
     },
-    [place, walkTo],
+    [place, roads, walkTo],
+  );
+
+  const moveTo = useCallback(
+    (to: TilePoint) => {
+      stop();
+      walk.current = null;
+      setWalking(false);
+      place(to, facingNow.current);
+    },
+    [place, stop],
   );
 
   const stance = useCallback(
@@ -180,5 +195,5 @@ export function useWalker({
     [],
   );
 
-  return { ref, tile, facing, walking, stance, walkTo, step };
+  return { ref, tile, facing, walking, stance, walkTo, step, moveTo };
 }

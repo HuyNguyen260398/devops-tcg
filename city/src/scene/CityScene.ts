@@ -29,7 +29,7 @@ import {
   type Material,
   type Texture,
 } from "three";
-import { CITY_SIZE } from "@/data/cityGrid";
+import { CITY_SIZE, type TileRect } from "@/data/cityGrid";
 import { placements, worldTile } from "@/data/placements";
 import { FAR_ZOOM, MIN_ZOOM, type Camera, type Viewport } from "@/lib/camera";
 import {
@@ -57,20 +57,19 @@ import { VIEW, Z_SCALE, poseFor, toWorld } from "./pose";
 import { outlinesOf } from "./outlines";
 import { firstDensity, nextDensity } from "./quality";
 import {
+  HEIGHT_FRAGMENT,
   HEIGHT_VERTEX,
   LIFT_HEAD,
   LIFT_PLACE,
   LIGHT_SUM,
   PAINT_FRAGMENT_COLOUR,
+  PAINT_FRAGMENT_HEAD,
   PAINT_LIGHT_SUM,
   PAINT_VERTEX_COLOUR,
   PAINT_VERTEX_HEAD,
   PAINT_VERTEX_PLACE,
+  SHADE_FRAGMENT,
   SHADE_VERTEX,
-  heightFragment,
-  paintFragmentHead,
-  shadeFragment,
-  type Area,
 } from "./shaders";
 
 // The sunlit city, drawn with Three.js under the map. This is the only file
@@ -107,14 +106,8 @@ export interface CityScene {
   dispose(): void;
 }
 
+const DEVOPS_GROUND: TileRect = { col: 0, row: 0, ...CITY_SIZE };
 const EDGE = 5; // tiles of shade picture beyond the city
-const AREA: Area = {
-  x: -EDGE,
-  z: -EDGE,
-  width: CITY_SIZE.cols + EDGE * 2,
-  depth: CITY_SIZE.rows + EDGE * 2,
-  top: 9 * Z_SCALE,
-};
 const SHADE_SIZE = 1024;
 const SAND_SIZE = 1600;
 // Just under the city's ground, so the two never fight for a pixel.
@@ -123,6 +116,8 @@ const SAND_DEPTH = -0.012;
 // Where the sun stands: over the map's left shoulder.
 const SUN = new Vector3(-0.45, 0.9, 0.62);
 const SUN_DISTANCE = 40;
+// Half the ground its shadows cover, for a city as wide as DevOps City.
+const SUN_REACH = { across: 29, along: 26, far: 100 };
 // Three.js divides every light by pi. This gives it back, so a strength of 1
 // shows a colour as it was painted.
 const FULL_STRENGTH = Math.PI;
@@ -195,28 +190,23 @@ const after = (shader: string, at: string, text: string) =>
 const drawShade = (
   renderer: WebGLRenderer,
   solids: readonly BufferGeometry[],
+  area: Vector4,
 ): WebGLRenderTarget => {
+  const { x, y: z, z: width, w: depth } = area;
   const target = () =>
     new WebGLRenderTarget(SHADE_SIZE, SHADE_SIZE, {
       magFilter: LinearFilter,
       minFilter: LinearFilter,
     });
   const heights = target();
-  const above = new OrthographicCamera(
-    AREA.x,
-    AREA.x + AREA.width,
-    -AREA.z,
-    -(AREA.z + AREA.depth),
-    0,
-    40,
-  );
+  const above = new OrthographicCamera(x, x + width, -z, -(z + depth), 0, 40);
   above.position.set(0, 20, 0);
   above.up.set(0, 0, -1);
   above.lookAt(0, 0, 0);
   const tall = new ShaderMaterial({
     side: DoubleSide,
     vertexShader: HEIGHT_VERTEX,
-    fragmentShader: heightFragment(AREA),
+    fragmentShader: HEIGHT_FRAGMENT,
   });
   const model = new Scene();
   solids.forEach((geometry) => {
@@ -234,8 +224,8 @@ const drawShade = (
     new ShaderMaterial({
       depthTest: false,
       vertexShader: SHADE_VERTEX,
-      fragmentShader: shadeFragment(AREA),
-      uniforms: { heights: { value: heights.texture } },
+      fragmentShader: SHADE_FRAGMENT,
+      uniforms: { heights: { value: heights.texture }, area: { value: area } },
     }),
   );
   sheet.frustumCulled = false;
@@ -316,6 +306,15 @@ const drawSpot = (): Texture => {
   context.fillRect(0, 0, size, size);
   return new CanvasTexture(picture);
 };
+
+// One city, standing in the scene.
+interface SceneTown {
+  readonly ground: TileRect;
+  readonly city: Mesh<BufferGeometry>;
+  readonly paint: MeshLambertMaterial;
+  // The lines round its shapes, once they are drawn.
+  edges: LineSegments | null;
+}
 
 interface Disposable {
   dispose(): void;
@@ -419,34 +418,72 @@ const build = async (
   // The buildings never move, so their shadows are drawn once.
   renderer.shadowMap.autoUpdate = false;
 
+  // What every city's paint shares.
   const uniforms = {
-    shade: { value: null as Texture | null },
     lamps: { value: 0 },
     time: { value: 0 },
     // Up to four buildings can be on their way up or down at a time.
     liftedParts: { value: new Vector4(-1, -1, -1, -1) },
     liftedBy: { value: new Vector4() },
   };
-  const paint = new MeshLambertMaterial({
-    vertexColors: true,
-    shadowSide: DoubleSide,
+  const paintWith = (shade: Texture, area: Vector4) => {
+    const paint = new MeshLambertMaterial({
+      vertexColors: true,
+      shadowSide: DoubleSide,
+    });
+    paint.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, uniforms, {
+        shade: { value: shade },
+        area: { value: area },
+      });
+      let vertex = shader.vertexShader;
+      vertex = after(vertex, "#include <common>", PAINT_VERTEX_HEAD);
+      vertex = after(vertex, "#include <color_vertex>", PAINT_VERTEX_COLOUR);
+      vertex = after(vertex, "#include <begin_vertex>", PAINT_VERTEX_PLACE);
+      shader.vertexShader = vertex;
+      let fragment = shader.fragmentShader;
+      fragment = after(fragment, "#include <common>", PAINT_FRAGMENT_HEAD);
+      fragment = after(
+        fragment,
+        "#include <color_fragment>",
+        PAINT_FRAGMENT_COLOUR,
+      );
+      fragment = splice(fragment, LIGHT_SUM, PAINT_LIGHT_SUM);
+      shader.fragmentShader = fragment;
+    };
+    return paint;
+  };
+
+  // Stands a city up on its ground, with its own soft shade.
+  const casting = new MeshBasicMaterial({
+    colorWrite: false,
+    depthWrite: false,
+    side: DoubleSide,
   });
-  paint.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms);
-    let vertex = shader.vertexShader;
-    vertex = after(vertex, "#include <common>", PAINT_VERTEX_HEAD);
-    vertex = after(vertex, "#include <color_vertex>", PAINT_VERTEX_COLOUR);
-    vertex = after(vertex, "#include <begin_vertex>", PAINT_VERTEX_PLACE);
-    shader.vertexShader = vertex;
-    let fragment = shader.fragmentShader;
-    fragment = after(fragment, "#include <common>", paintFragmentHead(AREA));
-    fragment = after(
-      fragment,
-      "#include <color_fragment>",
-      PAINT_FRAGMENT_COLOUR,
+  const towns: SceneTown[] = [];
+  const raiseTown = (
+    solid: BufferGeometry,
+    unseen: BufferGeometry,
+    ground: TileRect,
+  ): SceneTown => {
+    const area = new Vector4(
+      ground.col - EDGE,
+      ground.row - EDGE,
+      ground.cols + EDGE * 2,
+      ground.rows + EDGE * 2,
     );
-    fragment = splice(fragment, LIGHT_SUM, PAINT_LIGHT_SUM);
-    shader.fragmentShader = fragment;
+    const shade = drawShade(renderer, [solid, unseen], area);
+    kept.push(shade);
+    const paint = paintWith(shade.texture, area);
+    const city = new Mesh(solid, paint);
+    city.castShadow = true;
+    city.receiveShadow = true;
+    const casters = new Mesh(unseen, casting);
+    casters.castShadow = true;
+    scene.add(city, casters);
+    const town = { ground, city, paint, edges: null };
+    towns.push(town);
+    return town;
   };
 
   const view = new Vector3(...VIEW);
@@ -454,18 +491,12 @@ const build = async (
   let moving = false;
   let clock = 0;
 
-  const city = new Mesh(geometryOf(model.city), paint);
-  city.castShadow = true;
-  city.receiveShadow = true;
-  const casters = new Mesh(
+  const home = raiseTown(
+    geometryOf(model.city),
     geometryOf(model.casters),
-    new MeshBasicMaterial({
-      colorWrite: false,
-      depthWrite: false,
-      side: DoubleSide,
-    }),
+    DEVOPS_GROUND,
   );
-  casters.castShadow = true;
+  const { city, paint } = home;
 
   const style = getComputedStyle(canvas);
   const token = (name: string) => style.getPropertyValue(name).trim();
@@ -477,30 +508,36 @@ const build = async (
   sand.receiveShadow = true;
   // After the city, which hides much of it.
   sand.renderOrder = 1;
-  scene.add(city, casters, sand, drawWelcome(token("--ink"), style.fontFamily));
-
-  const shade = drawShade(renderer, [city.geometry, casters.geometry]);
-  kept.push(shade);
-  uniforms.shade.value = shade.texture;
+  scene.add(sand, drawWelcome(token("--ink"), style.fontFamily));
 
   const sun = new DirectionalLight(0xffffff, FULL_STRENGTH);
   const sky = new HemisphereLight(0xffffff, 0xffffff, FULL_STRENGTH);
   sun.castShadow = true;
-  sun.target.position.set(CITY_SIZE.cols / 2, 0, CITY_SIZE.rows / 2);
-  sun.position.copy(sun.target.position).addScaledVector(SUN, SUN_DISTANCE);
-  Object.assign(sun.shadow.camera, {
-    left: -29,
-    right: 29,
-    top: 26,
-    bottom: -26,
-    near: 1,
-    far: 100,
-  });
   sun.shadow.mapSize.setScalar(phone ? 2048 : 4096);
   sun.shadow.normalBias = 0.03;
   sun.shadow.bias = -0.0006;
   sun.shadow.radius = phone ? 1.5 : 2.5;
   scene.add(sun, sun.target, sky);
+  // Aims the sun at a city, and draws that city's shadows once.
+  const shineOn = ({ col, row, cols, rows }: TileRect) => {
+    const size = Math.max(1, cols / CITY_SIZE.cols);
+    const { across, along, far } = SUN_REACH;
+    sun.target.position.set(col + cols / 2, 0, row + rows / 2);
+    sun.position
+      .copy(sun.target.position)
+      .addScaledVector(SUN, SUN_DISTANCE * size);
+    Object.assign(sun.shadow.camera, {
+      left: -across * size,
+      right: across * size,
+      top: along * size,
+      bottom: -along * size,
+      near: 1,
+      far: far * size,
+    });
+    sun.shadow.camera.updateProjectionMatrix();
+    renderer.shadowMap.needsUpdate = true;
+  };
+  shineOn(home.ground);
 
   let light = lightFor("day");
   const shine = (next: Light) => {
@@ -517,8 +554,31 @@ const build = async (
 
   // The edges take a while to find, so they come in when the browser has a
   // moment, a little at a time.
-  let edges: LineSegments | null = null;
   let resting = 0;
+  const lineRound = (town: SceneTown, index: Uint32Array) => {
+    const { position, part } = town.city.geometry.attributes;
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", position);
+    geometry.setAttribute("part", part);
+    geometry.setIndex(new BufferAttribute(index, 1));
+    const material = new LineBasicMaterial({
+      color: new Color(token("--outline")),
+      transparent: true,
+      opacity: EDGE_STRENGTH,
+    });
+    material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, uniforms);
+      shader.vertexShader = after(
+        after(shader.vertexShader, "#include <common>", LIFT_HEAD),
+        "#include <begin_vertex>",
+        LIFT_PLACE,
+      );
+    };
+    town.edges = new LineSegments(geometry, material);
+    town.edges.position.set(...VIEW).multiplyScalar(EDGE_GAP);
+    scene.add(town.edges);
+    request();
+  };
   const drawEdges = () => {
     const position = city.geometry.attributes.position.array as Float32Array;
     const index = city.geometry.index!.array as Uint32Array;
@@ -538,28 +598,8 @@ const build = async (
         return;
       }
       resting = 0;
-      const geometry = new BufferGeometry();
-      geometry.setAttribute("position", city.geometry.attributes.position);
-      geometry.setAttribute("part", city.geometry.attributes.part);
-      geometry.setIndex(new BufferAttribute(step.value, 1));
-      const material = new LineBasicMaterial({
-        color: new Color(token("--outline")),
-        transparent: true,
-        opacity: EDGE_STRENGTH,
-      });
-      material.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, uniforms);
-        shader.vertexShader = after(
-          after(shader.vertexShader, "#include <common>", LIFT_HEAD),
-          "#include <begin_vertex>",
-          LIFT_PLACE,
-        );
-      };
-      edges = new LineSegments(geometry, material);
-      edges.position.set(...VIEW).multiplyScalar(EDGE_GAP);
-      scene.add(edges);
+      lineRound(home, step.value);
       canvas.dataset.edges = "";
-      request();
     };
     goOn();
   };
@@ -705,7 +745,7 @@ const build = async (
   const mill = model.sails.parts[0];
   // They are raised with the windmill here, not in the shader, whose up is
   // the sails' own.
-  (sails.geometry.attributes.part.array as Uint8Array).fill(0);
+  (sails.geometry.attributes.part.array as Uint16Array).fill(0);
   // They turn about the line of sight, so facing the viewer exactly keeps
   // their light the same all the way round.
   const cloth = sails.geometry.attributes.normal;
@@ -854,7 +894,9 @@ const build = async (
     const camera = where();
     if (!camera || !viewport) return;
     look(camera, viewport);
-    if (edges) edges.visible = camera.zoom > FAR_ZOOM;
+    towns.forEach(({ edges }) => {
+      if (edges) edges.visible = camera.zoom > FAR_ZOOM;
+    });
     uniforms.time.value = clock;
     drive(clock);
     placeRobot(clock);
@@ -879,7 +921,6 @@ const build = async (
     if (!frame) frame = requestAnimationFrame(tick);
   };
 
-  renderer.shadowMap.needsUpdate = true;
   await renderer.compileAsync(scene, eye);
   // Three.js looks at whether a shader worked when it first draws with it, so
   // draw the whole city once, unseen, with the glows of the night on.
@@ -904,7 +945,7 @@ const build = async (
 
   drawEdges();
 
-  const shapes = outlinesOf(model.city, model.partIds.length);
+  const shapes = outlinesOf(model.city, model.partIds.length, model.firstPart);
   const outlines = new Map(model.partIds.map((id, i) => [id, shapes[i]]));
 
   return {
@@ -934,8 +975,10 @@ const build = async (
     },
     lift(ids, ringed) {
       wanted = [
-        ...new Set(ids.map((id) => model.partIds.indexOf(id) + 1)),
-      ].filter((part) => part > 0);
+        ...new Set(
+          ids.map((id) => model.partIds.indexOf(id) + model.firstPart),
+        ),
+      ].filter((part) => part >= model.firstPart);
       ringPlots(ringed);
       request();
     },

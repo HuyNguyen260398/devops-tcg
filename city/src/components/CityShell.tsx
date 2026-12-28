@@ -9,20 +9,14 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import { districtById } from "@/data/districts";
-import {
-  conceptFor,
-  idFromPath,
-  pathFor,
-  placementsIn,
-} from "@/data/placements";
-import { SPAWN } from "@/data/roads";
+import { idFromPath, pathFor } from "@/data/placements";
 import { FOCUS_ZOOM, NO_INSET, clampZoom } from "@/lib/camera";
 import { toScreen, type ScreenPoint, type TilePoint } from "@/lib/iso";
 import { flightTarget, popoverMode, popoverWidth } from "@/lib/popover";
-import { DOORS, buildingsAtDoor, isRoad } from "@/lib/roads";
 import type { Facing } from "@/lib/walk";
-import { WORLD_BOUNDS, buildingById, type WorldBuilding } from "@/lib/world";
+import { buildingById } from "@/lib/world";
+import { devops } from "@/towns/devops";
+import type { TownBuilding } from "@/towns/town";
 import { BuildingPanel } from "./BuildingPanel";
 import { BuildingPopover } from "./BuildingPopover";
 import { groundBottom, labelAnchor } from "./BuildingShell";
@@ -54,8 +48,6 @@ const onScreen = (
 const wantsDepth = () =>
   new URLSearchParams(window.location.search).get("3d") !== "0";
 
-const BASE_TITLE = "DevOps City";
-
 // Walk mode's keys: each arrow steps along the grid direction nearest it on
 // screen, a quarter turn apart, and WASD do the same.
 export const WALK_KEYS: Readonly<Record<string, Facing>> = {
@@ -77,9 +69,7 @@ const tileCentre = ({ col, row }: TilePoint) =>
   toScreen({ col: col + 0.5, row: row + 0.5 });
 
 // Half the width of a building's plot, in world pixels.
-const reachOf = ({ ground }: WorldBuilding) => (ground[1].x - ground[3].x) / 2;
-
-const titleOf = (id: string) => buildingById(id)?.concept.title ?? id;
+const reachOf = ({ ground }: TownBuilding) => (ground[1].x - ground[3].x) / 2;
 
 const focusBuilding = (id: string) => {
   document
@@ -88,6 +78,10 @@ const focusBuilding = (id: string) => {
 };
 
 export function CityShell({ initialSelectedId = null }: CityShellProps) {
+  // The city in front.
+  const town = devops;
+  const { doors, buildingsAtDoor } = town.roads;
+  const titleOf = (id: string) => town.byId(id)?.title ?? id;
   // Robot moves the reader started on the ground or with the keys pull the
   // camera along, until the reader moves the map by hand: the two would pull
   // it back and forth. A picked building has already been flown to.
@@ -95,7 +89,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   const letGo = useCallback(() => {
     following.current = false;
   }, []);
-  const controls = useCamera(WORLD_BOUNDS, letGo);
+  const controls = useCamera(town.bounds, letGo);
   const wide = useIsWide();
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId,
@@ -120,8 +114,9 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
 
   const walker = useWalker({
     // A deep link starts the robot at the building's door.
-    start: (initialSelectedId && DOORS.get(initialSelectedId)) || SPAWN,
+    start: (initialSelectedId && doors.get(initialSelectedId)) || town.spawn,
     reducedMotion,
+    roads: town.roads,
     onArrive: (tile) => {
       const id = heading.current;
       heading.current = null;
@@ -139,7 +134,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
 
   const select = useCallback(
     (id: string, { keepExpanded = false } = {}) => {
-      const building = buildingById(id);
+      const building = town.byId(id);
       if (!building) return;
 
       setSelectedId(id);
@@ -150,27 +145,27 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
       }
       // The card is already open; the camera flies once it has been measured,
       // and the robot sets off for the door.
-      const door = DOORS.get(id);
+      const door = doors.get(id);
       following.current = false;
       if (door) {
         // Said first, so a robot that arrives at once (reduced motion, or
         // already at the door) is announced as arrived instead.
         heading.current = id;
-        setAnnouncement(`Walking to ${building.concept.title}`);
+        setAnnouncement(`Walking to ${building.title}`);
         if (!walkTo(door)) heading.current = null;
       }
     },
-    [walkTo],
+    [walkTo, town, doors],
   );
 
   const walkOnGround = useCallback(
     (tile: TilePoint) => {
-      if (!isRoad(tile)) return;
+      if (!town.roads.isRoad(tile)) return;
       heading.current = null;
       following.current = true;
       walkTo(tile);
     },
-    [walkTo],
+    [walkTo, town],
   );
 
   // Keep the robot in view while it is followed, and bring it into view
@@ -243,7 +238,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   useEffect(() => {
     const onPopState = () => {
       const id = idFromPath(window.location.pathname);
-      setSelectedId(id && buildingById(id) ? id : null);
+      setSelectedId(id && devops.byId(id) ? id : null);
       setFlownTo(null);
       setExpanded(false);
     };
@@ -253,9 +248,9 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
 
   // The tab's title follows the open building.
   useEffect(() => {
-    const title = selectedId ? buildingById(selectedId)?.concept.title : null;
-    document.title = title ? `${title} · ${BASE_TITLE}` : BASE_TITLE;
-  }, [selectedId]);
+    const title = selectedId ? town.byId(selectedId)?.title : null;
+    document.title = title ? `${title} · ${town.name}` : town.name;
+  }, [selectedId, town]);
 
   // A picked building is flown to once its card has been measured, to where
   // both fit (flightTarget). A deep link waits for the map to be measured too.
@@ -264,7 +259,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   useLayoutEffect(() => {
     if (!measured || !camera || !viewport || !selectedId) return;
     if (flownTo === selectedId || card?.id !== selectedId) return;
-    const building = buildingById(selectedId);
+    const building = town.byId(selectedId);
     if (!building) return;
 
     const anchor = labelAnchor(building);
@@ -297,6 +292,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     directoryBeside,
     wide,
     expanded,
+    town,
   ]);
 
   const close = useCallback(() => {
@@ -321,23 +317,11 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   }, [selectedId, close]);
 
   const panel = useMemo(() => {
-    const building = selectedId ? buildingById(selectedId) : undefined;
+    const building = selectedId ? town.byId(selectedId) : undefined;
     if (!building) return null;
 
-    const tour = placementsIn(building.placement.district);
-    const at = tour.findIndex(
-      ({ conceptId }) => conceptId === building.concept.id,
-    );
-    const previous = tour[(at - 1 + tour.length) % tour.length];
-    const next = tour[(at + 1) % tour.length];
-
-    return {
-      building,
-      previous,
-      next,
-      district: districtById(building.placement.district),
-    };
-  }, [selectedId]);
+    return { building, ...town.around(building.id) };
+  }, [selectedId, town]);
 
   const chooseFromDirectory = useCallback(
     (id: string) => {
@@ -349,23 +333,23 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     [select, wide],
   );
 
-  const panelBody = panel ? (
-    <BuildingPanel
-      concept={panel.building.concept}
-      placement={panel.building.placement}
-      district={panel.district}
-      previous={conceptFor(panel.previous)}
-      next={conceptFor(panel.next)}
-      onClose={close}
-      onPrevious={() =>
-        select(panel.previous.conceptId, { keepExpanded: true })
-      }
-      onNext={() => select(panel.next.conceptId, { keepExpanded: true })}
-      expanded={expanded}
-      onToggleExpanded={() => setExpanded((open) => !open)}
-      focusOnOpen
-    />
-  ) : null;
+  const shown = panel ? buildingById(panel.building.id) : undefined;
+  const panelBody =
+    panel && shown ? (
+      <BuildingPanel
+        concept={shown.concept}
+        placement={shown.placement}
+        district={shown.district}
+        previous={buildingById(panel.previous.id)!.concept}
+        next={buildingById(panel.next.id)!.concept}
+        onClose={close}
+        onPrevious={() => select(panel.previous.id, { keepExpanded: true })}
+        onNext={() => select(panel.next.id, { keepExpanded: true })}
+        expanded={expanded}
+        onToggleExpanded={() => setExpanded((open) => !open)}
+        focusOnOpen
+      />
+    ) : null;
 
   const measureCard = useCallback(
     (height: number) => {
@@ -392,7 +376,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
         reach={reachOf(panel.building) * camera.zoom}
         mode={popoverMode(viewport, wide, expanded)}
         flying={flying}
-        contentKey={`${panel.building.concept.id}:${expanded}`}
+        contentKey={`${panel.building.id}:${expanded}`}
         natural={card?.id === selectedId ? card.height : 0}
         onMeasure={measureCard}
       >

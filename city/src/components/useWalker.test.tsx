@@ -2,7 +2,7 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPAWN } from "@/data/roads";
 import { toScreen, type TilePoint } from "@/lib/iso";
-import { ROADS, isRoad } from "@/lib/roads";
+import { ROADS, isRoad, roadNetwork, type RoadNetwork } from "@/lib/roads";
 import { FACINGS, STEP, type Facing } from "@/lib/walk";
 import { useWalker, type Walker } from "./useWalker";
 
@@ -11,6 +11,7 @@ let walker: Walker;
 function Robot(props: {
   start: TilePoint;
   reducedMotion?: boolean;
+  roads?: RoadNetwork;
   onArrive?: (tile: TilePoint) => void;
 }) {
   walker = useWalker({ reducedMotion: false, ...props });
@@ -156,5 +157,50 @@ describe("useWalker", () => {
 
     expect(getByTestId("robot").dataset.tile).toBe(`${start.col},${start.row}`);
     expect(getByTestId("robot").dataset.facing).toBe(edge.facing);
+  });
+
+  it("can be put down on another tile, which ends its walk", () => {
+    const onArrive = vi.fn();
+    const { getByTestId } = render(<Robot start={SPAWN} onArrive={onArrive} />);
+    act(() => void walker.walkTo(east));
+    act(() => vi.advanceTimersByTime(100));
+    const far = { col: 106, row: 15 };
+    act(() => walker.moveTo(far));
+
+    const robot = getByTestId("robot");
+    expect(robot.getAttribute("transform")).toBe(translate(far));
+    expect(robot.dataset.tile).toBe("106,15");
+    expect(robot.dataset.walking).toBeUndefined();
+    act(() => vi.advanceTimersByTime(5000));
+    expect(robot.getAttribute("transform")).toBe(translate(far));
+    expect(onArrive).not.toHaveBeenCalled();
+  });
+
+  it("walks the roads it was last given", () => {
+    const lane = { col: 200, row: 0, cols: 6, rows: 1 };
+    const elsewhere = roadNetwork(
+      {
+        ground: lane,
+        avenues: [lane],
+        square: { ...lane, cols: 0 },
+        plaza: [],
+        colBands: [],
+        rowBands: [],
+      },
+      [],
+    );
+    const { rerender } = render(<Robot start={SPAWN} reducedMotion />);
+    rerender(<Robot start={SPAWN} reducedMotion roads={elsewhere} />);
+    act(() => walker.moveTo({ col: 200, row: 0 }));
+    let went = false;
+    act(() => {
+      went = walker.walkTo({ col: 205, row: 0 });
+    });
+    expect(went).toBe(true);
+    expect(walker.tile).toEqual({ col: 205, row: 0 });
+    act(() => {
+      went = walker.step("ne");
+    });
+    expect(went).toBe(false);
   });
 });

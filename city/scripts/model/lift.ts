@@ -101,7 +101,7 @@ export class MeshBuilder {
       normals: new Int8Array(this.normals),
       colours: new Uint8Array(this.colours),
       materials: new Uint8Array(this.materials),
-      parts: new Uint8Array(this.parts),
+      parts: new Uint16Array(this.parts),
       index: Uint32Array.from(this.materials, (_, i) => i),
     };
   }

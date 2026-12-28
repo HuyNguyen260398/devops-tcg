@@ -358,6 +358,16 @@ body {
   transform-origin: 0 0;
 }
 
+.city-world[data-travelling] {
+  --fly: 1600ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city-world[data-travelling] {
+    --fly: 0ms;
+  }
+}
+
 .city-world[data-flying] {
   transition: transform var(--fly) cubic-bezier(0.22, 0.61, 0.36, 1);
 }

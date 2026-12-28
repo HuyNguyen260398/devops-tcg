@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { clearance } from "./fleet";
 import {
   DESERT_SPEED,
+  DEVOPS_SPAN,
   GAP,
   HIGHWAY_CARS,
   LANES,
@@ -19,8 +20,8 @@ import { HIGHWAY_ROW } from "./outskirts";
 import { CARS, CAR_SPEED, carAt } from "./traffic";
 
 // Twenty minutes of traffic, sampled every step.
-const drive = (() => {
-  const state = startHighway();
+const driveThrough = (towns?: Parameters<typeof startHighway>[0]) => {
+  const state = startHighway(towns);
   let closest = Infinity;
   let longestWait = 0;
   let stoppedInZone = false;
@@ -56,7 +57,8 @@ const drive = (() => {
     });
   }
   return { closest, longestWait, stoppedInZone, trips };
-})();
+};
+const drive = driveThrough();
 
 describe("highway traffic", () => {
   it("keeps right: in heads south-east on the far lane", () => {
@@ -76,6 +78,23 @@ describe("highway traffic", () => {
     expect(speedAt(-18)).toBe(DESERT_SPEED);
     expect(speedAt(CITY_SIZE.cols + 18)).toBe(DESERT_SPEED);
     expect(speedAt(-300)).toBe(DESERT_SPEED);
+  });
+
+  it("drives at town speed near every city it is given", () => {
+    const both = [DEVOPS_SPAN, { from: 72, to: 140 }];
+    for (let col = 68; col <= 144; col++)
+      expect(speedAt(col, both), `${col}`).toBe(CAR_SPEED);
+    expect(speedAt(158, both)).toBe(DESERT_SPEED);
+    expect(speedAt(22, both)).toBe(CAR_SPEED);
+    // Without the second city there is only desert.
+    expect(speedAt(100)).toBe(DESERT_SPEED);
+  });
+
+  it("stays clear and moving through two cities", () => {
+    const both = driveThrough([DEVOPS_SPAN, { from: 72, to: 140 }]);
+    expect(both.closest).toBeGreaterThan(GAP);
+    expect(both.stoppedInZone).toBe(false);
+    for (const n of both.trips) expect(n).toBeGreaterThanOrEqual(1);
   });
 
   it("gives way at the ring avenue and round the Town Square", () => {

@@ -13,7 +13,7 @@ const mesh: MeshData = {
   normals: new Int8Array(9),
   colours: new Uint8Array(9),
   materials: new Uint8Array(3),
-  parts: new Uint8Array(3),
+  parts: new Uint16Array(3),
   index: new Uint32Array([0, 1, 2]),
 };
 const each = <T>(value: T) => ({ se: value, sw: value, nw: value, ne: value });
@@ -26,6 +26,7 @@ const model: CityModel = {
   robot: each(mesh),
   lamps: [],
   partIds: ["dns"],
+  firstPart: 1,
 };
 
 const answer = (body: Uint8Array | null, status = 200) =>

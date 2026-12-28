@@ -31,10 +31,11 @@ const pathOf = (rows: ReadonlyMap<number, [number, number][]>): string => {
   return boxes.join("");
 };
 
-// One path for each of the first `count` parts, in their order.
+// One path for each of `count` parts, in their order from `firstPart` on.
 export const outlinesOf = (
   { positions, parts, index }: MeshData,
   count: number,
+  firstPart = 1,
 ): string[] => {
   const rows = Array.from(
     { length: count },
@@ -46,7 +47,7 @@ export const outlinesOf = (
     return { x, y: y - positions[at + 2] * HEIGHT };
   };
   for (let i = 0; i < index.length; i += 3) {
-    const mine = rows[parts[index[i]] - 1];
+    const mine = rows[parts[index[i]] - firstPart];
     if (!mine) continue;
     const corners = [corner(i), corner(i + 1), corner(i + 2)];
     const top = Math.min(...corners.map(({ y }) => y));

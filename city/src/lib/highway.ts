@@ -1,7 +1,7 @@
 import { CITY_SIZE } from "@/data/cityGrid";
 import { bodyOf, clearance, reachOf, type LookId } from "./fleet";
 import type { TilePoint } from "./iso";
-import { HIGHWAY_REACH, HIGHWAY_ROW } from "./outskirts";
+import { HIGHWAY_REACH, HIGHWAY_ROW, type Stretch } from "./outskirts";
 import { CARS, CAR_SPEED, carAt, loopLength, type CarStance } from "./traffic";
 import type { Facing } from "./walk";
 
@@ -58,10 +58,18 @@ export const TRIP = CITY_SIZE.cols + HIGHWAY_REACH * 2;
 export const colAt = (lane: Lane, s: number) =>
   lane.dir > 0 ? -HIGHWAY_REACH + s : CITY_SIZE.cols + HIGHWAY_REACH - s;
 
-// Speed at a column: town speed inside the ring and just outside it,
-// rising to desert speed over SLOW_DOWN tiles.
-export const speedAt = (col: number) => {
-  const out = Math.max(0, -col, col - CITY_SIZE.cols);
+// The columns DevOps City stands on.
+export const DEVOPS_SPAN: Stretch = { from: 0, to: CITY_SIZE.cols };
+
+// Speed at a column: town speed inside a city and just outside it, rising to
+// desert speed over SLOW_DOWN tiles.
+export const speedAt = (
+  col: number,
+  towns: readonly Stretch[] = [DEVOPS_SPAN],
+) => {
+  const out = Math.min(
+    ...towns.map(({ from, to }) => Math.max(0, from - col, col - to)),
+  );
   const k = Math.min(1, Math.max(0, (out - 4) / SLOW_DOWN));
   return CAR_SPEED + (DESERT_SPEED - CAR_SPEED) * k;
 };
@@ -149,9 +157,14 @@ export interface Highway {
   readonly at: number[];
   // The zone each car has been let into, if any.
   readonly cleared: (Zone | null)[];
+  // The cities it runs through, where cars slow down.
+  towns: readonly Stretch[];
 }
 
-export const startHighway = (): Highway => ({
+export const startHighway = (
+  towns: readonly Stretch[] = [DEVOPS_SPAN],
+): Highway => ({
+  towns,
   time: 0,
   at: [...START],
   cleared: HIGHWAY_CARS.map(() => null),
@@ -199,7 +212,7 @@ export const stepHighway = (state: Highway): void => {
   HIGHWAY_CARS.forEach((car, i) => {
     const s = state.at[i];
     const zones = ZONES[car.lane.id];
-    let next = s + speedAt(colAt(car.lane, s)) * STEP;
+    let next = s + speedAt(colAt(car.lane, s), state.towns) * STEP;
     // Keep behind the car ahead.
     next = Math.min(next, s + Math.max(0, aheadOf(state, i) - FOLLOW));
     const inside = state.cleared[i];
