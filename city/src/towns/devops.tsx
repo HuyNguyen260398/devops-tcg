@@ -1,3 +1,4 @@
+import { DesertBehind, DesertInFront } from "@/art/town/Outskirts";
 import { Parks } from "@/art/town/Parks";
 import { PropArt } from "@/art/town/Props";
 import { TownRoads } from "@/art/town/Roads";
@@ -38,15 +39,23 @@ export const inSlots = (
   return slots;
 };
 
+export const DevopsGround = () => (
+  <>
+    <Ground />
+    <TownRoads />
+    <Parks />
+    <TownSquare />
+  </>
+);
+
 export const devopsDrawing: TownDrawing = {
-  Ground: () => (
+  Ground: ({ moving }) => (
     <>
-      <Ground />
-      <TownRoads />
-      <Parks />
-      <TownSquare />
+      <DesertBehind moving={moving} />
+      <DevopsGround />
     </>
   ),
+  Front: DesertInFront,
   Shell: BuildingShell,
   // Worked out once.
   props: inSlots(

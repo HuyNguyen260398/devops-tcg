@@ -4,7 +4,7 @@ import { IN_THE_WAY } from "@/scene/modelFormat";
 import type { Unpacked } from "@/scene/unpack";
 import type { TownBuilding } from "@/towns/town";
 import { blockShapes } from "./blocks";
-import type { Block } from "./gate";
+import type { Block } from "./far";
 
 // Stands the second city up in the running 3D scene, with the scene's own
 // tools (`CityScene.workshop`). It is loaded with the second city, so nobody

@@ -1,6 +1,6 @@
 import { standUp, type SceneArrays } from "@/scene/arrays";
 import { EMPTY_MESH } from "@/scene/modelFormat";
-import type { Block } from "./gate";
+import type { Block } from "./far";
 
 // How far a block stands in from its plot's edges, in tiles.
 export const INSET = 0.25;

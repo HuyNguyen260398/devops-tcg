@@ -1,3 +1,4 @@
+import "@/components/useTowns";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { CityMap } from "@/components/CityMap";
@@ -11,7 +12,8 @@ import { aws } from "./town";
 const boxes: Boxes = new Proxy({} as Boxes, {
   get: () => ({ minX: -64, minY: -60, maxX: 64, maxY: 64 }),
 });
-const drawing = awsDrawing(boxes);
+const { Ground, ...drawn } = awsDrawing(boxes);
+const drawing = { ...drawn, Ground: () => <Ground />, Front: () => null };
 
 const controls: CameraControls = {
   ref: () => {},

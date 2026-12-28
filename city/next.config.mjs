@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "export",
@@ -8,6 +10,16 @@ const nextConfig = {
   poweredByHeader: false,
   // The concept data is shared as TypeScript source from the workspace.
   transpilePackages: ["@devops/concepts"],
+  webpack(config) {
+    config.module.rules.push({
+      test: /concepts[\\/]src[\\/]conceptCards\.ts$/,
+      enforce: "pre",
+      use: fileURLToPath(
+        new URL("scripts/without-photos.mjs", import.meta.url),
+      ),
+    });
+    return config;
+  },
 };
 
 export default nextConfig;

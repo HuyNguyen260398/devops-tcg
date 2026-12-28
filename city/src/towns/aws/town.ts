@@ -5,8 +5,8 @@ import {
   type TilePoint,
 } from "@/lib/iso";
 import { roadNetwork } from "@/lib/roads";
-import { worldBuildings } from "@/lib/world";
-import { slotAmong, townOf, type Town, type TownBuilding } from "@/towns/town";
+import { lent } from "@/towns/lent";
+import type { Town, TownBuilding } from "@/towns/town";
 import {
   PARK_KINDS,
   lamps,
@@ -45,7 +45,7 @@ const buildingOf = (
     centre: { x: (left.x + right.x) / 2, y: (top.y + bottom.y) / 2 },
     depth: depthKey(tile, footprint),
     // The first city's building that it is stamped from (scripts/model/aws.ts).
-    top: worldBuildings[shape].top,
+    top: lent.devops.buildings[shape].top,
     shape,
     closed: services[i].closed,
   };
@@ -99,20 +99,23 @@ export const things: readonly Thing[] = [
 // A place among the buildings alone could be before a tree or the fountain
 // that something stands in front of, since each keeps its own. So whatever
 // moves goes no earlier than the things behind it.
-export const amongBuildings = slotAmong(buildings);
+export const amongBuildings = lent.slotAmong(buildings);
 const slots = things.map(({ tile, size }) => amongBuildings(tile, size));
 const slotFor: Town["slotFor"] = (tile, size = { cols: 1, rows: 1 }) =>
   things.reduce(
     (slot, thing, i) =>
       slots[i] > slot &&
-      slotAmong([{ tile: thing.tile, footprint: thing.size }])(tile, size) > 0
+      lent.slotAmong([{ tile: thing.tile, footprint: thing.size }])(
+        tile,
+        size,
+      ) > 0
         ? slots[i]
         : slot,
     amongBuildings(tile, size),
   );
 
 export const aws: Town = {
-  ...townOf({
+  ...lent.townOf({
     id: "aws",
     name: AWS_NAME,
     ground: AWS_GROUND,

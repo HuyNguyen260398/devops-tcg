@@ -1,5 +1,4 @@
-import { memo } from "react";
-import { BuildingButton } from "@/components/BuildingShell";
+import { memo, type ComponentType } from "react";
 import {
   depthKey,
   footprintCorners,
@@ -8,7 +7,7 @@ import {
   type Footprint,
   type TilePoint,
 } from "@/lib/iso";
-import { inSlots } from "@/towns/devops";
+import { lent } from "@/towns/lent";
 import type { ShellProps, TownDrawing } from "@/towns/town";
 import { slabs, type Slab } from "./ground";
 import { CENTRAL_PARK } from "./place";
@@ -17,6 +16,8 @@ import { amongBuildings, aws, things, type ServiceBuilding } from "./town";
 // The second city without 3D. Each thing in it is one picture that the build
 // drew from the model (scripts/model/picture.ts): 282 buildings as live
 // shapes would be too much to pan on a slow phone.
+
+const { BuildingButton, inSlots } = lent;
 
 // Where each picture goes, from its own origin, by its file's name.
 export type Boxes = Readonly<Record<string, Bounds>>;
@@ -75,7 +76,11 @@ const depthOf = (tile: TilePoint, { cols, rows }: Footprint) => {
   return depthKey(tile, { cols: side, rows: side });
 };
 
-export const awsDrawing = (boxes: Boxes): TownDrawing => ({
+export const awsDrawing = (
+  boxes: Boxes,
+): Pick<TownDrawing, "Shell" | "props"> & {
+  readonly Ground: ComponentType;
+} => ({
   Ground: memo(function Ground() {
     return (
       <g aria-hidden="true">

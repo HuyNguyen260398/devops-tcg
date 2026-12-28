@@ -1,3 +1,4 @@
+import "@/components/useTowns";
 import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -8,7 +9,7 @@ import {
   devopsBlocks,
   frontOf,
   loadAws,
-} from "./gate";
+} from "./far";
 
 describe("which city is in front", () => {
   it("changes only once the other is clearly nearer", () => {
