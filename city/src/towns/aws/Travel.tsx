@@ -1,0 +1,240 @@
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MutableRefObject,
+} from "react";
+import type { CameraControls } from "@/components/useCamera";
+import type { Walker } from "@/components/useWalker";
+import type { CityScene } from "@/scene/CityScene";
+import { lent } from "@/towns/lent";
+import type { Place, Town, TownId } from "@/towns/town";
+import { SpeedReadout } from "./SpeedReadout";
+import { awsBlocks, awsBounds, frontOf, loadAws, middleOf } from "./far";
+import { AWS_GROUND, AWS_NAME } from "./place";
+import { addTown, makeRoomFor, showSkyline } from "./stand";
+
+// The way between the two cities: the button on the map, loading the second
+// one when somebody heads there, and putting the right one in front.
+
+interface TravelProps {
+  readonly controls: CameraControls;
+  // The 3D city, once it is there.
+  readonly scene: CityScene | null;
+  // The city in front, whose buildings can be touched.
+  readonly town: Town;
+  readonly selectedId: string | null;
+  // A building to open once its city is in front.
+  readonly bound: string | null;
+  readonly setBound: (id: string | null) => void;
+  // Puts the second city in front, or with null the first.
+  readonly setAway: (place: Place | null) => void;
+  readonly moveTo: Walker["moveTo"];
+  // Closes the open card.
+  readonly leave: () => void;
+  readonly say: (announcement: string) => void;
+  // Where the robot is walking to, and whether the camera follows it.
+  readonly heading: MutableRefObject<string | null>;
+  readonly following: MutableRefObject<boolean>;
+  // Under reduced motion nothing glides or fades.
+  readonly atOnce: boolean;
+}
+
+// A journey glides for 1600ms (--fly in globals.css). Halfway it is over the
+// empty desert, where one city can take the other's place unseen.
+export const HALFWAY = 800;
+
+// Stands the second city up in a scene. It stays there, so once is enough,
+// unless it failed.
+type Bench = {
+  blocks: ReturnType<typeof showSkyline>;
+  done?: Promise<unknown>;
+};
+const benches = new WeakMap<CityScene, Bench>();
+const benchIn = (scene: CityScene): Bench => {
+  const known = benches.get(scene);
+  if (known) return known;
+  makeRoomFor(scene.workshop, AWS_GROUND);
+  const bench = { blocks: showSkyline(scene.workshop, awsBlocks) };
+  benches.set(scene, bench);
+  return bench;
+};
+const standIn = async (scene: CityScene, town: Town, atOnce: boolean) => {
+  const bench = benchIn(scene);
+  bench.done ??= import(/* webpackChunkName: "town-aws" */ "@/scene/unpack")
+    .then(({ unpackAws }) => unpackAws())
+    .then((parts) =>
+      addTown(scene.workshop, town, parts, bench.blocks, atOnce),
+    );
+  try {
+    await bench.done;
+  } catch (error) {
+    bench.done = undefined;
+    throw error;
+  }
+};
+
+export function Travel({
+  controls: { camera, viewport, travelTo },
+  scene,
+  town,
+  selectedId,
+  bound,
+  setBound,
+  setAway,
+  moveTo,
+  leave,
+  say,
+  heading,
+  following,
+  atOnce,
+}: TravelProps) {
+  // The city the middle of the map is at, there already or not.
+  const [near, setNear] = useState<TownId>("devops");
+  useEffect(() => {
+    if (!camera || !viewport) return;
+    setNear((now) => frontOf(middleOf(camera, viewport), now));
+  }, [camera, viewport]);
+
+  // How often somebody has headed for the second city without finding it.
+  const [asked, ask] = useState(0);
+  // The second city, once it is loaded and, in 3D, stands there. A scene that
+  // comes after that changes nothing here: until the city stands in it too,
+  // or if it never does, its drawing is there.
+  const [place, setPlace] = useState<Place | null>(null);
+  // The same, from the moment it is loaded, so it is loaded once.
+  const loaded = useRef<Place | null>(null);
+  // The scene it stands in.
+  const [stoodIn, setStoodIn] = useState<CityScene | null>(null);
+  const [failed, setFailed] = useState(false);
+  // Whether somebody picked a service, who wants to hear how that goes
+  // wherever the map is.
+  const [picked, setPicked] = useState(false);
+  useEffect(() => {
+    if (scene) benchIn(scene);
+  }, [scene]);
+  useEffect(() => {
+    if (!asked) return;
+    let live = true;
+    setFailed(false);
+    const load = async () => {
+      const found = (loaded.current ??= await loadAws());
+      if (scene) await standIn(scene, found.town, atOnce);
+      if (!live) return;
+      setStoodIn(scene);
+      setPlace(found);
+      setPicked(false);
+    };
+    load().catch((error) => {
+      console.warn(`${AWS_NAME} did not load:`, error);
+      if (!live) return;
+      setFailed(true);
+      setBound(null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [asked, scene, atOnce, setBound]);
+  const awaited = bound?.startsWith("aws/") && !place;
+  useEffect(() => {
+    if (!awaited) return;
+    setPicked(true);
+    ask((times) => times + 1);
+  }, [awaited]);
+
+  const leftAt = useRef(-Infinity);
+  const goingTo: TownId =
+    near === "aws" && (place || !failed) ? "devops" : "aws";
+  const go = () => {
+    if (selectedId) leave();
+    leftAt.current = performance.now();
+    // Closing a card forgets a picked building, as heading home does, but a
+    // service picked on the way there still opens.
+    setBound(goingTo === "aws" ? bound : null);
+    if (goingTo === "devops") setPicked(false);
+    if (goingTo === "aws" && (!place || failed)) ask((times) => times + 1);
+    travelTo(goingTo === "aws" ? awsBounds : lent.devops.bounds);
+  };
+  // Panning over there asks for it too, but only a press tries again.
+  useEffect(() => {
+    if (near === "aws") ask((times) => times || 1);
+  }, [near]);
+
+  // A picked building brings its city to the front, and an open card keeps
+  // it there.
+  const front = bound
+    ? awaited
+      ? town.id
+      : bound.startsWith("aws/")
+        ? "aws"
+        : "devops"
+    : selectedId
+      ? town.id
+      : near === "aws" && place
+        ? "aws"
+        : "devops";
+  const enter = useCallback(() => {
+    // The building in focus is about to leave the page.
+    if (document.activeElement?.closest("[data-building]"))
+      document.querySelector<SVGElement>(".city-map")?.focus();
+    setAway(front === "aws" ? place : null);
+  }, [front, place, setAway]);
+  useEffect(() => {
+    if (front === "devops" && town.id === "devops") return;
+    const wait = atOnce ? 0 : leftAt.current + HALFWAY - performance.now();
+    if (town.id === front || wait <= 0) {
+      enter();
+      return;
+    }
+    const id = setTimeout(enter, wait);
+    return () => clearTimeout(id);
+  }, [front, town.id, enter, atOnce]);
+
+  // However a city came to the front, the robot is there waiting, and the
+  // sun shines on it.
+  const was = useRef(town.id);
+  useLayoutEffect(() => {
+    if (was.current === town.id) return;
+    was.current = town.id;
+    heading.current = null;
+    following.current = false;
+    moveTo(town.spawn);
+    say(`Arrived in ${town.name}.`);
+  }, [town, moveTo, say, heading, following]);
+  useEffect(() => {
+    if (!scene) return;
+    scene.workshop.shineOn(town.ground);
+    scene.refresh();
+    // Again once the second city stands there, for its shadows.
+  }, [scene, town, stoodIn]);
+
+  const [measures] = useState(() => /[?&]fps=1\b/.test(window.location.search));
+  const label = `Go to ${goingTo === "aws" ? AWS_NAME : lent.devops.name}`;
+  const news =
+    (near === "devops" && !picked) || place
+      ? ""
+      : failed
+        ? `${AWS_NAME} could not load. Check your connection and try again.`
+        : `${AWS_NAME} is loading…`;
+  return (
+    <>
+      <p role="status" className="travel-news">
+        {news}
+      </p>
+      <button
+        type="button"
+        className="map-button"
+        aria-label={label}
+        title={label}
+        onClick={go}
+      >
+        <svg aria-hidden="true" viewBox="0 0 20 20">
+          <path d="M10 2v16M10 4h5l2 2-2 2h-5M10 10H5l-2 2 2 2h5" />
+        </svg>
+      </button>
+      {measures ? <SpeedReadout scene={scene} /> : null}
+    </>
+  );
+}

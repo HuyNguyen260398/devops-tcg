@@ -59,6 +59,34 @@ describe("collectPrecache", () => {
   });
 });
 
+describe("the second city's files", () => {
+  const FILES = [
+    "_next/static/chunks/town-aws.0a1.js",
+    "_next/static/chunks/town-aws-gate.0a2.js",
+    "_next/static/chunks/town-aws-worker.0a3.js",
+    "_next/static/media/aws.0a4.model",
+    "towns/aws/boxes.json",
+    "towns/aws/shape-1.svg",
+  ];
+
+  it("are not fetched for a visitor who never goes there", async () => {
+    const before = await collectPrecache(outDir);
+    await Promise.all(FILES.map((file) => put(file, "new")));
+    await put("_next/static/media/city.0a5.model", "the first city");
+    const { urls } = await collectPrecache(outDir);
+    expect(urls).toEqual(
+      [...before.urls, "/_next/static/media/city.0a5.model"].sort(),
+    );
+  });
+
+  it.each(FILES)("make a new worker when they change: %s", async (file) => {
+    await put(file, "one");
+    const { version } = await collectPrecache(outDir);
+    await put(file, "another");
+    expect((await collectPrecache(outDir)).version).not.toBe(version);
+  });
+});
+
 describe("renderServiceWorker", () => {
   it("inlines the version and the list", () => {
     const rendered = renderServiceWorker(

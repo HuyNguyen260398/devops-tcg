@@ -74,6 +74,13 @@ const panFor2s = async (page: Page, client: CDPSession): Promise<number> => {
   return 1000 / average;
 };
 
+const expectSmooth = (fps: readonly number[]) => {
+  const seen = fps.map((n) => n.toFixed(1)).join(", ");
+  test.info().annotations.push({ type: "fps", description: seen });
+  const middle = [...fps].sort((a, b) => a - b)[Math.floor(PANS / 2)];
+  expect(middle, `frames a second: ${seen}`).toBeGreaterThanOrEqual(30);
+};
+
 for (const walking of [false, true]) {
   test(`pans smoothly on a slow phone${walking ? " while the robot walks" : ""} @slow`, async ({
     page,
@@ -101,9 +108,23 @@ for (const walking of [false, true]) {
         );
     }
 
-    const seen = fps.map((n) => n.toFixed(1)).join(", ");
-    test.info().annotations.push({ type: "fps", description: seen });
-    const middle = [...fps].sort((a, b) => a - b)[Math.floor(PANS / 2)];
-    expect(middle, `frames a second: ${seen}`).toBeGreaterThanOrEqual(30);
+    expectSmooth(fps);
   });
 }
+
+test("pans smoothly in the second city, drawn, on a slow phone @slow", async ({
+  page,
+}) => {
+  await openCity(page, "/?aws=1");
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
+  await page.getByRole("button", { name: "Go to Cloud City" }).click();
+  await expect(page.locator(".city-map [data-building]")).toHaveCount(282);
+  await page.waitForLoadState("networkidle");
+  // The journey takes 1.6s, and the pictures a moment to be drawn first.
+  await page.waitForTimeout(2500);
+  const client = await page.context().newCDPSession(page);
+  const fps: number[] = [];
+  for (let pan = 0; pan < PANS; pan += 1)
+    fps.push(await panFor2s(page, client));
+  expectSmooth(fps);
+});

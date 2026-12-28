@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import type { ConceptCardData } from "@devops/concepts";
 import type { District } from "@/data/districts";
 import type { Placement } from "@/data/placements";
@@ -74,39 +81,15 @@ export function BuildingPanel({
       aria-labelledby={titleId}
       data-concept={concept.id}
     >
-      <header className="building-panel-header flex items-start gap-3 border-b-chunky border-outline px-5 pb-3 pt-4">
-        <div className="min-w-0 flex-1">
-          <p className="district-chip mb-2 inline-flex items-center gap-2 rounded-full border-chunky border-outline px-2.5 py-0.5 text-xs font-bold">
-            <span
-              aria-hidden="true"
-              className="h-2.5 w-2.5 rounded-full border border-outline"
-              style={{ background: `var(--${district.colorToken})` }}
-            />
-            {district.title}
-          </p>
-          <h2
-            id={titleId}
-            ref={headingRef}
-            tabIndex={-1}
-            className="text-2xl font-bold leading-tight focus:outline-none"
-          >
-            {concept.title}
-          </h2>
-          <p className="landmark mt-1 text-xs text-ink-soft">
-            {placement.landmark}
-          </p>
-        </div>
-        <button
-          type="button"
-          className="map-button shrink-0"
-          aria-label="Close"
-          onClick={onClose}
-        >
-          <svg aria-hidden="true" viewBox="0 0 20 20">
-            <path d="M5 5l10 10M15 5L5 15" />
-          </svg>
-        </button>
-      </header>
+      <PanelHeader
+        titleId={titleId}
+        headingRef={headingRef}
+        group={district.title}
+        colour={`var(--${district.colorToken})`}
+        title={concept.title}
+        note={placement.landmark}
+        onClose={onClose}
+      />
 
       {/* A tab stop, or the arrow keys could not scroll it: a peek has nothing
           inside it to focus. */}
@@ -190,20 +173,101 @@ export function BuildingPanel({
         </button>
         {/* A building alone in its district has nowhere to go on to. */}
         {next.id === concept.id ? null : (
-          <nav
-            aria-label={`More in ${district.title}`}
-            className="flex min-w-0 gap-2 lg:basis-full"
-          >
-            <TourButton onClick={onPrevious}>
-              ← <TourTitle>{previous.title}</TourTitle>
-            </TourButton>
-            <TourButton onClick={onNext}>
-              <TourTitle>{next.title}</TourTitle> →
-            </TourButton>
-          </nav>
+          <PanelTour
+            group={district.title}
+            previous={previous.title}
+            next={next.title}
+            onPrevious={onPrevious}
+            onNext={onNext}
+          />
         )}
       </footer>
     </article>
+  );
+}
+
+// The top of any building's card: its district, its name and the way out.
+export function PanelHeader({
+  titleId,
+  headingRef,
+  group,
+  colour,
+  title,
+  note,
+  onClose,
+}: {
+  readonly titleId: string;
+  readonly headingRef: RefObject<HTMLHeadingElement>;
+  readonly group: string;
+  // A CSS colour.
+  readonly colour: string;
+  readonly title: string;
+  readonly note?: string;
+  readonly onClose: () => void;
+}) {
+  return (
+    <header className="building-panel-header flex items-start gap-3 border-b-chunky border-outline px-5 pb-3 pt-4">
+      <div className="min-w-0 flex-1">
+        <p className="district-chip mb-2 inline-flex items-center gap-2 rounded-full border-chunky border-outline px-2.5 py-0.5 text-xs font-bold">
+          <span
+            aria-hidden="true"
+            className="h-2.5 w-2.5 rounded-full border border-outline"
+            style={{ background: colour }}
+          />
+          {group}
+        </p>
+        <h2
+          id={titleId}
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-2xl font-bold leading-tight focus:outline-none"
+        >
+          {title}
+        </h2>
+        {note ? (
+          <p className="landmark mt-1 text-xs text-ink-soft">{note}</p>
+        ) : null}
+      </div>
+      <button
+        type="button"
+        className="map-button shrink-0"
+        aria-label="Close"
+        onClick={onClose}
+      >
+        <svg aria-hidden="true" viewBox="0 0 20 20">
+          <path d="M5 5l10 10M15 5L5 15" />
+        </svg>
+      </button>
+    </header>
+  );
+}
+
+// The neighbours in the same district, at the foot of the card.
+export function PanelTour({
+  group,
+  previous,
+  next,
+  onPrevious,
+  onNext,
+}: {
+  readonly group: string;
+  readonly previous: string;
+  readonly next: string;
+  readonly onPrevious: () => void;
+  readonly onNext: () => void;
+}) {
+  return (
+    <nav
+      aria-label={`More in ${group}`}
+      className="flex min-w-0 gap-2 lg:basis-full"
+    >
+      <TourButton onClick={onPrevious}>
+        ← <TourTitle>{previous}</TourTitle>
+      </TourButton>
+      <TourButton onClick={onNext}>
+        <TourTitle>{next}</TourTitle> →
+      </TourButton>
+    </nav>
   );
 }
 

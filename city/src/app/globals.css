@@ -966,6 +966,62 @@ body {
   color: var(--accent-ink);
 }
 
+/* The way to the second city: what it has to say, beside its button, and how
+   fast the map runs. */
+.city-switch {
+  flex: 1;
+  min-height: 44px;
+  border: var(--outline-width) solid var(--outline);
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.city-switch[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.city-switch:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.travel-news {
+  position: absolute;
+  right: 56px;
+  top: 0;
+  width: max-content;
+  max-width: min(240px, 60vw);
+  border: var(--outline-width) solid var(--outline);
+  border-radius: 12px;
+  background: var(--paper-raised);
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.travel-news:empty {
+  border: 0;
+  padding: 0;
+}
+
+.speed-readout {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  margin-bottom: 8px;
+  width: max-content;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 4px 8px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
 .map-button:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 0 var(--outline);

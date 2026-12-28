@@ -31,9 +31,16 @@ const MAY_GROW = 5_000;
 // (2026-12-25: 244,698 with it). Crossroads' four added 3.9 KB (2026-12-26: 248,580
 // with them).
 const SCENE = 249_600;
+// What a visitor to the second city downloads for its 3D, on the way there.
+const SECOND_CITY = 90_000;
 
 const packed = (path: string) =>
   brotliCompressSync(readFileSync(path)).byteLength;
+// The sizes of a city's 3D files, which are packed already.
+const modelsOf = (city: string) =>
+  readdirSync(join(STATIC, "media"))
+    .filter((name) => name.startsWith(`${city}.`) && name.endsWith(".model"))
+    .map((name) => readFileSync(join(STATIC, "media", name)).byteLength);
 const sum = (sizes: number[]) => sizes.reduce((a, b) => a + b, 0);
 
 describe.skipIf(!built)("what a visitor downloads (needs a build)", () => {
@@ -57,11 +64,19 @@ describe.skipIf(!built)("what a visitor downloads (needs a build)", () => {
         readFileSync(path, "utf8").includes("WebGLRenderer"),
       ),
     ).toBe(true);
-    const models = readdirSync(join(STATIC, "media"))
-      .filter((name) => name.endsWith(".model"))
-      // Packed already.
-      .map((name) => readFileSync(join(STATIC, "media", name)).byteLength);
+    const models = modelsOf("city");
     expect(models).toHaveLength(1);
     expect(sum([...later.map(packed), ...models])).toBeLessThan(SCENE);
+  });
+
+  it("keeps the second city small, and out of everybody else's way", () => {
+    const [model, ...more] = modelsOf("aws");
+    expect(more).toEqual([]);
+    expect(model).toBeLessThanOrEqual(SECOND_CITY);
+    first.forEach((src) =>
+      expect(readFileSync(`out${src}`, "utf8")).not.toContain(
+        "Certificate Manager",
+      ),
+    );
   });
 });

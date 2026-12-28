@@ -20,6 +20,16 @@ const EXCLUDED = [
   /\/OFL\.txt$/,
 ];
 
+// The second city, which only some visitors go to: the worker keeps its files
+// once they are fetched (sw-template.js) and does not install them for
+// everybody. They still count towards the version, so a change to one clears
+// the kept copies.
+const ON_THE_WAY = [
+  /^\/_next\/static\/chunks\/town-aws[^/]*\.js$/,
+  /^\/_next\/static\/media\/aws\.[^/]*\.model$/,
+  /^\/towns\//,
+];
+
 const walk = async (dir) => {
   const entries = await readdir(dir, { withFileTypes: true });
   const nested = await Promise.all(
@@ -61,7 +71,9 @@ export const collectPrecache = async (outDir) => {
   }
 
   return {
-    urls: files.map(({ url }) => url),
+    urls: files
+      .map(({ url }) => url)
+      .filter((url) => !ON_THE_WAY.some((pattern) => pattern.test(url))),
     version: hash.digest("hex").slice(0, 16),
   };
 };

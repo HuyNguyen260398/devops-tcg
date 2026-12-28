@@ -13,7 +13,15 @@ const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 
 // Files the export did not list (a chunk fetched under a new name mid-deploy)
 // are kept once fetched, so long as they live where hashed or static assets do.
-const RUNTIME_CACHEABLE = ["/_next/static/", "/images/", "/fonts/", "/icons/"];
+// The second city's files (/towns/) are never listed: whoever goes there has
+// them from then on.
+const RUNTIME_CACHEABLE = [
+  "/_next/static/",
+  "/images/",
+  "/fonts/",
+  "/icons/",
+  "/towns/",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

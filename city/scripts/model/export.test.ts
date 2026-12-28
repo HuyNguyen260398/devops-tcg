@@ -3,7 +3,9 @@ import { gzipSync } from "node:zlib";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { conceptCards } from "@devops/concepts";
 import { LOOK_IDS } from "@/lib/fleet";
+import { AWS_GROUND } from "@/towns/aws/place";
 import {
+  IN_THE_WAY,
   LAMP,
   WATER,
   WINDOW,
@@ -123,6 +125,32 @@ describe("the exported city", () => {
     const found = new Set(model.city.materials);
     [WATER, LAMP, WINDOW].forEach((m) => expect(found).toContain(m));
     expect(model.lamps.length).toBeGreaterThan(10);
+  });
+
+  it("marks what stands where the second city goes", () => {
+    const { positions, parts, index } = model.city;
+    const { col, row, cols, rows } = AWS_GROUND;
+    const near = (at: number, margin: number) =>
+      positions[at * 3] > col - margin &&
+      positions[at * 3] < col + cols + margin &&
+      positions[at * 3 + 1] > row - margin &&
+      positions[at * 3 + 1] < row + rows + margin;
+    let marked = 0;
+    for (let i = 0; i < index.length; i += 3) {
+      const corners = [...index.slice(i, i + 3)];
+      const across = corners.map((at) => positions[at * 3]);
+      const long = Math.max(...across) - Math.min(...across) > 50;
+      const gone = corners.map((at) => parts[at] === IN_THE_WAY);
+      expect(new Set(gone).size).toBe(1);
+      if (gone[0]) {
+        marked++;
+        corners.forEach((at) => expect(near(at, 12)).toBe(true));
+      } else if (!long) {
+        // Nothing but the highway is left standing on the city's ground.
+        corners.forEach((at) => expect(near(at, 0)).toBe(false));
+      }
+    }
+    expect(marked).toBeGreaterThan(0);
   });
 
   it("fits its size limit, and is the same bytes every time", async () => {

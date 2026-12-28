@@ -1,7 +1,13 @@
 "use client";
 
-import { memo, useEffect, useRef, useState, type MouseEvent } from "react";
-import { DesertBehind, DesertInFront } from "@/art/town/Outskirts";
+import {
+  memo,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { Hawks } from "@/art/town/Wildlife";
 import { LABEL_ZOOM, zoomBand } from "@/lib/camera";
 import { bodyOf, type LookId } from "@/lib/fleet";
@@ -45,6 +51,8 @@ interface CityMapProps {
   // The city whose buildings can be touched, and its drawing.
   readonly town?: Town;
   readonly drawing?: TownDrawing;
+  // More controls, which may need the 3D city.
+  readonly more?: (scene: CityScene | null) => ReactNode;
 }
 
 // How long the 3D city takes to fade in over the map (globals.css).
@@ -64,6 +72,7 @@ export function CityMap({
   inDepth = false,
   town = devops,
   drawing = devopsDrawing,
+  more,
 }: CityMapProps) {
   const {
     ref,
@@ -98,7 +107,10 @@ export function CityMap({
     const id = setTimeout(() => setBare(true), FADE);
     return () => clearTimeout(id);
   }, [status, traffic]);
-  const { cars, refFor, seconds } = useTraffic(traffic && !bare);
+  const { cars, refFor, seconds } = useTraffic(
+    traffic && !bare,
+    drawing.stretches,
+  );
   const lifted = useLifted(scene, selectedId);
   // A glide passes over buildings that neither of its ends shows.
   useOffScreen(town.buildings, world, camera, viewport, !bare && !flying);
@@ -163,12 +175,7 @@ export function CityMap({
               transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`,
             }}
           >
-            {bare ? null : (
-              <>
-                <DesertBehind moving={traffic} />
-                <drawing.Ground />
-              </>
-            )}
+            {bare ? null : <drawing.Ground moving={traffic} />}
             <Standings
               town={town}
               drawing={drawing}
@@ -187,7 +194,7 @@ export function CityMap({
                 <Hawks h={SAGUAROS} moving={traffic} />
               </g>
             ) : (
-              <DesertInFront moving={traffic} />
+              <drawing.Front moving={traffic} />
             )}
             {selected ? (
               <BuildingLabel building={selected} className="selected-label" />
@@ -202,6 +209,7 @@ export function CityMap({
       {camera ? null : <p className="map-loading">Drawing the city…</p>}
       <div className="map-controls absolute bottom-3 right-3 flex flex-col gap-2">
         {scene ? <TimeButton scene={scene} fades={traffic} /> : null}
+        {more?.(scene)}
         {onWalkModeChange ? (
           <button
             type="button"

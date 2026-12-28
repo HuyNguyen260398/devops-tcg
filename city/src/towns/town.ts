@@ -8,6 +8,7 @@ import {
   type ScreenPoint,
   type TilePoint,
 } from "@/lib/iso";
+import type { Stretch } from "@/lib/outskirts";
 import type { RoadNetwork } from "@/lib/roads";
 
 // What the map, the camera, the robot and the cards need to know of a city.
@@ -80,9 +81,20 @@ export interface ShellProps {
 
 // How a city is drawn without 3D.
 export interface TownDrawing {
-  readonly Ground: ComponentType;
+  // The desert behind it, and all that lies flat.
+  readonly Ground: ComponentType<{ readonly moving: boolean }>;
   readonly Shell: ComponentType<ShellProps>;
   readonly props: ReadonlyMap<number, readonly Standing[]>;
+  // What stands in front of all its buildings.
+  readonly Front: ComponentType<{ readonly moving: boolean }>;
+  // The cities the highway runs through, if not only this one.
+  readonly stretches?: readonly Stretch[];
+}
+
+// A city and how it is drawn.
+export interface Place {
+  readonly town: Town;
+  readonly drawing: TownDrawing;
 }
 
 type Placed = Pick<TownBuilding, "tile" | "footprint">;

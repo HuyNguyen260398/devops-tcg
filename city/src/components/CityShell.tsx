@@ -15,7 +15,6 @@ import { toScreen, type ScreenPoint, type TilePoint } from "@/lib/iso";
 import { flightTarget, popoverMode, popoverWidth } from "@/lib/popover";
 import type { Facing } from "@/lib/walk";
 import { buildingById } from "@/lib/world";
-import { devops } from "@/towns/devops";
 import type { TownBuilding } from "@/towns/town";
 import { BuildingPanel } from "./BuildingPanel";
 import { BuildingPopover } from "./BuildingPopover";
@@ -26,6 +25,7 @@ import { Directory } from "./Directory";
 import { useCamera } from "./useCamera";
 import { useIsWide } from "./useIsWide";
 import { useReducedMotion } from "./useReducedMotion";
+import { useTowns, wants } from "./useTowns";
 import { useWalker } from "./useWalker";
 
 interface CityShellProps {
@@ -43,10 +43,6 @@ const onScreen = (
   x: point.x * camera.zoom + camera.x,
   y: point.y * camera.zoom + camera.y,
 });
-
-// Everyone gets the 3D city; ?3d=0 in the address keeps the drawn map.
-const wantsDepth = () =>
-  new URLSearchParams(window.location.search).get("3d") !== "0";
 
 // Walk mode's keys: each arrow steps along the grid direction nearest it on
 // screen, a quarter turn apart, and WASD do the same.
@@ -71,15 +67,20 @@ const tileCentre = ({ col, row }: TilePoint) =>
 // Half the width of a building's plot, in world pixels.
 const reachOf = ({ ground }: TownBuilding) => (ground[1].x - ground[3].x) / 2;
 
+const cityMap = () => document.querySelector<SVGSVGElement>(".city-map");
+
+// The map itself, if the building is in the city that is not in front.
 const focusBuilding = (id: string) => {
-  document
-    .querySelector<SVGGElement>(`[data-building="${CSS.escape(id)}"]`)
-    ?.focus();
+  (
+    document.querySelector<SVGGElement>(
+      `[data-building="${CSS.escape(id)}"]`,
+    ) ?? cityMap()
+  )?.focus();
 };
 
 export function CityShell({ initialSelectedId = null }: CityShellProps) {
-  // The city in front.
-  const town = devops;
+  // The city in front, and what leads to the other one.
+  const { town, drawing, gate, setAway } = useTowns();
   const { doors, buildingsAtDoor } = town.roads;
   const titleOf = (id: string) => town.byId(id)?.title ?? id;
   // Robot moves the reader started on the ground or with the keys pull the
@@ -89,18 +90,21 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   const letGo = useCallback(() => {
     following.current = false;
   }, []);
-  const controls = useCamera(town.bounds, letGo);
+  const controls = useCamera(town.bounds, letGo, gate?.reach);
   const wide = useIsWide();
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId,
   );
+  // A picked building in the other city, until that is in front.
+  const [bound, setBound] = useState<string | null>(null);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const { flyTo, flyToAt, camera, viewport, flying } = controls;
   const measured = camera !== null && wide !== null;
   const reducedMotion = useReducedMotion();
   // Asked once, on arrival: opening a building rewrites the address.
   const [inDepth, setInDepth] = useState(false);
-  useEffect(() => setInDepth(wantsDepth()), []);
+  // Everyone gets the 3D city; ?3d=0 in the address keeps the drawn map.
+  useEffect(() => setInDepth(!wants("3d", "0")), []);
   const [walkMode, setWalkMode] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   // The card shows only its peek until the reader asks to read more.
@@ -130,18 +134,21 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
       }
     },
   });
-  const { walkTo, step, tile: robotTile, walking } = walker;
+  const { walkTo, step, moveTo, tile: robotTile, walking } = walker;
 
   const select = useCallback(
     (id: string, { keepExpanded = false } = {}) => {
       const building = town.byId(id);
+      setBound(building ? null : id);
       if (!building) return;
 
       setSelectedId(id);
       setFlownTo(null);
       if (!keepExpanded) setExpanded(false);
-      if (window.location.pathname !== pathFor(id)) {
-        window.history.pushState(null, "", pathFor(id));
+      // Only DevOps City's buildings have addresses.
+      const path = buildingById(id) ? pathFor(id) : "/";
+      if (window.location.pathname !== path) {
+        window.history.pushState(null, "", path);
       }
       // The card is already open; the camera flies once it has been measured,
       // and the robot sets off for the door.
@@ -157,6 +164,10 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     },
     [walkTo, town, doors],
   );
+
+  useEffect(() => {
+    if (bound && town.byId(bound)) select(bound);
+  }, [bound, town, select]);
 
   const walkOnGround = useCallback(
     (tile: TilePoint) => {
@@ -223,7 +234,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
         : "Walk mode off. The arrow keys move the map.",
     );
     // The keys work on the map, so walk mode hands it focus.
-    if (on) document.querySelector<SVGSVGElement>(".city-map")?.focus();
+    if (on) cityMap()?.focus();
   }, []);
 
   const mapControls = useMemo(
@@ -238,13 +249,15 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   useEffect(() => {
     const onPopState = () => {
       const id = idFromPath(window.location.pathname);
-      setSelectedId(id && devops.byId(id) ? id : null);
+      if (id) setAway(null);
+      setBound(null);
+      setSelectedId(id && buildingById(id) ? id : null);
       setFlownTo(null);
       setExpanded(false);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, []);
+  }, [setAway]);
 
   // The tab's title follows the open building.
   useEffect(() => {
@@ -295,15 +308,18 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     town,
   ]);
 
-  const close = useCallback(() => {
-    const id = selectedId;
+  const leave = useCallback(() => {
+    setBound(null);
     setSelectedId(null);
     setExpanded(false);
     if (window.location.pathname !== "/") {
       window.history.pushState(null, "", "/");
     }
-    if (id) requestAnimationFrame(() => focusBuilding(id));
-  }, [selectedId]);
+  }, []);
+  const close = useCallback(() => {
+    leave();
+    if (selectedId) requestAnimationFrame(() => focusBuilding(selectedId));
+  }, [selectedId, leave]);
 
   // Escape closes the card. A sheet open over it (the phone's directory) is a
   // Dialog, which takes its own Escape first.
@@ -334,6 +350,11 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   );
 
   const shown = panel ? buildingById(panel.building.id) : undefined;
+  const ways = {
+    onClose: close,
+    onPrevious: () => select(panel!.previous.id, { keepExpanded: true }),
+    onNext: () => select(panel!.next.id, { keepExpanded: true }),
+  };
   const panelBody =
     panel && shown ? (
       <BuildingPanel
@@ -342,14 +363,27 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
         district={shown.district}
         previous={buildingById(panel.previous.id)!.concept}
         next={buildingById(panel.next.id)!.concept}
-        onClose={close}
-        onPrevious={() => select(panel.previous.id, { keepExpanded: true })}
-        onNext={() => select(panel.next.id, { keepExpanded: true })}
+        {...ways}
         expanded={expanded}
         onToggleExpanded={() => setExpanded((open) => !open)}
         focusOnOpen
       />
+    ) : panel && gate ? (
+      <gate.ServiceCard {...panel} {...ways} />
     ) : null;
+
+  const directory = (autoFocusSearch = false) => {
+    const props = {
+      selectedId,
+      onChoose: chooseFromDirectory,
+      autoFocusSearch,
+    };
+    return gate ? (
+      <gate.Directories {...props} town={town.id} />
+    ) : (
+      <Directory {...props} />
+    );
+  };
 
   const measureCard = useCallback(
     (height: number) => {
@@ -387,7 +421,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   return (
     <div className="flex h-dvh flex-col">
       <header className="flex items-center gap-3 border-b-chunky border-outline bg-paper-raised px-3 py-2">
-        <h1 className="flex-1 text-lg font-bold">DevOps City</h1>
+        <h1 className="flex-1 text-lg font-bold">{town.name}</h1>
         <button
           type="button"
           className="sticker-button flex items-center gap-2"
@@ -419,6 +453,18 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
           doorSign={doorHere ? `Enter ${titleOf(doorHere)}` : null}
           traffic={!reducedMotion}
           inDepth={inDepth}
+          town={town}
+          drawing={drawing}
+          more={(scene) =>
+            gate ? (
+              <gate.Travel
+                {...{ controls, scene, town, selectedId, heading, following }}
+                {...{ bound, setBound, setAway, moveTo, leave }}
+                say={setAnnouncement}
+                atOnce={reducedMotion}
+              />
+            ) : null
+          }
         />
         <p className="sr-only" aria-live="polite">
           {announcement}
@@ -429,7 +475,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
             className="panel-surface absolute bottom-3 left-3 top-3 overflow-hidden rounded-2xl border-chunky border-outline bg-paper-raised shadow-sticker"
             style={{ width: DIRECTORY_WIDTH }}
           >
-            <Directory selectedId={selectedId} onChoose={chooseFromDirectory} />
+            {directory()}
           </aside>
         ) : null}
         {popover}
@@ -454,11 +500,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
               </svg>
             </button>
           </div>
-          <Directory
-            selectedId={selectedId}
-            onChoose={chooseFromDirectory}
-            autoFocusSearch
-          />
+          {directory(true)}
         </Dialog>
       ) : null}
     </div>

@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Camera } from "@/lib/camera";
 import type { CityScene } from "@/scene/CityScene";
+import "./useTowns";
+import { HALFWAY } from "@/towns/aws/Travel";
 import { SceneCanvas, cameraIn } from "./SceneCanvas";
 
 const fakeScene = () => ({
@@ -58,6 +61,28 @@ describe("the 3D city's canvas", () => {
     rerender(<SceneCanvas {...props} camera={next} flying={false} />);
     expect(where()).toEqual(next);
     expect(scene.follow).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps drawing for the whole of a journey to another city", () => {
+    const scene = fakeScene();
+    render(
+      <SceneCanvas
+        canvasRef={() => {}}
+        scene={scene as unknown as CityScene}
+        camera={{ x: 5, y: 6, zoom: 1 }}
+        viewport={{ width: 300, height: 200 }}
+        flying
+        travelling
+        world={{ current: null }}
+        moving
+        seconds={() => 0}
+      />,
+    );
+    const css = readFileSync("src/app/globals.css", "utf8");
+    const [, journey] =
+      /\.city-world\[data-travelling\] \{\s*--fly: (\d+)ms/.exec(css)!;
+    expect(scene.refresh.mock.lastCall![0]).toBeGreaterThan(Number(journey));
+    expect(HALFWAY * 2).toBe(Number(journey));
   });
 
   it("is hidden from assistive technology", () => {
