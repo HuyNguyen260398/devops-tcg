@@ -1,23 +1,16 @@
 "use client";
 
 import { memo, useEffect, useRef, useState, type MouseEvent } from "react";
-import { Parks } from "@/art/town/Parks";
-import { TownRoads } from "@/art/town/Roads";
 import { DesertBehind, DesertInFront } from "@/art/town/Outskirts";
 import { Hawks } from "@/art/town/Wildlife";
-import { TownSquare } from "@/art/town/TownSquare";
 import { LABEL_ZOOM, zoomBand } from "@/lib/camera";
 import { bodyOf, type LookId } from "@/lib/fleet";
 import { toScreen, toTile, type Footprint, type TilePoint } from "@/lib/iso";
-import { PropArt } from "@/art/town/Props";
 import { depthKey } from "@/lib/iso";
-import { PROPS, type Prop } from "@/lib/props";
-import { buildingById, buildingOn, slotFor, worldBuildings } from "@/lib/world";
 import { VehicleArt } from "@/art/town/Vehicle";
 import { Avatar } from "./Avatar";
 import { HABITATS } from "@/lib/wildlife";
-import { BuildingLabel, BuildingShell } from "./BuildingShell";
-import { Ground } from "./Ground";
+import { BuildingLabel } from "./BuildingShell";
 import { SceneCanvas } from "./SceneCanvas";
 import type { CityScene } from "@/scene/CityScene";
 import { TimeButton } from "./TimeButton";
@@ -28,6 +21,8 @@ import { useOffScreen } from "./useOffScreen";
 import { VEHICLES, useTraffic, type Traffic } from "./useTraffic";
 import type { Facing } from "@/lib/walk";
 import type { Walker } from "./useWalker";
+import { devops, devopsDrawing } from "@/towns/devops";
+import type { Standing, Town, TownDrawing } from "@/towns/town";
 
 interface CityMapProps {
   readonly controls: CameraControls;
@@ -47,6 +42,9 @@ interface CityMapProps {
   readonly traffic?: boolean;
   // Whether the 3D city may take over the drawing.
   readonly inDepth?: boolean;
+  // The city whose buildings can be touched, and its drawing.
+  readonly town?: Town;
+  readonly drawing?: TownDrawing;
 }
 
 // How long the 3D city takes to fade in over the map (globals.css).
@@ -64,9 +62,11 @@ export function CityMap({
   doorSign = null,
   traffic = false,
   inDepth = false,
+  town = devops,
+  drawing = devopsDrawing,
 }: CityMapProps) {
   const { ref, camera, viewport, flying, handlers, zoomBy, fitAll } = controls;
-  const selected = selectedId ? buildingById(selectedId) : undefined;
+  const selected = selectedId ? town.byId(selectedId) : undefined;
   const world = useRef<SVGGElement>(null);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const { status, scene } = useCityScene({
@@ -92,7 +92,7 @@ export function CityMap({
   const { cars, refFor, seconds } = useTraffic(traffic && !bare);
   const lifted = useLifted(scene, selectedId);
   // A glide passes over buildings that neither of its ends shows.
-  useOffScreen(world, camera, viewport, !bare && !flying);
+  useOffScreen(town.buildings, world, camera, viewport, !bare && !flying);
   const onClick = (event: MouseEvent<SVGSVGElement>) => {
     if (!camera) return;
     if ((event.target as Element).closest("[data-building]")) return;
@@ -105,8 +105,8 @@ export function CityMap({
     const tile = { col: Math.floor(col), row: Math.floor(row) };
     // Far out the plots catch no taps themselves (globals.css), so one that
     // lands in the gap of a gate is still that building's.
-    const on = buildingOn(tile);
-    if (on) onSelect(on.concept.id);
+    const on = town.on(tile);
+    if (on) onSelect(on.id);
     else onGround?.(tile);
   };
 
@@ -134,7 +134,7 @@ export function CityMap({
         ref={ref}
         className="city-map relative h-full w-full"
         role="application"
-        aria-label="DevOps City map"
+        aria-label={`${town.name} map`}
         aria-roledescription="map"
         tabIndex={0}
         data-labels={camera && camera.zoom >= LABEL_ZOOM ? "all" : "hover"}
@@ -155,13 +155,12 @@ export function CityMap({
             {bare ? null : (
               <>
                 <DesertBehind moving={traffic} />
-                <Ground />
-                <TownRoads />
-                <Parks />
-                <TownSquare />
+                <drawing.Ground />
               </>
             )}
             <Standings
+              town={town}
+              drawing={drawing}
               outlines={(bare && scene?.outlines) || null}
               cars={cars}
               refFor={refFor}
@@ -241,25 +240,6 @@ export function CityMap({
   );
 }
 
-interface Standing {
-  readonly slot: number;
-  readonly depth: number;
-  readonly node: JSX.Element;
-}
-
-// Each prop's place in the painter's order, worked out once: the props before
-// each building, back to front.
-const PROPS_AT = new Map<number, Standing[]>();
-PROPS.map((prop: Prop) => ({
-  slot: slotFor(prop.tile, prop.size),
-  depth: depthKey(prop.tile, prop.size),
-  node: <PropArt key={prop.id} prop={prop} />,
-}))
-  .sort((a, b) => a.depth - b.depth)
-  .forEach((item) =>
-    PROPS_AT.set(item.slot, [...(PROPS_AT.get(item.slot) ?? []), item]),
-  );
-
 // What stands just before building `slot` in the painter's order: its props
 // and whatever moves (the cars, the robot) that is there, back to front.
 const standingIn = (
@@ -295,6 +275,8 @@ const groundUnder = (
 };
 
 interface StandingsProps extends Traffic {
+  readonly town: Town;
+  readonly drawing: TownDrawing;
   // The buildings' shapes, once the 3D city draws them. Then only they and
   // the robot are here.
   readonly outlines: CityScene["outlines"] | null;
@@ -314,6 +296,8 @@ interface StandingsProps extends Traffic {
 // every render: a step of a pan then moves one transform and compares nothing
 // on the map.
 const Standings = memo(function Standings({
+  town,
+  drawing,
   outlines,
   cars,
   refFor,
@@ -326,7 +310,7 @@ const Standings = memo(function Standings({
 }: StandingsProps) {
   const shown = outlines ? [] : cars;
   const movers: Standing[] = shown.map(({ tile, facing: heading }, i) => ({
-    slot: slotFor(...groundUnder(VEHICLES[i].look, tile, heading)),
+    slot: town.slotFor(...groundUnder(VEHICLES[i].look, tile, heading)),
     depth: depthKey(tile),
     node: (
       <g
@@ -343,7 +327,7 @@ const Standings = memo(function Standings({
   }));
   if (robotRef && robotTile && facing && walking !== undefined) {
     movers.push({
-      slot: slotFor(robotTile),
+      slot: town.slotFor(robotTile),
       depth: depthKey(robotTile),
       node: (
         <Avatar
@@ -355,22 +339,22 @@ const Standings = memo(function Standings({
   }
 
   const standing = (slot: number) =>
-    standingIn(slot, movers, (!outlines && PROPS_AT.get(slot)) || []);
+    standingIn(slot, movers, (!outlines && drawing.props.get(slot)) || []);
 
   return (
     <>
-      {worldBuildings
+      {town.buildings
         .map((building, i) => [
           ...standing(i),
-          <BuildingShell
-            key={building.concept.id}
+          <drawing.Shell
+            key={building.id}
             building={building}
-            selected={building.concept.id === selectedId}
+            selected={building.id === selectedId}
             onSelect={onSelect}
-            outline={outlines?.get(building.concept.id)}
+            outline={outlines?.get(building.id)}
           />,
         ])
-        .concat([standing(worldBuildings.length)])
+        .concat([standing(town.buildings.length)])
         .flat()}
     </>
   );
