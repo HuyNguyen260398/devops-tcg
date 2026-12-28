@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { cameraOf, openCity, settled, visibleBuilding } from "./city";
+import { cameraOf, inDepth, openCity, settled, visibleBuilding } from "./city";
 
 // The second city, which only an address with ?aws=1 leads to.
 
@@ -202,52 +202,61 @@ test.describe("a service's own address", () => {
     ).toBeVisible();
   });
 
-  test("a text that comes late moves neither the card nor the map", async ({
-    page,
-  }) => {
-    let send = () => {};
-    const held = new Promise<void>((resolve) => (send = resolve));
-    await page.route("**/towns/aws/cards/storage.json", async (route) => {
-      await held;
-      await route.continue();
-    });
-    await arrive(page, "/aws/s3/", "S3");
-    await page.waitForTimeout(500);
-    await settled(page);
-    // The visitor pans a little meanwhile.
-    await page.locator(".city-map").focus();
-    await page.keyboard.press("ArrowRight");
-    await page.waitForTimeout(500);
-    await settled(page);
-    const before = await cameraOf(page);
-    const tail = () =>
-      page.locator('[data-building="aws/s3"]').first().boundingBox();
-    const stood = await tail();
-    send();
-    await expect(card(page, "S3")).toContainText(definition);
-    await page.waitForTimeout(1_000);
-    await settled(page);
-    expect(await cameraOf(page)).toEqual(before);
-    expect(await tail()).toEqual(stood);
-    // All of the card is still on the screen.
-    const box = (await card(page, "S3").boundingBox())!;
-    const map = (await page.locator(".city-map").boundingBox())!;
-    expect(box.y).toBeGreaterThanOrEqual(map.y);
-    expect(box.y + box.height).toBeLessThanOrEqual(map.y + map.height);
-  });
+  test.describe("with files held back", () => {
+    // Once the worker is in charge it asks for the files itself, which a test
+    // cannot hold back, and on a slow machine it is in charge first.
+    test.use({ serviceWorkers: "block" });
 
-  test("can be read when the city does not come", async ({ page }) => {
-    await page.route("**/towns/aws/boxes.json", (route) => route.abort());
-    await page.goto("/aws/s3/");
-    await expect(
-      page.getByText("Cloud City could not load. Check your connection"),
-    ).toBeInViewport();
-    await expect(page.locator(".arrival")).toContainText(definition);
-    expect(await serious(page)).toEqual([]);
-    await page.unroute("**/towns/aws/boxes.json");
-    await page.getByRole("button", { name: "Try again" }).click();
-    await expect(page.locator(".building-panel")).toContainText(definition, {
-      timeout: 60_000,
+    test("a text that comes late moves neither the card nor the map", async ({
+      page,
+    }) => {
+      let send = () => {};
+      const held = new Promise<void>((resolve) => (send = resolve));
+      await page.route("**/towns/aws/cards/storage.json", async (route) => {
+        await held;
+        await route.continue();
+      });
+      await arrive(page, "/aws/s3/", "S3");
+      await page.waitForTimeout(500);
+      await settled(page);
+      // The visitor pans a little meanwhile.
+      await page.locator(".city-map").focus();
+      await page.keyboard.press("ArrowRight");
+      await page.waitForTimeout(500);
+      await settled(page);
+      const before = await cameraOf(page);
+      const tail = () =>
+        page.locator('[data-building="aws/s3"]').first().boundingBox();
+      const stood = await tail();
+      send();
+      await expect(card(page, "S3")).toContainText(definition);
+      await page.waitForTimeout(1_000);
+      await settled(page);
+      expect(await cameraOf(page)).toEqual(before);
+      expect(await tail()).toEqual(stood);
+      // All of the card is still on the screen.
+      const box = (await card(page, "S3").boundingBox())!;
+      const map = (await page.locator(".city-map").boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(map.y);
+      expect(box.y + box.height).toBeLessThanOrEqual(map.y + map.height);
+    });
+
+    test("can be read when the city does not come", async ({ page }) => {
+      await page.route("**/towns/aws/boxes.json", (route) => route.abort());
+      await page.goto("/aws/s3/");
+      // The 3D asks for the city again when it comes, so let it come first.
+      if (inDepth())
+        await expect(page.locator(".city-view[data-bare]")).toBeAttached();
+      await expect(
+        page.getByText("Cloud City could not load. Check your connection"),
+      ).toBeInViewport();
+      await expect(page.locator(".arrival")).toContainText(definition);
+      expect(await serious(page)).toEqual([]);
+      await page.unroute("**/towns/aws/boxes.json");
+      await page.getByRole("button", { name: "Try again" }).click();
+      await expect(page.locator(".building-panel")).toContainText(definition, {
+        timeout: 60_000,
+      });
     });
   });
 
