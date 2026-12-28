@@ -90,6 +90,8 @@ const EVERY = Math.floor(cells.length / SPARE);
 const isPark = (cell: number) =>
   cell % EVERY === EVERY - 1 && Math.floor(cell / EVERY) < SPARE;
 
+// Its gardens, which the parks take in turn.
+export const PARK_KINDS = 5;
 export const parks: readonly TilePoint[] = cells.filter((_, i) => isPark(i));
 const free = cells.filter((_, i) => !isPark(i));
 export const plots: readonly ServicePlot[] = buildings.map((building, i) => ({
