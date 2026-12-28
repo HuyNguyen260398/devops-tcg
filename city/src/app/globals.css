@@ -968,6 +968,26 @@ body {
 
 /* The way to the second city: what it has to say, beside its button, and how
    fast the map runs. */
+.city-switch {
+  flex: 1;
+  min-height: 44px;
+  border: var(--outline-width) solid var(--outline);
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.city-switch[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.city-switch:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
 .travel-news {
   position: absolute;
   right: 56px;

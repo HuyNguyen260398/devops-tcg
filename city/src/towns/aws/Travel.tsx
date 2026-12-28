@@ -26,6 +26,9 @@ interface TravelProps {
   // The city in front, whose buildings can be touched.
   readonly town: Town;
   readonly selectedId: string | null;
+  // A building to open once its city is in front.
+  readonly bound: string | null;
+  readonly setBound: (id: string | null) => void;
   // Puts the second city in front, or with null the first.
   readonly setAway: (place: Place | null) => void;
   readonly moveTo: Walker["moveTo"];
@@ -78,6 +81,8 @@ export function Travel({
   scene,
   town,
   selectedId,
+  bound,
+  setBound,
   setAway,
   moveTo,
   leave,
@@ -98,6 +103,9 @@ export function Travel({
   // The second city, once it is loaded and, in 3D, stands there.
   const [place, setPlace] = useState<Place | null>(null);
   const [failed, setFailed] = useState(false);
+  // Whether somebody picked a service, who wants to hear how that goes
+  // wherever the map is.
+  const [picked, setPicked] = useState(false);
   useEffect(() => {
     if (scene) benchIn(scene);
   }, [scene]);
@@ -108,16 +116,26 @@ export function Travel({
     const load = async () => {
       const found = await loadAws();
       if (scene) await standIn(scene, found.town, atOnce);
-      if (live) setPlace(found);
+      if (!live) return;
+      setPlace(found);
+      setPicked(false);
     };
     load().catch((error) => {
       console.warn(`${AWS_NAME} did not load:`, error);
-      if (live) setFailed(true);
+      if (!live) return;
+      setFailed(true);
+      setBound(null);
     });
     return () => {
       live = false;
     };
-  }, [asked, scene, atOnce]);
+  }, [asked, scene, atOnce, setBound]);
+  const awaited = bound?.startsWith("aws/") && !place;
+  useEffect(() => {
+    if (!awaited) return;
+    setPicked(true);
+    ask((times) => times + 1);
+  }, [awaited]);
 
   const leftAt = useRef(-Infinity);
   const goingTo: TownId = near === "aws" && !failed ? "devops" : "aws";
@@ -132,12 +150,19 @@ export function Travel({
     if (near === "aws") ask((times) => times || 1);
   }, [near]);
 
-  // An open card keeps its own city in front.
-  const front = selectedId
-    ? town.id
-    : near === "aws" && place
-      ? "aws"
-      : "devops";
+  // A picked building brings its city to the front, and an open card keeps
+  // it there.
+  const front = bound
+    ? awaited
+      ? town.id
+      : bound.startsWith("aws/")
+        ? "aws"
+        : "devops"
+    : selectedId
+      ? town.id
+      : near === "aws" && place
+        ? "aws"
+        : "devops";
   const enter = useCallback(() => {
     // The building in focus is about to leave the page.
     if (document.activeElement?.closest("[data-building]"))
@@ -176,7 +201,7 @@ export function Travel({
   const [measures] = useState(() => /[?&]fps=1\b/.test(window.location.search));
   const label = `Go to ${goingTo === "aws" ? AWS_NAME : lent.devops.name}`;
   const news =
-    near === "devops" || (place && !failed)
+    (near === "devops" && !picked) || (place && !failed)
       ? ""
       : failed
         ? `${AWS_NAME} could not load. Check your connection and try again.`

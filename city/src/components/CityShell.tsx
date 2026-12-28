@@ -95,6 +95,8 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId,
   );
+  // A picked building in the other city, until that is in front.
+  const [bound, setBound] = useState<string | null>(null);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const { flyTo, flyToAt, camera, viewport, flying } = controls;
   const measured = camera !== null && wide !== null;
@@ -137,13 +139,16 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   const select = useCallback(
     (id: string, { keepExpanded = false } = {}) => {
       const building = town.byId(id);
+      setBound(building ? null : id);
       if (!building) return;
 
       setSelectedId(id);
       setFlownTo(null);
       if (!keepExpanded) setExpanded(false);
-      if (window.location.pathname !== pathFor(id)) {
-        window.history.pushState(null, "", pathFor(id));
+      // Only DevOps City's buildings have addresses.
+      const path = buildingById(id) ? pathFor(id) : "/";
+      if (window.location.pathname !== path) {
+        window.history.pushState(null, "", path);
       }
       // The card is already open; the camera flies once it has been measured,
       // and the robot sets off for the door.
@@ -159,6 +164,10 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     },
     [walkTo, town, doors],
   );
+
+  useEffect(() => {
+    if (bound && town.byId(bound)) select(bound);
+  }, [bound, town, select]);
 
   const walkOnGround = useCallback(
     (tile: TilePoint) => {
@@ -240,8 +249,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   useEffect(() => {
     const onPopState = () => {
       const id = idFromPath(window.location.pathname);
-      // Only DevOps City's buildings have addresses.
-      setAway(null);
+      if (id) setAway(null);
       setSelectedId(id && buildingById(id) ? id : null);
       setFlownTo(null);
       setExpanded(false);
@@ -340,6 +348,11 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   );
 
   const shown = panel ? buildingById(panel.building.id) : undefined;
+  const ways = {
+    onClose: close,
+    onPrevious: () => select(panel!.previous.id, { keepExpanded: true }),
+    onNext: () => select(panel!.next.id, { keepExpanded: true }),
+  };
   const panelBody =
     panel && shown ? (
       <BuildingPanel
@@ -348,14 +361,27 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
         district={shown.district}
         previous={buildingById(panel.previous.id)!.concept}
         next={buildingById(panel.next.id)!.concept}
-        onClose={close}
-        onPrevious={() => select(panel.previous.id, { keepExpanded: true })}
-        onNext={() => select(panel.next.id, { keepExpanded: true })}
+        {...ways}
         expanded={expanded}
         onToggleExpanded={() => setExpanded((open) => !open)}
         focusOnOpen
       />
+    ) : panel && gate ? (
+      <gate.ServiceCard {...panel} {...ways} />
     ) : null;
+
+  const directory = (autoFocusSearch = false) => {
+    const props = {
+      selectedId,
+      onChoose: chooseFromDirectory,
+      autoFocusSearch,
+    };
+    return gate ? (
+      <gate.Directories {...props} town={town.id} />
+    ) : (
+      <Directory {...props} />
+    );
+  };
 
   const measureCard = useCallback(
     (height: number) => {
@@ -431,7 +457,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
             gate ? (
               <gate.Travel
                 {...{ controls, scene, town, selectedId, heading, following }}
-                {...{ setAway, moveTo, leave }}
+                {...{ bound, setBound, setAway, moveTo, leave }}
                 say={setAnnouncement}
                 atOnce={reducedMotion}
               />
@@ -447,7 +473,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
             className="panel-surface absolute bottom-3 left-3 top-3 overflow-hidden rounded-2xl border-chunky border-outline bg-paper-raised shadow-sticker"
             style={{ width: DIRECTORY_WIDTH }}
           >
-            <Directory selectedId={selectedId} onChoose={chooseFromDirectory} />
+            {directory()}
           </aside>
         ) : null}
         {popover}
@@ -472,11 +498,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
               </svg>
             </button>
           </div>
-          <Directory
-            selectedId={selectedId}
-            onChoose={chooseFromDirectory}
-            autoFocusSearch
-          />
+          {directory(true)}
         </Dialog>
       ) : null}
     </div>

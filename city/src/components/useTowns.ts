@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { DesertBehind, DesertInFront } from "@/art/town/Outskirts";
+import { matchRank } from "@/lib/directory";
 import { DevopsGround, devops, devopsDrawing, inSlots } from "@/towns/devops";
 import { lent } from "@/towns/lent";
 import { boundsOf, slotAmong, townOf, type Place } from "@/towns/town";
+import { PanelHeader, PanelTour } from "./BuildingPanel";
 import { BuildingButton } from "./BuildingShell";
+import { BuildingList, Directory } from "./Directory";
 
 Object.assign(lent, {
   devops,
@@ -14,6 +17,11 @@ Object.assign(lent, {
   DesertBehind,
   DesertInFront,
   BuildingButton,
+  BuildingList,
+  Directory,
+  PanelHeader,
+  PanelTour,
+  matchRank,
   boundsOf,
   inSlots,
   slotAmong,

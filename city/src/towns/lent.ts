@@ -1,5 +1,8 @@
 import type { DesertBehind, DesertInFront } from "@/art/town/Outskirts";
+import type { PanelHeader, PanelTour } from "@/components/BuildingPanel";
 import type { BuildingButton } from "@/components/BuildingShell";
+import type { BuildingList, Directory } from "@/components/Directory";
+import type { matchRank } from "@/lib/directory";
 import type { DevopsGround, devops, devopsDrawing, inSlots } from "./devops";
 import type { boundsOf, slotAmong, townOf } from "./town";
 
@@ -15,6 +18,11 @@ export interface Lent {
   readonly DesertBehind: typeof DesertBehind;
   readonly DesertInFront: typeof DesertInFront;
   readonly BuildingButton: typeof BuildingButton;
+  readonly BuildingList: typeof BuildingList;
+  readonly Directory: typeof Directory;
+  readonly PanelHeader: typeof PanelHeader;
+  readonly PanelTour: typeof PanelTour;
+  readonly matchRank: typeof matchRank;
   readonly boundsOf: typeof boundsOf;
   readonly inSlots: typeof inSlots;
   readonly slotAmong: typeof slotAmong;

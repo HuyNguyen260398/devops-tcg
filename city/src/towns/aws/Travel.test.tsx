@@ -6,6 +6,8 @@ import { toScreen } from "@/lib/iso";
 import { SPAWN } from "@/data/roads";
 import { AWS_GROUND, AWS_SPAWN } from "@/towns/aws/place";
 import { CityShell } from "@/components/CityShell";
+import { QUARTERS } from "@/towns/aws/services";
+import { aws } from "@/towns/aws/town";
 
 // How the 3D city stands, and what is asked of it.
 const world = vi.hoisted(() => ({
@@ -289,5 +291,151 @@ describe("the speed readout", () => {
   it("is not there otherwise", async () => {
     await open("/?aws=1");
     expect(document.querySelector("[data-speed]")).toBeNull();
+  });
+});
+
+describe("a service's card", () => {
+  const card = () => screen.getByRole("article");
+  const pick = async (name: string) => {
+    fireEvent.click(within(map()).getByRole("button", { name }));
+    await settle(1000);
+  };
+
+  it("says the service's name and quarter, and no more", async () => {
+    await open("/?aws=1");
+    await goThere();
+    await pick("S3");
+    expect(card()).toHaveAccessibleName("S3");
+    expect(within(card()).getByRole("heading", { name: "S3" })).toHaveFocus();
+    expect(within(card()).getByText("Storage")).toBeInTheDocument();
+    expect(
+      within(card()).queryByRole("button", { name: "Read more" }),
+    ).toBeNull();
+    expect(document.title).toBe("S3 · Cloud City");
+    expect(window.location.pathname).toBe("/");
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    await settle(100);
+    expect(screen.queryByRole("article")).toBeNull();
+    expect(within(map()).getByRole("button", { name: "S3" })).toHaveFocus();
+  });
+
+  it("goes round its quarter", async () => {
+    const storage = QUARTERS.find(({ title }) => title === "Storage")!.services;
+    await open("/?aws=1");
+    await goThere();
+    await pick(storage.at(-1)!.name);
+    const tour = within(card()).getByRole("navigation");
+    fireEvent.click(within(tour).getAllByRole("button")[1]);
+    expect(card()).toHaveAccessibleName(storage[0].name);
+    fireEvent.click(within(tour).getAllByRole("button")[0]);
+    expect(card()).toHaveAccessibleName(storage.at(-1)!.name);
+  });
+
+  it("says when a service is closed to new customers", async () => {
+    await open("/?aws=1");
+    await goThere();
+    await pick("Cloud9");
+    expect(card()).toHaveTextContent("No longer open to new customers.");
+    await pick("S3");
+    expect(card()).not.toHaveTextContent("No longer open to new customers.");
+  });
+
+  it("stays open when the graphics are taken away", async () => {
+    world.state = {
+      status: "ready",
+      scene: {
+        workshop: { shineOn: vi.fn() },
+        outlines: new Map(),
+        follow: vi.fn(),
+        setViewport: vi.fn(),
+        setMoving: vi.fn(),
+        followRobot: vi.fn(),
+        lift: vi.fn(),
+        refresh: vi.fn(),
+        setTime: vi.fn(),
+      },
+    };
+    await open("/?aws=1");
+    await goThere();
+    await pick("S3");
+    world.state = { status: "off", scene: null };
+    fireEvent.click(button("Zoom in"));
+    await settle(1000);
+    expect(map().querySelectorAll("[data-building] image")).toHaveLength(282);
+    expect(card()).toHaveAccessibleName("S3");
+  });
+
+  it("clears a DevOps address, which Back brings back", async () => {
+    await open("/?aws=1");
+    fireEvent.click(within(map()).getByRole("button", { name: "DNS" }));
+    await settle(1000);
+    expect(window.location.pathname).toBe("/b/dns/");
+    fireEvent.click(button("All buildings"));
+    fireEvent.click(button("Cloud City"));
+    fireEvent.click(button("S3"));
+    await settle(1000);
+    expect(card()).toHaveAccessibleName("S3");
+    expect(window.location.pathname).toBe("/");
+
+    window.history.replaceState(null, "", "/b/dns/");
+    fireEvent.popState(window);
+    await settle(1000);
+    expect(card()).toHaveAccessibleName("DNS");
+    expect(map()).toHaveAccessibleName("DevOps City map");
+  });
+});
+
+describe("finding a service", () => {
+  const search = () => screen.getByRole("searchbox");
+
+  it("lists either city", async () => {
+    await open("/?aws=1");
+    fireEvent.click(button("All buildings"));
+    expect(button("DevOps City")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("99 buildings")).toBeInTheDocument();
+    fireEvent.click(button("Cloud City"));
+    expect(button("Cloud City")).toHaveAttribute("aria-pressed", "true");
+    expect(button("DevOps City")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByText("282 buildings")).toBeInTheDocument();
+    // Looking at the list moves nothing.
+    expect(buildings()).toHaveLength(99);
+  });
+
+  it("opens the best match, and brings its city to the front", async () => {
+    await open("/?aws=1");
+    fireEvent.click(button("All buildings"));
+    fireEvent.click(button("Cloud City"));
+    fireEvent.change(search(), { target: { value: "s3" } });
+    fireEvent.submit(search());
+    await settle(1000);
+    expect(screen.getByRole("article")).toHaveAccessibleName("S3");
+    expect(map()).toHaveAccessibleName("Cloud City map");
+    const { col, row } = aws.roads.doors.get("aws/s3")!;
+    await settle(4000);
+    robotAt({ col, row });
+
+    fireEvent.click(button("DevOps City"));
+    fireEvent.click(screen.getByRole("link", { name: /^DNS/ }));
+    await settle(1000);
+    expect(screen.getByRole("article")).toHaveAccessibleName("DNS");
+    expect(map()).toHaveAccessibleName("DevOps City map");
+    expect(window.location.pathname).toBe("/b/dns/");
+  });
+
+  it("says when it cannot be reached, and tries again", async () => {
+    await open("/?aws=1");
+    answer = async () => new Response("", { status: 503 });
+    fireEvent.click(button("All buildings"));
+    fireEvent.click(button("Cloud City"));
+    fireEvent.click(button("S3"));
+    await settle(1000);
+    expect(screen.getByRole("status")).toHaveTextContent("could not load");
+    expect(screen.queryByRole("article")).toBeNull();
+    answer = arrive;
+    fireEvent.click(button("S3"));
+    await settle(1000);
+    expect(screen.getByRole("article")).toHaveAccessibleName("S3");
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 });
