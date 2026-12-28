@@ -551,7 +551,9 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   Playwright project runs the suite on the 3D city with software WebGL; the
   others run with WebGL off. `perf.spec.ts` has a project of its own,
   `speed`, which starts when the others have ended so nothing shares the
-  machine with it, and goes by the middle of three pans.
+  machine with it, and goes by the middle of three pans. CI runs the suite in
+  two parts on two machines, `test:e2e:flat` and `test:e2e:3d`, the 3D one test
+  at a time: a slow runner draws a picture a second or fewer.
 - **Two deploys from one `main`.** `deploy-city.yml` gates, builds and
   publishes the city through `infra/envs/city-prod`; `deploy.yml` ignores
   paths only the city uses. `packages/**`, the lockfile and `infra/modules/**`

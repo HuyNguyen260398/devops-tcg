@@ -71,8 +71,8 @@ jobs:
 
           echo "All required deployment configuration is present."
 
-  # The pnpm stage. It ends by handing the very export the browser suite passed
-  # against to the AWS stage as an artifact, which is why nothing is built
+  # The pnpm stage. It ends by handing its export to the browser suite and to
+  # the AWS stage as an artifact, which is why nothing is built
   # twice: the bytes that reach S3 are the bytes that were tested, not a
   # rebuild of them.
   city:
@@ -120,6 +120,56 @@ jobs:
       - name: Check download sizes
         run: pnpm exec vitest run scripts/size.test.ts scripts/first-load.test.ts
 
+      - name: Upload the static export
+        uses: actions/upload-artifact@v7
+        with:
+          name: city-static-export
+          path: city/out
+          if-no-files-found: error
+          retention-days: 7
+
+  # The browser suite, against that export. The 3D city is drawn by the
+  # processor here, and on a slow runner its tests starved the others and each
+  # other until the job ran out of time, so it has a machine of its own.
+  browsers:
+    name: ${{ matrix.name }}
+    needs: city
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: flat
+            name: City in the browser
+          - suite: 3d
+            name: City in 3D
+    defaults:
+      run:
+        working-directory: city
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download the static export
+        uses: actions/download-artifact@v8
+        with:
+          name: city-static-export
+          path: city/out
+
       # No --with-deps: every shared library Chromium needs is already in the
       # ubuntu-latest image, so the flag only added an apt-get install of
       # CJK/Cyrillic fonts this English-only deck never renders, and it made
@@ -131,15 +181,7 @@ jobs:
         run: pnpm exec playwright install chromium
 
       - name: Run browser acceptance tests
-        run: pnpm test:e2e
-
-      - name: Upload the tested static export
-        uses: actions/upload-artifact@v7
-        with:
-          name: city-static-export
-          path: city/out
-          if-no-files-found: error
-          retention-days: 7
+        run: pnpm test:e2e:${{ matrix.suite }}
 
       # Playwright keeps a trace of the first retry, which is the only record of
       # a failure that a rerun may not reproduce.
@@ -147,7 +189,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: city-playwright-traces
+          name: city-playwright-traces-${{ matrix.suite }}
           path: city/test-results
           if-no-files-found: ignore
           retention-days: 7
@@ -156,7 +198,7 @@ jobs:
   # publishes the artifact the pnpm stage tested.
   deploy:
     name: Deploy DevOps City
-    needs: city
+    needs: [city, browsers]
     runs-on: ubuntu-latest
     # A hung network call should fail the deploy, not sit on the runner until
     # GitHub's six-hour job limit kills it.
@@ -299,7 +341,7 @@ jobs:
   # fails the run on its own: a Slack outage must not turn a green deploy red.
   notify:
     name: Report and notify
-    needs: [preflight, city, deploy]
+    needs: [preflight, city, browsers, deploy]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -308,6 +350,7 @@ jobs:
         env:
           PREFLIGHT: ${{ needs.preflight.result }}
           FRONTEND: ${{ needs.city.result }}
+          BROWSERS: ${{ needs.browsers.result }}
           DEPLOY: ${{ needs.deploy.result }}
           SITE_URL: ${{ needs.deploy.outputs.site_url }}
           # Read through the environment rather than interpolated into the
@@ -330,7 +373,7 @@ jobs:
           # green deploy means every stage before it was green too.
           broken_stage=""
           broken_result=""
-          for entry in "configuration=$PREFLIGHT" "pnpm=$FRONTEND" "aws=$DEPLOY"; do
+          for entry in "configuration=$PREFLIGHT" "pnpm=$FRONTEND" "browser=$BROWSERS" "aws=$DEPLOY"; do
             if [ "${entry#*=}" != "success" ]; then
               broken_stage="${entry%%=*}"
               broken_result="${entry#*=}"
@@ -375,6 +418,7 @@ jobs:
             echo "| --- | --- |"
             echo "| Configuration | $(mark "$PREFLIGHT") $PREFLIGHT |"
             echo "| pnpm | $(mark "$FRONTEND") $FRONTEND |"
+            echo "| browser | $(mark "$BROWSERS") $BROWSERS |"
             echo "| aws | $(mark "$DEPLOY") $DEPLOY |"
             echo
             echo "[\`$short_sha\`]($commit_url) $subject — @$GITHUB_ACTOR"
@@ -405,6 +449,7 @@ jobs:
             --arg headline "$(printf '*%s %s*\n%s' "$status_mark" "$headline" "$escaped_subject")" \
             --arg configuration "$(field configuration "$PREFLIGHT")" \
             --arg pnpm "$(field pnpm "$FRONTEND")" \
+            --arg browser "$(field browser "$BROWSERS")" \
             --arg aws "$(field aws "$DEPLOY")" \
             --arg context "$context" \
             '{
@@ -416,6 +461,7 @@ jobs:
                   fields: [
                     { type: "mrkdwn", text: $configuration },
                     { type: "mrkdwn", text: $pnpm },
+                    { type: "mrkdwn", text: $browser },
                     { type: "mrkdwn", text: $aws }
                   ]
                 },

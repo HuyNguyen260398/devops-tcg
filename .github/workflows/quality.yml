@@ -41,8 +41,10 @@ jobs:
         include:
           - app: frontend
             name: Frontend quality and browser tests
+            e2e: test:e2e
           - app: city
             name: City quality and browser tests
+            e2e: test:e2e:flat
     defaults:
       run:
         working-directory: ${{ matrix.app }}
@@ -95,7 +97,43 @@ jobs:
         run: pnpm exec playwright install chromium
 
       - name: Run browser acceptance tests
-        run: pnpm test:e2e
+        run: pnpm ${{ matrix.e2e }}
+
+  # The 3D city is drawn by the processor here, and on a slow runner its tests
+  # starved the others and each other, so it has a machine of its own.
+  city-3d:
+    name: City in 3D
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: city
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build static export
+        run: pnpm build
+
+      - name: Install Playwright Chromium
+        timeout-minutes: 5
+        run: pnpm exec playwright install chromium
+
+      - name: Run browser acceptance tests in 3D
+        run: pnpm test:e2e:3d
 
   concepts:
     name: Shared concept data
