@@ -1331,6 +1331,20 @@ body {
   outline-offset: -3px;
 }
 
+/* A service that is not simply available says so before anything else. */
+.card-note {
+  border-left: 4px solid var(--accent);
+  padding-left: 0.625rem;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* The height a usual peek takes, so that the card stays put when its text
+   comes. */
+.card-waiting {
+  min-height: 11rem;
+}
+
 .panel-more {
   animation: fade-in 150ms ease-out;
 }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { HowItWorksStep } from "@devops/concepts";
 
 interface HowItWorksStepperProps {
-  readonly steps: readonly HowItWorksStep[];
+  readonly steps: readonly (HowItWorksStep & { readonly title?: string })[];
 }
 
 // Every step stays on screen as a numbered list, so nothing is hidden behind
@@ -29,7 +29,10 @@ export function HowItWorksStepper({ steps }: HowItWorksStepperProps) {
             >
               {step.step}
             </span>
-            <span className="text-sm leading-5">{step.description}</span>
+            <span className="text-sm leading-5">
+              {step.title ? <b className="block">{step.title}</b> : null}
+              {step.description}
+            </span>
           </li>
         ))}
       </ol>

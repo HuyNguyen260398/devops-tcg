@@ -1,9 +1,11 @@
 import { useEffect, useId, useRef } from "react";
 import { lent } from "@/towns/lent";
 import type { TownBuilding } from "@/towns/town";
+import { CHECKED, noteFor } from "./cards";
 import type { ServiceBuilding } from "./town";
+import { useServiceText } from "./useServiceText";
 
-const { PanelHeader, PanelTour } = lent;
+const { PanelBody, PanelHeader, PanelTour, ReadMore } = lent;
 
 interface ServiceCardProps {
   readonly building: TownBuilding;
@@ -12,9 +14,12 @@ interface ServiceCardProps {
   readonly onClose: () => void;
   readonly onPrevious: () => void;
   readonly onNext: () => void;
+  readonly expanded: boolean;
+  readonly onToggleExpanded: () => void;
 }
 
-// A service's card, for now its name and its quarter.
+// A service's card, laid out as DevOps City's are. Its name and quarter are
+// known, and its text follows.
 export function ServiceCard({
   building,
   previous,
@@ -22,11 +27,17 @@ export function ServiceCard({
   onClose,
   onPrevious,
   onNext,
+  expanded,
+  onToggleExpanded,
 }: ServiceCardProps) {
   const { id, title, group, closed } = building as ServiceBuilding;
   const titleId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const readingMore = useRef(false);
   useEffect(() => headingRef.current?.focus(), [id]);
+  const state = useServiceText(building);
+  const text = state.status === "ready" ? state.text : null;
+  const note = noteFor({ closed, ...text }, new Date());
 
   return (
     <article
@@ -39,17 +50,77 @@ export function ServiceCard({
         group={group.title}
         colour={group.colour}
         title={title}
-        note={closed ? "No longer open to new customers." : undefined}
+        // Its line is there from the start, or the card would grow.
+        note={text?.name ?? "\u00a0"}
         onClose={onClose}
       />
-      <footer className="building-panel-footer flex flex-wrap gap-2 px-5 py-3">
-        <PanelTour
-          group={group.title}
-          previous={previous.title}
-          next={next.title}
-          onPrevious={onPrevious}
-          onNext={onNext}
+      <PanelBody
+        id={id}
+        titleId={titleId}
+        title={title}
+        text={text}
+        before={
+          <>
+            {note ? <p className="card-note">{note}</p> : null}
+            {CHECKED.has(group.id) ? null : (
+              <p className="text-xs text-ink-soft">
+                Not yet checked against Amazon’s pages.
+              </p>
+            )}
+          </>
+        }
+        waiting={
+          <div className="card-waiting" aria-live="polite">
+            {state.status === "failed" ? (
+              <>
+                <p className="mb-3 text-sm">This card’s text could not load.</p>
+                <button
+                  type="button"
+                  className="sticker-button"
+                  onClick={() => {
+                    // This button is about to go.
+                    headingRef.current?.focus();
+                    state.retry();
+                  }}
+                >
+                  Try again
+                </button>
+              </>
+            ) : (
+              <p className="text-sm text-ink-soft">Loading…</p>
+            )}
+          </div>
+        }
+        expanded={expanded}
+        readingMore={readingMore}
+        after={
+          text ? (
+            <a
+              className="sticker-button block text-center"
+              href={text.url}
+              rel="noreferrer"
+            >
+              Amazon’s page for {title}
+            </a>
+          ) : null
+        }
+      />
+      <footer className="building-panel-footer flex flex-wrap gap-2 border-t-chunky border-outline px-5 py-3">
+        <ReadMore
+          titleId={titleId}
+          expanded={expanded}
+          readingMore={readingMore}
+          onToggle={onToggleExpanded}
         />
+        {next.id === id ? null : (
+          <PanelTour
+            group={group.title}
+            previous={previous.title}
+            next={next.title}
+            onPrevious={onPrevious}
+            onNext={onNext}
+          />
+        )}
       </footer>
     </article>
   );

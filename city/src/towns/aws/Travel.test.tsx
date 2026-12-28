@@ -8,6 +8,8 @@ import { AWS_GROUND, AWS_SPAWN } from "@/towns/aws/place";
 import { CityShell } from "@/components/CityShell";
 import { QUARTERS } from "@/towns/aws/services";
 import { aws } from "@/towns/aws/town";
+import cards from "@/towns/aws/cards.json";
+import { forgetTexts } from "@/towns/aws/useServiceText";
 
 // How the 3D city stands, and what is asked of it.
 const world = vi.hoisted(() => ({
@@ -34,6 +36,8 @@ const boxes = new Proxy(
     get: () => ({ minX: 0, minY: 0, maxX: 1, maxY: 1 }),
   },
 );
+// The card texts always come, whatever becomes of the city.
+const texts = Object.fromEntries(cards.map((card) => [card.id, card]));
 const arrive = async () => ({ ok: true, json: async () => boxes }) as Response;
 
 const settle = async (ms = 0) => {
@@ -97,7 +101,12 @@ beforeEach(() => {
   answer = arrive;
   world.state = { status: "off", scene: null };
   world.added.mockReset().mockResolvedValue(true);
-  vi.stubGlobal("fetch", () => answer!());
+  forgetTexts();
+  vi.stubGlobal("fetch", (url: string) =>
+    url.startsWith("/towns/aws/cards/")
+      ? Promise.resolve({ ok: true, json: async () => texts } as Response)
+      : answer!(),
+  );
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -394,16 +403,16 @@ describe("a service's card", () => {
     await settle(1000);
   };
 
-  it("says the service's name and quarter, and no more", async () => {
+  it("opens on the service, and Escape closes it", async () => {
     await open("/?aws=1");
     await goThere();
     await pick("S3");
     expect(card()).toHaveAccessibleName("S3");
     expect(within(card()).getByRole("heading", { name: "S3" })).toHaveFocus();
     expect(within(card()).getByText("Storage")).toBeInTheDocument();
-    expect(
-      within(card()).queryByRole("button", { name: "Read more" }),
-    ).toBeNull();
+    expect(card()).toHaveTextContent("Amazon Simple Storage Service");
+    fireEvent.click(within(card()).getByRole("button", { name: "Read more" }));
+    expect(within(card()).getByText("Components")).toBeInTheDocument();
     expect(document.title).toBe("S3 · Cloud City");
     expect(window.location.pathname).toBe("/");
 
@@ -419,8 +428,11 @@ describe("a service's card", () => {
     await goThere();
     await pick(storage.at(-1)!.name);
     const tour = within(card()).getByRole("navigation");
+    fireEvent.click(within(card()).getByRole("button", { name: "Read more" }));
     fireEvent.click(within(tour).getAllByRole("button")[1]);
     expect(card()).toHaveAccessibleName(storage[0].name);
+    // A card being read stays that way round the quarter.
+    expect(within(card()).getByText("Components")).toBeInTheDocument();
     fireEvent.click(within(tour).getAllByRole("button")[0]);
     expect(card()).toHaveAccessibleName(storage.at(-1)!.name);
   });

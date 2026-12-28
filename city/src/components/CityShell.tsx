@@ -354,6 +354,8 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     onClose: close,
     onPrevious: () => select(panel!.previous.id, { keepExpanded: true }),
     onNext: () => select(panel!.next.id, { keepExpanded: true }),
+    expanded,
+    onToggleExpanded: () => setExpanded((open) => !open),
   };
   const panelBody =
     panel && shown ? (
@@ -364,8 +366,6 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
         previous={buildingById(panel.previous.id)!.concept}
         next={buildingById(panel.next.id)!.concept}
         {...ways}
-        expanded={expanded}
-        onToggleExpanded={() => setExpanded((open) => !open)}
         focusOnOpen
       />
     ) : panel && gate ? (

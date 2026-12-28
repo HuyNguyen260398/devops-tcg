@@ -109,6 +109,8 @@ export function PanelBody({
   titleId,
   title,
   text,
+  waiting,
+  before,
   expanded,
   readingMore,
   picture,
@@ -117,10 +119,14 @@ export function PanelBody({
   readonly id: string;
   readonly titleId: string;
   readonly title: string;
+  // Null while it is on its way, with what to show meanwhile. The body stays,
+  // so whoever scrolls or measures it need not know.
   readonly text: Pick<
     ConceptCardData,
     "definition" | "keywords" | "components" | "howItWorks"
-  >;
+  > | null;
+  readonly waiting?: ReactNode;
+  readonly before?: ReactNode;
   readonly expanded: boolean;
   // Set by the reader's own Read more, so the sections it adds are scrolled
   // into view; a card that opens already expanded starts at the top.
@@ -132,6 +138,7 @@ export function PanelBody({
 }) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!expanded || !readingMore.current) return;
     readingMore.current = false;
@@ -152,7 +159,8 @@ export function PanelBody({
     bodyRef.current?.scrollTo?.({ top: 0 });
   }, [id]);
 
-  // A tab stop, or the arrow keys could not scroll it: a peek has nothing inside it to focus.
+  // A tab stop, or the arrow keys could not scroll it: a peek has nothing
+  // inside it to focus.
   return (
     <div
       ref={bodyRef}
@@ -161,60 +169,66 @@ export function PanelBody({
       tabIndex={0}
       className="building-panel-body min-h-0 space-y-5 overflow-y-auto px-5 py-4"
     >
-      <p className="text-sm leading-6">{text.definition}</p>
-
-      <section aria-labelledby={`${titleId}-keywords`}>
-        <h3 id={`${titleId}-keywords`} className="panel-heading">
-          Keywords
-        </h3>
-        <ul className="flex flex-wrap gap-1.5">
-          {text.keywords.map((keyword) => (
-            <li
-              key={keyword}
-              className="keyword rounded-full border-chunky border-outline px-2.5 py-0.5 text-xs"
-            >
-              {keyword}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {expanded ? (
-        <div
-          ref={moreRef}
-          id={`${titleId}-more`}
-          className="panel-more space-y-5"
-        >
-          {picture}
-
-          <section aria-labelledby={`${titleId}-components`}>
-            <h3 id={`${titleId}-components`} className="panel-heading">
-              Components
+      {before}
+      {text ? (
+        <>
+          {" "}
+          <p className="text-sm leading-6">{text.definition}</p>
+          <section aria-labelledby={`${titleId}-keywords`}>
+            <h3 id={`${titleId}-keywords`} className="panel-heading">
+              Keywords
             </h3>
-            <dl className="space-y-2">
-              {text.components.map((component) => (
-                <div
-                  key={component.name}
-                  className="rounded-xl border-chunky border-outline bg-paper px-3 py-2"
+            <ul className="flex flex-wrap gap-1.5">
+              {text.keywords.map((keyword) => (
+                <li
+                  key={keyword}
+                  className="keyword rounded-full border-chunky border-outline px-2.5 py-0.5 text-xs"
                 >
-                  <dt className="text-sm font-bold">{component.name}</dt>
-                  <dd className="mt-0.5 text-xs leading-5 text-ink-soft">
-                    {component.description}
-                  </dd>
-                </div>
+                  {keyword}
+                </li>
               ))}
-            </dl>
+            </ul>
           </section>
+          {expanded ? (
+            <div
+              ref={moreRef}
+              id={`${titleId}-more`}
+              className="panel-more space-y-5"
+            >
+              {picture}
 
-          <section aria-labelledby={`${titleId}-flow`}>
-            <h3 id={`${titleId}-flow`} className="panel-heading">
-              How it works
-            </h3>
-            <HowItWorksStepper key={id} steps={text.howItWorks} />
-          </section>
-          {after}
-        </div>
-      ) : null}
+              <section aria-labelledby={`${titleId}-components`}>
+                <h3 id={`${titleId}-components`} className="panel-heading">
+                  Components
+                </h3>
+                <dl className="space-y-2">
+                  {text.components.map((component) => (
+                    <div
+                      key={component.name}
+                      className="rounded-xl border-chunky border-outline bg-paper px-3 py-2"
+                    >
+                      <dt className="text-sm font-bold">{component.name}</dt>
+                      <dd className="mt-0.5 text-xs leading-5 text-ink-soft">
+                        {component.description}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+
+              <section aria-labelledby={`${titleId}-flow`}>
+                <h3 id={`${titleId}-flow`} className="panel-heading">
+                  How it works
+                </h3>
+                <HowItWorksStepper key={id} steps={text.howItWorks} />
+              </section>
+              {after}
+            </div>
+          ) : null}
+        </>
+      ) : (
+        waiting
+      )}{" "}
     </div>
   );
 }
@@ -262,7 +276,7 @@ export function PanelHeader({
   // A CSS colour.
   readonly colour: string;
   readonly title: string;
-  readonly note?: string;
+  readonly note?: ReactNode;
   readonly onClose: () => void;
 }) {
   return (
