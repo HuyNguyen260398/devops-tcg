@@ -689,12 +689,16 @@ describe("opening on the second city", () => {
   });
 
   it("shows the whole city at its own address", async () => {
+    const replaced = vi.spyOn(window.history, "replaceState");
     await openAt("/aws/", null);
     await settle(1000);
     expect(buildings()).toHaveLength(282);
     expect(screen.queryByRole("article")).toBeNull();
     expect(screen.queryByText("What S3 is.")).toBeNull();
     expect(window.location.pathname).toBe("/aws/");
+    // Straight there, without DevOps City in between.
+    expect(replaced).not.toHaveBeenCalledWith(null, "", "/?aws=1");
+    replaced.mockRestore();
     robotAt(AWS_SPAWN);
   });
 
@@ -714,11 +718,36 @@ describe("opening on the second city", () => {
     expect(screen.queryByText(FAILED)).toBeNull();
   });
 
+  it("goes to a service picked meanwhile, and says only what is true of it", async () => {
+    answer = async () => new Response("", { status: 503 });
+    await openAt("/aws/s3/", "aws/s3");
+    await settle(100);
+    answer = arrive;
+    fireEvent.click(button("All buildings"));
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "sqs" },
+    });
+    fireEvent.click(screen.getByRole("link", { name: "SQS" }));
+    expect(screen.queryByText("What S3 is.")).toBeNull();
+    await settle(1000);
+    expect(screen.getByRole("article")).toHaveAccessibleName("SQS");
+  });
+
+  it("shows the whole city for a service there is not", async () => {
+    await open("/aws/nope/");
+    await settle(1000);
+    expect(buildings()).toHaveLength(282);
+    expect(window.location.pathname).toBe("/aws/");
+    fireEvent.click(button("Go to DevOps City"));
+    await settle(3000);
+    expect(buildings()).toHaveLength(99);
+  });
+
   it("offers the first city instead", async () => {
     answer = async () => new Response("", { status: 503 });
     await openAt("/aws/s3/", "aws/s3");
     await settle(100);
-    fireEvent.click(button("Go to DevOps City"));
+    fireEvent.click(screen.getByRole("link", { name: "Go to DevOps City" }));
     await settle(100);
     expect(screen.queryByText("What S3 is.")).toBeNull();
     expect(buildings()).toHaveLength(99);
@@ -800,6 +829,19 @@ describe("addresses", () => {
     await comeBackTo("/aws/", 3000);
     expect(screen.queryByRole("article")).toBeNull();
     expect(buildings()).toHaveLength(282);
+  });
+
+  it("take a quick Back and Forward to where the last one leads", async () => {
+    await open("/aws/");
+    await settle(1000);
+    await comeBackTo("/?aws=1", 300);
+    await comeBackTo("/aws/", 3000);
+    expect(buildings()).toHaveLength(282);
+    expect(here()).toBe("/aws/");
+    // Back in one city, a Back within it moves nothing.
+    const before = camera();
+    await comeBackTo("/aws/", 3000);
+    expect(camera()).toBe(before);
   });
 
   it("keep Back's building when a service comes too late", async () => {

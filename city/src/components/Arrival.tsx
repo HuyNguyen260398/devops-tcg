@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 // The second city's name, for a page that opens on it before any of its code
 // is here. A test holds it to AWS_NAME.
@@ -22,24 +22,46 @@ export function Arrival({
   // The first city's name.
   readonly home: string;
 }) {
+  const status = useRef<HTMLParagraphElement>(null);
   return (
     <div className="arrival absolute inset-0 overflow-y-auto p-4">
       <div className="panel-surface mx-auto max-w-xl space-y-4 rounded-2xl border-chunky border-outline bg-paper-raised p-5 shadow-sticker">
-        <p role="status" className="text-sm font-bold">
+        <p
+          ref={status}
+          role="status"
+          tabIndex={-1}
+          className="text-sm font-bold"
+        >
           {stuck
             ? `${ARRIVING_IN} could not load. Check your connection and try again.`
             : `${ARRIVING_IN} is loading…`}
         </p>
-        {stuck ? (
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="sticker-button" onClick={onRetry}>
+        <div className="flex flex-wrap gap-2">
+          {stuck ? (
+            <button
+              type="button"
+              className="sticker-button"
+              onClick={() => {
+                // This button is about to go.
+                status.current?.focus();
+                onRetry();
+              }}
+            >
               Try again
             </button>
-            <button type="button" className="sticker-button" onClick={onLeave}>
-              Go to {home}
-            </button>
-          </div>
-        ) : null}
+          ) : null}
+          {/* A link, so it works before any script has come. */}
+          <a
+            href="/?aws=1"
+            className="sticker-button"
+            onClick={(event) => {
+              event.preventDefault();
+              onLeave();
+            }}
+          >
+            Go to {home}
+          </a>
+        </div>
         {children}
       </div>
     </div>

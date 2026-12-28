@@ -176,7 +176,6 @@ export function PanelBody({
       {before}
       {text ? (
         <>
-          {" "}
           <p className="text-sm leading-6">{text.definition}</p>
           <section aria-labelledby={`${titleId}-keywords`}>
             <h3 id={`${titleId}-keywords`} className="panel-heading">
@@ -232,7 +231,7 @@ export function PanelBody({
         </>
       ) : (
         waiting
-      )}{" "}
+      )}
     </div>
   );
 }

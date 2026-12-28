@@ -51,9 +51,9 @@ interface CityMapProps {
   // The city whose buildings can be touched, and its drawing.
   readonly town?: Town;
   readonly drawing?: TownDrawing;
-  // More controls, which may need the 3D city.
   // Something covers it, so no key or screen reader should get to it.
   readonly covered?: boolean;
+  // More controls, which may need the 3D city.
   readonly more?: (scene: CityScene | null) => ReactNode;
 }
 

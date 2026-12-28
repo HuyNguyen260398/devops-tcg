@@ -291,14 +291,16 @@ export function CityShell({
       if (id && to === "devops") setAway(null);
       setBound(id && to === "aws" && !known ? id : null);
       setSelectedId(known ? id : null);
-      setArriving(false);
-      summon(id || to === town.id ? null : { to });
+      // Without the way there, the cover is all there is of the second city.
+      setArriving(to === "aws" && !gate);
+      // A journey still under way elsewhere turns round.
+      summon((last) => (id || (last?.to ?? town.id) === to ? null : { to }));
       setFlownTo(null);
       setExpanded(false);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [setAway, town]);
+  }, [setAway, town, gate]);
 
   // Going to another city with nothing open is no step for Back, but a
   // refresh should open on the same city.
@@ -306,6 +308,7 @@ export function CityShell({
   useEffect(() => {
     if (cityBefore.current === town.id) return;
     cityBefore.current = town.id;
+    summon(null);
     if (!selectedId && !bound) moveAddress(null, "replaceState");
   }, [town, selectedId, bound, moveAddress]);
 
@@ -431,7 +434,7 @@ export function CityShell({
       autoFocusSearch,
     };
     return gate ? (
-      <gate.Directories {...props} town={town.id} />
+      <gate.Directories {...props} town={arriving ? "aws" : town.id} />
     ) : (
       <Directory {...props} />
     );
@@ -531,17 +534,14 @@ export function CityShell({
         {arriving ? (
           <Arrival
             stuck={stuck || lost}
-            onRetry={() => {
-              setStuck(false);
-              (lost ? tryAgain : setRetries)((times) => times + 1);
-            }}
+            onRetry={() => (lost ? tryAgain : setRetries)((times) => times + 1)}
             onLeave={() => {
               setArriving(false);
               leave();
             }}
             home={town.name}
           >
-            {arrival?.preview}
+            {arrival?.id === bound ? arrival?.preview : null}
           </Arrival>
         ) : null}
         <p className="sr-only" aria-live="polite">

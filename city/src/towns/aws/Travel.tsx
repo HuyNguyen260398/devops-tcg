@@ -143,6 +143,7 @@ export function Travel({
     if (!asked) return;
     let live = true;
     setFailed(false);
+    setStuck(false);
     const load = async () => {
       const found = (loaded.current ??= await loadAws());
       if (scene) await standIn(scene, found.town, atOnce);
@@ -169,7 +170,12 @@ export function Travel({
     // The cover has its own words for how it goes.
     if (!arriving) setPicked(true);
     ask((times) => times + 1);
-  }, [awaited, arriving, retries]);
+  }, [awaited, bound, arriving, retries]);
+  // An address of no service leads to the city.
+  useEffect(() => {
+    if (place && bound?.startsWith("aws/") && !place.town.byId(bound))
+      setBound(null);
+  }, [place, bound, setBound]);
 
   // Whoever opens another building has given up on a service that did not come.
   useEffect(() => {
@@ -249,6 +255,7 @@ export function Travel({
     if (arriving) {
       // Nobody saw the first city, so there is no journey to show.
       travelTo(awsBounds, true);
+      setNear("aws");
       setArriving(false);
     }
     heading.current = null;

@@ -213,6 +213,10 @@ test.describe("a service's own address", () => {
     });
     await arrive(page, "/aws/s3/", "S3");
     await page.waitForTimeout(1_500);
+    // The visitor pans a little meanwhile.
+    await page.locator(".city-map").focus();
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(1_000);
     const before = await cameraOf(page);
     const tail = () =>
       page.locator('[data-building="aws/s3"]').first().boundingBox();
