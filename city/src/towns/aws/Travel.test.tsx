@@ -4,10 +4,15 @@ import type { CityScene } from "@/scene/CityScene";
 import type { SceneState } from "@/components/useCityScene";
 import { toScreen } from "@/lib/iso";
 import { SPAWN } from "@/data/roads";
-import { AWS_GROUND, AWS_SPAWN } from "@/towns/aws/place";
+import { readAddress } from "@/lib/addresses";
+import { ARRIVING_IN } from "@/components/Arrival";
+import { AWS_GROUND, AWS_NAME, AWS_SPAWN } from "@/towns/aws/place";
 import { CityShell } from "@/components/CityShell";
 import { QUARTERS } from "@/towns/aws/services";
 import { aws } from "@/towns/aws/town";
+import cards from "@/towns/aws/cards.json";
+import { forgetKeywords } from "@/towns/aws/ServiceDirectory";
+import { forgetTexts } from "@/towns/aws/useServiceText";
 
 // How the 3D city stands, and what is asked of it.
 const world = vi.hoisted(() => ({
@@ -16,11 +21,12 @@ const world = vi.hoisted(() => ({
     scene: unknown;
   },
   added: vi.fn(),
+  unpacked: vi.fn(),
 }));
 vi.mock("@/components/useCityScene", () => ({
   useCityScene: () => world.state as SceneState,
 }));
-vi.mock("@/scene/unpack", () => ({ unpackAws: async () => ({}) }));
+vi.mock("@/scene/unpack", () => ({ unpackAws: world.unpacked }));
 vi.mock("@/towns/aws/stand", () => ({
   makeRoomFor: vi.fn(),
   showSkyline: vi.fn(() => "the blocks"),
@@ -34,6 +40,13 @@ const boxes = new Proxy(
     get: () => ({ minX: 0, minY: 0, maxX: 1, maxY: 1 }),
   },
 );
+// The card texts always come, whatever becomes of the city.
+const texts = Object.fromEntries(cards.map((card) => [card.id, card]));
+const keywords = Object.fromEntries(
+  cards.map((card) => [card.id, card.keywords]),
+);
+// Whether the words to search by come.
+let worded = true;
 const arrive = async () => ({ ok: true, json: async () => boxes }) as Response;
 
 const settle = async (ms = 0) => {
@@ -47,7 +60,8 @@ const settle = async (ms = 0) => {
 };
 const open = async (address: string) => {
   window.history.replaceState(null, "", address);
-  render(<CityShell />);
+  const { town, id } = readAddress(window.location.pathname);
+  render(<CityShell initialSelectedId={town === "aws" ? null : id} />);
   // The gate is a chunk of its own.
   await act(async () => {
     await import("@/towns/aws/gate");
@@ -96,8 +110,20 @@ beforeEach(() => {
   Object.assign(window, { innerWidth: 1440, innerHeight: 800 });
   answer = arrive;
   world.state = { status: "off", scene: null };
+  world.unpacked.mockReset().mockResolvedValue({});
   world.added.mockReset().mockResolvedValue(true);
-  vi.stubGlobal("fetch", () => answer!());
+  forgetTexts();
+  worded = true;
+  forgetKeywords();
+  vi.stubGlobal("fetch", (url: string) =>
+    url.endsWith("/keywords.json")
+      ? worded
+        ? Promise.resolve({ ok: true, json: async () => keywords } as Response)
+        : Promise.reject(new Error("offline"))
+      : url.startsWith("/towns/aws/cards/")
+        ? Promise.resolve({ ok: true, json: async () => texts } as Response)
+        : answer!(),
+  );
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -253,7 +279,7 @@ describe("when the way there goes wrong", () => {
     answer = () => new Promise((resolve) => (come = () => resolve(arrive())));
     fireEvent.click(button("All buildings"));
     fireEvent.click(button("Cloud City"));
-    fireEvent.click(button("S3"));
+    fireEvent.click(screen.getByRole("link", { name: "S3" }));
     await settle(500);
     if (_ === "turned back") {
       fireEvent.click(button("Go to Cloud City"));
@@ -267,6 +293,22 @@ describe("when the way there goes wrong", () => {
     expect(screen.queryByRole("article")).toBeNull();
     expect(camera()).toBe(now);
     expect(buildings()).toHaveLength(99);
+  });
+});
+
+describe("a service that did not come", () => {
+  it("is forgotten once another building is picked", async () => {
+    answer = async () => new Response("", { status: 503 });
+    await open("/?aws=1");
+    const failed = /^Cloud City could not load/;
+    fireEvent.click(button("All buildings"));
+    fireEvent.click(button("Cloud City"));
+    fireEvent.click(screen.getByRole("link", { name: "S3" }));
+    await settle(100);
+    expect(screen.getByText(failed)).toBeInTheDocument();
+    fireEvent.click(within(map()).getByRole("button", { name: "DNS" }));
+    await settle(100);
+    expect(screen.queryByText(failed)).toBeNull();
   });
 });
 
@@ -284,6 +326,31 @@ describe("with the 3D city", () => {
       refresh: vi.fn(),
       setTime: vi.fn(),
     }) as unknown as CityScene;
+
+  it("rings an open service once its 3D has come, and stops for a lost scene", async () => {
+    await open("/aws/s3/");
+    await settle(1000);
+    const lift = vi.fn();
+    let stand = (_: boolean) => {};
+    world.added.mockReturnValue(new Promise((resolve) => (stand = resolve)));
+    world.state = {
+      status: "ready",
+      scene: { ...scene(), lift } as unknown as CityScene,
+    };
+    fireEvent.click(button("Zoom in"));
+    await settle(100);
+    lift.mockClear();
+    stand(true);
+    await settle(10);
+    expect(lift).toHaveBeenCalledWith(["aws/s3"], ["aws/s3"]);
+
+    const [signal] = world.unpacked.mock.calls[0] as [AbortSignal];
+    expect(signal.aborted).toBe(false);
+    world.state = { status: "off", scene: null };
+    fireEvent.click(button("Zoom in"));
+    await settle();
+    expect(signal.aborted).toBe(true);
+  });
 
   it("arrives once the city stands there, and turns the sun to it", async () => {
     let stand = (_: boolean) => {};
@@ -394,18 +461,18 @@ describe("a service's card", () => {
     await settle(1000);
   };
 
-  it("says the service's name and quarter, and no more", async () => {
+  it("opens on the service, and Escape closes it", async () => {
     await open("/?aws=1");
     await goThere();
     await pick("S3");
     expect(card()).toHaveAccessibleName("S3");
     expect(within(card()).getByRole("heading", { name: "S3" })).toHaveFocus();
     expect(within(card()).getByText("Storage")).toBeInTheDocument();
-    expect(
-      within(card()).queryByRole("button", { name: "Read more" }),
-    ).toBeNull();
+    expect(card()).toHaveTextContent("Amazon Simple Storage Service");
+    fireEvent.click(within(card()).getByRole("button", { name: "Read more" }));
+    expect(within(card()).getByText("Components")).toBeInTheDocument();
     expect(document.title).toBe("S3 · Cloud City");
-    expect(window.location.pathname).toBe("/");
+    expect(window.location.pathname).toBe("/aws/s3/");
 
     fireEvent.keyDown(document, { key: "Escape" });
     await settle(100);
@@ -419,8 +486,11 @@ describe("a service's card", () => {
     await goThere();
     await pick(storage.at(-1)!.name);
     const tour = within(card()).getByRole("navigation");
+    fireEvent.click(within(card()).getByRole("button", { name: "Read more" }));
     fireEvent.click(within(tour).getAllByRole("button")[1]);
     expect(card()).toHaveAccessibleName(storage[0].name);
+    // A card being read stays that way round the quarter.
+    expect(within(card()).getByText("Components")).toBeInTheDocument();
     fireEvent.click(within(tour).getAllByRole("button")[0]);
     expect(card()).toHaveAccessibleName(storage.at(-1)!.name);
   });
@@ -459,23 +529,333 @@ describe("a service's card", () => {
     expect(card()).toHaveAccessibleName("S3");
   });
 
-  it("clears a DevOps address, which Back brings back", async () => {
+  it("takes a DevOps address's place, which Back brings back", async () => {
     await open("/?aws=1");
     fireEvent.click(within(map()).getByRole("button", { name: "DNS" }));
     await settle(1000);
     expect(window.location.pathname).toBe("/b/dns/");
     fireEvent.click(button("All buildings"));
     fireEvent.click(button("Cloud City"));
-    fireEvent.click(button("S3"));
+    fireEvent.click(screen.getByRole("link", { name: "S3" }));
     await settle(1000);
     expect(card()).toHaveAccessibleName("S3");
-    expect(window.location.pathname).toBe("/");
+    expect(window.location.pathname).toBe("/aws/s3/");
 
     window.history.replaceState(null, "", "/b/dns/");
     fireEvent.popState(window);
     await settle(1000);
     expect(card()).toHaveAccessibleName("DNS");
     expect(map()).toHaveAccessibleName("DevOps City map");
+  });
+});
+
+describe("what leads from one city to the other", () => {
+  const card = (name: string) => screen.getByRole("article", { name });
+  const across = (name: string, city: string) =>
+    within(within(card(name)).getByRole("region", { name: `In ${city}` }));
+  const readMore = () => fireEvent.click(button("Read more"));
+
+  it("leads from a card to its services and back", async () => {
+    await open("/b/aws-lambda/?aws=1");
+    readMore();
+    const lambda = across("AWS Lambda", "Cloud City").getByRole("link", {
+      name: "Lambda",
+    });
+    expect(lambda).toHaveAttribute("href", "/aws/lambda/");
+    fireEvent.click(lambda);
+    await settle(2000);
+    expect(card("Lambda")).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/aws/lambda/");
+
+    readMore();
+    const back = across("Lambda", "DevOps City");
+    expect(back.getAllByRole("link")).toHaveLength(2);
+    const card1 = back.getByRole("link", { name: "AWS Lambda" });
+    expect(card1).toHaveAttribute("href", "/b/aws-lambda/?aws=1");
+    fireEvent.click(card1);
+    await settle(2000);
+    expect(card("AWS Lambda")).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/b/aws-lambda/");
+  });
+
+  it("has ten links for VPC, and no part for a service without any", async () => {
+    await open("/aws/vpc/");
+    await settle(1000);
+    readMore();
+    expect(across("VPC", "DevOps City").getAllByRole("link")).toHaveLength(10);
+    await act(async () => {
+      window.history.pushState(null, "", "/aws/s3/");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await settle(1000);
+    readMore();
+    expect(
+      within(card("S3")).queryByRole("region", { name: "In DevOps City" }),
+    ).toBeNull();
+  });
+
+  it("says nothing of the second city without the trial", async () => {
+    await open("/b/aws-lambda/");
+    readMore();
+    expect(screen.queryByText("In Cloud City")).toBeNull();
+  });
+});
+
+describe("the second city's name and list", () => {
+  const TAGLINE = "a guide to AWS services";
+  const FOOT = "Cloud City is not affiliated with Amazon.";
+  const type = (value: string) =>
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value } });
+
+  it("says what it is, beside its name", async () => {
+    await open("/?aws=1");
+    expect(screen.queryByText(TAGLINE)).toBeNull();
+    await goThere();
+    expect(
+      within(screen.getByRole("heading", { level: 1 })).getByText(TAGLINE),
+    ).toBeInTheDocument();
+  });
+
+  it("searches its services by keyword too, and has a line at its foot", async () => {
+    await open("/?aws=1");
+    fireEvent.click(button("All buildings"));
+    expect(screen.queryByText(FOOT)).toBeNull();
+    fireEvent.click(button("Cloud City"));
+    expect(screen.getByText(FOOT)).toBeInTheDocument();
+    type("queue");
+    expect(screen.queryByRole("link", { name: "SQS" })).toBeNull();
+    await settle();
+    expect(screen.getByRole("link", { name: "SQS" })).toBeInTheDocument();
+  });
+
+  it("goes on searching by name when the keywords do not come", async () => {
+    worded = false;
+    await open("/?aws=1");
+    fireEvent.click(button("All buildings"));
+    fireEvent.click(button("Cloud City"));
+    await settle();
+    type("sqs");
+    expect(screen.getByRole("link", { name: "SQS" })).toBeInTheDocument();
+    // Back in the list, they are asked for again.
+    worded = true;
+    fireEvent.click(button("DevOps City"));
+    fireEvent.click(button("Cloud City"));
+    await settle();
+    type("queue");
+    expect(screen.getByRole("link", { name: "SQS" })).toBeInTheDocument();
+  });
+});
+
+describe("opening on the second city", () => {
+  const card = () => screen.getByRole("article", { name: "S3" });
+  const openAt = async (address: string, id: string | null) => {
+    window.history.replaceState(null, "", address);
+    render(<CityShell arrival={{ id, preview: <p>What S3 is.</p> }} />);
+    await act(async () => {
+      await import("@/towns/aws/gate");
+      await import("@/towns/aws/town");
+      await import("@/towns/aws/drawing");
+    });
+  };
+  const FAILED =
+    "Cloud City could not load. Check your connection and try again.";
+
+  it("shows what the page says until the city is there, and no journey", async () => {
+    let come = () => {};
+    answer = () => new Promise((resolve) => (come = () => resolve(arrive())));
+    await openAt("/aws/s3/", "aws/s3");
+    await settle(2000);
+    expect(screen.getByText("What S3 is.")).toBeInTheDocument();
+    expect(screen.getByText("Cloud City is loading…")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Cloud City",
+    );
+    expect(document.querySelector(".city-view")).toHaveAttribute("inert");
+
+    come();
+    await settle(100);
+    expect(screen.queryByText("What S3 is.")).toBeNull();
+    expect(document.querySelector(".city-view")).not.toHaveAttribute("inert");
+    expect(
+      document.querySelector(".city-world")!.hasAttribute("data-travelling"),
+    ).toBe(false);
+    await settle(1000);
+    expect(card()).toBeInTheDocument();
+    expect(within(card()).getByRole("heading", { name: "S3" })).toHaveFocus();
+    expect(buildings()).toHaveLength(282);
+    expect(button("Go to DevOps City")).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/aws/s3/");
+    expect(document.title).toBe("S3 · Cloud City");
+  });
+
+  it("shows the whole city at its own address", async () => {
+    const replaced = vi.spyOn(window.history, "replaceState");
+    await openAt("/aws/", null);
+    await settle(1000);
+    expect(buildings()).toHaveLength(282);
+    expect(screen.queryByRole("article")).toBeNull();
+    expect(screen.queryByText("What S3 is.")).toBeNull();
+    expect(window.location.pathname).toBe("/aws/");
+    // Straight there, without DevOps City in between.
+    expect(replaced).not.toHaveBeenCalledWith(null, "", "/?aws=1");
+    replaced.mockRestore();
+    robotAt(AWS_SPAWN);
+  });
+
+  it("keeps the page's words when the city does not come", async () => {
+    answer = async () => new Response("", { status: 503 });
+    await openAt("/aws/s3/", "aws/s3");
+    await settle(100);
+    expect(screen.getByText("What S3 is.")).toBeInTheDocument();
+    expect(screen.getByText(FAILED)).toBeInTheDocument();
+    fireEvent.click(button("Try again"));
+    await settle(100);
+    expect(screen.getByText(FAILED)).toBeInTheDocument();
+    answer = arrive;
+    fireEvent.click(button("Try again"));
+    await settle(1000);
+    expect(card()).toBeInTheDocument();
+    expect(screen.queryByText(FAILED)).toBeNull();
+  });
+
+  it("goes to a service picked meanwhile, and says only what is true of it", async () => {
+    answer = async () => new Response("", { status: 503 });
+    await openAt("/aws/s3/", "aws/s3");
+    await settle(100);
+    answer = arrive;
+    fireEvent.click(button("All buildings"));
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "sqs" },
+    });
+    fireEvent.click(screen.getByRole("link", { name: "SQS" }));
+    expect(screen.queryByText("What S3 is.")).toBeNull();
+    await settle(1000);
+    expect(screen.getByRole("article")).toHaveAccessibleName("SQS");
+  });
+
+  it("shows the whole city for a service there is not", async () => {
+    await open("/aws/nope/");
+    await settle(1000);
+    expect(buildings()).toHaveLength(282);
+    expect(window.location.pathname).toBe("/aws/");
+    fireEvent.click(button("Go to DevOps City"));
+    await settle(3000);
+    expect(buildings()).toHaveLength(99);
+  });
+
+  it("offers the first city instead", async () => {
+    answer = async () => new Response("", { status: 503 });
+    await openAt("/aws/s3/", "aws/s3");
+    await settle(100);
+    fireEvent.click(screen.getByRole("link", { name: "Go to DevOps City" }));
+    await settle(100);
+    expect(screen.queryByText("What S3 is.")).toBeNull();
+    expect(buildings()).toHaveLength(99);
+    expect(document.querySelector(".city-view")).not.toHaveAttribute("inert");
+    expect(window.location.pathname + window.location.search).toBe("/?aws=1");
+    expect(document.title).toBe("DevOps City");
+  });
+
+  it("arrives from the first page too, which an app offline answers with", async () => {
+    await open("/aws/s3/");
+    await settle(1000);
+    expect(card()).toBeInTheDocument();
+    expect(buildings()).toHaveLength(282);
+  });
+
+  it("names the city as the city does itself", () =>
+    expect(ARRIVING_IN).toBe(AWS_NAME));
+});
+
+describe("addresses", () => {
+  const card = () => screen.getByRole("article");
+  const here = () => window.location.pathname + window.location.search;
+  // What Back and Forward do: the address changes, and the page is told.
+  const comeBackTo = async (address: string, ms = 1000) => {
+    window.history.replaceState(null, "", address);
+    fireEvent.popState(window);
+    await settle(ms);
+  };
+  const pick = async (name: string) => {
+    fireEvent.click(within(map()).getByRole("button", { name }));
+    await settle(1000);
+  };
+
+  it("follow the visitor from building to building and city to city", async () => {
+    await open("/?aws=1");
+    const steps = window.history.length;
+    await pick("DNS");
+    expect(here()).toBe("/b/dns/?aws=1");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(here()).toBe("/?aws=1");
+    expect(window.history.length).toBe(steps + 2);
+
+    await goThere();
+    // Not a step of its own for Back.
+    expect(here()).toBe("/aws/");
+    expect(window.history.length).toBe(steps + 2);
+    await pick("S3");
+    expect(here()).toBe("/aws/s3/");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(here()).toBe("/aws/");
+    fireEvent.click(button("Go to DevOps City"));
+    await settle(3000);
+    expect(here()).toBe("/?aws=1");
+  });
+
+  it("take Back and Forward from one city to the other", async () => {
+    await open("/?aws=1");
+    await goThere();
+    await pick("S3");
+    await comeBackTo("/aws/");
+    expect(screen.queryByRole("article")).toBeNull();
+    expect(buildings()).toHaveLength(282);
+
+    await comeBackTo("/?aws=1", 4000);
+    expect(buildings()).toHaveLength(99);
+    robotAt(SPAWN);
+    expect(button("Go to Cloud City")).toBeInTheDocument();
+    expect(here()).toBe("/?aws=1");
+
+    const steps = window.history.length;
+    await comeBackTo("/aws/s3/", 3000);
+    expect(card()).toHaveAccessibleName("S3");
+    expect(map()).toHaveAccessibleName("Cloud City map");
+    expect(window.history.length).toBe(steps);
+
+    await comeBackTo("/b/dns/?aws=1");
+    expect(card()).toHaveAccessibleName("DNS");
+    expect(map()).toHaveAccessibleName("DevOps City map");
+    await comeBackTo("/aws/", 3000);
+    expect(screen.queryByRole("article")).toBeNull();
+    expect(buildings()).toHaveLength(282);
+  });
+
+  it("take a quick Back and Forward to where the last one leads", async () => {
+    await open("/aws/");
+    await settle(1000);
+    await comeBackTo("/?aws=1", 300);
+    await comeBackTo("/aws/", 3000);
+    expect(buildings()).toHaveLength(282);
+    expect(here()).toBe("/aws/");
+    // Back in one city, a Back within it moves nothing.
+    const before = camera();
+    await comeBackTo("/aws/", 3000);
+    expect(camera()).toBe(before);
+  });
+
+  it("keep Back's building when a service comes too late", async () => {
+    await open("/?aws=1");
+    let come = () => {};
+    answer = () => new Promise((resolve) => (come = () => resolve(arrive())));
+    fireEvent.click(button("All buildings"));
+    fireEvent.click(button("Cloud City"));
+    fireEvent.click(screen.getByRole("link", { name: "S3" }));
+    await comeBackTo("/b/dns/?aws=1");
+    come();
+    await settle(3000);
+    expect(card()).toHaveAccessibleName("DNS");
+    expect(here()).toBe("/b/dns/?aws=1");
   });
 });
 
@@ -499,7 +879,10 @@ describe("finding a service", () => {
     fireEvent.change(search(), { target: { value: "lambda" } });
     fireEvent.click(button("Cloud City"));
     expect(search()).toHaveValue("lambda");
-    expect(button("Lambda")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Lambda" })).toHaveAttribute(
+      "href",
+      "/aws/lambda/",
+    );
     // Looking at the list moves nothing.
     expect(buildings()).toHaveLength(99);
   });
@@ -531,12 +914,12 @@ describe("finding a service", () => {
     answer = async () => new Response("", { status: 503 });
     fireEvent.click(button("All buildings"));
     fireEvent.click(button("Cloud City"));
-    fireEvent.click(button("S3"));
+    fireEvent.click(screen.getByRole("link", { name: "S3" }));
     await settle(1000);
     expect(screen.getByRole("status")).toHaveTextContent("could not load");
     expect(screen.queryByRole("article")).toBeNull();
     answer = arrive;
-    fireEvent.click(button("S3"));
+    fireEvent.click(screen.getByRole("link", { name: "S3" }));
     await settle(1000);
     expect(screen.getByRole("article")).toHaveAccessibleName("S3");
     expect(screen.getByRole("status")).toBeEmptyDOMElement();

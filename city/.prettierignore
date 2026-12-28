@@ -7,3 +7,4 @@ playwright-report/
 test-results/
 public/images/
 public/towns
+src/towns/aws/cards.json

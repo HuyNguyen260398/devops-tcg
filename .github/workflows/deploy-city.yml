@@ -287,7 +287,7 @@ jobs:
         env:
           SITE_URL: ${{ steps.tf.outputs.site_url }}
         run: |
-          for path in / /b/dns/ /manifest.webmanifest /sw.js; do
+          for path in / /b/dns/ /aws/s3/ /manifest.webmanifest /sw.js; do
             curl --fail --show-error --silent --location --output /dev/null \
               --retry 12 --retry-all-errors --retry-delay 10 \
               "$SITE_URL$path"

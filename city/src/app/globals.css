@@ -988,6 +988,25 @@ body {
   outline-offset: 2px;
 }
 
+/* What a city is, under its name, or beside it where there is room. */
+.tagline {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+@media (min-width: 640px) {
+  .tagline {
+    display: inline;
+    margin-left: 0.5rem;
+  }
+}
+
+/* The desert, while the page's own city is on its way. */
+.arrival {
+  background: var(--sand);
+}
+
 .travel-news {
   position: absolute;
   right: 56px;
@@ -1329,6 +1348,20 @@ body {
 .building-panel-body:focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: -3px;
+}
+
+/* A service that is not simply available says so before anything else. */
+.card-note {
+  border-left: 4px solid var(--accent);
+  padding-left: 0.625rem;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* The height a usual peek takes, so that the card stays put when its text
+   comes. */
+.card-waiting {
+  min-height: 11rem;
 }
 
 .panel-more {

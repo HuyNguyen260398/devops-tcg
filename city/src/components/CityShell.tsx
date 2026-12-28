@@ -8,14 +8,16 @@ import {
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
 } from "react";
-import { idFromPath, pathFor } from "@/data/placements";
+import { readAddress, writeAddress } from "@/lib/addresses";
 import { FOCUS_ZOOM, NO_INSET, clampZoom } from "@/lib/camera";
 import { toScreen, type ScreenPoint, type TilePoint } from "@/lib/iso";
 import { flightTarget, popoverMode, popoverWidth } from "@/lib/popover";
 import type { Facing } from "@/lib/walk";
 import { buildingById } from "@/lib/world";
-import type { TownBuilding } from "@/towns/town";
+import type { TownBuilding, TownId } from "@/towns/town";
+import { Arrival, ARRIVING_IN } from "./Arrival";
 import { BuildingPanel } from "./BuildingPanel";
 import { BuildingPopover } from "./BuildingPopover";
 import { groundBottom, labelAnchor } from "./BuildingShell";
@@ -30,6 +32,12 @@ import { useWalker } from "./useWalker";
 
 interface CityShellProps {
   readonly initialSelectedId?: string | null;
+  // For a page that opens on the second city: a service there, or none, and
+  // what the page says until the city is there.
+  readonly arrival?: {
+    readonly id: string | null;
+    readonly preview: ReactNode;
+  };
 }
 
 // Width of the desktop directory, which floats over the map's left edge.
@@ -78,9 +86,12 @@ const focusBuilding = (id: string) => {
   )?.focus();
 };
 
-export function CityShell({ initialSelectedId = null }: CityShellProps) {
+export function CityShell({
+  initialSelectedId = null,
+  arrival,
+}: CityShellProps) {
   // The city in front, and what leads to the other one.
-  const { town, drawing, gate, setAway } = useTowns();
+  const { town, drawing, gate, setAway, trial, lost, tryAgain } = useTowns();
   const { doors, buildingsAtDoor } = town.roads;
   const titleOf = (id: string) => town.byId(id)?.title ?? id;
   // Robot moves the reader started on the ground or with the keys pull the
@@ -96,7 +107,22 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     initialSelectedId,
   );
   // A picked building in the other city, until that is in front.
-  const [bound, setBound] = useState<string | null>(null);
+  const [bound, setBound] = useState<string | null>(arrival?.id ?? null);
+  // Whether the page is opening on the second city, whether that has failed,
+  // and how often it was tried again.
+  const [arriving, setArriving] = useState(arrival !== undefined);
+  const [stuck, setStuck] = useState(false);
+  const [retries, setRetries] = useState(0);
+  // An installed app without a connection has only the first page to answer
+  // with, whatever the address.
+  useEffect(() => {
+    const { town, id } = readAddress(window.location.pathname);
+    if (town !== "aws") return;
+    setArriving(true);
+    setBound(id);
+  }, []);
+  // The city Back or Forward leads to, with none of its buildings open.
+  const [summons, summon] = useState<{ readonly to: TownId } | null>(null);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const { flyTo, flyToAt, camera, viewport, flying } = controls;
   const measured = camera !== null && wide !== null;
@@ -136,20 +162,32 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   });
   const { walkTo, step, moveTo, tile: robotTile, walking } = walker;
 
+  // Where an address points, as a step for Back or in place of this one.
+  const moveAddress = useCallback(
+    (id: string | null, how: "pushState" | "replaceState" = "pushState") => {
+      const address = writeAddress(
+        { town: town.id, id },
+        trial,
+        window.location.search,
+      );
+      if (window.location.pathname !== address.split("?")[0]) {
+        window.history[how](null, "", address);
+      }
+    },
+    [town, trial],
+  );
+
   const select = useCallback(
     (id: string, { keepExpanded = false } = {}) => {
       const building = town.byId(id);
       setBound(building ? null : id);
       if (!building) return;
 
+      setArriving(false);
       setSelectedId(id);
       setFlownTo(null);
       if (!keepExpanded) setExpanded(false);
-      // Only DevOps City's buildings have addresses.
-      const path = buildingById(id) ? pathFor(id) : "/";
-      if (window.location.pathname !== path) {
-        window.history.pushState(null, "", path);
-      }
+      moveAddress(id);
       // The card is already open; the camera flies once it has been measured,
       // and the robot sets off for the door.
       const door = doors.get(id);
@@ -162,7 +200,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
         if (!walkTo(door)) heading.current = null;
       }
     },
-    [walkTo, town, doors],
+    [walkTo, town, doors, moveAddress],
   );
 
   useEffect(() => {
@@ -248,22 +286,38 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   // Back and Forward move between opened buildings without a reload.
   useEffect(() => {
     const onPopState = () => {
-      const id = idFromPath(window.location.pathname);
-      if (id) setAway(null);
-      setBound(null);
-      setSelectedId(id && buildingById(id) ? id : null);
+      const { town: to, id } = readAddress(window.location.pathname);
+      const known = id && (to === "aws" ? town.id === to : buildingById(id));
+      if (id && to === "devops") setAway(null);
+      setBound(id && to === "aws" && !known ? id : null);
+      setSelectedId(known ? id : null);
+      // Without the way there, the cover is all there is of the second city.
+      setArriving(to === "aws" && !gate);
+      // A journey still under way elsewhere turns round.
+      summon((last) => (id || (last?.to ?? town.id) === to ? null : { to }));
       setFlownTo(null);
       setExpanded(false);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [setAway]);
+  }, [setAway, town, gate]);
+
+  // Going to another city with nothing open is no step for Back, but a
+  // refresh should open on the same city.
+  const cityBefore = useRef(town.id);
+  useEffect(() => {
+    if (cityBefore.current === town.id) return;
+    cityBefore.current = town.id;
+    summon(null);
+    if (!selectedId && !bound) moveAddress(null, "replaceState");
+  }, [town, selectedId, bound, moveAddress]);
 
   // The tab's title follows the open building.
   useEffect(() => {
+    if (arriving) return;
     const title = selectedId ? town.byId(selectedId)?.title : null;
     document.title = title ? `${title} · ${town.name}` : town.name;
-  }, [selectedId, town]);
+  }, [selectedId, town, arriving]);
 
   // A picked building is flown to once its card has been measured, to where
   // both fit (flightTarget). A deep link waits for the map to be measured too.
@@ -312,10 +366,8 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     setBound(null);
     setSelectedId(null);
     setExpanded(false);
-    if (window.location.pathname !== "/") {
-      window.history.pushState(null, "", "/");
-    }
-  }, []);
+    moveAddress(null);
+  }, [moveAddress]);
   const close = useCallback(() => {
     leave();
     if (selectedId) requestAnimationFrame(() => focusBuilding(selectedId));
@@ -354,6 +406,8 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     onClose: close,
     onPrevious: () => select(panel!.previous.id, { keepExpanded: true }),
     onNext: () => select(panel!.next.id, { keepExpanded: true }),
+    expanded,
+    onToggleExpanded: () => setExpanded((open) => !open),
   };
   const panelBody =
     panel && shown ? (
@@ -364,12 +418,13 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
         previous={buildingById(panel.previous.id)!.concept}
         next={buildingById(panel.next.id)!.concept}
         {...ways}
-        expanded={expanded}
-        onToggleExpanded={() => setExpanded((open) => !open)}
+        after={
+          gate ? <gate.Across id={shown.concept.id} onChoose={select} /> : null
+        }
         focusOnOpen
       />
     ) : panel && gate ? (
-      <gate.ServiceCard {...panel} {...ways} />
+      <gate.ServiceCard {...panel} {...ways} onChoose={select} />
     ) : null;
 
   const directory = (autoFocusSearch = false) => {
@@ -379,7 +434,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
       autoFocusSearch,
     };
     return gate ? (
-      <gate.Directories {...props} town={town.id} />
+      <gate.Directories {...props} town={arriving ? "aws" : town.id} />
     ) : (
       <Directory {...props} />
     );
@@ -421,7 +476,15 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   return (
     <div className="flex h-dvh flex-col">
       <header className="flex items-center gap-3 border-b-chunky border-outline bg-paper-raised px-3 py-2">
-        <h1 className="flex-1 text-lg font-bold">{town.name}</h1>
+        <h1 className="flex-1 text-lg font-bold">
+          {arriving ? ARRIVING_IN : town.name}
+          {town.tagline ? (
+            <>
+              {" "}
+              <small className="tagline">{town.tagline}</small>
+            </>
+          ) : null}
+        </h1>
         <button
           type="button"
           className="sticker-button flex items-center gap-2"
@@ -443,6 +506,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
       </header>
       <main className="relative min-h-0 flex-1">
         <CityMap
+          covered={arriving}
           controls={mapControls}
           selectedId={selectedId}
           onSelect={select}
@@ -459,13 +523,27 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
             gate ? (
               <gate.Travel
                 {...{ controls, scene, town, selectedId, heading, following }}
-                {...{ bound, setBound, setAway, moveTo, leave }}
+                {...{ bound, setBound, setAway, moveTo, leave, summons }}
+                {...{ arriving, setArriving, setStuck, retries }}
                 say={setAnnouncement}
                 atOnce={reducedMotion}
               />
             ) : null
           }
         />
+        {arriving ? (
+          <Arrival
+            stuck={stuck || lost}
+            onRetry={() => (lost ? tryAgain : setRetries)((times) => times + 1)}
+            onLeave={() => {
+              setArriving(false);
+              leave();
+            }}
+            home={town.name}
+          >
+            {arrival?.id === bound ? arrival?.preview : null}
+          </Arrival>
+        ) : null}
         <p className="sr-only" aria-live="polite">
           {announcement}
         </p>

@@ -54,8 +54,8 @@ export interface CameraControls {
   // Glide so a world point lands on a chosen spot on screen.
   readonly flyToAt: (point: ScreenPoint, at: ScreenPoint) => void;
   readonly fitAll: () => void;
-  // Glide to where another city opens.
-  readonly travelTo: (bounds: Bounds) => void;
+  // Glide to where another city opens, or be there at once.
+  readonly travelTo: (bounds: Bounds, atOnce?: boolean) => void;
   readonly zoomBy: (factor: number) => void;
 }
 
@@ -171,7 +171,7 @@ export function useCamera(
   const fly = useCallback(
     (
       change: (camera: Camera, viewport: Viewport) => Camera,
-      flight: "near" | "far" = "near",
+      flight: "none" | "near" | "far" = "near",
     ) => {
       stopGlide.current();
       setFlight(flight);
@@ -332,8 +332,8 @@ export function useCamera(
   }, [fly]);
 
   const travelTo = useCallback(
-    (to: Bounds) => {
-      fly((_current, view) => opening(to, view), "far");
+    (to: Bounds, atOnce = false) => {
+      fly((_current, view) => opening(to, view), atOnce ? "none" : "far");
     },
     [fly],
   );

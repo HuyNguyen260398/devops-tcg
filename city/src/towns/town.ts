@@ -44,6 +44,8 @@ export interface TownBuilding {
 export interface Town {
   readonly id: TownId;
   readonly name: string;
+  // Beside its name, what it is.
+  readonly tagline?: string;
   readonly ground: TileRect;
   readonly bounds: Bounds;
   // Where the robot starts.

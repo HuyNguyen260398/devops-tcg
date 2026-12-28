@@ -29,6 +29,14 @@ interface TravelProps {
   // A building to open once its city is in front.
   readonly bound: string | null;
   readonly setBound: (id: string | null) => void;
+  // The city Back or Forward leads to.
+  readonly summons: { readonly to: TownId } | null;
+  // Whether the page is opening on the second city, behind a cover, and how
+  // often somebody pressed Try again there.
+  readonly arriving: boolean;
+  readonly setArriving: (arriving: boolean) => void;
+  readonly setStuck: (stuck: boolean) => void;
+  readonly retries: number;
   // Puts the second city in front, or with null the first.
   readonly setAway: (place: Place | null) => void;
   readonly moveTo: Walker["moveTo"];
@@ -51,20 +59,25 @@ export const HALFWAY = 800;
 type Bench = {
   blocks: ReturnType<typeof showSkyline>;
   done?: Promise<unknown>;
+  // Stops the unpacking, once the scene has ended.
+  stop: AbortController;
 };
 const benches = new WeakMap<CityScene, Bench>();
 const benchIn = (scene: CityScene): Bench => {
   const known = benches.get(scene);
   if (known) return known;
   makeRoomFor(scene.workshop, AWS_GROUND);
-  const bench = { blocks: showSkyline(scene.workshop, awsBlocks) };
+  const bench = {
+    blocks: showSkyline(scene.workshop, awsBlocks),
+    stop: new AbortController(),
+  };
   benches.set(scene, bench);
   return bench;
 };
 const standIn = async (scene: CityScene, town: Town, atOnce: boolean) => {
   const bench = benchIn(scene);
   bench.done ??= import(/* webpackChunkName: "town-aws" */ "@/scene/unpack")
-    .then(({ unpackAws }) => unpackAws())
+    .then(({ unpackAws }) => unpackAws(bench.stop.signal))
     .then((parts) =>
       addTown(scene.workshop, town, parts, bench.blocks, atOnce),
     );
@@ -83,6 +96,11 @@ export function Travel({
   selectedId,
   bound,
   setBound,
+  summons,
+  arriving,
+  setArriving,
+  setStuck,
+  retries,
   setAway,
   moveTo,
   leave,
@@ -113,12 +131,19 @@ export function Travel({
   // wherever the map is.
   const [picked, setPicked] = useState(false);
   useEffect(() => {
-    if (scene) benchIn(scene);
+    if (!scene) return;
+    const bench = benchIn(scene);
+    // A new one each time: in development React runs every effect twice.
+    bench.stop = new AbortController();
+    return () => bench.stop.abort();
   }, [scene]);
+  const covered = useRef(arriving);
+  covered.current = arriving;
   useEffect(() => {
     if (!asked) return;
     let live = true;
     setFailed(false);
+    setStuck(false);
     const load = async () => {
       const found = (loaded.current ??= await loadAws());
       if (scene) await standIn(scene, found.town, atOnce);
@@ -128,35 +153,60 @@ export function Travel({
       setPicked(false);
     };
     load().catch((error) => {
-      console.warn(`${AWS_NAME} did not load:`, error);
       if (!live) return;
+      console.warn(`${AWS_NAME} did not load:`, error);
       setFailed(true);
-      setBound(null);
+      // Behind the cover it is still where the visitor is going.
+      if (covered.current) setStuck(true);
+      else setBound(null);
     });
     return () => {
       live = false;
     };
-  }, [asked, scene, atOnce, setBound]);
+  }, [asked, scene, atOnce, setBound, setStuck]);
   const awaited = bound?.startsWith("aws/") && !place;
   useEffect(() => {
-    if (!awaited) return;
-    setPicked(true);
+    if (!awaited && !arriving) return;
+    // The cover has its own words for how it goes.
+    if (!arriving) setPicked(true);
     ask((times) => times + 1);
-  }, [awaited]);
+  }, [awaited, bound, arriving, retries]);
+  // An address of no service leads to the city.
+  useEffect(() => {
+    if (place && bound?.startsWith("aws/") && !place.town.byId(bound))
+      setBound(null);
+  }, [place, bound, setBound]);
+
+  // Whoever opens another building has given up on a service that did not come.
+  useEffect(() => {
+    if (selectedId) setPicked(false);
+  }, [selectedId]);
 
   const leftAt = useRef(-Infinity);
   const goingTo: TownId =
     near === "aws" && (place || !failed) ? "devops" : "aws";
+  const travel = useCallback(
+    (to: TownId) => {
+      leftAt.current = performance.now();
+      if (to === "aws" && (!place || failed)) ask((times) => times + 1);
+      travelTo(to === "aws" ? awsBounds : lent.devops.bounds);
+    },
+    [place, failed, travelTo],
+  );
   const go = () => {
     if (selectedId) leave();
-    leftAt.current = performance.now();
     // Closing a card forgets a picked building, as heading home does, but a
     // service picked on the way there still opens.
     setBound(goingTo === "aws" ? bound : null);
     if (goingTo === "devops") setPicked(false);
-    if (goingTo === "aws" && (!place || failed)) ask((times) => times + 1);
-    travelTo(goingTo === "aws" ? awsBounds : lent.devops.bounds);
+    travel(goingTo);
   };
+  const answered = useRef(summons);
+  useEffect(() => {
+    if (answered.current === summons) return;
+    answered.current = summons;
+    if (summons) travel(summons.to);
+  }, [summons, travel]);
   // Panning over there asks for it too, but only a press tries again.
   useEffect(() => {
     if (near === "aws") ask((times) => times || 1);
@@ -164,17 +214,21 @@ export function Travel({
 
   // A picked building brings its city to the front, and an open card keeps
   // it there.
-  const front = bound
-    ? awaited
-      ? town.id
-      : bound.startsWith("aws/")
-        ? "aws"
-        : "devops"
-    : selectedId
-      ? town.id
-      : near === "aws" && place
-        ? "aws"
-        : "devops";
+  const front = arriving
+    ? place
+      ? "aws"
+      : town.id
+    : bound
+      ? awaited
+        ? town.id
+        : bound.startsWith("aws/")
+          ? "aws"
+          : "devops"
+      : selectedId
+        ? town.id
+        : near === "aws" && place
+          ? "aws"
+          : "devops";
   const enter = useCallback(() => {
     // The building in focus is about to leave the page.
     if (document.activeElement?.closest("[data-building]"))
@@ -198,17 +252,29 @@ export function Travel({
   useLayoutEffect(() => {
     if (was.current === town.id) return;
     was.current = town.id;
+    if (arriving) {
+      // Nobody saw the first city, so there is no journey to show.
+      travelTo(awsBounds, true);
+      setNear("aws");
+      setArriving(false);
+    }
     heading.current = null;
     following.current = false;
     moveTo(town.spawn);
     say(`Arrived in ${town.name}.`);
-  }, [town, moveTo, say, heading, following]);
+  }, [town, moveTo, say, heading, following, arriving, setArriving, travelTo]);
   useEffect(() => {
     if (!scene) return;
     scene.workshop.shineOn(town.ground);
     scene.refresh();
     // Again once the second city stands there, for its shadows.
   }, [scene, town, stoodIn]);
+  // A service opened before the 3D came has no ring there yet.
+  const open = useRef(selectedId);
+  open.current = selectedId;
+  useEffect(() => {
+    if (open.current) stoodIn?.lift([open.current], [open.current]);
+  }, [stoodIn]);
 
   const [measures] = useState(() => /[?&]fps=1\b/.test(window.location.search));
   const label = `Go to ${goingTo === "aws" ? AWS_NAME : lent.devops.name}`;

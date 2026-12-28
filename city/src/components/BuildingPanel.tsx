@@ -5,6 +5,7 @@ import {
   useId,
   useRef,
   useState,
+  type MutableRefObject,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -25,6 +26,8 @@ interface BuildingPanelProps {
   // A peek (definition and keywords) until the reader asks to read more.
   readonly expanded?: boolean;
   readonly onToggleExpanded?: () => void;
+  // After all the rest of it.
+  readonly after?: ReactNode;
   // Move focus to the heading when the panel opens or changes building, so a
   // screen reader starts reading it. The phone's sheet leaves this to Dialog.
   readonly focusOnOpen?: boolean;
@@ -41,39 +44,16 @@ export function BuildingPanel({
   onNext,
   expanded = false,
   onToggleExpanded,
+  after,
   focusOnOpen = false,
 }: BuildingPanelProps) {
   const titleId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const moreRef = useRef<HTMLDivElement>(null);
-  // Set by the reader's own Read more, so the sections it adds are scrolled
-  // into view; a card that opens already expanded starts at the top.
   const readingMore = useRef(false);
-
-  useEffect(() => {
-    if (!expanded || !readingMore.current) return;
-    readingMore.current = false;
-    const body = bodyRef.current;
-    const more = moreRef.current;
-    if (!body || !more) return;
-    const still = window.matchMedia?.(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    body.scrollTo?.({
-      top: more.offsetTop - body.offsetTop - 16,
-      behavior: still ? "auto" : "smooth",
-    });
-  }, [expanded]);
 
   useEffect(() => {
     if (focusOnOpen) headingRef.current?.focus();
   }, [concept.id, focusOnOpen]);
-
-  // Another building's card starts from its top.
-  useEffect(() => {
-    bodyRef.current?.scrollTo?.({ top: 0 });
-  }, [concept.id]);
 
   return (
     <article
@@ -91,86 +71,27 @@ export function BuildingPanel({
         onClose={onClose}
       />
 
-      {/* A tab stop, or the arrow keys could not scroll it: a peek has nothing
-          inside it to focus. */}
-      <div
-        ref={bodyRef}
-        role="group"
-        aria-label={`About ${concept.title}`}
-        tabIndex={0}
-        className="building-panel-body min-h-0 space-y-5 overflow-y-auto px-5 py-4"
-      >
-        <p className="text-sm leading-6">{concept.definition}</p>
-
-        <section aria-labelledby={`${titleId}-keywords`}>
-          <h3 id={`${titleId}-keywords`} className="panel-heading">
-            Keywords
-          </h3>
-          <ul className="flex flex-wrap gap-1.5">
-            {concept.keywords.map((keyword) => (
-              <li
-                key={keyword}
-                className="keyword rounded-full border-chunky border-outline px-2.5 py-0.5 text-xs"
-              >
-                {keyword}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {expanded ? (
-          <div
-            ref={moreRef}
-            id={`${titleId}-more`}
-            className="panel-more space-y-5"
-          >
-            <SketchPlate key={concept.id} image={concept.image.sketch} />
-
-            <section aria-labelledby={`${titleId}-components`}>
-              <h3 id={`${titleId}-components`} className="panel-heading">
-                Components
-              </h3>
-              <dl className="space-y-2">
-                {concept.components.map((component) => (
-                  <div
-                    key={component.name}
-                    className="rounded-xl border-chunky border-outline bg-paper px-3 py-2"
-                  >
-                    <dt className="text-sm font-bold">{component.name}</dt>
-                    <dd className="mt-0.5 text-xs leading-5 text-ink-soft">
-                      {component.description}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-
-            <section aria-labelledby={`${titleId}-flow`}>
-              <h3 id={`${titleId}-flow`} className="panel-heading">
-                How it works
-              </h3>
-              <HowItWorksStepper key={concept.id} steps={concept.howItWorks} />
-            </section>
-          </div>
-        ) : null}
-      </div>
+      <PanelBody
+        id={concept.id}
+        titleId={titleId}
+        title={concept.title}
+        text={concept}
+        expanded={expanded}
+        readingMore={readingMore}
+        picture={<SketchPlate key={concept.id} image={concept.image.sketch} />}
+        after={after}
+      />
 
       {/* Outside the scrolling body, so it is always in reach. A narrow
           screen has one row for it all: the neighbours are arrows there, and
           only a screen reader hears their names. */}
       <footer className="building-panel-footer flex flex-wrap gap-2 border-t-chunky border-outline px-5 py-3">
-        <button
-          type="button"
-          className="sticker-button min-w-0 flex-1 lg:basis-full"
-          aria-expanded={expanded}
-          aria-controls={`${titleId}-more`}
-          onClick={() => {
-            readingMore.current = !expanded;
-            onToggleExpanded?.();
-          }}
-        >
-          {expanded ? "Show less" : "Read more"}
-        </button>
+        <ReadMore
+          titleId={titleId}
+          expanded={expanded}
+          readingMore={readingMore}
+          onToggle={onToggleExpanded}
+        />
         {/* A building alone in its district has nowhere to go on to. */}
         {next.id === concept.id ? null : (
           <PanelTour
@@ -183,6 +104,162 @@ export function BuildingPanel({
         )}
       </footer>
     </article>
+  );
+}
+
+// What the card says, which scrolls when there is more than fits.
+export function PanelBody({
+  id,
+  titleId,
+  title,
+  text,
+  waiting,
+  before,
+  expanded,
+  readingMore,
+  picture,
+  after,
+}: {
+  readonly id: string;
+  readonly titleId: string;
+  readonly title: string;
+  // Null while it is on its way, with what to show meanwhile. The body stays,
+  // so whoever scrolls or measures it need not know.
+  readonly text: Pick<
+    ConceptCardData,
+    "definition" | "keywords" | "components" | "howItWorks"
+  > | null;
+  readonly waiting?: ReactNode;
+  readonly before?: ReactNode;
+  readonly expanded: boolean;
+  // Set by the reader's own Read more, so the sections it adds are scrolled
+  // into view; a card that opens already expanded starts at the top.
+  readonly readingMore: MutableRefObject<boolean>;
+  // Before the components.
+  readonly picture?: ReactNode;
+  // After how it works.
+  readonly after?: ReactNode;
+}) {
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!expanded || !readingMore.current) return;
+    readingMore.current = false;
+    const body = bodyRef.current;
+    const more = moreRef.current;
+    if (!body || !more) return;
+    const still = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    body.scrollTo?.({
+      top: more.offsetTop - body.offsetTop - 16,
+      behavior: still ? "auto" : "smooth",
+    });
+  }, [expanded, readingMore]);
+
+  // Another building's card starts from its top.
+  useEffect(() => {
+    bodyRef.current?.scrollTo?.({ top: 0 });
+  }, [id]);
+
+  // A tab stop, or the arrow keys could not scroll it: a peek has nothing
+  // inside it to focus.
+  return (
+    <div
+      ref={bodyRef}
+      role="group"
+      aria-label={`About ${title}`}
+      tabIndex={0}
+      className="building-panel-body min-h-0 space-y-5 overflow-y-auto px-5 py-4"
+    >
+      {before}
+      {text ? (
+        <>
+          <p className="text-sm leading-6">{text.definition}</p>
+          <section aria-labelledby={`${titleId}-keywords`}>
+            <h3 id={`${titleId}-keywords`} className="panel-heading">
+              Keywords
+            </h3>
+            <ul className="flex flex-wrap gap-1.5">
+              {text.keywords.map((keyword) => (
+                <li
+                  key={keyword}
+                  className="keyword rounded-full border-chunky border-outline px-2.5 py-0.5 text-xs"
+                >
+                  {keyword}
+                </li>
+              ))}
+            </ul>
+          </section>
+          {expanded ? (
+            <div
+              ref={moreRef}
+              id={`${titleId}-more`}
+              className="panel-more space-y-5"
+            >
+              {picture}
+
+              <section aria-labelledby={`${titleId}-components`}>
+                <h3 id={`${titleId}-components`} className="panel-heading">
+                  Components
+                </h3>
+                <dl className="space-y-2">
+                  {text.components.map((component) => (
+                    <div
+                      key={component.name}
+                      className="rounded-xl border-chunky border-outline bg-paper px-3 py-2"
+                    >
+                      <dt className="text-sm font-bold">{component.name}</dt>
+                      <dd className="mt-0.5 text-xs leading-5 text-ink-soft">
+                        {component.description}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+
+              <section aria-labelledby={`${titleId}-flow`}>
+                <h3 id={`${titleId}-flow`} className="panel-heading">
+                  How it works
+                </h3>
+                <HowItWorksStepper key={id} steps={text.howItWorks} />
+              </section>
+              {after}
+            </div>
+          ) : null}
+        </>
+      ) : (
+        waiting
+      )}
+    </div>
+  );
+}
+
+export function ReadMore({
+  titleId,
+  expanded,
+  readingMore,
+  onToggle,
+}: {
+  readonly titleId: string;
+  readonly expanded: boolean;
+  readonly readingMore: MutableRefObject<boolean>;
+  readonly onToggle?: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="sticker-button min-w-0 flex-1 lg:basis-full"
+      aria-expanded={expanded}
+      aria-controls={`${titleId}-more`}
+      onClick={() => {
+        readingMore.current = !expanded;
+        onToggle?.();
+      }}
+    >
+      {expanded ? "Show less" : "Read more"}
+    </button>
   );
 }
 
@@ -202,7 +279,7 @@ export function PanelHeader({
   // A CSS colour.
   readonly colour: string;
   readonly title: string;
-  readonly note?: string;
+  readonly note?: ReactNode;
   readonly onClose: () => void;
 }) {
   return (

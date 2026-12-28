@@ -369,4 +369,28 @@ describe("the service worker", () => {
     const cache = worker.caches.get("devops-city-new")!;
     expect(cache.has("/towns/aws/shape-1.svg")).toBe(true);
   });
+
+  // Nor are its pages: one that was opened opens again.
+  it("keeps a service's page once it is opened, if it is one", async () => {
+    let status = 200;
+    const worker = startWorker(
+      { "devops-city-new": { "/": "map" } },
+      async () => new Response("a page", { status }),
+    );
+    const open = async (path: string) => {
+      const { response } = worker.dispatch("fetch", {
+        method: "GET",
+        url: ORIGIN + path,
+        mode: "navigate",
+      });
+      expect(await text(await response)).toBe("a page");
+    };
+    await open("/aws/s3/?fps=1");
+    status = 404;
+    await open("/aws/nope/");
+    expect([...worker.caches.get("devops-city-new")!.keys()]).toEqual([
+      "/",
+      "/aws/s3/",
+    ]);
+  });
 });

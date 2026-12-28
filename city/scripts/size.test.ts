@@ -1,28 +1,22 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { brotliCompressSync } from "node:zlib";
+import { brotliCompressSync, gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
+import cards from "@/towns/aws/cards.json";
+import { QUARTERS } from "@/towns/aws/services";
 import { firstScripts } from "./first-load";
 
 // Reads the built site, so it is skipped until `pnpm build` has run. CI runs
 // it again after its build.
 const PAGE = "out/index.html";
 const STATIC = "out/_next/static";
+const TEXTS = "out/towns/aws/cards";
 const built = existsSync(PAGE);
 
-// The first page's JavaScript, Brotli, before there was a 3D city: measured
-// on main at 73b8328, 2026-12-24. The limit is for the 3D: raise this figure
-// only for a feature that visitors get without it, measured before and after.
-// The kinds of vehicle on the drawn map added 1,645 (2026-12-24: 198,675 on
-// main at 97fb2d4, 200,320 with them). Station Street's seven concepts and
-// their drawings added 7,407 (2026-12-25: 207,727 with them), and Beacon
-// Street's six added 7,290 (2026-12-25: 215,017 with them). Watch Corners'
-// seven added 8,794 (2026-12-25: 223,811 with them), and the Cornerstone
-// church 1,445 (2026-12-25: 225,256 with it), and Crossroads' four 5,167
-// (2026-12-26: 230,423 with them). The glide, the card's places and the ranked
-// search added 1,212 (2026-12-26: 231,635 with them).
-const BEFORE = 194_738 + 1_645 + 7_407 + 7_290 + 8_794 + 1_445 + 5_167 + 1_212;
-const MAY_GROW = 5_000;
+// The first page's JavaScript, Brotli. It was 194,738 before the 3D city, and
+// 226,874 with 99 buildings and the way to a second city (2026-12-28). Raise
+// it only for a feature that every visitor gets, measured before and after.
+const FIRST_LOAD = 228_000;
 // Everything the 3D city brings with it: Three.js, the scene and the model.
 // A street of seven buildings adds about 7 KB of model (2026-12-25: 225,902
 // with Station Street), and Beacon Street's six, which have more stone and
@@ -33,6 +27,10 @@ const MAY_GROW = 5_000;
 const SCENE = 249_600;
 // What a visitor to the second city downloads for its 3D, on the way there.
 const SECOND_CITY = 90_000;
+// The texts of a quarter's cards, and the words to search all of them by,
+// gzipped as CloudFront sends them.
+const QUARTER = 9_000;
+const KEYWORDS = 11_000;
 
 const packed = (path: string) =>
   brotliCompressSync(readFileSync(path)).byteLength;
@@ -48,7 +46,7 @@ describe.skipIf(!built)("what a visitor downloads (needs a build)", () => {
 
   it("adds next to nothing before the map shows", () => {
     expect(sum(first.map((src) => packed(`out${src}`)))).toBeLessThanOrEqual(
-      BEFORE + MAY_GROW,
+      FIRST_LOAD,
     );
   });
 
@@ -73,10 +71,22 @@ describe.skipIf(!built)("what a visitor downloads (needs a build)", () => {
     const [model, ...more] = modelsOf("aws");
     expect(more).toEqual([]);
     expect(model).toBeLessThanOrEqual(SECOND_CITY);
-    first.forEach((src) =>
-      expect(readFileSync(`out${src}`, "utf8")).not.toContain(
-        "Certificate Manager",
-      ),
+    const { definition } = cards.find(({ id }) => id === "aws/s3")!;
+    first.forEach((src) => {
+      const script = readFileSync(`out${src}`, "utf8");
+      expect(script).not.toContain("Certificate Manager");
+      expect(script).not.toContain(definition);
+    });
+  });
+
+  it("sends a service's text in small parts", () => {
+    const files = readdirSync(TEXTS);
+    expect(files).toHaveLength(QUARTERS.length + 1);
+    files.forEach((name) =>
+      expect(
+        gzipSync(readFileSync(join(TEXTS, name))).byteLength,
+        name,
+      ).toBeLessThanOrEqual(name === "keywords.json" ? KEYWORDS : QUARTER),
     );
   });
 });

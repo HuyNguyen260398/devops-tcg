@@ -3,5 +3,6 @@
 
 export { Travel } from "./Travel";
 export { home, reach } from "./far";
+export { Across } from "./Across";
 export { ServiceCard } from "./ServiceCard";
 export { Directories } from "./ServiceDirectory";

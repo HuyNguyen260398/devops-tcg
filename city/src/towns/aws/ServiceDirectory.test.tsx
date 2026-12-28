@@ -1,10 +1,11 @@
 import "@/components/useTowns";
 import { describe, expect, it } from "vitest";
-import { searchServices } from "./ServiceDirectory";
+import cards from "./cards.json";
+import { searchServices, type Keywords } from "./ServiceDirectory";
 import { QUARTERS } from "./services";
 
-const names = (query: string) =>
-  searchServices(query).flatMap(({ services }) =>
+const names = (query: string, keywords?: Keywords) =>
+  searchServices(query, keywords).flatMap(({ services }) =>
     services.map(({ name }) => name),
   );
 
@@ -25,5 +26,15 @@ describe("searching the services", () => {
     expect(names("iot core")).toContain("IoT Core");
     expect(names("storage")).toContain("S3");
     expect(names("s3 nonsense")).toEqual([]);
+  });
+
+  it("finds by keyword, after the names that match", () => {
+    const keywords = Object.fromEntries(
+      cards.map(({ id, keywords }) => [id, keywords]),
+    );
+    expect(names("queue")).not.toContain("SQS");
+    expect(names("queue", keywords)).toContain("SQS");
+    expect(names("s3", keywords)[0]).toBe("S3");
+    expect(names("", keywords)).toHaveLength(282);
   });
 });
