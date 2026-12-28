@@ -8,6 +8,7 @@ import {
   type TownDrawing,
   type TownId,
 } from "@/towns/town";
+import { INSET } from "./blocks";
 import { plots } from "./layout";
 import { AWS_GROUND } from "./place";
 import { QUARTERS } from "./services";
@@ -50,9 +51,6 @@ export const awsBlocks: readonly Block[] = plots.map(
 
 export const awsBounds = boundsOf(AWS_GROUND);
 export const clearing = clearingFor(AWS_GROUND);
-
-// How far a block stands in from its plot's edges, in tiles.
-const INSET = 0.25;
 
 const line = (points: readonly { x: number; y: number }[]) =>
   `M${points.map(({ x, y }) => `${x} ${Math.round(y)}`).join("L")}Z`;

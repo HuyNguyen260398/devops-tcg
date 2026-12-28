@@ -37,14 +37,15 @@ import {
   advanceHighway,
   highwayStance,
   startHighway,
+  type Highway,
 } from "@/lib/highway";
 import { WELCOME } from "@/lib/outskirts";
 import { LOOK_IDS, bodyOf } from "@/lib/fleet";
 import { CARS, carAt } from "@/lib/traffic";
 import { STEP, type Facing } from "@/lib/walk";
-import { toScreen, type TilePoint } from "@/lib/iso";
-import { standUp } from "./arrays";
-import { edgesOf } from "./edges";
+import { toScreen, type Footprint, type TilePoint } from "@/lib/iso";
+import { standUp, type SceneArrays } from "./arrays";
+import { EDGE_FLOOR, edgesOf } from "./edges";
 import {
   GLOW,
   blendLight,
@@ -102,9 +103,49 @@ export interface CityScene {
   setTime(time: TimeOfDay, atOnce: boolean): void;
   // Each building's shape on the map, by concept id: where it takes a tap.
   readonly outlines: ReadonlyMap<string, string>;
+  // What a second city is built with (towns/aws/stand.ts).
+  readonly workshop: Workshop;
   onLost(callback: () => void): void;
   dispose(): void;
 }
+
+export interface Plot {
+  readonly part: number;
+  readonly tile: TilePoint;
+  readonly footprint: Footprint;
+}
+
+// The scene's own tools, for the code of a second city. That is loaded only on
+// the way there, and has no Three.js of its own.
+export interface Workshop {
+  readonly scene: Scene;
+  // Every building that can be raised or ringed, by id. More can be added.
+  readonly plots: Map<string, Plot>;
+  readonly outlines: Map<string, string>;
+  readonly home: SceneTown;
+  readonly highway: Highway;
+  // What the map is seen through. `far` is how deep it sees.
+  readonly eye: OrthographicCamera;
+  shape(arrays: SceneArrays): BufferGeometry;
+  place(shape: BufferGeometry, material: Material): Mesh<BufferGeometry>;
+  raiseTown(
+    solid: BufferGeometry,
+    unseen: BufferGeometry,
+    ground: TileRect,
+  ): SceneTown;
+  // Draws lines round a city's shapes, given as pairs of its corners.
+  lineRound(town: SceneTown, index: Uint32Array): void;
+  lightLamps(lamps: readonly TilePoint[]): void;
+  // Aims the sun at a city, and draws its shadows. Only one has them.
+  shineOn(ground: TileRect): void;
+  // Asks for another picture.
+  request(): void;
+  // Whether the scene has ended.
+  over(): boolean;
+}
+
+// Where the eye stands between the nearest and the farthest it sees.
+const EYE_BACK = 0.375;
 
 const DEVOPS_GROUND: TileRect = { col: 0, row: 0, ...CITY_SIZE };
 const EDGE = 5; // tiles of shade picture beyond the city
@@ -127,8 +168,6 @@ const PHONE_SIDE = 700;
 // The drawn edges: thin and faint, just in front of what they edge.
 const EDGE_STRENGTH = 0.3;
 const EDGE_GAP = 0.02;
-// Lines on the ground's own layers would only be noise.
-const EDGE_FLOOR = 0.1;
 
 // The map raises a building by 4 of its pixels, 32 to a tile of height, over
 // 150ms.
@@ -164,8 +203,7 @@ const LONGEST_STEP = 0.1; // seconds
 const ASLEEP = 1000; // ms between pictures
 const MEASURE_FOR = 2000; // ms of drawing to judge the speed by
 
-const geometryOf = (mesh: MeshData): BufferGeometry => {
-  const arrays = standUp(mesh);
+const shape = (arrays: SceneArrays): BufferGeometry => {
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(arrays.position, 3));
   geometry.setAttribute("normal", new BufferAttribute(arrays.normal, 3, true));
@@ -175,6 +213,7 @@ const geometryOf = (mesh: MeshData): BufferGeometry => {
   geometry.setIndex(new BufferAttribute(arrays.index, 1));
   return geometry;
 };
+const geometryOf = (mesh: MeshData) => shape(standUp(mesh));
 
 // Splices text into a Three.js shader, and fails loudly if an upgrade has
 // moved the place it goes.
@@ -185,20 +224,22 @@ const splice = (shader: string, at: string, text: string): string => {
 const after = (shader: string, at: string, text: string) =>
   splice(shader, at, `${at}\n${text}`);
 
+const shadeTarget = () =>
+  new WebGLRenderTarget(SHADE_SIZE, SHADE_SIZE, {
+    magFilter: LinearFilter,
+    minFilter: LinearFilter,
+  });
+
 // How much sky each spot sees, as a picture from above. Worked out once: it
 // saves the phone eight look-ups for every pixel of every frame.
 const drawShade = (
   renderer: WebGLRenderer,
+  shade: WebGLRenderTarget,
   solids: readonly BufferGeometry[],
   area: Vector4,
-): WebGLRenderTarget => {
+) => {
   const { x, y: z, z: width, w: depth } = area;
-  const target = () =>
-    new WebGLRenderTarget(SHADE_SIZE, SHADE_SIZE, {
-      magFilter: LinearFilter,
-      minFilter: LinearFilter,
-    });
-  const heights = target();
+  const heights = shadeTarget();
   const above = new OrthographicCamera(x, x + width, -z, -(z + depth), 0, 40);
   above.position.set(0, 20, 0);
   above.up.set(0, 0, -1);
@@ -218,7 +259,6 @@ const drawShade = (
   renderer.setRenderTarget(heights);
   renderer.render(model, above);
 
-  const shade = target();
   const sheet = new Mesh(
     new PlaneGeometry(2, 2),
     new ShaderMaterial({
@@ -239,7 +279,6 @@ const drawShade = (
   sheet.geometry.dispose();
   sheet.material.dispose();
   heights.dispose();
-  return shade;
 };
 
 // The welcome sign's words, laid out as the SVG lays them out: a tile is 32
@@ -308,10 +347,12 @@ const drawSpot = (): Texture => {
 };
 
 // One city, standing in the scene.
-interface SceneTown {
+export interface SceneTown {
   readonly ground: TileRect;
   readonly city: Mesh<BufferGeometry>;
   readonly paint: MeshLambertMaterial;
+  // Draws its soft shade, which takes a frame of its own.
+  shadeIn(): void;
   // The lines round its shapes, once they are drawn.
   edges: LineSegments | null;
 }
@@ -454,12 +495,17 @@ const build = async (
     return paint;
   };
 
-  // Stands a city up on its ground, with its own soft shade.
+  // Stands a city up on its ground.
   const casting = new MeshBasicMaterial({
     colorWrite: false,
     depthWrite: false,
     side: DoubleSide,
   });
+  const place = (geometry: BufferGeometry, material: Material) => {
+    const mesh = new Mesh(geometry, material);
+    scene.add(mesh);
+    return mesh;
+  };
   const towns: SceneTown[] = [];
   const raiseTown = (
     solid: BufferGeometry,
@@ -472,16 +518,20 @@ const build = async (
       ground.cols + EDGE * 2,
       ground.rows + EDGE * 2,
     );
-    const shade = drawShade(renderer, [solid, unseen], area);
+    const shade = shadeTarget();
     kept.push(shade);
     const paint = paintWith(shade.texture, area);
-    const city = new Mesh(solid, paint);
+    const city = place(solid, paint);
     city.castShadow = true;
     city.receiveShadow = true;
-    const casters = new Mesh(unseen, casting);
-    casters.castShadow = true;
-    scene.add(city, casters);
-    const town = { ground, city, paint, edges: null };
+    place(unseen, casting).castShadow = true;
+    const town: SceneTown = {
+      ground,
+      city,
+      paint,
+      shadeIn: () => drawShade(renderer, shade, [solid, unseen], area),
+      edges: null,
+    };
     towns.push(town);
     return town;
   };
@@ -497,6 +547,7 @@ const build = async (
     DEVOPS_GROUND,
   );
   const { city, paint } = home;
+  home.shadeIn();
 
   const style = getComputedStyle(canvas);
   const token = (name: string) => style.getPropertyValue(name).trim();
@@ -581,7 +632,8 @@ const build = async (
   };
   const drawEdges = () => {
     const position = city.geometry.attributes.position.array as Float32Array;
-    const index = city.geometry.index!.array as Uint32Array;
+    // A copy, since making room for a second city changes the scene's.
+    const index = city.geometry.index!.array.slice() as Uint32Array;
     const work = edgesOf(
       { position, index },
       (x, y, z) =>
@@ -622,29 +674,24 @@ const build = async (
     glows.push({ material, strength });
     return material;
   };
-  const atLamps = (
-    shape: BufferGeometry,
-    material: MeshBasicMaterial,
-    place: (lamp: TilePoint) => Matrix4,
-  ) => {
-    const mesh = new InstancedMesh(shape, material, model.lamps.length);
-    model.lamps.forEach((lamp, i) => mesh.setMatrixAt(i, place(lamp)));
-    mesh.frustumCulled = false;
-    scene.add(mesh);
+  const pool = glowing(GLOW.lampPool, POOL.strength);
+  const halo = glowing(GLOW.lampHalo, HALO.strength);
+  const round = new PlaneGeometry(HALO.size, HALO.size).lookAt(view);
+  const lightLamps = (lamps: readonly TilePoint[]) => {
+    const pools = new InstancedMesh(flat, pool, lamps.length);
+    const halos = new InstancedMesh(round, halo, lamps.length);
+    const at = new Matrix4();
+    lamps.forEach(({ col, row }, i) => {
+      at.makeScale(POOL.radius, 1, POOL.radius);
+      pools.setMatrixAt(i, at.setPosition(col, POOL.height, row));
+      const head = new Vector3(col, HALO.height, row);
+      at.identity().setPosition(head.addScaledVector(view, HALO.nearer));
+      halos.setMatrixAt(i, at);
+    });
+    pools.frustumCulled = halos.frustumCulled = false;
+    scene.add(pools, halos);
   };
-  atLamps(flat, glowing(GLOW.lampPool, POOL.strength), ({ col, row }) =>
-    new Matrix4()
-      .makeScale(POOL.radius, 1, POOL.radius)
-      .setPosition(col, POOL.height, row),
-  );
-  atLamps(
-    new PlaneGeometry(HALO.size, HALO.size).lookAt(view),
-    glowing(GLOW.lampHalo, HALO.strength),
-    ({ col, row }) =>
-      new Matrix4().setPosition(
-        new Vector3(col, HALO.height, row).addScaledVector(view, HALO.nearer),
-      ),
-  );
+  lightLamps(model.lamps);
   const headlight = glowing(GLOW.headlight, BEAM.strength);
 
   const underneath = new MeshBasicMaterial({
@@ -766,6 +813,16 @@ const build = async (
     sails.position.y += raised.get(mill) ?? 0;
   };
 
+  const plots = new Map<string, Plot>(
+    placements.map((placement) => [
+      placement.conceptId,
+      {
+        part: model.partIds.indexOf(placement.conceptId) + model.firstPart,
+        tile: worldTile(placement),
+        footprint: placement.footprint,
+      },
+    ]),
+  );
   const rings = new Group();
   scene.add(rings);
   const ringColour = new Color(token("--ring"));
@@ -780,9 +837,9 @@ const build = async (
   const ringPlots = (ids: readonly string[]) => {
     rings.clear();
     new Set(ids).forEach((id) => {
-      const plot = placements.find(({ conceptId }) => conceptId === id);
+      const plot = plots.get(id);
       if (!plot) return;
-      const { col, row } = worldTile(plot);
+      const { col, row } = plot.tile;
       const { cols, rows } = plot.footprint;
       const lay = (
         x: number,
@@ -847,6 +904,7 @@ const build = async (
   let frame = 0;
   let until = 0;
   let last = -1;
+  let ended = false;
 
   // How fast the drawing goes, over a stretch with nothing else to do.
   let frames = 0;
@@ -885,7 +943,7 @@ const build = async (
     eye.right = halfWidth;
     eye.top = halfHeight;
     eye.bottom = -halfHeight;
-    eye.position.set(...target).addScaledVector(view, 150);
+    eye.position.set(...target).addScaledVector(view, eye.far * EYE_BACK);
     eye.lookAt(...target);
     eye.updateProjectionMatrix();
   };
@@ -950,6 +1008,22 @@ const build = async (
 
   return {
     outlines,
+    workshop: {
+      scene,
+      plots,
+      outlines,
+      home,
+      highway,
+      eye,
+      shape,
+      place,
+      raiseTown,
+      lineRound,
+      lightLamps,
+      shineOn,
+      request,
+      over: () => ended,
+    },
     follow(camera) {
       where = camera;
       request();
@@ -974,11 +1048,7 @@ const build = async (
       request();
     },
     lift(ids, ringed) {
-      wanted = [
-        ...new Set(
-          ids.map((id) => model.partIds.indexOf(id) + model.firstPart),
-        ),
-      ].filter((part) => part >= model.firstPart);
+      wanted = [...new Set(ids.flatMap((id) => plots.get(id)?.part ?? []))];
       ringPlots(ringed);
       request();
     },
@@ -987,6 +1057,7 @@ const build = async (
       request();
     },
     stop() {
+      ended = true;
       cancelAnimationFrame(frame);
       clearTimeout(resting);
     },

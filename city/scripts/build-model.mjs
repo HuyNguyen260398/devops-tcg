@@ -58,7 +58,9 @@ try {
   ]) {
     // CloudFront does not compress a file type it does not know, so it is
     // zipped here and unzipped by the page.
-    const bytes = gzipSync(encodeModel(model), { level: 9 });
+    // Less memory means shorter blocks, each with codes of its own, which suits
+    // a model's separate runs of numbers better than one long block.
+    const bytes = gzipSync(encodeModel(model), { level: 9, memLevel: 5 });
     await writeFile(path.join(models, name), bytes);
     console.log(`${name}: ${bytes.length} bytes`);
   }

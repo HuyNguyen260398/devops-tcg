@@ -10,6 +10,9 @@ const TRIANGLES_A_TURN = 600;
 // Corners closer than this are the same place.
 const GRID = 256;
 
+// Lines on the ground's own layers would only be noise.
+export const EDGE_FLOOR = 0.1;
+
 type Arrays = Pick<SceneArrays, "position" | "index">;
 
 interface Edge {
