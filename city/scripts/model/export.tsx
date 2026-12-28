@@ -49,10 +49,12 @@ export const exportCity = async (css: string): Promise<CityModel> => {
       camera: { x: 0, y: 0, zoom: 1 },
       viewport: null,
       flying: false,
+      travelling: false,
       handlers: {} as CameraControls["handlers"],
       flyTo: () => {},
       flyToAt: () => {},
       fitAll: () => {},
+      travelTo: () => {},
       zoomBy: () => {},
     };
     const page = parse(

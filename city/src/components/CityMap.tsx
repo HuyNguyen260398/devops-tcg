@@ -65,7 +65,16 @@ export function CityMap({
   town = devops,
   drawing = devopsDrawing,
 }: CityMapProps) {
-  const { ref, camera, viewport, flying, handlers, zoomBy, fitAll } = controls;
+  const {
+    ref,
+    camera,
+    viewport,
+    flying,
+    travelling,
+    handlers,
+    zoomBy,
+    fitAll,
+  } = controls;
   const selected = selectedId ? town.byId(selectedId) : undefined;
   const world = useRef<SVGGElement>(null);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
@@ -124,6 +133,7 @@ export function CityMap({
           camera={camera}
           viewport={viewport}
           flying={flying}
+          travelling={travelling}
           world={world}
           walker={walker}
           moving={traffic}
@@ -147,6 +157,7 @@ export function CityMap({
             ref={world}
             className="city-world"
             data-flying={flying ? "" : undefined}
+            data-travelling={travelling ? "" : undefined}
             data-zoom-band={zoomBand(camera.zoom)}
             style={{
               transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`,

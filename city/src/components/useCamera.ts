@@ -38,6 +38,8 @@ export interface CameraControls {
   readonly viewport: Viewport | null;
   // True while a fly-to or fit should glide rather than jump.
   readonly flying: boolean;
+  // True while that glide is a journey to another city, which takes longer.
+  readonly travelling: boolean;
   readonly handlers: {
     readonly onPointerDown: (event: PointerEvent<SVGSVGElement>) => void;
     readonly onPointerMove: (event: PointerEvent<SVGSVGElement>) => void;
@@ -50,6 +52,8 @@ export interface CameraControls {
   // Glide so a world point lands on a chosen spot on screen.
   readonly flyToAt: (point: ScreenPoint, at: ScreenPoint) => void;
   readonly fitAll: () => void;
+  // Glide to where another city opens.
+  readonly travelTo: (bounds: Bounds) => void;
   readonly zoomBy: (factor: number) => void;
 }
 
@@ -63,18 +67,23 @@ const measure = (element: Element): Viewport => {
 };
 
 export function useCamera(
+  // The city it opens on, and shows whole.
   bounds: Bounds,
   // The reader has taken hold of the map and is moving it by hand.
   onGrab?: () => void,
+  // As far as it may be panned and zoomed out.
+  reach: Bounds = bounds,
 ): CameraControls {
   const [element, setElement] = useState<SVGSVGElement | null>(null);
   const [viewport, setViewport] = useState<Viewport | null>(null);
   const [camera, setCamera] = useState<Camera | null>(null);
-  const [flying, setFlying] = useState(false);
+  const [flight, setFlight] = useState<"none" | "near" | "far">("none");
 
   const viewportRef = useRef<Viewport | null>(null);
   const boundsRef = useRef(bounds);
   boundsRef.current = bounds;
+  const reachRef = useRef(reach);
+  reachRef.current = reach;
 
   const pointers = useRef(new Map<number, ScreenPoint>());
   const downAt = useRef<ScreenPoint | null>(null);
@@ -140,7 +149,7 @@ export function useCamera(
         last = Math.max(last, now);
         speed = step.speed;
         update((current, view) =>
-          panBy(current, step.by.x, step.by.y, boundsRef.current, view),
+          panBy(current, step.by.x, step.by.y, reachRef.current, view),
         );
         if (speed) frame = requestAnimationFrame(tick);
       };
@@ -158,9 +167,12 @@ export function useCamera(
 
   // Every move the reader or the city makes on purpose ends a glide first.
   const fly = useCallback(
-    (change: (camera: Camera, viewport: Viewport) => Camera) => {
+    (
+      change: (camera: Camera, viewport: Viewport) => Camera,
+      flight: "near" | "far" = "near",
+    ) => {
       stopGlide.current();
-      setFlying(true);
+      setFlight(flight);
       update(change);
     },
     [update],
@@ -173,14 +185,14 @@ export function useCamera(
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
       stopGlide.current();
-      setFlying(false);
+      setFlight("none");
       const anchor = local(event.clientX, event.clientY);
       update((current, view) =>
         zoomAt(
           current,
           Math.exp(-event.deltaY * WHEEL_RATE),
           anchor,
-          boundsRef.current,
+          reachRef.current,
           view,
         ),
       );
@@ -204,7 +216,7 @@ export function useCamera(
         dragged.current = caught;
         trail.current = [{ ...point, t: performance.now() }];
       }
-      setFlying(false);
+      setFlight("none");
     },
     [local],
   );
@@ -234,7 +246,7 @@ export function useCamera(
               current,
               point.x - from.x,
               point.y - from.y,
-              boundsRef.current,
+              reachRef.current,
               view,
             ),
           );
@@ -261,10 +273,10 @@ export function useCamera(
 
       update((current, view) =>
         panBy(
-          zoomAt(current, factor, before, boundsRef.current, view),
+          zoomAt(current, factor, before, reachRef.current, view),
           after.x - before.x,
           after.y - before.y,
-          boundsRef.current,
+          reachRef.current,
           view,
         ),
       );
@@ -305,7 +317,7 @@ export function useCamera(
           current,
           factor,
           { x: view.width / 2, y: view.height / 2 },
-          boundsRef.current,
+          reachRef.current,
           view,
         ),
       );
@@ -316,6 +328,13 @@ export function useCamera(
   const fitAll = useCallback(() => {
     fly((_current, view) => fit(boundsRef.current, view));
   }, [fly]);
+
+  const travelTo = useCallback(
+    (to: Bounds) => {
+      fly((_current, view) => opening(to, view), "far");
+    },
+    [fly],
+  );
 
   const flyTo = useCallback(
     (point: ScreenPoint, inset: Inset = NO_INSET) => {
@@ -342,7 +361,7 @@ export function useCamera(
 
       if (event.key in pan) {
         const [dx, dy] = pan[event.key];
-        fly((current, view) => panBy(current, dx, dy, boundsRef.current, view));
+        fly((current, view) => panBy(current, dx, dy, reachRef.current, view));
       } else if (event.key === "+" || event.key === "=") {
         zoomBy(KEY_ZOOM);
       } else if (event.key === "-" || event.key === "_") {
@@ -361,7 +380,8 @@ export function useCamera(
     ref: setElement,
     camera,
     viewport,
-    flying,
+    flying: flight !== "none",
+    travelling: flight === "far",
     handlers: {
       onPointerDown,
       onPointerMove,
@@ -373,6 +393,7 @@ export function useCamera(
     flyTo,
     flyToAt,
     fitAll,
+    travelTo,
     zoomBy,
   };
 }

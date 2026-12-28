@@ -12,6 +12,8 @@ interface SceneCanvasProps {
   readonly viewport: Viewport | null;
   // Whether the map is gliding to `camera` rather than already there.
   readonly flying: boolean;
+  // Whether that glide is a journey to another city.
+  readonly travelling?: boolean;
   // The SVG group the camera moves. While it glides, only it knows where the
   // map is.
   readonly world: RefObject<SVGGElement>;
@@ -23,6 +25,8 @@ interface SceneCanvasProps {
 
 // The map glides for --fly (450ms); a little more covers its last frame.
 const FLIGHT = 600;
+// A journey glides for 1600ms.
+const JOURNEY = 1750;
 
 // The 3D city's canvas, under the map. It is a picture only: the SVG above it
 // takes every tap and says every name.
@@ -32,6 +36,7 @@ export function SceneCanvas({
   camera,
   viewport,
   flying,
+  travelling = false,
   world,
   walker,
   moving,
@@ -42,9 +47,9 @@ export function SceneCanvas({
 
   useLayoutEffect(() => {
     latest.current = { camera, flying };
-    scene?.refresh(flying ? FLIGHT : 0);
+    scene?.refresh(travelling ? JOURNEY : flying ? FLIGHT : 0);
     // The robot's steps too: under reduced motion nothing else draws them.
-  }, [scene, camera, flying, tile, facing, walking]);
+  }, [scene, camera, flying, travelling, tile, facing, walking]);
 
   useLayoutEffect(() => {
     scene?.follow(() => {

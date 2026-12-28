@@ -1,6 +1,13 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FOCUS_ZOOM, MAX_ZOOM, type Camera } from "@/lib/camera";
+import {
+  FOCUS_ZOOM,
+  MAX_ZOOM,
+  fit,
+  minZoomFor,
+  opening,
+  type Camera,
+} from "@/lib/camera";
 import type { Bounds } from "@/lib/iso";
 import { useCamera, type CameraControls } from "./useCamera";
 
@@ -9,8 +16,8 @@ const world: Bounds = { minX: -800, minY: 0, maxX: 800, maxY: 900 };
 let controls: CameraControls;
 const onTarget = vi.fn();
 
-function Harness() {
-  controls = useCamera(world);
+function Harness({ reach }: { reach?: Bounds }) {
+  controls = useCamera(world, undefined, reach);
   const { ref, handlers, camera } = controls;
 
   return (
@@ -314,5 +321,61 @@ describe("useCamera", () => {
       flick(screen.getByTestId("target"));
       expect(frames).toHaveLength(0);
     });
+  });
+});
+
+describe("a camera whose map reaches past the city it fits", () => {
+  const view = { width: 1024, height: 768 };
+  const reach: Bounds = { minX: -800, minY: 0, maxX: 6000, maxY: 3600 };
+  // The world point in the middle of the screen.
+  const middle = () => ({
+    x: (view.width / 2 - current().x) / current().zoom,
+    y: (view.height / 2 - current().y) / current().zoom,
+  });
+
+  it("zooms out until all of it shows", () => {
+    render(<Harness reach={reach} />);
+    act(() => controls.zoomBy(0.001));
+    expect(current().zoom).toBeCloseTo(minZoomFor(reach, view));
+    expect(current().zoom).toBeLessThan(minZoomFor(world, view));
+  });
+
+  it("pans to what lies outside the city", () => {
+    render(<Harness reach={reach} />);
+    const map = screen.getByTestId("map");
+    pointer("pointerDown", map, 1000, 700);
+    for (let i = 0; i < 8; i += 1) {
+      pointer("pointerMove", map, 1000 - i * 500, 700 - i * 200);
+    }
+    expect(middle().x).toBeGreaterThan(world.maxX + 1000);
+  });
+
+  it("still opens on the city, and shows the whole city on request", () => {
+    render(<Harness reach={reach} />);
+    expect(current()).toEqual(opening(world, view));
+    act(() => controls.zoomBy(0.1));
+    act(() => controls.fitAll());
+    expect(current()).toEqual(fit(world, view));
+  });
+
+  it("travels to another city, until a finger takes the map", () => {
+    render(<Harness reach={reach} />);
+    const there: Bounds = { minX: 4000, minY: 2000, maxX: 6000, maxY: 3600 };
+    act(() => controls.travelTo(there));
+    expect(current()).toEqual(opening(there, view));
+    expect(controls.flying).toBe(true);
+    expect(controls.travelling).toBe(true);
+
+    pointer("pointerDown", screen.getByTestId("map"), 10, 10);
+    expect(controls.flying).toBe(false);
+    expect(controls.travelling).toBe(false);
+  });
+
+  it("flies at its own pace again after a journey", () => {
+    render(<Harness reach={reach} />);
+    act(() => controls.travelTo(world));
+    act(() => controls.zoomBy(1.2));
+    expect(controls.flying).toBe(true);
+    expect(controls.travelling).toBe(false);
   });
 });
