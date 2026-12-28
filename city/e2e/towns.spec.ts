@@ -63,7 +63,7 @@ test("travels there, opens a service and goes back to a building", async ({
   await home.getByRole("button", { name: "DNS" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("article", { name: "DNS" })).toBeVisible();
-  await expect(page).toHaveURL(/\/b\/dns\/$/);
+  await expect(page).toHaveURL(/\/b\/dns\/\?aws=1$/);
 });
 
 test("finds a service from the first city's list", async ({ page }) => {
