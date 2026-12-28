@@ -39,7 +39,11 @@ const groups = (query: string) =>
     id,
     title,
     colour,
-    buildings: services.map(({ id, name }) => ({ id, title: name })),
+    buildings: services.map(({ id, name }) => ({
+      id,
+      title: name,
+      href: `/${id}/`,
+    })),
   }));
 
 const awsListing: Listing = {

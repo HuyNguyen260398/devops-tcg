@@ -29,6 +29,8 @@ interface TravelProps {
   // A building to open once its city is in front.
   readonly bound: string | null;
   readonly setBound: (id: string | null) => void;
+  // The city Back or Forward leads to.
+  readonly summons: { readonly to: TownId } | null;
   // Puts the second city in front, or with null the first.
   readonly setAway: (place: Place | null) => void;
   readonly moveTo: Walker["moveTo"];
@@ -83,6 +85,7 @@ export function Travel({
   selectedId,
   bound,
   setBound,
+  summons,
   setAway,
   moveTo,
   leave,
@@ -147,16 +150,28 @@ export function Travel({
   const leftAt = useRef(-Infinity);
   const goingTo: TownId =
     near === "aws" && (place || !failed) ? "devops" : "aws";
+  const travel = useCallback(
+    (to: TownId) => {
+      leftAt.current = performance.now();
+      if (to === "aws" && (!place || failed)) ask((times) => times + 1);
+      travelTo(to === "aws" ? awsBounds : lent.devops.bounds);
+    },
+    [place, failed, travelTo],
+  );
   const go = () => {
     if (selectedId) leave();
-    leftAt.current = performance.now();
     // Closing a card forgets a picked building, as heading home does, but a
     // service picked on the way there still opens.
     setBound(goingTo === "aws" ? bound : null);
     if (goingTo === "devops") setPicked(false);
-    if (goingTo === "aws" && (!place || failed)) ask((times) => times + 1);
-    travelTo(goingTo === "aws" ? awsBounds : lent.devops.bounds);
+    travel(goingTo);
   };
+  const answered = useRef(summons);
+  useEffect(() => {
+    if (answered.current === summons) return;
+    answered.current = summons;
+    if (summons) travel(summons.to);
+  }, [summons, travel]);
   // Panning over there asks for it too, but only a press tries again.
   useEffect(() => {
     if (near === "aws") ask((times) => times || 1);

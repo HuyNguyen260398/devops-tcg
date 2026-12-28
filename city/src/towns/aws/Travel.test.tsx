@@ -262,7 +262,7 @@ describe("when the way there goes wrong", () => {
     answer = () => new Promise((resolve) => (come = () => resolve(arrive())));
     fireEvent.click(button("All buildings"));
     fireEvent.click(button("Cloud City"));
-    fireEvent.click(button("S3"));
+    fireEvent.click(screen.getByRole("link", { name: "S3" }));
     await settle(500);
     if (_ === "turned back") {
       fireEvent.click(button("Go to Cloud City"));
@@ -414,7 +414,7 @@ describe("a service's card", () => {
     fireEvent.click(within(card()).getByRole("button", { name: "Read more" }));
     expect(within(card()).getByText("Components")).toBeInTheDocument();
     expect(document.title).toBe("S3 · Cloud City");
-    expect(window.location.pathname).toBe("/");
+    expect(window.location.pathname).toBe("/aws/s3/");
 
     fireEvent.keyDown(document, { key: "Escape" });
     await settle(100);
@@ -471,23 +471,102 @@ describe("a service's card", () => {
     expect(card()).toHaveAccessibleName("S3");
   });
 
-  it("clears a DevOps address, which Back brings back", async () => {
+  it("takes a DevOps address's place, which Back brings back", async () => {
     await open("/?aws=1");
     fireEvent.click(within(map()).getByRole("button", { name: "DNS" }));
     await settle(1000);
     expect(window.location.pathname).toBe("/b/dns/");
     fireEvent.click(button("All buildings"));
     fireEvent.click(button("Cloud City"));
-    fireEvent.click(button("S3"));
+    fireEvent.click(screen.getByRole("link", { name: "S3" }));
     await settle(1000);
     expect(card()).toHaveAccessibleName("S3");
-    expect(window.location.pathname).toBe("/");
+    expect(window.location.pathname).toBe("/aws/s3/");
 
     window.history.replaceState(null, "", "/b/dns/");
     fireEvent.popState(window);
     await settle(1000);
     expect(card()).toHaveAccessibleName("DNS");
     expect(map()).toHaveAccessibleName("DevOps City map");
+  });
+});
+
+describe("addresses", () => {
+  const card = () => screen.getByRole("article");
+  const here = () => window.location.pathname + window.location.search;
+  // What Back and Forward do: the address changes, and the page is told.
+  const comeBackTo = async (address: string, ms = 1000) => {
+    window.history.replaceState(null, "", address);
+    fireEvent.popState(window);
+    await settle(ms);
+  };
+  const pick = async (name: string) => {
+    fireEvent.click(within(map()).getByRole("button", { name }));
+    await settle(1000);
+  };
+
+  it("follow the visitor from building to building and city to city", async () => {
+    await open("/?aws=1");
+    const steps = window.history.length;
+    await pick("DNS");
+    expect(here()).toBe("/b/dns/?aws=1");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(here()).toBe("/?aws=1");
+    expect(window.history.length).toBe(steps + 2);
+
+    await goThere();
+    // Not a step of its own for Back.
+    expect(here()).toBe("/aws/");
+    expect(window.history.length).toBe(steps + 2);
+    await pick("S3");
+    expect(here()).toBe("/aws/s3/");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(here()).toBe("/aws/");
+    fireEvent.click(button("Go to DevOps City"));
+    await settle(3000);
+    expect(here()).toBe("/?aws=1");
+  });
+
+  it("take Back and Forward from one city to the other", async () => {
+    await open("/?aws=1");
+    await goThere();
+    await pick("S3");
+    await comeBackTo("/aws/");
+    expect(screen.queryByRole("article")).toBeNull();
+    expect(buildings()).toHaveLength(282);
+
+    await comeBackTo("/?aws=1", 4000);
+    expect(buildings()).toHaveLength(99);
+    robotAt(SPAWN);
+    expect(button("Go to Cloud City")).toBeInTheDocument();
+    expect(here()).toBe("/?aws=1");
+
+    const steps = window.history.length;
+    await comeBackTo("/aws/s3/", 3000);
+    expect(card()).toHaveAccessibleName("S3");
+    expect(map()).toHaveAccessibleName("Cloud City map");
+    expect(window.history.length).toBe(steps);
+
+    await comeBackTo("/b/dns/?aws=1");
+    expect(card()).toHaveAccessibleName("DNS");
+    expect(map()).toHaveAccessibleName("DevOps City map");
+    await comeBackTo("/aws/", 3000);
+    expect(screen.queryByRole("article")).toBeNull();
+    expect(buildings()).toHaveLength(282);
+  });
+
+  it("keep Back's building when a service comes too late", async () => {
+    await open("/?aws=1");
+    let come = () => {};
+    answer = () => new Promise((resolve) => (come = () => resolve(arrive())));
+    fireEvent.click(button("All buildings"));
+    fireEvent.click(button("Cloud City"));
+    fireEvent.click(screen.getByRole("link", { name: "S3" }));
+    await comeBackTo("/b/dns/?aws=1");
+    come();
+    await settle(3000);
+    expect(card()).toHaveAccessibleName("DNS");
+    expect(here()).toBe("/b/dns/?aws=1");
   });
 });
 
@@ -511,7 +590,10 @@ describe("finding a service", () => {
     fireEvent.change(search(), { target: { value: "lambda" } });
     fireEvent.click(button("Cloud City"));
     expect(search()).toHaveValue("lambda");
-    expect(button("Lambda")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Lambda" })).toHaveAttribute(
+      "href",
+      "/aws/lambda/",
+    );
     // Looking at the list moves nothing.
     expect(buildings()).toHaveLength(99);
   });
@@ -543,12 +625,12 @@ describe("finding a service", () => {
     answer = async () => new Response("", { status: 503 });
     fireEvent.click(button("All buildings"));
     fireEvent.click(button("Cloud City"));
-    fireEvent.click(button("S3"));
+    fireEvent.click(screen.getByRole("link", { name: "S3" }));
     await settle(1000);
     expect(screen.getByRole("status")).toHaveTextContent("could not load");
     expect(screen.queryByRole("article")).toBeNull();
     answer = arrive;
-    fireEvent.click(button("S3"));
+    fireEvent.click(screen.getByRole("link", { name: "S3" }));
     await settle(1000);
     expect(screen.getByRole("article")).toHaveAccessibleName("S3");
     expect(screen.getByRole("status")).toBeEmptyDOMElement();

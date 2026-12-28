@@ -9,13 +9,13 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import { idFromPath, pathFor } from "@/data/placements";
+import { readAddress, writeAddress } from "@/lib/addresses";
 import { FOCUS_ZOOM, NO_INSET, clampZoom } from "@/lib/camera";
 import { toScreen, type ScreenPoint, type TilePoint } from "@/lib/iso";
 import { flightTarget, popoverMode, popoverWidth } from "@/lib/popover";
 import type { Facing } from "@/lib/walk";
 import { buildingById } from "@/lib/world";
-import type { TownBuilding } from "@/towns/town";
+import type { TownBuilding, TownId } from "@/towns/town";
 import { BuildingPanel } from "./BuildingPanel";
 import { BuildingPopover } from "./BuildingPopover";
 import { groundBottom, labelAnchor } from "./BuildingShell";
@@ -80,7 +80,7 @@ const focusBuilding = (id: string) => {
 
 export function CityShell({ initialSelectedId = null }: CityShellProps) {
   // The city in front, and what leads to the other one.
-  const { town, drawing, gate, setAway } = useTowns();
+  const { town, drawing, gate, setAway, trial } = useTowns();
   const { doors, buildingsAtDoor } = town.roads;
   const titleOf = (id: string) => town.byId(id)?.title ?? id;
   // Robot moves the reader started on the ground or with the keys pull the
@@ -97,6 +97,8 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   );
   // A picked building in the other city, until that is in front.
   const [bound, setBound] = useState<string | null>(null);
+  // The city Back or Forward leads to, with none of its buildings open.
+  const [summons, summon] = useState<{ readonly to: TownId } | null>(null);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const { flyTo, flyToAt, camera, viewport, flying } = controls;
   const measured = camera !== null && wide !== null;
@@ -136,6 +138,21 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   });
   const { walkTo, step, moveTo, tile: robotTile, walking } = walker;
 
+  // Where an address points, as a step for Back or in place of this one.
+  const moveAddress = useCallback(
+    (id: string | null, how: "pushState" | "replaceState" = "pushState") => {
+      const address = writeAddress(
+        { town: town.id, id },
+        trial,
+        window.location.search,
+      );
+      if (window.location.pathname !== address.split("?")[0]) {
+        window.history[how](null, "", address);
+      }
+    },
+    [town, trial],
+  );
+
   const select = useCallback(
     (id: string, { keepExpanded = false } = {}) => {
       const building = town.byId(id);
@@ -145,11 +162,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
       setSelectedId(id);
       setFlownTo(null);
       if (!keepExpanded) setExpanded(false);
-      // Only DevOps City's buildings have addresses.
-      const path = buildingById(id) ? pathFor(id) : "/";
-      if (window.location.pathname !== path) {
-        window.history.pushState(null, "", path);
-      }
+      moveAddress(id);
       // The card is already open; the camera flies once it has been measured,
       // and the robot sets off for the door.
       const door = doors.get(id);
@@ -162,7 +175,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
         if (!walkTo(door)) heading.current = null;
       }
     },
-    [walkTo, town, doors],
+    [walkTo, town, doors, moveAddress],
   );
 
   useEffect(() => {
@@ -248,16 +261,27 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   // Back and Forward move between opened buildings without a reload.
   useEffect(() => {
     const onPopState = () => {
-      const id = idFromPath(window.location.pathname);
-      if (id) setAway(null);
-      setBound(null);
-      setSelectedId(id && buildingById(id) ? id : null);
+      const { town: to, id } = readAddress(window.location.pathname);
+      const known = id && (to === "aws" ? town.id === to : buildingById(id));
+      if (id && to === "devops") setAway(null);
+      setBound(id && to === "aws" && !known ? id : null);
+      setSelectedId(known ? id : null);
+      summon(id || to === town.id ? null : { to });
       setFlownTo(null);
       setExpanded(false);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [setAway]);
+  }, [setAway, town]);
+
+  // Going to another city with nothing open is no step for Back, but a
+  // refresh should open on the same city.
+  const cityBefore = useRef(town.id);
+  useEffect(() => {
+    if (cityBefore.current === town.id) return;
+    cityBefore.current = town.id;
+    if (!selectedId && !bound) moveAddress(null, "replaceState");
+  }, [town, selectedId, bound, moveAddress]);
 
   // The tab's title follows the open building.
   useEffect(() => {
@@ -312,10 +336,8 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     setBound(null);
     setSelectedId(null);
     setExpanded(false);
-    if (window.location.pathname !== "/") {
-      window.history.pushState(null, "", "/");
-    }
-  }, []);
+    moveAddress(null);
+  }, [moveAddress]);
   const close = useCallback(() => {
     leave();
     if (selectedId) requestAnimationFrame(() => focusBuilding(selectedId));
@@ -459,7 +481,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
             gate ? (
               <gate.Travel
                 {...{ controls, scene, town, selectedId, heading, following }}
-                {...{ bound, setBound, setAway, moveTo, leave }}
+                {...{ bound, setBound, setAway, moveTo, leave, summons }}
                 say={setAnnouncement}
                 atOnce={reducedMotion}
               />

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { DesertBehind, DesertInFront } from "@/art/town/Outskirts";
+import { readAddress } from "@/lib/addresses";
 import { matchRank } from "@/lib/directory";
 import { DevopsGround, devops, devopsDrawing, inSlots } from "@/towns/devops";
 import { lent } from "@/towns/lent";
@@ -45,12 +46,19 @@ export function useTowns() {
   const [gate, setGate] = useState<Gate | null>(null);
   // The second city, while it is in front.
   const [away, setAway] = useState<Place | null>(null);
+  // Whether this visitor can reach it.
+  const [trial, setTrial] = useState(false);
   useEffect(() => {
-    if (!wants("aws", "1")) return;
+    if (
+      !wants("aws", "1") &&
+      readAddress(window.location.pathname).town !== "aws"
+    )
+      return;
+    setTrial(true);
     import(/* webpackChunkName: "town-aws-gate" */ "@/towns/aws/gate").then(
       setGate,
       () => {},
     );
   }, []);
-  return { ...(away ?? gate?.home ?? HOME), gate, setAway };
+  return { ...(away ?? gate?.home ?? HOME), gate, setAway, trial };
 }
