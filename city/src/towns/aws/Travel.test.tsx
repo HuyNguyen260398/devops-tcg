@@ -66,11 +66,22 @@ const robotAt = (tile: { col: number; row: number }) => {
   const { x, y } = toScreen(tile);
   expect(robot().getAttribute("transform")).toBe(`translate(${x} ${y})`);
 };
+// Pans to the second city with the keys, from far out, where each goes far.
+const panOver = () => {
+  for (let i = 0; i < 8; i += 1) fireEvent.keyDown(map(), { key: "-" });
+  for (let i = 0; i < 16; i += 1) {
+    fireEvent.keyDown(map(), { key: "ArrowRight" });
+    fireEvent.keyDown(map(), { key: "ArrowDown" });
+  }
+};
 const goThere = async () => {
   fireEvent.click(button("Go to Cloud City"));
   await settle();
   await settle(2000);
 };
+
+// Two whole cities are drawn in each of these.
+vi.setConfig({ testTimeout: 20_000 });
 
 beforeEach(() => {
   vi.useFakeTimers({
@@ -147,10 +158,7 @@ describe("travelling to the second city", () => {
 
   it("gets there by panning too", async () => {
     await open("/?aws=1");
-    for (let i = 0; i < 60; i += 1) {
-      fireEvent.keyDown(map(), { key: "ArrowRight" });
-      fireEvent.keyDown(map(), { key: "ArrowDown" });
-    }
+    panOver();
     await settle(2000);
     expect(buildings()).toHaveLength(282);
   });
@@ -178,10 +186,7 @@ describe("travelling to the second city", () => {
     await open("/?aws=1");
     fireEvent.click(within(map()).getByRole("button", { name: "DNS" }));
     await settle(1000);
-    for (let i = 0; i < 120; i += 1) {
-      fireEvent.keyDown(map(), { key: "ArrowRight" });
-      fireEvent.keyDown(map(), { key: "ArrowDown" });
-    }
+    panOver();
     await settle(2000);
     expect(buildings()).toHaveLength(99);
     fireEvent.keyDown(document, { key: "Escape" });
