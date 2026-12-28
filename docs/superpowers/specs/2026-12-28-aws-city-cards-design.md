@@ -1,6 +1,6 @@
 # AWS city, step 3: service cards and their addresses
 
-Date: 2026-12-28. Status: proposed, waiting for Huy's approval.
+Date: 2026-12-28. Status: approved by Huy on 2026-12-28.
 
 Step 2 is done: both cities stand on one map behind `?aws=1`, and Huy's iPhone held about 60 frames a second with pauses under 50 ms. This step gives each of the 282 services its real card and its own address. The city stays a trial: nothing links to it yet. The whole plan is in the project's doc "A second city for AWS services: plan".
 
