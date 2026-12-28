@@ -6,7 +6,7 @@ import { matchRank } from "@/lib/directory";
 import { DevopsGround, devops, devopsDrawing, inSlots } from "@/towns/devops";
 import { lent } from "@/towns/lent";
 import { boundsOf, slotAmong, townOf, type Place } from "@/towns/town";
-import { PanelHeader, PanelTour } from "./BuildingPanel";
+import { PanelBody, PanelHeader, PanelTour, ReadMore } from "./BuildingPanel";
 import { BuildingButton } from "./BuildingShell";
 import { BuildingList, devopsListing } from "./Directory";
 
@@ -19,6 +19,8 @@ Object.assign(lent, {
   BuildingButton,
   BuildingList,
   devopsListing,
+  PanelBody,
+  ReadMore,
   PanelHeader,
   PanelTour,
   matchRank,
