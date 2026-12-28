@@ -22,7 +22,12 @@ const answerFor = (url: string) =>
   }) as Response;
 const fetched = vi.fn<(url: string) => Promise<Response>>();
 
-const ways = { onClose: vi.fn(), onPrevious: vi.fn(), onNext: vi.fn() };
+const ways = {
+  onChoose: vi.fn(),
+  onClose: vi.fn(),
+  onPrevious: vi.fn(),
+  onNext: vi.fn(),
+};
 const at = (id: string) => ({
   building: aws.byId(id)!,
   ...aws.around(id),

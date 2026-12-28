@@ -988,6 +988,20 @@ body {
   outline-offset: 2px;
 }
 
+/* What a city is, under its name, or beside it where there is room. */
+.tagline {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+@media (min-width: 640px) {
+  .tagline {
+    display: inline;
+    margin-left: 0.5rem;
+  }
+}
+
 /* The desert, while the page's own city is on its way. */
 .arrival {
   background: var(--sand);

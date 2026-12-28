@@ -4,12 +4,14 @@ import type { CityScene } from "@/scene/CityScene";
 import type { SceneState } from "@/components/useCityScene";
 import { toScreen } from "@/lib/iso";
 import { SPAWN } from "@/data/roads";
+import { readAddress } from "@/lib/addresses";
 import { ARRIVING_IN } from "@/components/Arrival";
 import { AWS_GROUND, AWS_NAME, AWS_SPAWN } from "@/towns/aws/place";
 import { CityShell } from "@/components/CityShell";
 import { QUARTERS } from "@/towns/aws/services";
 import { aws } from "@/towns/aws/town";
 import cards from "@/towns/aws/cards.json";
+import { forgetKeywords } from "@/towns/aws/ServiceDirectory";
 import { forgetTexts } from "@/towns/aws/useServiceText";
 
 // How the 3D city stands, and what is asked of it.
@@ -39,6 +41,11 @@ const boxes = new Proxy(
 );
 // The card texts always come, whatever becomes of the city.
 const texts = Object.fromEntries(cards.map((card) => [card.id, card]));
+const keywords = Object.fromEntries(
+  cards.map((card) => [card.id, card.keywords]),
+);
+// Whether the words to search by come.
+let worded = true;
 const arrive = async () => ({ ok: true, json: async () => boxes }) as Response;
 
 const settle = async (ms = 0) => {
@@ -52,7 +59,8 @@ const settle = async (ms = 0) => {
 };
 const open = async (address: string) => {
   window.history.replaceState(null, "", address);
-  render(<CityShell />);
+  const { town, id } = readAddress(window.location.pathname);
+  render(<CityShell initialSelectedId={town === "aws" ? null : id} />);
   // The gate is a chunk of its own.
   await act(async () => {
     await import("@/towns/aws/gate");
@@ -103,10 +111,16 @@ beforeEach(() => {
   world.state = { status: "off", scene: null };
   world.added.mockReset().mockResolvedValue(true);
   forgetTexts();
+  worded = true;
+  forgetKeywords();
   vi.stubGlobal("fetch", (url: string) =>
-    url.startsWith("/towns/aws/cards/")
-      ? Promise.resolve({ ok: true, json: async () => texts } as Response)
-      : answer!(),
+    url.endsWith("/keywords.json")
+      ? worded
+        ? Promise.resolve({ ok: true, json: async () => keywords } as Response)
+        : Promise.reject(new Error("offline"))
+      : url.startsWith("/towns/aws/cards/")
+        ? Promise.resolve({ ok: true, json: async () => texts } as Response)
+        : answer!(),
   );
 });
 afterEach(() => {
@@ -489,6 +503,103 @@ describe("a service's card", () => {
     await settle(1000);
     expect(card()).toHaveAccessibleName("DNS");
     expect(map()).toHaveAccessibleName("DevOps City map");
+  });
+});
+
+describe("what leads from one city to the other", () => {
+  const card = (name: string) => screen.getByRole("article", { name });
+  const across = (name: string, city: string) =>
+    within(within(card(name)).getByRole("region", { name: `In ${city}` }));
+  const readMore = () => fireEvent.click(button("Read more"));
+
+  it("leads from a card to its services and back", async () => {
+    await open("/b/aws-lambda/?aws=1");
+    readMore();
+    const lambda = across("AWS Lambda", "Cloud City").getByRole("link", {
+      name: "Lambda",
+    });
+    expect(lambda).toHaveAttribute("href", "/aws/lambda/");
+    fireEvent.click(lambda);
+    await settle(2000);
+    expect(card("Lambda")).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/aws/lambda/");
+
+    readMore();
+    const back = across("Lambda", "DevOps City");
+    expect(back.getAllByRole("link")).toHaveLength(2);
+    const card1 = back.getByRole("link", { name: "AWS Lambda" });
+    expect(card1).toHaveAttribute("href", "/b/aws-lambda/?aws=1");
+    fireEvent.click(card1);
+    await settle(2000);
+    expect(card("AWS Lambda")).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/b/aws-lambda/");
+  });
+
+  it("has ten links for VPC, and no part for a service without any", async () => {
+    await open("/aws/vpc/");
+    await settle(1000);
+    readMore();
+    expect(across("VPC", "DevOps City").getAllByRole("link")).toHaveLength(10);
+    await act(async () => {
+      window.history.pushState(null, "", "/aws/s3/");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await settle(1000);
+    readMore();
+    expect(
+      within(card("S3")).queryByRole("region", { name: "In DevOps City" }),
+    ).toBeNull();
+  });
+
+  it("says nothing of the second city without the trial", async () => {
+    await open("/b/aws-lambda/");
+    readMore();
+    expect(screen.queryByText("In Cloud City")).toBeNull();
+  });
+});
+
+describe("the second city's name and list", () => {
+  const TAGLINE = "a guide to AWS services";
+  const FOOT = "Cloud City is not affiliated with Amazon.";
+  const type = (value: string) =>
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value } });
+
+  it("says what it is, beside its name", async () => {
+    await open("/?aws=1");
+    expect(screen.queryByText(TAGLINE)).toBeNull();
+    await goThere();
+    expect(
+      within(screen.getByRole("heading", { level: 1 })).getByText(TAGLINE),
+    ).toBeInTheDocument();
+  });
+
+  it("searches its services by keyword too, and has a line at its foot", async () => {
+    await open("/?aws=1");
+    fireEvent.click(button("All buildings"));
+    expect(screen.queryByText(FOOT)).toBeNull();
+    fireEvent.click(button("Cloud City"));
+    expect(screen.getByText(FOOT)).toBeInTheDocument();
+    type("queue");
+    expect(screen.queryByRole("link", { name: "SQS" })).toBeNull();
+    await settle();
+    expect(screen.getByRole("link", { name: "SQS" })).toBeInTheDocument();
+  });
+
+  it("goes on searching by name when the keywords do not come", async () => {
+    worded = false;
+    await open("/?aws=1");
+    fireEvent.click(button("All buildings"));
+    fireEvent.click(button("Cloud City"));
+    await settle();
+    type("sqs");
+    expect(screen.getByRole("link", { name: "SQS" })).toBeInTheDocument();
+    // Back in the list, they are asked for again.
+    worded = true;
+    fireEvent.click(button("DevOps City"));
+    fireEvent.click(button("Cloud City"));
+    await settle();
+    type("queue");
+    expect(screen.getByRole("link", { name: "SQS" })).toBeInTheDocument();
   });
 });
 

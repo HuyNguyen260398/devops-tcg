@@ -16,7 +16,13 @@ import {
   roadPlan,
   type ServicePlot,
 } from "./layout";
-import { AWS_GROUND, AWS_NAME, AWS_SPAWN, CENTRAL_PARK } from "./place";
+import {
+  AWS_GROUND,
+  AWS_NAME,
+  AWS_SPAWN,
+  AWS_TAGLINE,
+  CENTRAL_PARK,
+} from "./place";
 import { QUARTERS } from "./services";
 
 // The second city: a building for every AWS service. Loaded on the way there.
@@ -124,5 +130,6 @@ export const aws: Town = {
     buildings,
     tour: plots.map(({ id }) => id),
   }),
+  tagline: AWS_TAGLINE,
   slotFor,
 };

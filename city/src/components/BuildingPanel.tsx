@@ -26,6 +26,8 @@ interface BuildingPanelProps {
   // A peek (definition and keywords) until the reader asks to read more.
   readonly expanded?: boolean;
   readonly onToggleExpanded?: () => void;
+  // After all the rest of it.
+  readonly after?: ReactNode;
   // Move focus to the heading when the panel opens or changes building, so a
   // screen reader starts reading it. The phone's sheet leaves this to Dialog.
   readonly focusOnOpen?: boolean;
@@ -42,6 +44,7 @@ export function BuildingPanel({
   onNext,
   expanded = false,
   onToggleExpanded,
+  after,
   focusOnOpen = false,
 }: BuildingPanelProps) {
   const titleId = useId();
@@ -76,6 +79,7 @@ export function BuildingPanel({
         expanded={expanded}
         readingMore={readingMore}
         picture={<SketchPlate key={concept.id} image={concept.image.sketch} />}
+        after={after}
       />
 
       {/* Outside the scrolling body, so it is always in reach. A narrow

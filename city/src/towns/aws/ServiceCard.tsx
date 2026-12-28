@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from "react";
 import { lent } from "@/towns/lent";
 import type { TownBuilding } from "@/towns/town";
 import { CHECKED, noteFor } from "./cards";
+import { Across } from "./Across";
 import type { ServiceBuilding } from "./town";
 import { useServiceText } from "./useServiceText";
 
@@ -16,6 +17,8 @@ interface ServiceCardProps {
   readonly onNext: () => void;
   readonly expanded: boolean;
   readonly onToggleExpanded: () => void;
+  // Opens a building of either city.
+  readonly onChoose: (id: string) => void;
 }
 
 // A service's card, laid out as DevOps City's are. Its name and quarter are
@@ -29,6 +32,7 @@ export function ServiceCard({
   onNext,
   expanded,
   onToggleExpanded,
+  onChoose,
 }: ServiceCardProps) {
   const { id, title, group, closed } = building as ServiceBuilding;
   const titleId = useId();
@@ -94,15 +98,18 @@ export function ServiceCard({
         expanded={expanded}
         readingMore={readingMore}
         after={
-          text ? (
-            <a
-              className="sticker-button block text-center"
-              href={text.url}
-              rel="noreferrer"
-            >
-              Amazon’s page for {title}
-            </a>
-          ) : null
+          <>
+            <Across id={id} onChoose={onChoose} />
+            {text ? (
+              <a
+                className="sticker-button block text-center"
+                href={text.url}
+                rel="noreferrer"
+              >
+                Amazon’s page for {title}
+              </a>
+            ) : null}
+          </>
         }
       />
       <footer className="building-panel-footer flex flex-wrap gap-2 border-t-chunky border-outline px-5 py-3">

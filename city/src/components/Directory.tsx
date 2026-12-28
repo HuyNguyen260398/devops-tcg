@@ -53,6 +53,8 @@ export interface Listing {
   readonly total: number;
   readonly label: string;
   readonly examples: string;
+  // The last line under the list.
+  readonly foot?: string;
 }
 
 export const devopsListing: Listing = {
@@ -78,6 +80,7 @@ export function BuildingList({
   total,
   label,
   examples,
+  foot,
 }: DirectoryProps & Listing) {
   const [query, setQuery] = useState("");
   const searchId = useId();
@@ -191,6 +194,7 @@ export function BuildingList({
             </section>
           ))
         )}
+        {foot ? <p className="text-xs text-ink-soft">{foot}</p> : null}
       </nav>
     </div>
   );

@@ -415,10 +415,13 @@ export function CityShell({
         previous={buildingById(panel.previous.id)!.concept}
         next={buildingById(panel.next.id)!.concept}
         {...ways}
+        after={
+          gate ? <gate.Across id={shown.concept.id} onChoose={select} /> : null
+        }
         focusOnOpen
       />
     ) : panel && gate ? (
-      <gate.ServiceCard {...panel} {...ways} />
+      <gate.ServiceCard {...panel} {...ways} onChoose={select} />
     ) : null;
 
   const directory = (autoFocusSearch = false) => {
@@ -472,6 +475,12 @@ export function CityShell({
       <header className="flex items-center gap-3 border-b-chunky border-outline bg-paper-raised px-3 py-2">
         <h1 className="flex-1 text-lg font-bold">
           {arriving ? ARRIVING_IN : town.name}
+          {town.tagline ? (
+            <>
+              {" "}
+              <small className="tagline">{town.tagline}</small>
+            </>
+          ) : null}
         </h1>
         <button
           type="button"
