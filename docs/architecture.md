@@ -170,6 +170,11 @@ Only the city in front has its buttons on the page. The offline worker keeps the
 second city's files once somebody has been there, and does not install them for
 everybody.
 
+Every service has a card and a page, `/aws/s3/` for S3, not for search engines
+while this is a trial. The page carries the card's text, so it can be read
+before the city is there, or if it never comes. On the map a card fetches its
+quarter's texts, a static file of at most 9 KB, when it opens.
+
 ## Intentionally Absent
 
 - Cognito or any authentication provider
@@ -177,7 +182,8 @@ everybody.
 - Lambda or another server runtime
 - Application DynamoDB tables or another database
 - CloudFront `/api/*` behavior
-- Runtime image or card-content downloads
+- Runtime image or card-content downloads, but for the second city's cards,
+  which are static files of the same export
 - Accounts, scores, progress, or any user state beyond the theme and layout
   choices
 - Browser persistence other than three `localStorage` keys, all of them

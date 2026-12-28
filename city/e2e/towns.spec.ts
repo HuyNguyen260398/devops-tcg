@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { openCity, visibleBuilding } from "./city";
+import { cameraOf, openCity, visibleBuilding } from "./city";
 
 // The second city, which only an address with ?aws=1 leads to.
 
@@ -121,4 +121,161 @@ test("a second visit works offline", async ({ page, context }) => {
     await page.evaluate(async (url) => (await fetch(url!)).ok, picture),
   ).toBe(true);
   await context.setOffline(false);
+});
+
+test.describe("a service's own address", () => {
+  const card = (page: Page, name: string) =>
+    page.getByRole("article", { name, exact: true });
+  // Until the cover has gone and the card hangs in the city.
+  const arrive = async (page: Page, path: string, name: string) => {
+    await page.goto(path);
+    await expect(page.locator(".building-panel")).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect(page.locator(".arrival")).toHaveCount(0);
+    await expect(card(page, name)).toBeVisible();
+  };
+  const definition = "Object storage for any amount of data";
+  const serious = async (page: Page) =>
+    (await new AxeBuilder({ page }).analyze()).violations
+      .filter(({ impact }) => impact === "serious" || impact === "critical")
+      .map(
+        ({ id, nodes }) => `${id}: ${nodes.map((n) => n.target).join(" | ")}`,
+      );
+
+  test("opens it, and the way on is the same as in the first city", async ({
+    page,
+  }) => {
+    await arrive(page, "/aws/s3/", "S3");
+    await expect(page).toHaveTitle("S3 · Cloud City");
+    await expect(card(page, "S3")).toContainText(definition);
+    await expect(
+      card(page, "S3").getByRole("heading", { name: "S3" }),
+    ).toBeFocused();
+    await expect(page.getByText("a guide to AWS services")).toBeVisible();
+    // Nothing is wider than the screen, the line beside the name included.
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+
+    await page.getByRole("button", { name: "Read more" }).click();
+    await expect(
+      page.getByRole("link", { name: "Amazon’s page for S3" }),
+    ).toHaveAttribute("href", /^https:\/\/[a-z.]*aws\.amazon\.com\//);
+    await page.getByRole("navigation").getByRole("button").last().click();
+    await expect(card(page, "S3")).toHaveCount(0);
+    await expect(page).not.toHaveURL(/\/aws\/s3\//);
+    await expect(page).toHaveURL(/\/aws\/[^/]+\/$/);
+    await page.goBack();
+    await expect(card(page, "S3")).toBeVisible();
+    await expect(page).toHaveURL(/\/aws\/s3\/$/);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("article")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/aws\/$/);
+
+    await page.reload();
+    await expect(page.locator(".arrival")).toHaveCount(0, { timeout: 60_000 });
+    await expect(secondCity(page).locator("[data-building]")).toHaveCount(282);
+    await expect(page.getByRole("article")).toHaveCount(0);
+  });
+
+  test("leads to a building of the first city", async ({ page }) => {
+    await arrive(page, "/aws/vpc/", "VPC");
+    await page.getByRole("button", { name: "Read more" }).click();
+    const links = page.getByRole("region", { name: "In DevOps City" });
+    await expect(links.getByRole("link")).toHaveCount(10);
+    await links.getByRole("link").first().click();
+    await expect(
+      page.getByRole("application", { name: "DevOps City map" }),
+    ).toBeVisible();
+    await expect(page.locator('[data-concept="aws-vpc"]')).toBeVisible();
+    await expect(page).toHaveURL(/\/b\/aws-vpc\/\?aws=1$/);
+    // A refresh does not take the second city away.
+    await page.reload();
+    await expect(page.locator('[data-concept="aws-vpc"]')).toBeVisible();
+    // On a phone the open card stands over the map's buttons.
+    await page.keyboard.press("Escape");
+    await expect(
+      page.getByRole("button", { name: "Go to Cloud City" }),
+    ).toBeVisible();
+  });
+
+  test("a text that comes late moves neither the card nor the map", async ({
+    page,
+  }) => {
+    let send = () => {};
+    const held = new Promise<void>((resolve) => (send = resolve));
+    await page.route("**/towns/aws/cards/storage.json", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await arrive(page, "/aws/s3/", "S3");
+    await page.waitForTimeout(1_500);
+    const before = await cameraOf(page);
+    const tail = () =>
+      page.locator('[data-building="aws/s3"]').first().boundingBox();
+    const stood = await tail();
+    send();
+    await expect(card(page, "S3")).toContainText(definition);
+    await page.waitForTimeout(1_000);
+    expect(await cameraOf(page)).toEqual(before);
+    expect(await tail()).toEqual(stood);
+    // All of the card is still on the screen.
+    const box = (await card(page, "S3").boundingBox())!;
+    const map = (await page.locator(".city-map").boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(map.y);
+    expect(box.y + box.height).toBeLessThanOrEqual(map.y + map.height);
+  });
+
+  test("can be read when the city does not come", async ({ page }) => {
+    await page.route("**/towns/aws/boxes.json", (route) => route.abort());
+    await page.goto("/aws/s3/");
+    await expect(
+      page.getByText("Cloud City could not load. Check your connection"),
+    ).toBeInViewport();
+    await expect(page.locator(".arrival")).toContainText(definition);
+    expect(await serious(page)).toEqual([]);
+    await page.unroute("**/towns/aws/boxes.json");
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.locator(".building-panel")).toContainText(definition, {
+      timeout: 60_000,
+    });
+  });
+
+  test("has no serious accessibility violations", async ({ page }) => {
+    await arrive(page, "/aws/vpc/", "VPC");
+    await page.getByRole("button", { name: "Read more" }).click();
+    await page.waitForTimeout(1_000);
+    expect(await serious(page)).toEqual([]);
+  });
+
+  test("answers 404 for a service there is not", async ({ page }) => {
+    expect((await page.goto("/aws/nope/"))!.status()).toBe(404);
+  });
+
+  test("opens offline, with its name at least", async ({ page, context }) => {
+    test.skip(
+      test.info().project.name !== "chromium",
+      "service worker behaviour is checked once, on desktop Chromium",
+    );
+    await openCity(page);
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
+    await expect
+      .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+      .toBe(true);
+    await arrive(page, "/aws/s3/", "S3");
+    await expect(card(page, "S3")).toContainText(definition);
+    await page.waitForLoadState("networkidle");
+
+    await context.setOffline(true);
+    await arrive(page, "/aws/s3/", "S3");
+    await expect(card(page, "S3")).toContainText(definition);
+    await arrive(page, "/aws/sqs/", "SQS");
+    await expect(card(page, "SQS")).toContainText(
+      "This card’s text could not load.",
+    );
+    await context.setOffline(false);
+  });
 });

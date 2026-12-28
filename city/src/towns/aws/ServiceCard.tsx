@@ -102,7 +102,7 @@ export function ServiceCard({
             <Across id={id} onChoose={onChoose} />
             {text ? (
               <a
-                className="sticker-button block text-center"
+                className="sticker-button flex items-center justify-center text-center"
                 href={text.url}
                 rel="noreferrer"
               >

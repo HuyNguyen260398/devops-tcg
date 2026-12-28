@@ -510,7 +510,7 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
     `town-aws-gate`) only for `?aws=1`; `Travel.tsx` in it loads `town-aws` and
     the model on the way there, unpacked in a worker (`scene/unpack.ts`), and
     puts the right city in front. The service worker keeps these files once
-    fetched and never installs them.
+    fetched, a page under `/aws/` once opened, and never installs them.
   - Its code takes what it needs of the first load from `towns/lent.ts`, lent by
     `useTowns.ts`, and must not import the art, `devops.tsx` or a component
     itself: the bundler cannot merge a module that two chunks import, and every
@@ -518,13 +518,34 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
     imports `@/components/useTowns` first.
   - `towns/aws/stand.ts` adds it to the running scene, a part a frame, with
     the scene's own `workshop`, so it needs no Three.js import.
+  - The cards' texts are `towns/aws/cards.json`, one card a line. To edit one,
+    change its line; `cards.test.ts` holds the lengths, the links and the match
+    with `services.ts`. Every card says it is not checked until its quarter is
+    in `CHECKED` (`cards.ts`). `pnpm cards` (part of `dev` and `build`) writes
+    a file a quarter and `keywords.json` into the git-ignored
+    `public/towns/aws/cards/`; a card fetches its quarter's when it opens
+    (`useServiceText.ts`). Only pages, build scripts and tests import
+    `cards.json`: in a script it would cost 60 KB or more.
+  - `lib/addresses.ts` turns an address into a city and a building and back.
+    `/aws/` opens on Cloud City and `/aws/s3/` on S3; both are static pages,
+    `noindex`, that nothing outside the trial links to. DevOps City's addresses
+    keep `?aws=1` for whoever is on the trial. The first load knows an address
+    but no service's name.
+  - A page under `/aws/` carries its text as markup (`ServicePreview.tsx`) on a
+    cover, `components/Arrival.tsx`, over an `inert` map. The camera jumps
+    there once the city is in front, and the cover goes. If the city does not
+    come, the cover stays, with Try again and the way to DevOps City. Offline,
+    a page never opened is answered by the map's own, which arrives by its
+    address without a cover text.
+  - `related.ts` pairs a service with the DevOps cards that cover it. Both
+    cards then end in links to each other (`Across.tsx`).
   - `&fps=1` beside `?aws=1` shows the frame rate and the longest pause.
 - **The city ships no photographs.** `scripts/without-photos.mjs`, a webpack
   loader, leaves each card's `image.src` and `image.alt` out of the bundle,
   since only the drawings are shown. It stops the build when a card is written
   so that it cannot find them.
-- **The 3D has a budget.** `scripts/size.test.ts` holds the first load to 5 KB
-  over what it was without the 3D, and Three.js, scene and model to 249.6 KB
+- **The 3D has a budget.** `scripts/size.test.ts` holds the first load to
+  228,000 bytes, and Three.js, scene and model to 249.6 KB
   together. The second city's model has 90 KB of its own. It reads `out/`, so run it after a build. `scene/quality.ts` lowers
   the pixel density when a device drops under 30fps. The `chromium-3d`
   Playwright project runs the suite on the 3D city with software WebGL; the
