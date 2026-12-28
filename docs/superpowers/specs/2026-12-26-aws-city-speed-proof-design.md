@@ -1,6 +1,6 @@
 # AWS city, step 1: speed proof
 
-Date: 2026-12-26. Status: test page built, waiting for Huy's phone results. Huy has not yet approved this design; the project's coordinator had the private page built so that Huy could judge both together. Huy chose "Every service, shared building set" on a card on 2026-12-26. The whole plan is in the project's doc "A second city for AWS services: plan"; this spec covers its first step only.
+Date: 2026-12-26. Status: done, passed on Huy's iPhone on 2026-12-28 at 60 frames a second in every test. Huy chose "Every service, shared building set" on a card on 2026-12-26. The whole plan is in the project's doc "A second city for AWS services: plan"; this spec covers its first step only.
 
 ## Intent
 
@@ -60,7 +60,13 @@ Try these in order, and test again after each: fewer pixels on phones, no edges 
 - The robot stands still, and no cars drive in the new city. Cars there are step 2's question.
 - The page is private to Huy and is replaced, not kept, when step 2 starts.
 
-## Results so far
+## Results
+
+Measured on Huy's iPhone on 2026-12-28 (iOS 18.7, 393 by 553 at 3x, in the Claude app):
+
+- **Pass.** 60 fps in all six tests, both cities and the travelling between them included. The longest pause was 29 ms against a limit of 100. The 3D was ready in 2.0 seconds.
+- One merged mesh was as fast as placing repeated buildings, so step 2 uses the simpler merged mesh.
+- With both cities in view, the farther one was drawn as plain blocks. Both in full detail is not measured yet.
 
 Measured in the cloud container on 2026-12-26. Its 3D is drawn without a graphics chip, so only the comparison between cities means anything there.
 
