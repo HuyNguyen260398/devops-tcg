@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { clearingFor } from "@/lib/clearing";
 import { LANDFORMS, POLES } from "@/lib/outskirts";
 import { HABITATS, SCRUB_CLEAR, inFront } from "@/lib/wildlife";
+import { AWS_GROUND } from "@/towns/aws/place";
 import { scaled } from "./Wildlife";
 import { DesertBehind, DesertInFront } from "./Outskirts";
 
@@ -144,6 +146,26 @@ describe("the desert art", () => {
     expect(container.querySelector("animateMotion")).toBeNull();
     for (const e of container.querySelectorAll("animateTransform"))
       expect(e).toHaveAttribute("type", "translate");
+  });
+
+  it("makes room for a second city, and splits round it", () => {
+    const clearing = clearingFor(AWS_GROUND);
+    const count = (node: JSX.Element, kind: string) =>
+      render(<svg>{node}</svg>).container.querySelectorAll(kind).length;
+    const passes = [
+      <DesertBehind key="behind" clearing={clearing} />,
+      <DesertInFront key="before" clearing={clearing} part="before" />,
+      <DesertInFront key="after" clearing={clearing} part="after" />,
+    ];
+    const all = (kind: string) =>
+      passes.reduce((sum, node) => sum + count(node, kind), 0);
+
+    expect(all(".landform")).toBe(LANDFORMS.length - 7);
+    expect(all(".telegraph-pole")).toBe(POLES.length - 6);
+    expect(all("[data-habitat]")).toBe(HABITATS.length);
+    // Both halves have something: the new city stands between them.
+    expect(count(passes[1], ".landform")).toBeGreaterThan(0);
+    expect(count(passes[2], ".landform")).toBeGreaterThan(0);
   });
 
   it("multiplies a drawing out, flipped or not", () => {

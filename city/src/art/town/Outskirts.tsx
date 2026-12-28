@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { CITY_SIZE } from "@/data/cityGrid";
+import type { Clearing } from "@/lib/clearing";
 import {
   footprintCorners,
   toScreen,
@@ -303,19 +304,50 @@ function WelcomeSign() {
   );
 }
 
+// The half of what stands in front of the city that a second city is drawn
+// over, or the half drawn over it. Without either, all of it.
+type Half = "before" | "after";
+interface DesertProps {
+  readonly moving?: boolean;
+  // What makes way for a second city.
+  readonly clearing?: Clearing;
+}
+const left = (
+  thing: Landform | Scrub | TilePoint,
+  tile: TilePoint,
+  clearing?: Clearing,
+  part?: Half,
+) =>
+  !clearing ||
+  (!clearing.gone.has(thing) &&
+    (!part || clearing.inFront(tile) === (part === "after")));
+
 const BACK_SCRUB = SCRUB.filter((s) => !isFront(s.tile));
 const FRONT_SCRUB = SCRUB.filter((s) => isFront(s.tile));
 
-// Memoised: the map re-renders as the robot and the cars move, and the
-// desert never changes.
 // Landforms and habitats, back to front.
-const scenery = (front: boolean, moving: boolean) =>
+const scenery = (
+  front: boolean,
+  moving: boolean,
+  clearing?: Clearing,
+  part?: Half,
+) =>
   [
-    ...LANDFORMS.filter((f) => f.front === front).map((form, i) => ({
-      depth: form.centre.col + form.centre.row,
-      node: <Formation key={`f${i}`} form={form} />,
-    })),
-    ...HABITATS.filter((h) => inFront(h) === front).map((h) => ({
+    ...LANDFORMS.map((form, i) => ({
+      form,
+      key: `f${i}`,
+    }))
+      .filter(
+        ({ form }) =>
+          form.front === front && left(form, form.centre, clearing, part),
+      )
+      .map(({ form, key }) => ({
+        depth: form.centre.col + form.centre.row,
+        node: <Formation key={key} form={form} />,
+      })),
+    ...HABITATS.filter(
+      (h) => inFront(h) === front && left(h.centre, h.centre, clearing, part),
+    ).map((h) => ({
       depth: h.centre.col + h.centre.row,
       node: <HabitatArt key={h.kind} h={h} moving={moving} />,
     })),
@@ -323,36 +355,47 @@ const scenery = (front: boolean, moving: boolean) =>
     .sort((a, b) => a.depth - b.depth)
     .map(({ node }) => node);
 
+// The plants and the poles, which lie under the rocks.
+const strewn = (front: boolean, clearing?: Clearing, part?: Half) => (
+  <>
+    <ScrubArt
+      items={(front ? FRONT_SCRUB : BACK_SCRUB).filter((s) =>
+        left(s, s.tile, clearing, part),
+      )}
+    />
+    {POLES.filter(
+      (p) => isFront(p) === front && left(p, p, clearing, part),
+    ).map((p) => (
+      <Pole key={p.col} tile={p} />
+    ))}
+  </>
+);
+
+// Memoised: the map re-renders as the robot and the cars move, and the
+// desert never changes.
 export const DesertBehind = memo(function DesertBehind({
   moving = false,
-}: {
-  moving?: boolean;
-}) {
+  clearing,
+}: DesertProps) {
   return (
     <g className="desert" aria-hidden="true">
       <Highway />
-      <ScrubArt items={BACK_SCRUB} />
-      {POLES.filter((p) => !isFront(p)).map((p, i) => (
-        <Pole key={i} tile={p} />
-      ))}
+      {strewn(false, clearing)}
       <WelcomeSign />
-      {scenery(false, moving)}
+      {scenery(false, moving, clearing)}
     </g>
   );
 });
 
 export const DesertInFront = memo(function DesertInFront({
   moving = false,
-}: {
-  moving?: boolean;
-}) {
+  clearing,
+  part,
+}: DesertProps & { readonly part?: Half }) {
   return (
     <g className="desert" aria-hidden="true">
-      <ScrubArt items={FRONT_SCRUB} />
-      {POLES.filter(isFront).map((p, i) => (
-        <Pole key={i} tile={p} />
-      ))}
-      {scenery(true, moving)}
+      {strewn(true, clearing, part)}
+      {scenery(true, moving, clearing, part)}
     </g>
   );
 });
