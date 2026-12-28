@@ -38,7 +38,9 @@ export interface CameraControls {
   readonly viewport: Viewport | null;
   // True while a fly-to or fit should glide rather than jump.
   readonly flying: boolean;
-  // True while that glide is a journey to another city, which takes longer.
+  // True when that glide is a journey to another city, which takes longer.
+  // Like `flying`, it stays true until the next move: it does not say when the
+  // journey ends.
   readonly travelling: boolean;
   readonly handlers: {
     readonly onPointerDown: (event: PointerEvent<SVGSVGElement>) => void;

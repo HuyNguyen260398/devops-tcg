@@ -57,7 +57,7 @@ Before Task 1, build `main` and keep three things outside the repo for Task 6: t
 
 ### Task 1: A city's roads as a value
 
-**Files:** Create `city/src/towns/town.ts`. Modify `city/src/lib/roads.ts`, `city/src/components/useWalker.ts`. Test `city/src/lib/roads.test.ts` (new), `useWalker.test.tsx`.
+**Files:** Create `city/src/towns/town.ts`. Modify `city/src/lib/roads.ts`, `city/src/components/useWalker.ts`. Test `city/src/lib/roads.test.ts`, `useWalker.test.tsx`.
 
 **Interfaces (produces):**
 
