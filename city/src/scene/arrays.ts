@@ -9,7 +9,7 @@ export interface SceneArrays {
   readonly normal: Int8Array;
   readonly colour: Uint8Array;
   readonly material: Uint8Array;
-  readonly part: Uint8Array;
+  readonly part: Uint16Array;
   readonly index: Uint32Array;
 }
 

@@ -138,6 +138,7 @@ export const exportCity = async (css: string): Promise<CityModel> => {
       ),
       lamps: LAMPS.map(({ at }) => ({ col: at.col, row: at.row })),
       partIds,
+      firstPart: 1,
     };
   } finally {
     stopRecording();

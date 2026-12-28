@@ -705,7 +705,7 @@ const build = async (
   const mill = model.sails.parts[0];
   // They are raised with the windmill here, not in the shader, whose up is
   // the sails' own.
-  (sails.geometry.attributes.part.array as Uint8Array).fill(0);
+  (sails.geometry.attributes.part.array as Uint16Array).fill(0);
   // They turn about the line of sight, so facing the viewer exactly keeps
   // their light the same all the way round.
   const cloth = sails.geometry.attributes.normal;
@@ -904,7 +904,7 @@ const build = async (
 
   drawEdges();
 
-  const shapes = outlinesOf(model.city, model.partIds.length);
+  const shapes = outlinesOf(model.city, model.partIds.length, model.firstPart);
   const outlines = new Map(model.partIds.map((id, i) => [id, shapes[i]]));
 
   return {
@@ -934,8 +934,10 @@ const build = async (
     },
     lift(ids, ringed) {
       wanted = [
-        ...new Set(ids.map((id) => model.partIds.indexOf(id) + 1)),
-      ].filter((part) => part > 0);
+        ...new Set(
+          ids.map((id) => model.partIds.indexOf(id) + model.firstPart),
+        ),
+      ].filter((part) => part >= model.firstPart);
       ringPlots(ringed);
       request();
     },

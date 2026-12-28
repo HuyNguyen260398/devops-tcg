@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   BadModelError,
+  EMPTY_MESH,
+  IN_THE_WAY,
   decodeModel,
   encodeModel,
   type CityModel,
@@ -15,7 +17,7 @@ const mesh = (
   normals: new Int8Array(corners.flatMap(() => [0, 0, 127])),
   colours: new Uint8Array(corners.flatMap((_, i) => [i, 200, 255 - i])),
   materials: new Uint8Array(corners.map((_, i) => i % 4)),
-  parts: new Uint8Array(corners.map((_, i) => i)),
+  parts: new Uint16Array(corners.map((_, i) => i)),
   index: new Uint32Array(corners.map((_, i) => i)),
   ...overrides,
 });
@@ -53,6 +55,7 @@ const model: CityModel = {
     { col: 20, row: 1 },
   ],
   partIds: ["dns", "cdn"],
+  firstPart: 1,
 };
 
 // A decoded mesh as triangles, since packing may share vertices.
@@ -126,7 +129,7 @@ describe("the packed city model", () => {
       {
         colours: new Uint8Array(18),
         materials: new Uint8Array(6),
-        parts: new Uint8Array(6),
+        parts: new Uint16Array(6),
       },
     );
     const back = decodeModel(
@@ -135,6 +138,41 @@ describe("the packed city model", () => {
     expect(back.city.positions).toHaveLength(9);
     expect([...back.city.index]).toEqual([0, 1, 2, 2, 1, 0]);
     expect([...back.casters.index]).toEqual([0, 1, 2, 2, 1, 0]);
+  });
+
+  it("holds a city with many buildings and nothing that moves", () => {
+    const many = {
+      ...triangle,
+      parts: new Uint16Array([0, 300, IN_THE_WAY]),
+    };
+    const none = { se: [], sw: [], nw: [], ne: [] };
+    const still = {
+      se: EMPTY_MESH,
+      sw: EMPTY_MESH,
+      nw: EMPTY_MESH,
+      ne: EMPTY_MESH,
+    };
+    const back = decodeModel(
+      encodeModel({
+        ...model,
+        city: many,
+        sails: EMPTY_MESH,
+        cars: none,
+        robot: still,
+        firstPart: 1000,
+      }),
+    );
+    expect([...back.city.parts]).toEqual([0, 300, 65535]);
+    expect(back.firstPart).toBe(1000);
+    expect(back.sails).toEqual(EMPTY_MESH);
+    expect(back.cars.se).toEqual([]);
+    expect(back.robot.ne).toEqual(EMPTY_MESH);
+  });
+
+  it("refuses a file from before cities had so many buildings", () => {
+    const old = encodeModel(model);
+    old[4] = 2;
+    expect(() => decodeModel(old)).toThrow(BadModelError);
   });
 
   it("packs the same bytes every time", () => {

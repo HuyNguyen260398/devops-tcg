@@ -21,10 +21,22 @@ export interface MeshData {
   readonly normals: Int8Array;
   readonly colours: Uint8Array;
   readonly materials: Uint8Array;
-  // 0 for scenery, or 1 + the building's place in `partIds`.
-  readonly parts: Uint8Array;
+  // 0 for scenery, or `firstPart` + the building's place in `partIds`.
+  readonly parts: Uint16Array;
   readonly index: Uint32Array;
 }
+
+// The part of whatever stands in the desert where the second city goes.
+export const IN_THE_WAY = 65535;
+
+export const EMPTY_MESH: MeshData = {
+  positions: new Float32Array(),
+  normals: new Int8Array(),
+  colours: new Uint8Array(),
+  materials: new Uint8Array(),
+  parts: new Uint16Array(),
+  index: new Uint32Array(),
+};
 
 export interface CityModel {
   readonly city: MeshData;
@@ -38,12 +50,14 @@ export interface CityModel {
   readonly robot: Record<Facing, MeshData>;
   readonly lamps: readonly TilePoint[];
   readonly partIds: readonly string[];
+  // Each city counts from its own number, so no two buildings share one.
+  readonly firstPart: number;
 }
 
 export class BadModelError extends Error {}
 
 const MAGIC = 0x59544943; // "CITY", read little-endian
-const VERSION = 2;
+const VERSION = 3;
 const FACINGS: readonly Facing[] = ["se", "sw", "nw", "ne"];
 export const STEPS = 512; // position steps to a tile
 
@@ -158,6 +172,7 @@ class Writer {
     [3, 4, 5].forEach((k) => corners.forEach((c) => this.byte(c[k])));
     [0, 8].forEach((shift) => corners.forEach((c) => this.byte(c[6] >> shift)));
     [7, 8].forEach((k) => corners.forEach((c) => this.byte(c[k])));
+    corners.forEach((c) => this.byte(c[8] >> 8));
 
     // Each corner counts back from the next new one, so new ones are zeros.
     let next = 0;
@@ -215,7 +230,8 @@ class Reader {
     const directions = this.take(corners * 3);
     const paint = this.take(corners * 2);
     const materials = this.take(corners).slice();
-    const parts = this.take(corners).slice();
+    const [low, high] = [this.take(corners), this.take(corners)];
+    const parts = Uint16Array.from(low, (n, i) => n | (high[i] << 8));
     if (length > this.bytes.length - this.at) {
       throw new BadModelError("the city model is cut short");
     }
@@ -264,7 +280,12 @@ export const encodeModel = (model: CityModel): Uint8Array => {
   const out = new Writer();
   out.u32(MAGIC);
   out.byte(VERSION);
-  out.json({ hub: model.hub, lamps: model.lamps, partIds: model.partIds });
+  out.json({
+    hub: model.hub,
+    lamps: model.lamps,
+    partIds: model.partIds,
+    firstPart: model.firstPart,
+  });
   [model.city, model.casters, model.sails].forEach((m) => out.mesh(m));
   FACINGS.forEach((facing) => {
     out.count(model.cars[facing].length);
@@ -279,7 +300,8 @@ export const decodeModel = (bytes: Uint8Array): CityModel => {
   if (from.u32() !== MAGIC || from.take(1)[0] !== VERSION) {
     throw new BadModelError("not a city model this page can read");
   }
-  const rest = from.json<Pick<CityModel, "hub" | "lamps" | "partIds">>();
+  const rest =
+    from.json<Pick<CityModel, "hub" | "lamps" | "partIds" | "firstPart">>();
   const [city, casters, sails] = [from.mesh(), from.mesh(), from.mesh()];
   const cars = {} as Record<Facing, MeshData[]>;
   const robot = {} as Record<Facing, MeshData>;

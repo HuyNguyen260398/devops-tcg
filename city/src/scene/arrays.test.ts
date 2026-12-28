@@ -8,7 +8,7 @@ const mesh: MeshData = {
   normals: new Int8Array([10, 20, 30, 0, 0, 127, 0, 127, 0]),
   colours: new Uint8Array([255, 0, 188, 0, 0, 0, 255, 255, 255]),
   materials: new Uint8Array([0, 1, 2]),
-  parts: new Uint8Array([0, 5, 5]),
+  parts: new Uint16Array([0, 5, 5]),
   index: new Uint32Array([0, 1, 2, 2, 1, 0]),
 };
 
