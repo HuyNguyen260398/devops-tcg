@@ -988,6 +988,11 @@ body {
   outline-offset: 2px;
 }
 
+/* The desert, while the page's own city is on its way. */
+.arrival {
+  background: var(--sand);
+}
+
 .travel-news {
   position: absolute;
   right: 56px;

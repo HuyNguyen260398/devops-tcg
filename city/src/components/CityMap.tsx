@@ -52,6 +52,8 @@ interface CityMapProps {
   readonly town?: Town;
   readonly drawing?: TownDrawing;
   // More controls, which may need the 3D city.
+  // Something covers it, so no key or screen reader should get to it.
+  readonly covered?: boolean;
   readonly more?: (scene: CityScene | null) => ReactNode;
 }
 
@@ -73,6 +75,7 @@ export function CityMap({
   town = devops,
   drawing = devopsDrawing,
   more,
+  covered = false,
 }: CityMapProps) {
   const {
     ref,
@@ -137,6 +140,8 @@ export function CityMap({
       data-scene={status}
       data-bare={bare ? "" : undefined}
       data-open={selectedId ? "" : undefined}
+      // React 18 does not know the word, and passes on a string.
+      {...((covered ? { inert: "" } : null) as object | null)}
     >
       {inDepth ? (
         <SceneCanvas

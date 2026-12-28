@@ -4,7 +4,8 @@ import type { CityScene } from "@/scene/CityScene";
 import type { SceneState } from "@/components/useCityScene";
 import { toScreen } from "@/lib/iso";
 import { SPAWN } from "@/data/roads";
-import { AWS_GROUND, AWS_SPAWN } from "@/towns/aws/place";
+import { ARRIVING_IN } from "@/components/Arrival";
+import { AWS_GROUND, AWS_NAME, AWS_SPAWN } from "@/towns/aws/place";
 import { CityShell } from "@/components/CityShell";
 import { QUARTERS } from "@/towns/aws/services";
 import { aws } from "@/towns/aws/town";
@@ -489,6 +490,98 @@ describe("a service's card", () => {
     expect(card()).toHaveAccessibleName("DNS");
     expect(map()).toHaveAccessibleName("DevOps City map");
   });
+});
+
+describe("opening on the second city", () => {
+  const card = () => screen.getByRole("article", { name: "S3" });
+  const openAt = async (address: string, id: string | null) => {
+    window.history.replaceState(null, "", address);
+    render(<CityShell arrival={{ id, preview: <p>What S3 is.</p> }} />);
+    await act(async () => {
+      await import("@/towns/aws/gate");
+      await import("@/towns/aws/town");
+      await import("@/towns/aws/drawing");
+    });
+  };
+  const FAILED =
+    "Cloud City could not load. Check your connection and try again.";
+
+  it("shows what the page says until the city is there, and no journey", async () => {
+    let come = () => {};
+    answer = () => new Promise((resolve) => (come = () => resolve(arrive())));
+    await openAt("/aws/s3/", "aws/s3");
+    await settle(2000);
+    expect(screen.getByText("What S3 is.")).toBeInTheDocument();
+    expect(screen.getByText("Cloud City is loading…")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Cloud City",
+    );
+    expect(document.querySelector(".city-view")).toHaveAttribute("inert");
+
+    come();
+    await settle(100);
+    expect(screen.queryByText("What S3 is.")).toBeNull();
+    expect(document.querySelector(".city-view")).not.toHaveAttribute("inert");
+    expect(
+      document.querySelector(".city-world")!.hasAttribute("data-travelling"),
+    ).toBe(false);
+    await settle(1000);
+    expect(card()).toBeInTheDocument();
+    expect(within(card()).getByRole("heading", { name: "S3" })).toHaveFocus();
+    expect(buildings()).toHaveLength(282);
+    expect(button("Go to DevOps City")).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/aws/s3/");
+    expect(document.title).toBe("S3 · Cloud City");
+  });
+
+  it("shows the whole city at its own address", async () => {
+    await openAt("/aws/", null);
+    await settle(1000);
+    expect(buildings()).toHaveLength(282);
+    expect(screen.queryByRole("article")).toBeNull();
+    expect(screen.queryByText("What S3 is.")).toBeNull();
+    expect(window.location.pathname).toBe("/aws/");
+    robotAt(AWS_SPAWN);
+  });
+
+  it("keeps the page's words when the city does not come", async () => {
+    answer = async () => new Response("", { status: 503 });
+    await openAt("/aws/s3/", "aws/s3");
+    await settle(100);
+    expect(screen.getByText("What S3 is.")).toBeInTheDocument();
+    expect(screen.getByText(FAILED)).toBeInTheDocument();
+    fireEvent.click(button("Try again"));
+    await settle(100);
+    expect(screen.getByText(FAILED)).toBeInTheDocument();
+    answer = arrive;
+    fireEvent.click(button("Try again"));
+    await settle(1000);
+    expect(card()).toBeInTheDocument();
+    expect(screen.queryByText(FAILED)).toBeNull();
+  });
+
+  it("offers the first city instead", async () => {
+    answer = async () => new Response("", { status: 503 });
+    await openAt("/aws/s3/", "aws/s3");
+    await settle(100);
+    fireEvent.click(button("Go to DevOps City"));
+    await settle(100);
+    expect(screen.queryByText("What S3 is.")).toBeNull();
+    expect(buildings()).toHaveLength(99);
+    expect(document.querySelector(".city-view")).not.toHaveAttribute("inert");
+    expect(window.location.pathname + window.location.search).toBe("/?aws=1");
+    expect(document.title).toBe("DevOps City");
+  });
+
+  it("arrives from the first page too, which an app offline answers with", async () => {
+    await open("/aws/s3/");
+    await settle(1000);
+    expect(card()).toBeInTheDocument();
+    expect(buildings()).toHaveLength(282);
+  });
+
+  it("names the city as the city does itself", () =>
+    expect(ARRIVING_IN).toBe(AWS_NAME));
 });
 
 describe("addresses", () => {

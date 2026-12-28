@@ -48,6 +48,9 @@ export function useTowns() {
   const [away, setAway] = useState<Place | null>(null);
   // Whether this visitor can reach it.
   const [trial, setTrial] = useState(false);
+  // Whether the way to it did not load, and how often it was tried.
+  const [lost, setLost] = useState(false);
+  const [tries, tryAgain] = useState(0);
   useEffect(() => {
     if (
       !wants("aws", "1") &&
@@ -55,10 +58,18 @@ export function useTowns() {
     )
       return;
     setTrial(true);
+    setLost(false);
     import(/* webpackChunkName: "town-aws-gate" */ "@/towns/aws/gate").then(
       setGate,
-      () => {},
+      () => setLost(true),
     );
-  }, []);
-  return { ...(away ?? gate?.home ?? HOME), gate, setAway, trial };
+  }, [tries]);
+  return {
+    ...(away ?? gate?.home ?? HOME),
+    gate,
+    setAway,
+    trial,
+    lost,
+    tryAgain,
+  };
 }

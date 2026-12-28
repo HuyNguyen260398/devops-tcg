@@ -31,6 +31,12 @@ interface TravelProps {
   readonly setBound: (id: string | null) => void;
   // The city Back or Forward leads to.
   readonly summons: { readonly to: TownId } | null;
+  // Whether the page is opening on the second city, behind a cover, and how
+  // often somebody pressed Try again there.
+  readonly arriving: boolean;
+  readonly setArriving: (arriving: boolean) => void;
+  readonly setStuck: (stuck: boolean) => void;
+  readonly retries: number;
   // Puts the second city in front, or with null the first.
   readonly setAway: (place: Place | null) => void;
   readonly moveTo: Walker["moveTo"];
@@ -86,6 +92,10 @@ export function Travel({
   bound,
   setBound,
   summons,
+  arriving,
+  setArriving,
+  setStuck,
+  retries,
   setAway,
   moveTo,
   leave,
@@ -118,6 +128,8 @@ export function Travel({
   useEffect(() => {
     if (scene) benchIn(scene);
   }, [scene]);
+  const covered = useRef(arriving);
+  covered.current = arriving;
   useEffect(() => {
     if (!asked) return;
     let live = true;
@@ -134,18 +146,21 @@ export function Travel({
       console.warn(`${AWS_NAME} did not load:`, error);
       if (!live) return;
       setFailed(true);
-      setBound(null);
+      // Behind the cover it is still where the visitor is going.
+      if (covered.current) setStuck(true);
+      else setBound(null);
     });
     return () => {
       live = false;
     };
-  }, [asked, scene, atOnce, setBound]);
+  }, [asked, scene, atOnce, setBound, setStuck]);
   const awaited = bound?.startsWith("aws/") && !place;
   useEffect(() => {
-    if (!awaited) return;
-    setPicked(true);
+    if (!awaited && !arriving) return;
+    // The cover has its own words for how it goes.
+    if (!arriving) setPicked(true);
     ask((times) => times + 1);
-  }, [awaited]);
+  }, [awaited, arriving, retries]);
 
   const leftAt = useRef(-Infinity);
   const goingTo: TownId =
@@ -179,17 +194,21 @@ export function Travel({
 
   // A picked building brings its city to the front, and an open card keeps
   // it there.
-  const front = bound
-    ? awaited
-      ? town.id
-      : bound.startsWith("aws/")
-        ? "aws"
-        : "devops"
-    : selectedId
-      ? town.id
-      : near === "aws" && place
-        ? "aws"
-        : "devops";
+  const front = arriving
+    ? place
+      ? "aws"
+      : town.id
+    : bound
+      ? awaited
+        ? town.id
+        : bound.startsWith("aws/")
+          ? "aws"
+          : "devops"
+      : selectedId
+        ? town.id
+        : near === "aws" && place
+          ? "aws"
+          : "devops";
   const enter = useCallback(() => {
     // The building in focus is about to leave the page.
     if (document.activeElement?.closest("[data-building]"))
@@ -213,11 +232,16 @@ export function Travel({
   useLayoutEffect(() => {
     if (was.current === town.id) return;
     was.current = town.id;
+    if (arriving) {
+      // Nobody saw the first city, so there is no journey to show.
+      travelTo(awsBounds, true);
+      setArriving(false);
+    }
     heading.current = null;
     following.current = false;
     moveTo(town.spawn);
     say(`Arrived in ${town.name}.`);
-  }, [town, moveTo, say, heading, following]);
+  }, [town, moveTo, say, heading, following, arriving, setArriving, travelTo]);
   useEffect(() => {
     if (!scene) return;
     scene.workshop.shineOn(town.ground);
