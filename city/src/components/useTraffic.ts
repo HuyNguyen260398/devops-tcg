@@ -4,12 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { LookId } from "@/lib/fleet";
 import { toScreen, type TilePoint } from "@/lib/iso";
 import {
+  DEVOPS_SPAN,
   HIGHWAY_CARS,
   advanceHighway,
   highwayStance,
   startHighway,
 } from "@/lib/highway";
 import { CARS, carAt, carTile, type CarStance } from "@/lib/traffic";
+import type { Stretch } from "@/lib/outskirts";
 import type { Facing } from "@/lib/walk";
 import { VEHICLE_ORIGIN } from "@/art/town/Vehicle";
 
@@ -70,9 +72,15 @@ const START = stancesAt(0, startHighway());
 // The page may have been asleep: the cars wait for it rather than catch up.
 export const LONGEST_STEP = 0.1;
 
+const ONE_TOWN: readonly Stretch[] = [DEVOPS_SPAN];
+
 // Drives every car round its loop, one requestAnimationFrame loop for all
 // of them. Stopped (under reduced motion), they wait where they start.
-export function useTraffic(moving: boolean): TrafficClock {
+export function useTraffic(
+  moving: boolean,
+  // The cities the highway runs through.
+  towns: readonly Stretch[] = ONE_TOWN,
+): TrafficClock {
   const [cars, setCars] = useState<readonly CarState[]>(() =>
     START.map(stateOf),
   );
@@ -99,6 +107,7 @@ export function useTraffic(moving: boolean): TrafficClock {
     let last = -1;
     let live = true;
     const road = (highway.current ??= startHighway());
+    road.towns = towns;
     const tick = (now: number) => {
       if (!live) return;
       if (last >= 0)
@@ -125,7 +134,7 @@ export function useTraffic(moving: boolean): TrafficClock {
       live = false;
       cancelAnimationFrame(frame);
     };
-  }, [moving]);
+  }, [moving, towns]);
 
   const seconds = useCallback(() => clock.current, []);
 
