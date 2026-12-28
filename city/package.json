@@ -14,7 +14,9 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:flat": "playwright test --project=chromium --project=mobile && playwright test --project=speed --no-deps",
+    "test:e2e:3d": "playwright test --project=chromium-3d"
   },
   "dependencies": {
     "@devops/concepts": "workspace:*",

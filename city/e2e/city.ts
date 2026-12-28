@@ -17,6 +17,23 @@ export async function openCity(page: Page, path = "/"): Promise<Locator> {
   return map;
 }
 
+// Waits for every glide and fade to end. Those that never end do not count.
+export const settled = (page: Page) =>
+  expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .filter(
+              ({ playState, effect }) =>
+                playState === "running" &&
+                effect?.getComputedTiming().iterations !== Infinity,
+            ).length,
+      ),
+    )
+    .toBe(0);
+
 // The camera's current transform, read from the world group's inline style.
 export async function cameraOf(page: Page) {
   return page.locator(".city-world").evaluate((world) => {

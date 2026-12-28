@@ -105,3 +105,36 @@ describe("deploy order", () => {
     expect(workflow).toMatch(/for path in [^\n]*\/sw\.js/);
   });
 });
+
+// The 3D tests need a machine of their own, so the browser suite is in two
+// parts. Neither may be forgotten, nor the deploy go ahead without them.
+describe("browser tests", () => {
+  const deploy = read("deploy-city.yml");
+  const quality = read("quality.yml");
+  const { scripts } = JSON.parse(
+    readFileSync(path.resolve(__dirname, "package.json"), "utf8"),
+  ) as { scripts: Record<string, string> };
+
+  it("run in both parts, on a pull request and before a deploy", () => {
+    expect(quality).toContain("e2e: test:e2e:flat");
+    expect(quality).toContain("run: pnpm test:e2e:3d");
+    expect(deploy).toContain("run: pnpm test:e2e:${{ matrix.suite }}");
+    expect(deploy).toMatch(/- suite: flat\n[^]*- suite: 3d\n/);
+    expect(deploy).toMatch(/\n {2}deploy:\n[^]*?needs: \[city, browsers\]/);
+  });
+
+  it("leave no Playwright project out", () => {
+    const config = readFileSync(
+      path.resolve(__dirname, "playwright.config.ts"),
+      "utf8",
+    );
+    const projects = [...config.matchAll(/^ {6}name: "([^"]+)"/gm)].map(
+      (match) => match[1],
+    );
+    const parts = `${scripts["test:e2e:flat"]} ${scripts["test:e2e:3d"]}`;
+    expect(projects).toHaveLength(4);
+    projects.forEach((name) =>
+      expect(parts).toMatch(new RegExp(`--project=${name}( |$)`)),
+    );
+  });
+});

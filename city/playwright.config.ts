@@ -38,9 +38,11 @@ export default defineConfig({
       name: "chromium-3d",
       testIgnore: FLAT_ONLY,
       // Every picture is worked out on the processor, a few a second on a
-      // small CI machine: fewer pixels, and more patience.
-      timeout: 90_000,
-      expect: { timeout: 20_000 },
+      // small CI machine and fewer on a slow one: fewer pixels, more
+      // patience, and in CI no second test drawing beside it.
+      workers: process.env.CI ? 1 : undefined,
+      timeout: 180_000,
+      expect: { timeout: 45_000 },
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1024, height: 640 },

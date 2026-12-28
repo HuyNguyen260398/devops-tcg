@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { cameraOf, openCity, visibleBuilding } from "./city";
+import { cameraOf, openCity, settled, visibleBuilding } from "./city";
 
 // The second city, which only an address with ?aws=1 leads to.
 
@@ -212,11 +212,13 @@ test.describe("a service's own address", () => {
       await route.continue();
     });
     await arrive(page, "/aws/s3/", "S3");
-    await page.waitForTimeout(1_500);
+    await page.waitForTimeout(500);
+    await settled(page);
     // The visitor pans a little meanwhile.
     await page.locator(".city-map").focus();
     await page.keyboard.press("ArrowRight");
-    await page.waitForTimeout(1_000);
+    await page.waitForTimeout(500);
+    await settled(page);
     const before = await cameraOf(page);
     const tail = () =>
       page.locator('[data-building="aws/s3"]').first().boundingBox();
@@ -224,6 +226,7 @@ test.describe("a service's own address", () => {
     send();
     await expect(card(page, "S3")).toContainText(definition);
     await page.waitForTimeout(1_000);
+    await settled(page);
     expect(await cameraOf(page)).toEqual(before);
     expect(await tail()).toEqual(stood);
     // All of the card is still on the screen.
@@ -251,7 +254,8 @@ test.describe("a service's own address", () => {
   test("has no serious accessibility violations", async ({ page }) => {
     await arrive(page, "/aws/vpc/", "VPC");
     await page.getByRole("button", { name: "Read more" }).click();
-    await page.waitForTimeout(1_000);
+    await page.waitForTimeout(500);
+    await settled(page);
     expect(await serious(page)).toEqual([]);
   });
 

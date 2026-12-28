@@ -4,6 +4,10 @@ import { inDepth, openCity, tileOnScreen } from "./city";
 const robot = (page: import("@playwright/test").Page) =>
   page.locator(".city-avatar");
 
+// No walk lasts longer than about three seconds. In 3D a slow machine draws so
+// few pictures that the clock is no measure of it.
+const walkTime = () => (inDepth() ? 45_000 : 4_000);
+
 test("starts the robot in the Town Square", async ({ page }) => {
   await openCity(page);
 
@@ -27,9 +31,8 @@ test("opens a picked building at once and walks the robot to its door", async ({
     "Walking to DNS",
   );
 
-  // No walk lasts longer than about three seconds.
   await expect(robot(page)).toHaveAttribute("data-tile", door ?? "", {
-    timeout: 4000,
+    timeout: walkTime(),
   });
   await expect(robot(page)).not.toHaveAttribute("data-walking");
   await expect(page.locator('.sr-only[aria-live="polite"]')).toHaveText(
@@ -56,7 +59,7 @@ test("walks to a road tile that is clicked", async ({ page }) => {
   await page.mouse.click(x, y);
 
   await expect(robot(page)).toHaveAttribute("data-tile", "24,20", {
-    timeout: 4000,
+    timeout: walkTime(),
   });
   await expect(page.getByRole("article")).toHaveCount(0);
 });
@@ -92,8 +95,13 @@ test("walk mode steps with the keys, and Enter at a door goes in", async ({
   for (const [away, back, tile] of steps) {
     await page.keyboard.press(away);
     // Long enough for a step, which takes a few pictures to draw.
-    await page.waitForTimeout(inDepth() ? 2500 : 400);
-    if ((await robot(page).getAttribute("data-tile")) === tile) {
+    const stepped = await expect(robot(page))
+      .toHaveAttribute("data-tile", tile, { timeout: inDepth() ? 10_000 : 400 })
+      .then(
+        () => true,
+        () => false,
+      );
+    if (stepped) {
       await page.keyboard.press(back);
       moved = true;
       break;
