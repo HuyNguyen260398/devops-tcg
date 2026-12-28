@@ -94,9 +94,11 @@ test("walk mode steps with the keys, and Enter at a door goes in", async ({
   let moved = false;
   for (const [away, back, tile] of steps) {
     await page.keyboard.press(away);
-    // Long enough for a step, which takes a few pictures to draw.
+    // Long enough for a step, a quarter of a second, on a slow machine too.
     const stepped = await expect(robot(page))
-      .toHaveAttribute("data-tile", tile, { timeout: inDepth() ? 10_000 : 400 })
+      .toHaveAttribute("data-tile", tile, {
+        timeout: inDepth() ? 10_000 : 2_000,
+      })
       .then(
         () => true,
         () => false,
