@@ -162,6 +162,16 @@ describe("standing a second city up", () => {
     expect(done).toContain("blocks gone");
   });
 
+  it("touches nothing of a scene that has ended before", async () => {
+    const { bench, done, end } = workshop();
+    const blocks = showSkyline(bench, [block]);
+    end();
+    await expect(
+      addTown(bench, { ground, buildings }, parts, blocks, false),
+    ).resolves.toBe(false);
+    expect(done).toEqual([]);
+  });
+
   it("stops where it is when the scene has ended", async () => {
     const { bench, done, end } = workshop();
     const blocks = showSkyline(bench, [block]);

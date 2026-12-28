@@ -67,6 +67,12 @@ describe("the second city's files", () => {
     "_next/static/media/aws.0a4.model",
     "towns/aws/boxes.json",
     "towns/aws/shape-1.svg",
+    "towns/aws/cards/storage.json",
+    "aws/index.html",
+    "aws/s3/index.html",
+    "aws/s3/index.txt",
+    "_next/static/chunks/app/aws/page-0a6.js",
+    "_next/static/chunks/app/aws/[id]/page-0a7.js",
   ];
 
   it("are not fetched for a visitor who never goes there", async () => {

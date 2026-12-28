@@ -28,6 +28,8 @@ const ON_THE_WAY = [
   /^\/_next\/static\/chunks\/town-aws[^/]*\.js$/,
   /^\/_next\/static\/media\/aws\.[^/]*\.model$/,
   /^\/towns\//,
+  /^\/aws\//,
+  /^\/_next\/static\/chunks\/app\/aws\//,
 ];
 
 const walk = async (dir) => {

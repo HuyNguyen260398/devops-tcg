@@ -61,6 +61,7 @@ const NAVIGATION_TIMEOUT = 3000;
 // Online, a navigation goes to the network, so a reader with signal sees the
 // deployed page — and a good answer for a page the worker precached refreshes
 // its copy, which repairs one a worker might have precached from a stale edge.
+// A page of the second city is kept from the first time it is opened.
 // Offline, or on a network that stalls, the page's cached copy stands in, or
 // the map's own page when the address is not one of the city's.
 const handleNavigation = async (request) => {
@@ -68,7 +69,8 @@ const handleNavigation = async (request) => {
   const page = new URL(request.url).pathname;
   const cachedPage = await cache.match(page);
   const network = fetch(request).then(async (response) => {
-    if (cachedPage !== undefined && response.ok && !response.redirected) {
+    const known = cachedPage !== undefined || page.startsWith("/aws/");
+    if (known && response.ok && !response.redirected) {
       await cache.put(page, response.clone());
     }
     return response;

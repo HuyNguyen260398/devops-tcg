@@ -78,6 +78,7 @@ export const addTown = async (
   atOnce: boolean,
 ): Promise<boolean> => {
   const { shape, over, request } = bench;
+  if (over()) return false;
   const town = bench.raiseTown(shape(city), shape(casters), ground);
   request();
   for (const next of [

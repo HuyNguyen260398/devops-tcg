@@ -65,6 +65,7 @@ describe("unpacking the second city", () => {
 });
 
 describe("asking the worker", () => {
+  const { signal } = new AbortController();
   afterEach(() => vi.unstubAllGlobals());
   const workerThat = (act: (worker: Worker) => void) => {
     const terminate = vi.fn();
@@ -86,7 +87,7 @@ describe("asking the worker", () => {
     const terminate = workerThat((worker) =>
       worker.onmessage?.({ data: { city: "here" } } as MessageEvent),
     );
-    await expect(unpackAws()).resolves.toBe("here");
+    await expect(unpackAws(signal)).resolves.toBe("here");
     expect(terminate).toHaveBeenCalled();
   });
 
@@ -94,14 +95,24 @@ describe("asking the worker", () => {
     workerThat((worker) =>
       worker.onmessage?.({ data: { error: "answered 503" } } as MessageEvent),
     );
-    await expect(unpackAws()).rejects.toThrow("answered 503");
+    await expect(unpackAws(signal)).rejects.toThrow("answered 503");
+  });
+
+  it("lets it go when nobody waits for it any more", async () => {
+    const terminate = workerThat(() => {});
+    const stop = new AbortController();
+    const parts = unpackAws(stop.signal);
+    stop.abort();
+    await expect(parts).rejects.toThrow("no longer wanted");
+    expect(terminate).toHaveBeenCalledTimes(1);
+    await expect(unpackAws(stop.signal)).rejects.toThrow("no longer wanted");
   });
 
   it("rejects when the worker never starts", async () => {
     const terminate = workerThat((worker) =>
       worker.onerror?.({ message: "blocked" } as ErrorEvent),
     );
-    await expect(unpackAws()).rejects.toThrow("blocked");
+    await expect(unpackAws(signal)).rejects.toThrow("blocked");
     expect(terminate).toHaveBeenCalled();
   });
 });

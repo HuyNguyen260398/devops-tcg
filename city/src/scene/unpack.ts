@@ -64,8 +64,11 @@ export type Answer =
   | { readonly city: Unpacked; readonly error?: undefined }
   | { readonly error: string };
 
-export const unpackAws = (): Promise<Unpacked> =>
+// `signal` is for when nobody waits for it any more.
+export const unpackAws = (signal: AbortSignal): Promise<Unpacked> =>
   new Promise((resolve, reject) => {
+    const unwanted = "no longer wanted";
+    if (signal.aborted) throw new Error(unwanted);
     const worker = new Worker(
       /* webpackChunkName: "town-aws-worker" */
       new URL("./unpack.worker.ts", import.meta.url),
@@ -74,6 +77,7 @@ export const unpackAws = (): Promise<Unpacked> =>
       worker.terminate();
       reject(new Error(`the new city's model: ${why}`));
     };
+    signal.addEventListener("abort", () => fail(unwanted), { once: true });
     worker.onmessage = ({ data }: MessageEvent<Answer>) => {
       if (data.error !== undefined) {
         fail(data.error);

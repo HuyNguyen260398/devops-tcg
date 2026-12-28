@@ -21,11 +21,12 @@ const world = vi.hoisted(() => ({
     scene: unknown;
   },
   added: vi.fn(),
+  unpacked: vi.fn(),
 }));
 vi.mock("@/components/useCityScene", () => ({
   useCityScene: () => world.state as SceneState,
 }));
-vi.mock("@/scene/unpack", () => ({ unpackAws: async () => ({}) }));
+vi.mock("@/scene/unpack", () => ({ unpackAws: world.unpacked }));
 vi.mock("@/towns/aws/stand", () => ({
   makeRoomFor: vi.fn(),
   showSkyline: vi.fn(() => "the blocks"),
@@ -109,6 +110,7 @@ beforeEach(() => {
   Object.assign(window, { innerWidth: 1440, innerHeight: 800 });
   answer = arrive;
   world.state = { status: "off", scene: null };
+  world.unpacked.mockReset().mockResolvedValue({});
   world.added.mockReset().mockResolvedValue(true);
   forgetTexts();
   worded = true;
@@ -294,6 +296,22 @@ describe("when the way there goes wrong", () => {
   });
 });
 
+describe("a service that did not come", () => {
+  it("is forgotten once another building is picked", async () => {
+    answer = async () => new Response("", { status: 503 });
+    await open("/?aws=1");
+    const failed = /^Cloud City could not load/;
+    fireEvent.click(button("All buildings"));
+    fireEvent.click(button("Cloud City"));
+    fireEvent.click(screen.getByRole("link", { name: "S3" }));
+    await settle(100);
+    expect(screen.getByText(failed)).toBeInTheDocument();
+    fireEvent.click(within(map()).getByRole("button", { name: "DNS" }));
+    await settle(100);
+    expect(screen.queryByText(failed)).toBeNull();
+  });
+});
+
 describe("with the 3D city", () => {
   const shineOn = vi.fn();
   const scene = () =>
@@ -308,6 +326,31 @@ describe("with the 3D city", () => {
       refresh: vi.fn(),
       setTime: vi.fn(),
     }) as unknown as CityScene;
+
+  it("rings an open service once its 3D has come, and stops for a lost scene", async () => {
+    await open("/aws/s3/");
+    await settle(1000);
+    const lift = vi.fn();
+    let stand = (_: boolean) => {};
+    world.added.mockReturnValue(new Promise((resolve) => (stand = resolve)));
+    world.state = {
+      status: "ready",
+      scene: { ...scene(), lift } as unknown as CityScene,
+    };
+    fireEvent.click(button("Zoom in"));
+    await settle(100);
+    lift.mockClear();
+    stand(true);
+    await settle(10);
+    expect(lift).toHaveBeenCalledWith(["aws/s3"], ["aws/s3"]);
+
+    const [signal] = world.unpacked.mock.calls[0] as [AbortSignal];
+    expect(signal.aborted).toBe(false);
+    world.state = { status: "off", scene: null };
+    fireEvent.click(button("Zoom in"));
+    await settle();
+    expect(signal.aborted).toBe(true);
+  });
 
   it("arrives once the city stands there, and turns the sun to it", async () => {
     let stand = (_: boolean) => {};
