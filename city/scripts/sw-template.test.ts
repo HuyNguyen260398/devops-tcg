@@ -353,4 +353,20 @@ describe("the service worker", () => {
     expect(await text(cache.get("/b/dns/"))).toBe("fresh");
     expect(cache.has("/b/nowhere/")).toBe(false);
   });
+
+  // The second city is not precached, so whoever goes there once has it
+  // offline from then on.
+  it("keeps the second city's files once they are fetched", async () => {
+    const worker = startWorker(
+      { "devops-city-new": { "/": "map" } },
+      async () => new Response("a picture", { status: 200 }),
+    );
+    const { response } = worker.dispatch("fetch", {
+      method: "GET",
+      url: `${ORIGIN}/towns/aws/shape-1.svg`,
+    });
+    expect(await text(await response)).toBe("a picture");
+    const cache = worker.caches.get("devops-city-new")!;
+    expect(cache.has("/towns/aws/shape-1.svg")).toBe(true);
+  });
 });
