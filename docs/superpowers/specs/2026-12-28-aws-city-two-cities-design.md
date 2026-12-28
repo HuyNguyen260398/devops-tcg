@@ -1,6 +1,6 @@
 # AWS city, step 2: two cities on one map
 
-Date: 2026-12-28. Status: proposed, waiting for Huy's approval.
+Date: 2026-12-28. Status: approved by Huy on 2026-12-28.
 
 Step 1 passed: Huy's iPhone held 60 frames a second in every test (`2026-12-26-aws-city-speed-proof-design.md`). This step puts the second city on the real map, behind a test address, with plain buildings. The whole plan is in the project's doc "A second city for AWS services: plan".
 
