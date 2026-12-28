@@ -1,12 +1,12 @@
 import { useState } from "react";
-import type { DirectoryProps } from "@/components/Directory";
+import type { DirectoryProps, Listing } from "@/components/Directory";
 import { lent } from "@/towns/lent";
 import type { TownId } from "@/towns/town";
 import { loadAws } from "./far";
 import { AWS_NAME } from "./place";
 import { QUARTERS, type Quarter, type Service } from "./services";
 
-const { BuildingList, Directory, devops, matchRank } = lent;
+const { BuildingList, devops, devopsListing, matchRank } = lent;
 
 const TOTAL = QUARTERS.reduce((sum, { services }) => sum + services.length, 0);
 
@@ -42,17 +42,15 @@ const groups = (query: string) =>
     buildings: services.map(({ id, name }) => ({ id, title: name })),
   }));
 
-export const ServiceDirectory = (props: DirectoryProps) => (
-  <BuildingList
-    {...props}
-    search={groups}
-    total={TOTAL}
-    label="Services by quarter"
-    examples="s3, lambda, storage…"
-  />
-);
+const awsListing: Listing = {
+  search: groups,
+  total: TOTAL,
+  label: "Services by quarter",
+  examples: "s3, lambda, storage…",
+};
 
-// Either city's list, starting with the one the visitor is in.
+// Either city's list, starting with the one the visitor is in. It is one
+// component for both, so changing lists keeps the focus and what was typed.
 export function Directories({
   town,
   ...props
@@ -62,10 +60,10 @@ export function Directories({
     { id: "devops", name: devops.name },
     { id: "aws", name: AWS_NAME },
   ] as const;
-  const List = shown === "aws" ? ServiceDirectory : Directory;
   return (
-    <List
+    <BuildingList
       {...props}
+      {...(shown === "aws" ? awsListing : devopsListing)}
       switcher={
         <div className="flex gap-2 px-3 pt-3" role="group" aria-label="City">
           {cities.map(({ id, name }) => (

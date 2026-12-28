@@ -230,6 +230,44 @@ describe("when the way there goes wrong", () => {
     expect(button("Go to Cloud City")).toBeInTheDocument();
     expect(screen.queryByText(/^Arrived/)).toBeNull();
   });
+
+  // Each calls off a service picked while its city is still on its way.
+  it.each<[string, () => void]>([
+    ["turned back", () => fireEvent.click(button("Go to DevOps City"))],
+    [
+      "closed the open card",
+      () => fireEvent.keyDown(document, { key: "Escape" }),
+    ],
+    [
+      "gone Back",
+      () => {
+        window.history.replaceState(null, "", "/");
+        fireEvent.popState(window);
+      },
+    ],
+  ])("forgets a picked service once its visitor has %s", async (_, away) => {
+    await open("/?aws=1");
+    fireEvent.click(within(map()).getByRole("button", { name: "DNS" }));
+    await settle(4000);
+    let come = () => {};
+    answer = () => new Promise((resolve) => (come = () => resolve(arrive())));
+    fireEvent.click(button("All buildings"));
+    fireEvent.click(button("Cloud City"));
+    fireEvent.click(button("S3"));
+    await settle(500);
+    if (_ === "turned back") {
+      fireEvent.click(button("Go to Cloud City"));
+      await settle(2000);
+    }
+    away();
+    await settle(2000);
+    const now = camera();
+    come();
+    await settle(3000);
+    expect(screen.queryByRole("article")).toBeNull();
+    expect(camera()).toBe(now);
+    expect(buildings()).toHaveLength(99);
+  });
 });
 
 describe("with the 3D city", () => {
@@ -281,6 +319,56 @@ describe("with the 3D city", () => {
     await settle(1000);
     expect(buildings()).toHaveLength(282);
     expect(map().querySelectorAll("[data-building] image")).toHaveLength(282);
+  });
+
+  it("needs no connection to draw a city it has already loaded", async () => {
+    world.state = { status: "ready", scene: scene() };
+    await open("/?aws=1");
+    await goThere();
+    const s3 = within(map()).getByRole("button", { name: "S3" });
+    s3.focus();
+    answer = () => Promise.reject(new Error("offline"));
+    world.state = { status: "off", scene: null };
+    fireEvent.click(button("Zoom in"));
+    await settle(1000);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(button("Go to DevOps City")).toBeInTheDocument();
+    expect(s3).toHaveFocus();
+  });
+
+  it("stays in the drawn city when its 3D fails, and tries that again on the next journey", async () => {
+    await open("/?aws=1");
+    await goThere();
+    world.added.mockRejectedValueOnce(new Error("offline"));
+    world.state = { status: "ready", scene: scene() };
+    fireEvent.click(button("Zoom in"));
+    await settle(1000);
+    expect(world.added).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(buildings()).toHaveLength(282);
+
+    fireEvent.click(button("Go to DevOps City"));
+    await settle(3000);
+    expect(buildings()).toHaveLength(99);
+    shineOn.mockClear();
+    await goThere();
+    expect(world.added).toHaveBeenCalledTimes(2);
+    expect(buildings()).toHaveLength(282);
+    expect(shineOn).toHaveBeenLastCalledWith(AWS_GROUND);
+  });
+
+  it("casts its shadows once it stands there", async () => {
+    await open("/?aws=1");
+    await goThere();
+    let stand = (_: boolean) => {};
+    world.added.mockReturnValue(new Promise((resolve) => (stand = resolve)));
+    world.state = { status: "ready", scene: scene() };
+    fireEvent.click(button("Zoom in"));
+    await settle(1000);
+    shineOn.mockClear();
+    stand(true);
+    await settle(100);
+    expect(shineOn).toHaveBeenCalledWith(AWS_GROUND);
   });
 });
 
@@ -403,6 +491,15 @@ describe("finding a service", () => {
     expect(button("Cloud City")).toHaveAttribute("aria-pressed", "true");
     expect(button("DevOps City")).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByText("282 buildings")).toBeInTheDocument();
+    // The switch keeps the focus, for whoever pressed it with a key.
+    button("DevOps City").focus();
+    fireEvent.click(button("DevOps City"));
+    expect(button("DevOps City")).toHaveFocus();
+    // What was typed is looked for in the other city.
+    fireEvent.change(search(), { target: { value: "lambda" } });
+    fireEvent.click(button("Cloud City"));
+    expect(search()).toHaveValue("lambda");
+    expect(button("Lambda")).toBeInTheDocument();
     // Looking at the list moves nothing.
     expect(buildings()).toHaveLength(99);
   });
@@ -421,6 +518,7 @@ describe("finding a service", () => {
     robotAt({ col, row });
 
     fireEvent.click(button("DevOps City"));
+    fireEvent.change(search(), { target: { value: "" } });
     fireEvent.click(screen.getByRole("link", { name: /^DNS/ }));
     await settle(1000);
     expect(screen.getByRole("article")).toHaveAccessibleName("DNS");

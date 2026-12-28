@@ -250,6 +250,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
     const onPopState = () => {
       const id = idFromPath(window.location.pathname);
       if (id) setAway(null);
+      setBound(null);
       setSelectedId(id && buildingById(id) ? id : null);
       setFlownTo(null);
       setExpanded(false);
@@ -308,6 +309,7 @@ export function CityShell({ initialSelectedId = null }: CityShellProps) {
   ]);
 
   const leave = useCallback(() => {
+    setBound(null);
     setSelectedId(null);
     setExpanded(false);
     if (window.location.pathname !== "/") {

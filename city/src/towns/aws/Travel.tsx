@@ -100,8 +100,14 @@ export function Travel({
 
   // How often somebody has headed for the second city without finding it.
   const [asked, ask] = useState(0);
-  // The second city, once it is loaded and, in 3D, stands there.
+  // The second city, once it is loaded and, in 3D, stands there. A scene that
+  // comes after that changes nothing here: until the city stands in it too,
+  // or if it never does, its drawing is there.
   const [place, setPlace] = useState<Place | null>(null);
+  // The same, from the moment it is loaded, so it is loaded once.
+  const loaded = useRef<Place | null>(null);
+  // The scene it stands in.
+  const [stoodIn, setStoodIn] = useState<CityScene | null>(null);
   const [failed, setFailed] = useState(false);
   // Whether somebody picked a service, who wants to hear how that goes
   // wherever the map is.
@@ -114,9 +120,10 @@ export function Travel({
     let live = true;
     setFailed(false);
     const load = async () => {
-      const found = await loadAws();
+      const found = (loaded.current ??= await loadAws());
       if (scene) await standIn(scene, found.town, atOnce);
       if (!live) return;
+      setStoodIn(scene);
       setPlace(found);
       setPicked(false);
     };
@@ -138,11 +145,16 @@ export function Travel({
   }, [awaited]);
 
   const leftAt = useRef(-Infinity);
-  const goingTo: TownId = near === "aws" && !failed ? "devops" : "aws";
+  const goingTo: TownId =
+    near === "aws" && (place || !failed) ? "devops" : "aws";
   const go = () => {
     if (selectedId) leave();
     leftAt.current = performance.now();
-    if (goingTo === "aws" && !place) ask((times) => times + 1);
+    // Closing a card forgets a picked building, as heading home does, but a
+    // service picked on the way there still opens.
+    setBound(goingTo === "aws" ? bound : null);
+    if (goingTo === "devops") setPicked(false);
+    if (goingTo === "aws" && (!place || failed)) ask((times) => times + 1);
     travelTo(goingTo === "aws" ? awsBounds : lent.devops.bounds);
   };
   // Panning over there asks for it too, but only a press tries again.
@@ -196,12 +208,12 @@ export function Travel({
     scene.workshop.shineOn(town.ground);
     scene.refresh();
     // Again once the second city stands there, for its shadows.
-  }, [scene, town, place]);
+  }, [scene, town, stoodIn]);
 
   const [measures] = useState(() => /[?&]fps=1\b/.test(window.location.search));
   const label = `Go to ${goingTo === "aws" ? AWS_NAME : lent.devops.name}`;
   const news =
-    (near === "devops" && !picked) || (place && !failed)
+    (near === "devops" && !picked) || place
       ? ""
       : failed
         ? `${AWS_NAME} could not load. Check your connection and try again.`

@@ -47,14 +47,23 @@ const devopsGroups = (query: string): ListedGroup[] =>
     }),
   }));
 
+// What a city's list holds.
+export interface Listing {
+  readonly search: (query: string) => readonly ListedGroup[];
+  readonly total: number;
+  readonly label: string;
+  readonly examples: string;
+}
+
+export const devopsListing: Listing = {
+  search: devopsGroups,
+  total: conceptCards.length,
+  label: "Buildings by district",
+  examples: "dns, gateway, cache…",
+};
+
 export const Directory = (props: DirectoryProps) => (
-  <BuildingList
-    {...props}
-    search={devopsGroups}
-    total={conceptCards.length}
-    label="Buildings by district"
-    examples="dns, gateway, cache…"
-  />
+  <BuildingList {...props} {...devopsListing} />
 );
 
 // Every building of a city as a plain list, by district, with a search over
@@ -69,12 +78,7 @@ export function BuildingList({
   total,
   label,
   examples,
-}: DirectoryProps & {
-  readonly search: (query: string) => readonly ListedGroup[];
-  readonly total: number;
-  readonly label: string;
-  readonly examples: string;
-}) {
+}: DirectoryProps & Listing) {
   const [query, setQuery] = useState("");
   const searchId = useId();
   const countId = useId();
@@ -139,7 +143,12 @@ export function BuildingList({
             : `${count} of ${total} buildings`}
         </p>
       </form>
-      <nav aria-label={label} className="min-h-0 flex-1 overflow-y-auto p-3">
+      <nav
+        // Another city's list starts at its top.
+        key={label}
+        aria-label={label}
+        className="min-h-0 flex-1 overflow-y-auto p-3"
+      >
         {groups.length === 0 ? (
           <p className="text-sm text-ink-soft">
             Nothing matches “{query.trim()}”.

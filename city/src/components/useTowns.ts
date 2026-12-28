@@ -8,7 +8,7 @@ import { lent } from "@/towns/lent";
 import { boundsOf, slotAmong, townOf, type Place } from "@/towns/town";
 import { PanelHeader, PanelTour } from "./BuildingPanel";
 import { BuildingButton } from "./BuildingShell";
-import { BuildingList, Directory } from "./Directory";
+import { BuildingList, devopsListing } from "./Directory";
 
 Object.assign(lent, {
   devops,
@@ -18,7 +18,7 @@ Object.assign(lent, {
   DesertInFront,
   BuildingButton,
   BuildingList,
-  Directory,
+  devopsListing,
   PanelHeader,
   PanelTour,
   matchRank,
