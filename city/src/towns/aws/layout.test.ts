@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
+import "@/components/useTowns";
+import { devops } from "@/towns/devops";
 import { roadNetwork, tileKey } from "@/lib/roads";
 import type { TileRect } from "@/data/cityGrid";
 import { slabs } from "./ground";
-import { lamps, parks, parkTrees, plots, roadPlan } from "./layout";
+import { lamps, parks, parkTrees, plots, roadPlan, topOf } from "./layout";
+import { kindOf, TOPS } from "./kinds";
 import { AWS_GROUND, AWS_SPAWN, CENTRAL_PARK } from "./place";
 import { QUARTERS } from "./services";
+import { aws } from "./town";
 
 const services = QUARTERS.flatMap((quarter) => quarter.services);
 const network = roadNetwork(roadPlan, plots);
@@ -43,6 +47,35 @@ describe("the new city's plots", () => {
     const homes = new Map(plots.map(({ shape, quarter }) => [shape, quarter]));
     plots.forEach(({ shape, quarter }) =>
       expect(homes.get(shape)).toBe(quarter),
+    );
+  });
+
+  it("give a checked service the building that suits it", () => {
+    QUARTERS.forEach(({ id: quarter, services: its }) => {
+      const mine = plots.filter(({ id }) => its.some((one) => one.id === id));
+      const first = Math.min(...mine.map(({ shape }) => shape));
+      mine.forEach(({ id, shape }) => {
+        const kind = kindOf(quarter, id);
+        if (kind !== undefined) expect(shape - first, id).toBe(kind);
+      });
+    });
+  });
+
+  it("know how high each building is", () => {
+    const topAt = (id: string) => topOf(plots.find((plot) => plot.id === id)!);
+    expect(topAt("aws/iam")).toBe(TOPS["security-identity-and-compliance"][0]);
+    expect(topAt("aws/lambda")).toBe(TOPS.compute[2]);
+    const athena = plots.find(({ id }) => id === "aws/athena")!;
+    expect(topOf(athena)).toBe(devops.buildings[athena.shape].top);
+    expect(aws.byId("aws/iam")!.top).toBe(topAt("aws/iam"));
+  });
+
+  it("leave the other quarters' buildings as they were", () => {
+    const borrowed = plots.filter(
+      ({ id, quarter }) => kindOf(QUARTERS[quarter].id, id) === undefined,
+    );
+    expect(borrowed.map(({ shape }) => shape).join(" ")).toMatchInlineSnapshot(
+      `"4 6 7 5 6 7 5 6 7 5 6 7 5 6 7 5 6 7 5 6 7 5 6 7 5 6 7 5 6 7 5 6 7 5 8 10 11 9 10 11 12 14 15 13 14 15 13 14 15 13 14 15 13 14 15 13 14 15 13 14 15 13 16 18 19 17 18 19 17 18 19 40 42 43 41 42 43 41 42 43 41 42 43 41 42 43 41 42 43 41 44 46 47 45 46 47 45 46 47 45 46 47 45 46 47 45 46 47 45 46 47 45 46 47 45 46 47 45 46 47 45 46 48 50 51 49 52 54 55 53 54 55 53 54 55 53 54 55 53 54 55 56 58 59 57 58 59 60 62 63 61 62 63 61 62 63 64 66 67 65 66 67 65 66 67 65 66 68 70 71 69 70 71 69 70 71 69 72 73 74 76 77 75 76 77 75 76 77 75 78 79 80 81"`,
     );
   });
 

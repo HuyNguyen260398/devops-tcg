@@ -12,15 +12,18 @@ import {
   plots,
   type ServicePlot,
 } from "@/towns/aws/layout";
+import { kindOf } from "@/towns/aws/kinds";
 import { CENTRAL_PARK } from "@/towns/aws/place";
 import { QUARTERS } from "@/towns/aws/services";
 import { centralPark } from "./centralPark";
+import { quarterMeshes } from "./quarters";
 import { pictureOf, type Picture } from "./picture";
 import { rgb, solids } from "./solids";
 
-// Makes the second city out of the first one's model: 82 of its buildings,
-// its trees, small parks and lamps, stamped where towns/aws/layout.ts says and
-// tinted by quarter.
+// Makes the second city. Its checked quarters have buildings of their own
+// (quarters.ts). For the rest it takes the first city's, tinted by quarter,
+// and that city's trees, small parks and lamps for all of it. Everything is
+// stamped where towns/aws/layout.ts says.
 
 // Counted apart from the first city's parts, which start at 1.
 export const FIRST_PART = 1000;
@@ -82,7 +85,6 @@ const pick = (
 interface Stamp {
   readonly mesh: MeshData;
   readonly at: TilePoint;
-  readonly tint?: Tint;
   readonly part?: number;
 }
 
@@ -90,6 +92,20 @@ const tinted = (mesh: MeshData, tint: Tint): MeshData => ({
   ...mesh,
   colours: mesh.colours.map((n, i) => Math.round(n * tint[i % 3])),
 });
+
+// A closed service's own building: nearly grey, and as light as it was.
+const faded = (mesh: MeshData): MeshData => {
+  const { colours } = mesh;
+  return {
+    ...mesh,
+    colours: colours.map((n, i) => {
+      const first = i - (i % 3);
+      const grey =
+        (colours[first] + colours[first + 1] + colours[first + 2]) / 3;
+      return Math.round(0.9 * (0.8 * grey + 0.2 * n));
+    }),
+  };
+};
 
 const merge = (stamps: readonly Stamp[]): MeshData => {
   const corners = stamps.reduce((n, s) => n + s.mesh.materials.length, 0);
@@ -104,7 +120,7 @@ const merge = (stamps: readonly Stamp[]): MeshData => {
   };
   let first = 0;
   let next = 0;
-  for (const { mesh, at, tint, part = 0 } of stamps) {
+  for (const { mesh, at, part = 0 } of stamps) {
     const count = mesh.materials.length;
     const origin = [at.col, at.row, 0];
     out.positions.set(
@@ -112,7 +128,7 @@ const merge = (stamps: readonly Stamp[]): MeshData => {
       first * 3,
     );
     out.normals.set(mesh.normals, first * 3);
-    out.colours.set((tint ? tinted(mesh, tint) : mesh).colours, first * 3);
+    out.colours.set(mesh.colours, first * 3);
     out.materials.set(mesh.materials, first);
     out.parts.fill(part, first, first + count);
     out.index.set(
@@ -210,8 +226,21 @@ const closedIds = new Set(
     services.filter(({ closed }) => closed).map(({ id }) => id),
   ),
 );
-const tintFor = ({ id, quarter }: ServicePlot) =>
-  closedIds.has(id) ? CLOSED : tintOf(QUARTERS[quarter].colour);
+// How a service's building looks, and what casts its shadow.
+const looksFrom = (borrowed: ReturnType<typeof stampsFrom>["buildings"]) => {
+  const own = quarterMeshes();
+  return ({ id, quarter, shape }: ServicePlot) => {
+    const { id: quarterId, colour } = QUARTERS[quarter];
+    const closed = closedIds.has(id);
+    const kind = kindOf(quarterId, id);
+    if (kind !== undefined) {
+      const mesh = own[quarterId][kind];
+      return { mesh: closed ? faded(mesh) : mesh, casters: mesh };
+    }
+    const { mesh, casters } = borrowed[shape];
+    return { mesh: tinted(mesh, closed ? CLOSED : tintOf(colour)), casters };
+  };
+};
 
 const ORIGIN: TilePoint = { col: 0, row: 0 };
 
@@ -222,14 +251,14 @@ export const stampAws = (devops: CityModel): CityModel => {
   );
   // Copies of one thing follow each other, which packs to nearly nothing. The
   // depth test sorts out what hides what.
+  const lookOf = looksFrom(from.buildings);
   const alike = inOrder
-    .map((plot, i) => ({ plot, part: FIRST_PART + i }))
+    .map((plot, i) => ({ plot, part: FIRST_PART + i, look: lookOf(plot) }))
     .sort((a, b) => a.plot.shape - b.plot.shape);
   const standing: Stamp[] = [
-    ...alike.map(({ plot, part }) => ({
-      mesh: from.buildings[plot.shape].mesh,
+    ...alike.map(({ plot, part, look }) => ({
+      mesh: look.mesh,
       at: plot.tile,
-      tint: tintFor(plot),
       part,
     })),
     ...from.gardens.flatMap((mesh, kind) =>
@@ -252,10 +281,7 @@ export const stampAws = (devops: CityModel): CityModel => {
   return {
     city: merge([{ mesh: ground(), at: ORIGIN }, ...standing]),
     casters: merge(
-      alike.map(({ plot }) => ({
-        mesh: from.buildings[plot.shape].casters,
-        at: plot.tile,
-      })),
+      alike.map(({ plot, look }) => ({ mesh: look.casters, at: plot.tile })),
     ),
     sails: EMPTY_MESH,
     hub: { u: 0, v: 0, z: 0 },
@@ -275,10 +301,11 @@ export const stampAws = (devops: CityModel): CityModel => {
 // The same pieces as pictures, by file name.
 export const awsPictures = (devops: CityModel): Record<string, Picture> => {
   const from = stampsFrom(devops);
+  const lookOf = looksFrom(from.buildings);
   const named: [string, MeshData][] = [
     ...plots.map((plot): [string, MeshData] => [
       `shape-${plot.shape}${closedIds.has(plot.id) ? "-closed" : ""}`,
-      tinted(from.buildings[plot.shape].mesh, tintFor(plot)),
+      lookOf(plot).mesh,
     ]),
     ...from.gardens.map((mesh, i): [string, MeshData] => [`park-${i}`, mesh]),
     ...Object.entries(from.trees).map(([species, mesh]): [string, MeshData] => [

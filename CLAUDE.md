@@ -502,10 +502,16 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   neither knows of the other; a `TownDrawing` is how it looks without 3D.
   Building ids are unique across the map: a service's is `aws/<slug>`.
   - Everything lives in `towns/aws/`. `services.ts` lists the services and
-    `layout.ts` deals them plots; its buildings are the first city's, restamped
-    in each quarter's colours at build time (`scripts/model/aws.ts`), into
-    `aws.model` for the 3D and one SVG picture a shape for the drawn map. Its
-    parts are numbered from `firstPart` 1000, past the first city's.
+    `layout.ts` deals them plots. The six quarters in `kinds.ts` have buildings
+    of their own, a landmark and three more each, and `OWN` says which service
+    stands in which. They are plain solids in `scripts/model/quarters.ts`, put
+    in from back to front, and no SVG art; `TOPS` holds their heights, which a
+    test compares with the solids. The other quarters borrow the first city's,
+    restamped in each quarter's colours. `scripts/model/aws.ts` puts both into
+    `aws.model` for the 3D and one SVG picture a shape for the drawn map, at
+    build time. Look at a new building at `/aws/<id>/` by day and night, and
+    with `?3d=0`. Its parts are numbered from `firstPart` 1000, past the first
+    city's.
   - Nobody pays for it without asking. `useTowns` imports `gate.ts` (chunk
     `town-aws-gate`) only for `?aws=1`; `Travel.tsx` in it loads `town-aws` and
     the model on the way there, unpacked in a worker (`scene/unpack.ts`), and
@@ -550,7 +556,7 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   so that it cannot find them.
 - **The 3D has a budget.** `scripts/size.test.ts` holds the first load to
   228,000 bytes, and Three.js, scene and model to 249.6 KB
-  together. The second city's model has 90 KB of its own. It reads `out/`, so run it after a build. `scene/quality.ts` lowers
+  together. The second city's model has 94 KB of its own. It reads `out/`, so run it after a build. `scene/quality.ts` lowers
   the pixel density when a device drops under 30fps. The `chromium-3d`
   Playwright project runs the suite on the 3D city with software WebGL; the
   others run with WebGL off. `perf.spec.ts` has a project of its own,

@@ -149,7 +149,9 @@ export function Travel({
       if (scene) await standIn(scene, found.town, atOnce);
       if (!live) return;
       setStoodIn(scene);
-      setPlace(found);
+      // The scene knows its buildings' shapes only now, and does not say so. A
+      // drawing that is new to the map makes it look again.
+      setPlace(scene ? { ...found, drawing: { ...found.drawing } } : found);
       setPicked(false);
     };
     load().catch((error) => {
@@ -231,10 +233,10 @@ export function Travel({
           : "devops";
   const enter = useCallback(() => {
     // The building in focus is about to leave the page.
-    if (document.activeElement?.closest("[data-building]"))
+    if (town.id !== front && document.activeElement?.closest("[data-building]"))
       document.querySelector<SVGElement>(".city-map")?.focus();
     setAway(front === "aws" ? place : null);
-  }, [front, place, setAway]);
+  }, [front, place, town.id, setAway]);
   useEffect(() => {
     if (front === "devops" && town.id === "devops") return;
     const wait = atOnce ? 0 : leftAt.current + HALFWAY - performance.now();

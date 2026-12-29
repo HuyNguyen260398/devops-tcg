@@ -153,12 +153,13 @@ there is no second set of art. Three.js, the scene and the model stay under
 ### The second city
 
 `https://city.nghuy.link/?aws=1` shows a second city across the desert, with a
-plain building for each of 282 AWS services. It is a trial: no link leads to it,
+building for each of 282 AWS services. It is a trial: no link leads to it,
 and without `?aws=1` the page asks for none of its files.
 
 ```mermaid
 flowchart LR
-    Model[city.model] -- stamped at build time --> Aws[aws.model<br/>about 86 KB]
+    Own[quarters.ts<br/>24 buildings for six quarters] --> Aws
+    Model[city.model] -- stamped at build time --> Aws[aws.model<br/>about 91 KB]
     Model --> Pictures[public/towns/aws<br/>a picture for each shape]
     Gate[gate chunk<br/>travel, blocks, list] -- on the way there --> Aws
     Gate -- without 3D --> Pictures

@@ -15,6 +15,7 @@ import {
   plots,
   roadPlan,
   type ServicePlot,
+  topOf,
 } from "./layout";
 import {
   AWS_GROUND,
@@ -34,10 +35,8 @@ export interface ServiceBuilding extends TownBuilding {
 
 const services = QUARTERS.flatMap(({ services }) => services);
 
-const buildingOf = (
-  { id, tile, footprint, quarter, shape }: ServicePlot,
-  i: number,
-): ServiceBuilding => {
+const buildingOf = (plot: ServicePlot, i: number): ServiceBuilding => {
+  const { id, tile, footprint, quarter, shape } = plot;
   const { id: group, title, colour } = QUARTERS[quarter];
   const ground = footprintCorners(tile, footprint);
   const [top, right, bottom, left] = ground;
@@ -50,8 +49,7 @@ const buildingOf = (
     ground,
     centre: { x: (left.x + right.x) / 2, y: (top.y + bottom.y) / 2 },
     depth: depthKey(tile, footprint),
-    // The first city's building that it is stamped from (scripts/model/aws.ts).
-    top: lent.devops.buildings[shape].top,
+    top: topOf(plot),
     shape,
     closed: services[i].closed,
   };

@@ -110,7 +110,8 @@ test("a second visit works offline", async ({ page, context }) => {
   await page.waitForLoadState("networkidle");
 
   await context.setOffline(true);
-  await page.reload();
+  // Not a refresh, which would stay in the second city.
+  await page.goto("/?aws=1");
   const map = await goThere(page);
   // A picture comes from the worker too.
   const picture = await map
@@ -148,6 +149,11 @@ test.describe("a service's own address", () => {
   }) => {
     await arrive(page, "/aws/s3/", "S3");
     await expect(page).toHaveTitle("S3 · Cloud City");
+    // The flat pictures go once the 3D stands, with nobody touching the map.
+    if (inDepth())
+      await expect(
+        page.locator('[data-building^="aws/"] .building-art'),
+      ).toHaveCount(0, { timeout: 60_000 });
     await expect(card(page, "S3")).toContainText(definition);
     await expect(
       card(page, "S3").getByRole("heading", { name: "S3" }),

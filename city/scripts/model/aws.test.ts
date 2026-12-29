@@ -4,8 +4,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { depthKey } from "@/lib/iso";
 import { WATER, encodeModel, type CityModel } from "@/scene/modelFormat";
 import { lamps, plots } from "@/towns/aws/layout";
+import { kindOf } from "@/towns/aws/kinds";
 import { CENTRAL_PARK } from "@/towns/aws/place";
+import { QUARTERS } from "@/towns/aws/services";
 import { exportCity } from "./export";
+import { quarterMeshes } from "./quarters";
 
 describe("the second city, stamped from the first", () => {
   let devops: CityModel;
@@ -49,6 +52,42 @@ describe("the second city, stamped from the first", () => {
     expect(astray).toBe(0);
   });
 
+  // A service's own corners, with their colours in threes.
+  const cornersOf = (id: string) => {
+    const part = 1000 + aws.partIds.indexOf(id);
+    return [...aws.city.parts.keys()]
+      .filter((i) => aws.city.parts[i] === part)
+      .map((i) => [...aws.city.colours.subarray(i * 3, i * 3 + 3)]);
+  };
+
+  it("stands a checked service in its own building, in its own colours", () => {
+    const own = quarterMeshes();
+    const [station, , solar] = own.compute;
+    const three = (colours: Uint8Array) =>
+      Array.from({ length: colours.length / 3 }, (_, i) => [
+        ...colours.subarray(i * 3, i * 3 + 3),
+      ]);
+    expect(cornersOf("aws/ec2")).toEqual(three(station.colours));
+    expect(cornersOf("aws/lambda")).toEqual(three(solar.colours));
+    expect(cornersOf("aws/athena").length).not.toBe(station.materials.length);
+  });
+
+  it("fades a closed one, and leaves it light enough to read", () => {
+    const closed = QUARTERS.flatMap(({ id: quarter, services }) =>
+      services.filter(({ id, closed }) => closed && kindOf(quarter, id)),
+    );
+    expect(closed.length).toBeGreaterThan(3);
+    closed.forEach(({ id }) => {
+      const corners = cornersOf(id);
+      corners.forEach((rgb) =>
+        expect(Math.max(...rgb) - Math.min(...rgb), id).toBeLessThan(40),
+      );
+      const mean =
+        corners.flat().reduce((a, b) => a + b, 0) / corners.length / 3;
+      expect(mean, id).toBeGreaterThan(110);
+    });
+  });
+
   it("has water in the central park, and its street lamps", () => {
     const { positions, materials } = aws.city;
     const { col, row, cols, rows } = CENTRAL_PARK;
@@ -82,7 +121,7 @@ describe("the second city, stamped from the first", () => {
 
   it("fits its size limit, and is the same bytes every time", () => {
     const bytes = encodeModel(aws);
-    expect(gzipSync(bytes, { level: 9 }).length).toBeLessThanOrEqual(90_000);
+    expect(gzipSync(bytes, { level: 9 }).length).toBeLessThanOrEqual(94_000);
     expect(encodeModel(stamps.stampAws(devops))).toEqual(bytes);
   }, 60_000);
 
