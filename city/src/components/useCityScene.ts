@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { whenIdle } from "@/lib/whenIdle";
 import type { CityScene } from "@/scene/CityScene";
 
 // off: the SVG map is all there is, for now or for good.
@@ -22,17 +23,6 @@ export interface CitySceneOptions {
 
 const OFF: SceneState = { status: "off", scene: null };
 const LOADING: SceneState = { status: "loading", scene: null };
-
-// Safari cannot say when it is idle, so it gets a short rest instead.
-const REST = 200;
-const whenIdle = (run: () => void): (() => void) => {
-  if (typeof requestIdleCallback === "function") {
-    const id = requestIdleCallback(run, { timeout: 2000 });
-    return () => cancelIdleCallback(id);
-  }
-  const id = setTimeout(run, REST);
-  return () => clearTimeout(id);
-};
 
 const savesData = () =>
   (navigator as { connection?: { saveData?: boolean } }).connection

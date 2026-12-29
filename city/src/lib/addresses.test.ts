@@ -22,23 +22,19 @@ describe("reading an address", () => {
 });
 
 describe("writing an address", () => {
-  it("is what it always was for a visitor without the second city", () => {
-    expect(writeAddress(home, false, "?3d=0")).toBe("/");
-    expect(writeAddress(dns, false, "?utm=x")).toBe("/b/dns/");
+  it("is the building's, or its city's", () => {
+    expect(writeAddress(home, "")).toBe("/");
+    expect(writeAddress(dns, "?utm=x")).toBe("/b/dns/");
+    expect(writeAddress(s3, "")).toBe("/aws/s3/");
+    expect(writeAddress(cloud, "")).toBe("/aws/");
   });
 
-  it("keeps the second city through a refresh", () => {
-    expect(writeAddress(home, true, "?aws=1")).toBe("/?aws=1");
-    expect(writeAddress(dns, true, "?aws=1")).toBe("/b/dns/?aws=1");
-    // From /aws/s3/, which needs no such word.
-    expect(writeAddress(dns, true, "")).toBe("/b/dns/?aws=1");
-    expect(writeAddress(s3, true, "?aws=1")).toBe("/aws/s3/");
-    expect(writeAddress(cloud, true, "?aws=1")).toBe("/aws/");
-  });
+  it("drops what the trial asked for", () =>
+    expect(writeAddress(home, "?aws=1")).toBe("/"));
 
-  it("keeps what else was asked of the trial, and nothing unknown", () => {
+  it("keeps how the city is to be shown, and nothing unknown", () => {
     const search = "?aws=1&fps=1&3d=0&utm=x";
-    expect(writeAddress(dns, true, search)).toBe("/b/dns/?aws=1&fps=1&3d=0");
-    expect(writeAddress(s3, true, search)).toBe("/aws/s3/?fps=1&3d=0");
+    expect(writeAddress(dns, search)).toBe("/b/dns/?fps=1&3d=0");
+    expect(writeAddress(s3, search)).toBe("/aws/s3/?fps=1&3d=0");
   });
 });

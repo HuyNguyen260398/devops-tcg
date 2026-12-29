@@ -22,7 +22,7 @@ it("keeps the page's words, and offers the first city, when nothing of the secon
   // A connection that hangs never fails, so the way out is there from the start.
   expect(
     screen.getByRole("link", { name: "Go to DevOps City" }),
-  ).toHaveAttribute("href", "/?aws=1");
+  ).toHaveAttribute("href", "/");
   expect(screen.getByText("Cloud City is loading…")).toBeInTheDocument();
   expect(await screen.findByText(FAILED)).toBeInTheDocument();
   // Before the text, which is longer than a phone.
@@ -46,11 +46,23 @@ it("keeps the page's words, and offers the first city, when nothing of the secon
     "DevOps City",
   );
   expect(document.querySelector(".city-view")).not.toHaveAttribute("inert");
-  expect(window.location.pathname + window.location.search).toBe("/?aws=1");
+  expect(window.location.pathname + window.location.search).toBe("/");
 
   // Back to the service, whose words are all there is of it.
   window.history.replaceState(null, "", "/aws/s3/");
   fireEvent.popState(window);
   expect(screen.getByText("What S3 is.")).toBeInTheDocument();
   expect(screen.getByText(FAILED)).toBeInTheDocument();
+});
+
+it("says nothing on a plain visit when the way there does not load", async () => {
+  window.history.replaceState(null, "", "/");
+  render(<CityShell />);
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await vi.dynamicImportSettled();
+  });
+  expect(screen.queryByText(/could not load|is loading/)).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Go to/ })).toBeNull();
+  expect(document.querySelectorAll("[data-building]")).toHaveLength(99);
 });

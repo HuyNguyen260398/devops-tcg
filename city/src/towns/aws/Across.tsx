@@ -21,7 +21,7 @@ const across = (id: string) =>
         links: (RELATED[id] ?? []).map((other) => ({
           id: other,
           title: devops.byId(other)!.title,
-          href: `/b/${other}/?aws=1`,
+          href: `/b/${other}/`,
         })),
       }
     : {
