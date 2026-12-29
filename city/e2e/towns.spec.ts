@@ -110,7 +110,8 @@ test("a second visit works offline", async ({ page, context }) => {
   await page.waitForLoadState("networkidle");
 
   await context.setOffline(true);
-  await page.reload();
+  // Not a refresh, which would stay in the second city.
+  await page.goto("/?aws=1");
   const map = await goThere(page);
   // A picture comes from the worker too.
   const picture = await map
