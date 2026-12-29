@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { cameraOf, inDepth, openCity, settled, visibleBuilding } from "./city";
 
-// The second city, which only an address with ?aws=1 leads to.
+// The second city, across the desert from the first.
 
 const secondCity = (page: Page) =>
   page.getByRole("application", { name: "Cloud City map" });
@@ -14,23 +14,77 @@ const goThere = async (page: Page) => {
   return map;
 };
 
-test("asks for nothing of the second city without ?aws=1", async ({ page }) => {
+const FAILED = "Cloud City could not load. Check your connection";
+
+test("asks only for the way there on a plain visit", async ({ page }) => {
   const asked: string[] = [];
   page.on("request", (request) => asked.push(new URL(request.url()).pathname));
   await openCity(page);
+  await expect(
+    page.getByRole("button", { name: "Go to Cloud City" }),
+  ).toBeVisible();
+  // In 3D the drawing leaves once the scene stands.
+  if (!inDepth()) await expect(page.locator(".skyline")).toHaveCount(1);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
 
-  expect(asked.length).toBeGreaterThan(5);
-  expect(
-    asked.filter((path) => /town-aws|\/aws\.[^/]*\.model|\/towns\//.test(path)),
-  ).toEqual([]);
-  await expect(page.getByRole("button", { name: /^Go to/ })).toHaveCount(0);
+  const second = asked.filter((path) =>
+    /town-aws|\/aws\.[^/]*\.model|\/towns\/|\/aws\//.test(path),
+  );
+  expect(second.length).toBeGreaterThan(0);
+  second.forEach((path) => expect(path).toMatch(/\/town-aws-gate\./));
+});
+
+test("goes on opening an address from the trial", async ({ page }) => {
+  await openCity(page, "/b/dns/?aws=1");
+  await expect(page.getByRole("article", { name: "DNS" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/:\d+\/$/);
+  await goThere(page);
+});
+
+test.describe("when the way there does not load", () => {
+  test.use({ serviceWorkers: "block" });
+
+  test("the first city is all there is, and says nothing", async ({ page }) => {
+    let tried = 0;
+    await page.route("**/town-aws-gate*", (route) => {
+      tried += 1;
+      return route.abort();
+    });
+    await openCity(page);
+    await expect.poll(() => tried).toBeGreaterThan(0);
+    await page.waitForTimeout(500);
+    await expect(page.getByRole("button", { name: /^Go to/ })).toHaveCount(0);
+    await expect(page.getByText(/could not load|is loading/)).toHaveCount(0);
+    await expect(page.locator(".city-map [data-building]")).toHaveCount(99);
+  });
+});
+
+test("offline, says that it cannot go to a city never seen", async ({
+  page,
+  context,
+}) => {
+  test.skip(
+    test.info().project.name !== "chromium",
+    "service worker behaviour is checked once, on desktop Chromium",
+  );
+  await openCity(page);
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await context.setOffline(true);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Go to Cloud City" }).click();
+  await expect(page.getByText(FAILED)).toBeVisible();
+  await expect(page.locator(".city-map [data-building]")).toHaveCount(99);
+  await context.setOffline(false);
 });
 
 test("travels there, opens a service and goes back to a building", async ({
   page,
 }) => {
-  await openCity(page, "/?aws=1");
+  await openCity(page);
   const map = await goThere(page);
   await expect(page.getByText("Arrived in Cloud City.")).toBeAttached();
   await expect(page.locator(".city-avatar")).toHaveAttribute(
@@ -63,11 +117,11 @@ test("travels there, opens a service and goes back to a building", async ({
   await home.getByRole("button", { name: "DNS" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("article", { name: "DNS" })).toBeVisible();
-  await expect(page).toHaveURL(/\/b\/dns\/\?aws=1$/);
+  await expect(page).toHaveURL(/\/b\/dns\/$/);
 });
 
 test("finds a service from the first city's list", async ({ page }) => {
-  await openCity(page, "/?aws=1");
+  await openCity(page);
   await page.getByRole("button", { name: "All buildings" }).click();
   await page.getByRole("button", { name: "Cloud City", exact: true }).click();
   await page.getByRole("searchbox").fill("s3");
@@ -81,7 +135,7 @@ test("finds a service from the first city's list", async ({ page }) => {
 test("the second city has no serious accessibility violations", async ({
   page,
 }) => {
-  await openCity(page, "/?aws=1");
+  await openCity(page);
   await goThere(page);
   await page.waitForTimeout(600);
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -99,7 +153,7 @@ test("a second visit works offline", async ({ page, context }) => {
     test.info().project.name !== "chromium",
     "service worker behaviour is checked once, on desktop Chromium",
   );
-  await openCity(page, "/?aws=1");
+  await openCity(page);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
   await expect
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
@@ -111,7 +165,7 @@ test("a second visit works offline", async ({ page, context }) => {
 
   await context.setOffline(true);
   // Not a refresh, which would stay in the second city.
-  await page.goto("/?aws=1");
+  await page.goto("/");
   const map = await goThere(page);
   // A picture comes from the worker too.
   const picture = await map
@@ -205,8 +259,8 @@ test.describe("a service's own address", () => {
       page.getByRole("application", { name: "DevOps City map" }),
     ).toBeVisible();
     await expect(page.locator('[data-concept="aws-vpc"]')).toBeVisible();
-    await expect(page).toHaveURL(/\/b\/aws-vpc\/\?aws=1$/);
-    // A refresh does not take the second city away.
+    await expect(page).toHaveURL(/\/b\/aws-vpc\/$/);
+    // A refresh opens the same card.
     await page.reload();
     await expect(page.locator('[data-concept="aws-vpc"]')).toBeVisible();
     // On a phone the open card stands over the map's buttons.
@@ -261,9 +315,7 @@ test.describe("a service's own address", () => {
       // The 3D asks for the city again when it comes, so let it come first.
       if (inDepth())
         await expect(page.locator(".city-view[data-bare]")).toBeAttached();
-      await expect(
-        page.getByText("Cloud City could not load. Check your connection"),
-      ).toBeInViewport();
+      await expect(page.getByText(FAILED)).toBeInViewport();
       await expect(page.locator(".arrival")).toContainText(definition);
       expect(await serious(page)).toEqual([]);
       await page.unroute("**/towns/aws/boxes.json");

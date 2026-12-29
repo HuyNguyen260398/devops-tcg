@@ -9,8 +9,6 @@ export const metadata: Metadata = {
   title: AWS_NAME,
   description: `${services.length} AWS services as buildings in a city, a quarter for each kind.`,
   alternates: { canonical: "/aws/" },
-  // Until the city opens to everybody.
-  robots: { index: false },
 };
 
 // The map, opened on the second city.

@@ -86,6 +86,11 @@ for (const walking of [false, true]) {
     page,
   }) => {
     await openCity(page);
+    // The other city's skyline comes a moment later, and is part of the map.
+    await expect(
+      page.getByRole("button", { name: "Go to Cloud City" }),
+    ).toBeVisible();
+    await expect(page.locator(".skyline")).toHaveCount(1);
     // The offline copy of the city is put away first: it is a one-off.
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
     const client = await page.context().newCDPSession(page);
@@ -115,7 +120,7 @@ for (const walking of [false, true]) {
 test("pans smoothly in the second city, drawn, on a slow phone @slow", async ({
   page,
 }) => {
-  await openCity(page, "/?aws=1");
+  await openCity(page);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
   await page.getByRole("button", { name: "Go to Cloud City" }).click();
   await expect(page.locator(".city-map [data-building]")).toHaveCount(282);
