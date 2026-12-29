@@ -49,13 +49,22 @@ describe("a service's page", () => {
       ...s3.keywords,
       ...s3.components.map(({ description }) => description),
       ...s3.howItWorks.map(({ description }) => description),
-      "Not yet checked against Amazon’s pages.",
     ].forEach((words) => expect(said).toHaveTextContent(words));
+    expect(said).not.toHaveTextContent("Not yet checked");
     expect(said.querySelector("a")).toHaveAttribute("href", s3.url);
     // The map behind it is not there for anybody yet.
     expect(
       document.querySelector(".city-view")!.closest("[inert]"),
     ).not.toBeNull();
+  });
+
+  it("says when a service's quarter has not been checked yet", () => {
+    document.body.innerHTML = renderToString(
+      <ServicePage params={{ id: "sqs" }} />,
+    );
+    expect(document.querySelector("article")).toHaveTextContent(
+      "Not yet checked against Amazon’s pages.",
+    );
   });
 });
 
