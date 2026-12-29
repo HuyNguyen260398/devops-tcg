@@ -1,7 +1,8 @@
 import type { TilePoint } from "@/lib/iso";
 import type { TreeSpecies } from "@/lib/props";
 import type { Plot, RoadPlan } from "@/lib/roads";
-import { kindOf } from "./kinds";
+import { lent } from "@/towns/lent";
+import { kindOf, TOPS } from "./kinds";
 import { AWS_GROUND, CENTRAL_PARK } from "./place";
 import { QUARTERS } from "./services";
 
@@ -102,6 +103,16 @@ export const plots: readonly ServicePlot[] = buildings.map((building, i) => ({
   tile: free[i],
   footprint: { cols: 2, rows: 2 },
 }));
+
+// How far a plot's building rises above its highest corner, in world pixels:
+// its own, or the first city's that it is stamped from.
+export const topOf = ({ id, quarter, shape }: ServicePlot): number => {
+  const { id: quarterId } = QUARTERS[quarter];
+  const kind = kindOf(quarterId, id);
+  return kind === undefined
+    ? lent.devops.buildings[shape].top
+    : TOPS[quarterId][kind];
+};
 
 // One lamp on every block's front corner, and one on every other's back corner.
 const VERGE = 0.12;

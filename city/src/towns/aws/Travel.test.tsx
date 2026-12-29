@@ -353,7 +353,7 @@ describe("with the 3D city", () => {
   });
 
   it("takes its pictures away once the 3D stands, whatever came first", async () => {
-    const outlines = new Map<string, string>();
+    let outlines = new Map<string, string>();
     // It takes a part a frame, so it stands after the map gave up its drawing.
     world.added.mockImplementation(async () => {
       await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -378,6 +378,21 @@ describe("with the 3D city", () => {
     await settle(1000);
     expect(pictures()).toBe(0);
     expect(s3).toHaveFocus();
+
+    // The graphics are taken away, and come back.
+    world.state = { status: "off", scene: null };
+    fireEvent.click(button("Zoom in"));
+    await settle(500);
+    expect(pictures()).toBe(282);
+    outlines = new Map();
+    world.state = {
+      status: "ready",
+      scene: { ...scene(), outlines } as unknown as CityScene,
+    };
+    fireEvent.click(button("Zoom in"));
+    await settle(500);
+    await settle(1000);
+    expect(pictures()).toBe(0);
   });
 
   it("arrives once the city stands there, and turns the sun to it", async () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { OWN } from "@/towns/aws/kinds";
+import { OWN, TOPS } from "@/towns/aws/kinds";
 import { WINDOW, type MeshData } from "@/scene/modelFormat";
+import { pictureOf } from "./picture";
 import { quarterMeshes } from "./quarters";
 
 const meshes = quarterMeshes();
@@ -23,6 +24,17 @@ describe("the six quarters' own buildings", () => {
     });
     expect(Math.min(...along(mesh, 2))).toBeCloseTo(0.06, 2);
     expect(Math.max(...along(mesh, 2))).toBeLessThanOrEqual(2.6);
+  });
+
+  // Where a label, a card's tail and a tap look for the roof.
+  it("are as high as the map takes them to be", () => {
+    const tops = Object.fromEntries(
+      Object.entries(meshes).map(([quarter, four]) => [
+        quarter,
+        four.map((mesh) => -pictureOf(mesh).box.minY),
+      ]),
+    );
+    expect(TOPS).toEqual(tops);
   });
 
   it.each(named)("%s is light enough", (_, { index }) => {

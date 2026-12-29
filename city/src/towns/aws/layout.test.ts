@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
+import "@/components/useTowns";
+import { devops } from "@/towns/devops";
 import { roadNetwork, tileKey } from "@/lib/roads";
 import type { TileRect } from "@/data/cityGrid";
 import { slabs } from "./ground";
-import { lamps, parks, parkTrees, plots, roadPlan } from "./layout";
-import { kindOf } from "./kinds";
+import { lamps, parks, parkTrees, plots, roadPlan, topOf } from "./layout";
+import { kindOf, TOPS } from "./kinds";
 import { AWS_GROUND, AWS_SPAWN, CENTRAL_PARK } from "./place";
 import { QUARTERS } from "./services";
+import { aws } from "./town";
 
 const services = QUARTERS.flatMap((quarter) => quarter.services);
 const network = roadNetwork(roadPlan, plots);
@@ -56,6 +59,15 @@ describe("the new city's plots", () => {
         if (kind !== undefined) expect(shape - first, id).toBe(kind);
       });
     });
+  });
+
+  it("know how high each building is", () => {
+    const topAt = (id: string) => topOf(plots.find((plot) => plot.id === id)!);
+    expect(topAt("aws/iam")).toBe(TOPS["security-identity-and-compliance"][0]);
+    expect(topAt("aws/lambda")).toBe(TOPS.compute[2]);
+    const athena = plots.find(({ id }) => id === "aws/athena")!;
+    expect(topOf(athena)).toBe(devops.buildings[athena.shape].top);
+    expect(aws.byId("aws/iam")!.top).toBe(topAt("aws/iam"));
   });
 
   it("leave the other quarters' buildings as they were", () => {

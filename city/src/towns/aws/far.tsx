@@ -13,7 +13,7 @@ import { CITY_SIZE, type TileRect } from "@/data/cityGrid";
 import { lent } from "@/towns/lent";
 import type { Place, TownDrawing, TownId } from "@/towns/town";
 import { INSET } from "./blocks";
-import { plots } from "./layout";
+import { plots, topOf } from "./layout";
 import { AWS_GROUND } from "./place";
 import { QUARTERS } from "./services";
 
@@ -45,14 +45,12 @@ export const devopsBlocks: readonly Block[] = devops.buildings.map(
     colour,
   }),
 );
-export const awsBlocks: readonly Block[] = plots.map(
-  ({ tile, footprint, shape, quarter }) => ({
-    tile,
-    footprint,
-    height: heightOf(devops.buildings[shape].top),
-    colour: QUARTERS[quarter].colour,
-  }),
-);
+export const awsBlocks: readonly Block[] = plots.map((plot) => ({
+  tile: plot.tile,
+  footprint: plot.footprint,
+  height: heightOf(topOf(plot)),
+  colour: QUARTERS[plot.quarter].colour,
+}));
 
 export const awsBounds = lent.boundsOf(AWS_GROUND);
 export const clearing = clearingFor(AWS_GROUND);

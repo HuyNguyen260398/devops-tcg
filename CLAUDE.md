@@ -88,7 +88,7 @@ Non-obvious mechanisms worth knowing before editing `ConceptDeck.tsx`:
   `--depth` (`|offset|`) and `--side` (`-1`/`0`/`1`) that place it. `globals.css`
   turns those two numbers into one formula for every rank — how far out it
   sits, how much it shrinks, which way it tilts, how far it has faded — and
-  transitions between them, so changing the index makes the _same DOM node_
+  transitions between them, so changing the index makes the *same DOM node*
   travel from one slot to the next. How many ranks are mounted comes from the
   viewport: `RANK_BREAKPOINTS` in `ConceptDeck.tsx` (derived from the
   `--slot-*` geometry tokens, and re-measured on resize) says how many fit, so
@@ -130,7 +130,7 @@ Non-obvious mechanisms worth knowing before editing `ConceptDeck.tsx`:
   another card before the reel had moved a pixel — and then slides that order
   past, right to left, by advancing the active index one step at a time. Each
   step writes its own `--travel` and `--travel-ease` onto the track before the
-  index changes, so the reel _is_ the ordinary slot transition, repeated: eight
+  index changes, so the reel *is* the ordinary slot transition, repeated: eight
   to eleven steps run flat out and linear at `SPIN_FAST`, then the last
   `SPIN_BRAKE_STEPS` stretch towards `SPIN_SLOWEST` and the final one eases out
   onto the card it stops on. There is no second animation system and no timing
@@ -155,7 +155,7 @@ Non-obvious mechanisms worth knowing before editing `ConceptDeck.tsx`:
 - **Two layouts, one filtered array.** `ConceptExplorer` is the shell: it owns
   the search filter, the stored view preference (`devops-tcg-view`, a second
   key alongside the theme's) and a mount-time `matchMedia("(min-width:
-1024px)")` measurement, and renders nothing that depends on the viewport
+  1024px)")` measurement, and renders nothing that depends on the viewport
   until that measurement lands — the same placeholder beat the deck already
   takes for its shuffle, which is why the view preference needs no pre-paint
   script the way the theme does. Matching lives in `packages/concepts/src/filterCards.ts`:
@@ -199,7 +199,7 @@ Non-obvious mechanisms worth knowing before editing `ConceptDeck.tsx`:
   so on iOS the turned-away face painted its mirrored text straight through the
   face in view. `backface-visibility: hidden` stays for the browsers that
   honour it, but correctness comes from `.card-face-*` being `visibility:
-hidden` by default and switched on by `data-face` with a `--flip-half` delay,
+  hidden` by default and switched on by `data-face` with a `--flip-half` delay,
   so the swap lands exactly where both faces are edge-on. `--flip-half` must
   stay half of `--flip`, and a card leaving the centre resets its flip with no
   transition because its back face unmounts in the same render.
@@ -213,7 +213,7 @@ hidden` by default and switched on by `data-face` with a `--flip-half` delay,
   the start of the page load, and it also waits for the viewport measurement.
   Arriving, the grid gets `data-arriving` for `GRID_ARRIVE` (a CSS fade) and
   the deck gets `dealOnArrival`, which calls its own `shuffle()` once and
-  reports back through `onArrived` when the reel stops — the entrance _is_ the
+  reports back through `onArrived` when the reel stops — the entrance *is* the
   Shuffle button's reel, not a second animation. Under reduced motion there is
   no hold, no reel and no fade. Nothing but mounting restarts it, so a filter,
   a view switch or a resize never replays it. Unit tests opt out with
@@ -289,7 +289,6 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   - the per-district counts from the spec hold.
 
   A new card fails it until it has a cell.
-
 - **The SVG budget.** The map is plain React SVG, no canvas and no library:
   `lib/iso.ts` projects a 2:1 diamond grid (64×32 tiles), `lib/world.ts`
   sorts buildings into painter's order, and every building is a focusable
@@ -506,12 +505,13 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
     `layout.ts` deals them plots. The six quarters in `kinds.ts` have buildings
     of their own, a landmark and three more each, and `OWN` says which service
     stands in which. They are plain solids in `scripts/model/quarters.ts`, put
-    in from back to front, and no SVG art. The other quarters borrow the first
-    city's, restamped in each quarter's colours. `scripts/model/aws.ts` puts
-    both into `aws.model` for the 3D and one SVG picture a shape for the drawn
-    map, at build time. Look at a new building at `/aws/<id>/` by day and night,
-    and with `?3d=0`. Its parts are numbered from `firstPart` 1000, past the
-    first city's.
+    in from back to front, and no SVG art; `TOPS` holds their heights, which a
+    test compares with the solids. The other quarters borrow the first city's,
+    restamped in each quarter's colours. `scripts/model/aws.ts` puts both into
+    `aws.model` for the 3D and one SVG picture a shape for the drawn map, at
+    build time. Look at a new building at `/aws/<id>/` by day and night, and
+    with `?3d=0`. Its parts are numbered from `firstPart` 1000, past the first
+    city's.
   - Nobody pays for it without asking. `useTowns` imports `gate.ts` (chunk
     `town-aws-gate`) only for `?aws=1`; `Travel.tsx` in it loads `town-aws` and
     the model on the way there, unpacked in a worker (`scene/unpack.ts`), and
@@ -637,7 +637,7 @@ and CSS shows whichever the active `data-theme` calls for. Any new markup
 styles itself from the theme tokens, so it works in both themes without a
 second pass.
 
-The sketch drawing has to survive a crop in _both_ directions. The artwork
+The sketch drawing has to survive a crop in *both* directions. The artwork
 window fits with `cover` and changes aspect with the viewport, so a 320px card
 crops the sides of the `0 0 278 220` viewBox while a wider one crops the top and
 bottom — sizing for either alone clips the drawing on the other. Compose it
@@ -650,7 +650,7 @@ Playwright suite asserts that the drawing loads, not that it is intact.
 The WebP crops too, but only sideways: the window keeps the full 1350px height
 at every width and takes a centred horizontal band of the 2400px frame —
 roughly `x 574..1826` at 320px, against `x 138..2262` from 480px up. What
-belongs in that middle half is the _subject_, not the composition's bounding
+belongs in that middle half is the *subject*, not the composition's bounding
 box. Kubernetes Pod shifts its whole scene left for exactly that reason: the
 pod itself sits centred, and the discarded pod beside it is what a phone loses.
 
@@ -665,7 +665,7 @@ editing a source. `THEME_COLORS` in `src/lib/theme.ts` repeats each theme's
 `--paper` for `<meta name="theme-color">`, and a unit test holds them equal.
 Below 1024px every search control is a 44px target and the field types at
 16px, or iOS zooms the page into it; `e2e/pwa.spec.ts` asserts both. The shell
-pads top and bottom by the _larger_ of the two safe-area insets, so the card
+pads top and bottom by the *larger* of the two safe-area insets, so the card
 stays centred under a notch taller than the home indicator; Chromium can
 emulate the insets (`Emulation.setSafeAreaInsetsOverride` over CDP), and the
 notched-phone spec in `e2e/pwa.spec.ts` measures it — macOS screenshots alone

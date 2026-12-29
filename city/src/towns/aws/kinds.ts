@@ -88,6 +88,17 @@ export const OWN: Readonly<
   ],
 };
 
+// How high their drawings rise above the plot's highest corner, in world
+// pixels. A test holds them to the buildings.
+export const TOPS: Readonly<Record<string, readonly number[]>> = {
+  "security-identity-and-compliance": [48, 31, 40, 49],
+  containers: [40, 21, 32, 35],
+  compute: [36, 20, 30, 14],
+  storage: [30, 31, 26, 18],
+  databases: [39, 47, 30, 17],
+  "networking-and-content-delivery": [27, 19, 59, 31],
+};
+
 // Undefined where the quarter borrows its buildings.
 export const kindOf = (
   quarterId: string,

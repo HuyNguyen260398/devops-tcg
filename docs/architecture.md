@@ -39,16 +39,16 @@ the final publish sequence after infrastructure is available.
 
 ## Resource Ownership
 
-| Directory                       | Responsibility                                                                                                                                                                |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `frontend/`                     | Typed card content, accessible interaction, static export, unit and browser tests                                                                                             |
-| `infra/bootstrap/`              | One-time private/versioned S3 state bucket and DynamoDB lock table                                                                                                            |
-| `infra/modules/domain/`         | Existing public-zone lookup, exact-domain ACM certificate, and DNS validation records                                                                                         |
-| `infra/modules/frontend/`       | Private/versioned site bucket, OAC, bucket policy, CloudFront caching, HTTPS, headers, and 404 behavior                                                                       |
-| `infra/envs/prod/`              | Regional providers, module composition, `tcg.nghuy.link` A/AAAA aliases, and deploy outputs                                                                                   |
-| `infra/envs/city-prod/`         | The same composition for `city.nghuy.link` (see "DevOps City")                                                                                                                |
-| `.github/workflows/quality.yml` | Frontend gates, offline infrastructure checks, and conditional OIDC plan                                                                                                      |
-| `.github/workflows/deploy.yml`  | Staged pipeline: configuration preflight, pnpm gate, protected OIDC apply with static publish, invalidation and HTTPS smoke check, then the run report and Slack notification |
+| Directory | Responsibility |
+| --- | --- |
+| `frontend/` | Typed card content, accessible interaction, static export, unit and browser tests |
+| `infra/bootstrap/` | One-time private/versioned S3 state bucket and DynamoDB lock table |
+| `infra/modules/domain/` | Existing public-zone lookup, exact-domain ACM certificate, and DNS validation records |
+| `infra/modules/frontend/` | Private/versioned site bucket, OAC, bucket policy, CloudFront caching, HTTPS, headers, and 404 behavior |
+| `infra/envs/prod/` | Regional providers, module composition, `tcg.nghuy.link` A/AAAA aliases, and deploy outputs |
+| `infra/envs/city-prod/` | The same composition for `city.nghuy.link` (see "DevOps City") |
+| `.github/workflows/quality.yml` | Frontend gates, offline infrastructure checks, and conditional OIDC plan |
+| `.github/workflows/deploy.yml` | Staged pipeline: configuration preflight, pnpm gate, protected OIDC apply with static publish, invalidation and HTTPS smoke check, then the run report and Slack notification |
 
 The `nghuy.link.` hosted zone is external shared infrastructure. Terraform reads
 its ID and manages only records required by `tcg.nghuy.link`.
@@ -117,11 +117,11 @@ flowchart LR
     City --> Citysite[city.nghuy.link<br/>envs/city-prod]
 ```
 
-| Path                                | Responsibility                                                                                                                          |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/concepts/`                | The card data, its types and `filterCards`, shared by both apps as `@devops/concepts`                                                   |
-| `city/`                             | The map: iso projection, painter's order, camera, building panel, directory search, one static page per building at `/b/<id>/`          |
-| `infra/envs/city-prod/`             | The same `domain` and `frontend` modules for `city.nghuy.link`, with state key `city-prod/terraform.tfstate`                            |
+| Path | Responsibility |
+| --- | --- |
+| `packages/concepts/` | The card data, its types and `filterCards`, shared by both apps as `@devops/concepts` |
+| `city/` | The map: iso projection, painter's order, camera, building panel, directory search, one static page per building at `/b/<id>/` |
+| `infra/envs/city-prod/` | The same `domain` and `frontend` modules for `city.nghuy.link`, with state key `city-prod/terraform.tfstate` |
 | `.github/workflows/deploy-city.yml` | The city's staged deploy: preflight, city gate, protected OIDC apply, sync, invalidation, and an HTTPS smoke check of `/` and `/b/dns/` |
 
 A push to `main` deploys whichever site it touches: `deploy.yml` ignores
