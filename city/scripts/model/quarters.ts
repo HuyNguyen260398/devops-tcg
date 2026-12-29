@@ -252,11 +252,11 @@ const ORANGE = "#d9853f";
 
 const powerStation = (on: Plot) => {
   const tower = (u: number, v: number) => {
-    on.ring(u, v, [0.24, 1.3], [0, 1.3], "#8d8577", 14);
-    on.ring(u, v, [0.36, 0], [0.25, 0.75], "#e4dccd", 14);
-    on.ring(u, v, [0.25, 0.75], [0.29, 1.35], "#eae3d5", 14);
-    on.ring(u, v, [0.262, 1.1], [0.281, 1.22], ORANGE, 14);
-    on.ring(u, v, [0.29, 1.35], [0.22, 1.35], "#cfc5b4", 14);
+    on.ring(u, v, [0.24, 1.3], [0, 1.3], "#8d8577", 12);
+    on.ring(u, v, [0.36, 0], [0.25, 0.75], "#e4dccd", 12);
+    on.ring(u, v, [0.25, 0.75], [0.29, 1.35], "#eae3d5", 12);
+    on.ring(u, v, [0.262, 1.1], [0.281, 1.22], ORANGE, 12);
+    on.ring(u, v, [0.29, 1.35], [0.22, 1.35], "#cfc5b4", 12);
   };
   tower(0.5, 0.5);
   tower(1.3, 0.45);
@@ -421,8 +421,8 @@ const library = (on: Plot) => {
   on.windows("east", [1.6, 0.42, 0.35], 4, 0.29, 0.16, 0.42, LIT);
   on.windows("south", [0.42, 1.6, 0.35], 4, 0.29, 0.16, 0.42, LIT);
   on.box(0.25, 0.25, 1.4, 1.4, 0.97, 0.1, PALE);
-  on.ring(0.95, 0.95, [0.5, 1.07], [0.5, 1.32], PALE, 16);
-  on.dome(0.95, 0.95, 0.5, 1.32, COPPER, 16);
+  on.ring(0.95, 0.95, [0.5, 1.07], [0.5, 1.32], PALE, 12);
+  on.dome(0.95, 0.95, 0.5, 1.32, COPPER, 12);
   on.ring(0.95, 0.95, [0.1, 1.8], [0.1, 1.95], PALE, 8);
   on.ring(0.95, 0.95, [0.13, 1.95], [0, 2.1], COPPER, 8);
   // The steps, and three books by them.
