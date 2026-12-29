@@ -62,6 +62,18 @@ afterEach(() => {
 });
 
 describe("a service's card", () => {
+  it("shows the service's logo from the start, beside its name", () => {
+    render(<Card id="aws/s3" />);
+    const heading = within(card()).getByRole("heading", { name: "S3" });
+    const logo = heading.querySelector("img")!;
+    expect(logo).toHaveAttribute("src", "/towns/aws/logos/s3.svg");
+    // The name beside it says it already.
+    expect(logo).toHaveAttribute("alt", "");
+    // Its place is kept while it loads.
+    expect(logo).toHaveAttribute("width", "40");
+    expect(logo).toHaveAttribute("height", "40");
+  });
+
   it("opens at once, and then says what the service is", async () => {
     render(<Card id="aws/s3" />);
     expect(card()).toHaveAccessibleName("S3");

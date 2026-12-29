@@ -1,6 +1,6 @@
-// Every AWS service, in the quarter it belongs to. Names only, in plain text:
-// they are Amazon's trademarks, used here to say which service a building
-// stands for. The quarters and their services are in walking order.
+// Every AWS service, in the quarter it belongs to. The names, and
+// the logos in logos/, are Amazon's trademarks, used here to say which service
+// a building stands for. The quarters and their services are in walking order.
 
 export interface Service {
   readonly id: string;

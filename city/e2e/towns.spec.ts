@@ -152,6 +152,14 @@ test.describe("a service's own address", () => {
     await expect(
       card(page, "S3").getByRole("heading", { name: "S3" }),
     ).toBeFocused();
+    // Its logo came, and is a picture.
+    await expect
+      .poll(() =>
+        card(page, "S3")
+          .locator("h2 img")
+          .evaluate((logo: HTMLImageElement) => logo.naturalWidth),
+      )
+      .toBeGreaterThan(0);
     await expect(page.getByText("a guide to AWS services")).toBeVisible();
     // Nothing is wider than the screen, the line beside the name included.
     expect(

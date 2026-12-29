@@ -3,6 +3,7 @@ import { lent } from "@/towns/lent";
 import type { TownBuilding } from "@/towns/town";
 import { CHECKED, noteFor } from "./cards";
 import { Across } from "./Across";
+import { NameWithLogo } from "./Logo";
 import type { ServiceBuilding } from "./town";
 import { useServiceText } from "./useServiceText";
 
@@ -53,7 +54,9 @@ export function ServiceCard({
         headingRef={headingRef}
         group={group.title}
         colour={group.colour}
-        title={title}
+        // A new one each time, or the last service's logo stays until this
+        // one's is there.
+        title={<NameWithLogo key={id} id={id} name={title} />}
         // Its line is there from the start, or the card would grow.
         note={text?.name ?? "\u00a0"}
         onClose={onClose}

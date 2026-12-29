@@ -1,11 +1,19 @@
 // @vitest-environment node
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
+import { logoOf } from "@/towns/aws/Logo";
+import logos from "@/towns/aws/logos.json";
 import { QUARTERS } from "@/towns/aws/services";
-import { writeCards } from "./cards.mjs";
+import { writeCards, writeLogos } from "./cards.mjs";
 
 const dir = mkdtempSync(join(tmpdir(), "cards-"));
 const read = (name: string) =>
@@ -48,5 +56,44 @@ describe("the card texts a visitor fetches", () => {
     );
     // Fetched only by whoever opens the list.
     expect(sizeOf("keywords.json")).toBeLessThanOrEqual(11_000);
+  });
+});
+
+describe("the logos a visitor fetches", () => {
+  const services = QUARTERS.flatMap(({ services }) => services);
+  const kept = "src/towns/aws/logos";
+  const out = mkdtempSync(join(tmpdir(), "logos-"));
+  const fileOf = (id: string) => join(out, logoOf(id).split("/").pop()!);
+  beforeAll(() => writeLogos(out));
+
+  it("are one for each service, under the address its card asks for", () => {
+    expect(Object.keys(logos)).toEqual(services.map(({ id }) => id));
+    expect(readdirSync(out)).toHaveLength(282);
+    expect(logoOf("aws/s3")).toBe("/towns/aws/logos/s3.svg");
+    services.forEach(({ id }) =>
+      expect(statSync(fileOf(id)).size, id).toBeGreaterThan(0),
+    );
+  });
+
+  it("are Amazon's own files, as they came", () => {
+    expect(
+      readFileSync(fileOf("aws/s3")).equals(
+        readFileSync(join(kept, "Arch_Amazon-Simple-Storage-Service_64.svg")),
+      ),
+    ).toBe(true);
+  });
+
+  it("keep no file that no service uses", () => {
+    expect(readdirSync(kept).sort()).toEqual(
+      [...new Set(Object.values(logos))].map((name) => `${name}.svg`).sort(),
+    );
+  });
+
+  it("are small, and pictures only", () => {
+    readdirSync(kept).forEach((name) => {
+      const svg = readFileSync(join(kept, name), "utf8");
+      expect(svg.length, name).toBeLessThanOrEqual(16_000);
+      expect(svg, name).not.toMatch(/<script|<foreignObject|<image|\son\w+=/i);
+    });
   });
 });
