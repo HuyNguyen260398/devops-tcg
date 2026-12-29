@@ -1,6 +1,6 @@
 # AWS city, step 4: opening day
 
-Date: 2026-12-29. Status: waiting for Huy's approval.
+Date: 2026-12-29. Status: approved by Huy on 2026-12-29.
 
 Steps 1 to 3 are live behind `?aws=1`: both cities on one map, a card and an address for each of the 282 services, logos, and the first 89 cards checked against Amazon's pages. This step gives the six checked quarters their own buildings and opens Cloud City to every visitor. The whole plan is in the project's doc "A second city for AWS services: plan".
 
@@ -31,14 +31,14 @@ Let everybody who comes to city.nghuy.link find Cloud City, and have it look lik
 
 ## The 24 buildings
 
-| Quarter | Landmark | Three types |
-| --- | --- | --- |
-| Security | Courthouse: IAM | Vault for keys and secrets (KMS, Secrets Manager, Macie: 11). Gatehouse for who and what gets in (Cognito, WAF, Shield: 12). Watch office for what looks out for trouble (GuardDuty, Inspector, Security Hub: 8). |
-| Compute | Power station: EC2 | Turbine hall for machines you run (Lightsail, Batch, Auto Scaling: 6). Solar field for serverless and tools (Lambda, App Runner, SAM: 5). Substation for compute near the user and clusters (Outposts, Local Zones, ParallelCluster: 5). |
-| Storage | Great warehouse: S3 | Silos for disks and file systems (EBS, EFS, FSx). Cold store for archives (Glacier, Backup). Depot with a truck for data on the move (Snowball, Storage Gateway, Elastic Disaster Recovery). |
-| Databases | Domed library: RDS | Archive tower (Aurora, Aurora DSQL, Oracle, Timestream). Reading room (DynamoDB, DocumentDB, Keyspaces, Neptune). Glass hall for memory (ElastiCache, MemoryDB). |
-| Networking | Central station: VPC | Bus terminal for what routes requests (ELB, API Gateway, Cloud Map: 6). Control tower for worldwide traffic (Route 53, CloudFront, Global Accelerator). Bridge for private ways in (Direct Connect, VPN, Verified Access). |
-| Containers | Quay crane: EKS | Container yard (ECR, App2Container). Gantry crane (ECS). Port office (Fargate, ROSA). |
+| Quarter    | Landmark             | Three types                                                                                                                                                                                                                              |
+| ---------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Security   | Courthouse: IAM      | Vault for keys and secrets (KMS, Secrets Manager, Macie: 11). Gatehouse for who and what gets in (Cognito, WAF, Shield: 12). Watch office for what looks out for trouble (GuardDuty, Inspector, Security Hub: 8).                        |
+| Compute    | Power station: EC2   | Turbine hall for machines you run (Lightsail, Batch, Auto Scaling: 6). Solar field for serverless and tools (Lambda, App Runner, SAM: 5). Substation for compute near the user and clusters (Outposts, Local Zones, ParallelCluster: 5). |
+| Storage    | Great warehouse: S3  | Silos for disks and file systems (EBS, EFS, FSx). Cold store for archives (Glacier, Backup). Depot with a truck for data on the move (Snowball, Storage Gateway, Elastic Disaster Recovery).                                             |
+| Databases  | Domed library: RDS   | Archive tower (Aurora, Aurora DSQL, Oracle, Timestream). Reading room (DynamoDB, DocumentDB, Keyspaces, Neptune). Glass hall for memory (ElastiCache, MemoryDB).                                                                         |
+| Networking | Central station: VPC | Bus terminal for what routes requests (ELB, API Gateway, Cloud Map: 6). Control tower for worldwide traffic (Route 53, CloudFront, Global Accelerator). Bridge for private ways in (Direct Connect, VPN, Verified Access).               |
+| Containers | Quay crane: EKS      | Container yard (ECR, App2Container). Gantry crane (ECS). Port office (Fargate, ROSA).                                                                                                                                                    |
 
 Each quarter keeps the colour it has now. A service closed to new customers stays grey.
 
@@ -82,11 +82,11 @@ Opening an address under `/aws/` leaves the flat pictures of the buildings lying
 
 Measured on the draft:
 
-| | Now | Draft | Limit |
-| --- | --- | --- | --- |
-| First load | 227,860 bytes | 227,820 | 228,000, unchanged |
-| Cloud City's 3D file, only for those who go | 86,064 bytes | 90,359 | 90,000, to be raised to 94,000 |
-| Panning on a slowed-down phone, with the skyline for all | passes | passes | 30 frames a second, unchanged |
+|                                                          | Now           | Draft   | Limit                          |
+| -------------------------------------------------------- | ------------- | ------- | ------------------------------ |
+| First load                                               | 227,860 bytes | 227,820 | 228,000, unchanged             |
+| Cloud City's 3D file, only for those who go              | 86,064 bytes  | 90,359  | 90,000, to be raised to 94,000 |
+| Panning on a slowed-down phone, with the skyline for all | passes        | passes  | 30 frames a second, unchanged  |
 
 The first load has only 180 bytes to spare, so anything else the opening needs goes in the part that is fetched later.
 
