@@ -55,15 +55,29 @@ describe("the service cards", () => {
 
   it("know which services are in preview or have an end date", () => {
     const ending = texts.filter(({ status }) => status === "ending");
-    expect(ending).toHaveLength(8);
+    expect(ending).toHaveLength(9);
     ending.forEach(({ ends }) => expect(ends).toMatch(/^20\d\d-\d\d-\d\d$/));
     expect(texts.filter(({ status }) => status === "preview")).toHaveLength(2);
-    expect(texts.filter(({ ends }) => ends)).toHaveLength(8);
+    expect(texts.filter(({ ends }) => ends)).toHaveLength(9);
   });
 
-  it("mark only quarters that exist as checked", () => {
-    const quarters = QUARTERS.map(({ id }) => id);
-    CHECKED.forEach((id) => expect(quarters).toContain(id));
+  // They began as quiz cards, with the answer blanked out.
+  it("hide no word from the reader", () => {
+    texts.forEach((text) => expect(JSON.stringify(text)).not.toMatch(/__/));
+  });
+
+  it("have been checked in the first six quarters, 89 cards", () => {
+    const checked = QUARTERS.filter(({ id }) => CHECKED.has(id));
+    expect(checked.map(({ title }) => title)).toEqual([
+      "Security, identity and compliance",
+      "Containers",
+      "Compute",
+      "Storage",
+      "Databases",
+      "Networking and content delivery",
+    ]);
+    expect(CHECKED.size).toBe(checked.length);
+    expect(checked.flatMap(({ services }) => services)).toHaveLength(89);
   });
 });
 
@@ -82,6 +96,12 @@ describe("what a card says of a service that is not simply available", () => {
     expect(noteFor({ closed: false, status: "preview" }, today)).toBe(
       "In preview.",
     );
+  });
+
+  it("says both when it is closed and has an end date", () => {
+    expect(
+      noteFor({ closed: true, status: "ending", ends: "2027-07-24" }, today),
+    ).toBe("No longer open to new customers. Ends on July 24, 2027.");
   });
 
   it("says when it ends, and once it has ended", () => {

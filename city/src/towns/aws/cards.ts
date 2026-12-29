@@ -24,7 +24,14 @@ export interface ServiceText extends Pick<
 }
 
 // The quarters whose cards have been checked against Amazon's own pages.
-export const CHECKED: ReadonlySet<string> = new Set<string>();
+export const CHECKED: ReadonlySet<string> = new Set([
+  "security-identity-and-compliance",
+  "containers",
+  "compute",
+  "storage",
+  "databases",
+  "networking-and-content-delivery",
+]);
 
 const MONTHS =
   "January February March April May June July August September October November December".split(
@@ -40,11 +47,11 @@ export const noteFor = (
   }: { readonly closed: boolean } & Pick<ServiceText, "status" | "ends">,
   today: Date,
 ): string | undefined => {
-  if (closed) return "No longer open to new customers.";
-  if (status === "preview") return "In preview.";
-  if (!ends) return undefined;
+  const shut = closed ? "No longer open to new customers." : undefined;
+  if (!ends) return shut ?? (status === "preview" ? "In preview." : undefined);
   const [year, month, day] = ends.split("-").map(Number);
   // The visitor's own calendar decides, to the end of the last day.
   const over = today >= new Date(year, month - 1, day + 1);
-  return `${over ? "Ended" : "Ends"} on ${MONTHS[month - 1]} ${day}, ${year}.`;
+  const end = `${over ? "Ended" : "Ends"} on ${MONTHS[month - 1]} ${day}, ${year}.`;
+  return shut ? `${shut} ${end}` : end;
 };

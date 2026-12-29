@@ -3,7 +3,6 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TownBuilding } from "@/towns/town";
-import { CHECKED } from "./cards";
 import cards from "./cards.json";
 import { ServiceCard } from "./ServiceCard";
 import { forgetTexts } from "./useServiceText";
@@ -125,17 +124,12 @@ describe("a service's card", () => {
   });
 
   it("says when its quarter has not been checked yet", async () => {
-    const { rerender } = await open("aws/s3");
+    const { rerender } = await open("aws/sqs");
     const line = "Not yet checked against Amazon’s pages.";
     expect(card()).toHaveTextContent(line);
-    (CHECKED as Set<string>).add("storage");
-    try {
-      rerender(<Card id="aws/ebs" />);
-      await settle();
-      expect(card()).not.toHaveTextContent(line);
-    } finally {
-      (CHECKED as Set<string>).delete("storage");
-    }
+    rerender(<Card id="aws/s3" />);
+    await settle();
+    expect(card()).not.toHaveTextContent(line);
   });
 });
 

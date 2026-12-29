@@ -173,14 +173,19 @@ export const QUARTERS: readonly Quarter[] = [
     "SWF",
     "Step Functions",
   ]),
-  quarter("Containers", "#5d7fb5", [
-    "App2Container",
-    "ECR",
-    "ECS",
-    "EKS",
-    "Fargate",
-    "ROSA (Red Hat OpenShift Service)",
-  ]),
+  quarter(
+    "Containers",
+    "#5d7fb5",
+    [
+      "App2Container",
+      "ECR",
+      "ECS",
+      "EKS",
+      "Fargate",
+      "ROSA (Red Hat OpenShift Service)",
+    ],
+    ["App2Container"],
+  ),
   quarter(
     "Compute",
     "#e08a4a",
