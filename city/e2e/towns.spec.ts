@@ -148,6 +148,11 @@ test.describe("a service's own address", () => {
   }) => {
     await arrive(page, "/aws/s3/", "S3");
     await expect(page).toHaveTitle("S3 · Cloud City");
+    // The flat pictures go once the 3D stands, with nobody touching the map.
+    if (inDepth())
+      await expect(
+        page.locator('[data-building^="aws/"] .building-art'),
+      ).toHaveCount(0, { timeout: 60_000 });
     await expect(card(page, "S3")).toContainText(definition);
     await expect(
       card(page, "S3").getByRole("heading", { name: "S3" }),

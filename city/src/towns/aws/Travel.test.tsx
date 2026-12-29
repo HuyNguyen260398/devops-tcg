@@ -352,6 +352,34 @@ describe("with the 3D city", () => {
     expect(signal.aborted).toBe(true);
   });
 
+  it("takes its pictures away once the 3D stands, whatever came first", async () => {
+    const outlines = new Map<string, string>();
+    // It takes a part a frame, so it stands after the map gave up its drawing.
+    world.added.mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      aws.buildings.forEach(({ id }) => outlines.set(id, "M0 0Z"));
+      return true;
+    });
+    // At rest: a walking robot would make the map look again by itself.
+    await open("/aws/");
+    await settle(1000);
+    const pictures = () =>
+      map().querySelectorAll('[data-building^="aws/"] .building-art').length;
+    expect(pictures()).toBe(282);
+    const s3 = within(map()).getByRole("button", { name: "S3" });
+    world.state = {
+      status: "ready",
+      scene: { ...scene(), outlines } as unknown as CityScene,
+    };
+    fireEvent.click(button("Zoom in"));
+    s3.focus();
+    await settle(500);
+    expect(document.querySelector("[data-bare]")).not.toBeNull();
+    await settle(1000);
+    expect(pictures()).toBe(0);
+    expect(s3).toHaveFocus();
+  });
+
   it("arrives once the city stands there, and turns the sun to it", async () => {
     let stand = (_: boolean) => {};
     world.added.mockReturnValue(new Promise((resolve) => (stand = resolve)));
