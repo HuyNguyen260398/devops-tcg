@@ -1,4 +1,5 @@
 import { CHECKED, noteFor, type ServiceText } from "./cards";
+import { NameWithLogo } from "./Logo";
 import type { Quarter, Service } from "./services";
 
 // A service's text as its page carries it. Only the build runs this: it is in
@@ -18,7 +19,7 @@ export function ServicePreview({
       <header>
         <p className="text-xs font-bold">{quarter.title}</p>
         <h2 id="service" className="text-2xl font-bold leading-tight">
-          {service.name}
+          <NameWithLogo id={service.id} name={service.name} />
         </h2>
         <p className="text-xs text-ink-soft">{text.name}</p>
       </header>

@@ -526,6 +526,10 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
     `public/towns/aws/cards/`; a card fetches its quarter's when it opens
     (`useServiceText.ts`). Only pages, build scripts and tests import
     `cards.json`: in a script it would cost 60 KB or more.
+  - A card shows its service's logo, one of Amazon's own files in
+    `towns/aws/logos/`, unchanged; `logos.json` says which. `pnpm cards` puts
+    each at `/towns/aws/logos/<service>.svg`. Read `towns/aws/LOGOS.md` before
+    you change how they look.
   - `lib/addresses.ts` turns an address into a city and a building and back.
     `/aws/` opens on Cloud City and `/aws/s3/` on S3; both are static pages,
     `noindex`, that nothing outside the trial links to. DevOps City's addresses

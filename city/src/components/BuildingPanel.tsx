@@ -278,7 +278,7 @@ export function PanelHeader({
   readonly group: string;
   // A CSS colour.
   readonly colour: string;
-  readonly title: string;
+  readonly title: ReactNode;
   readonly note?: ReactNode;
   readonly onClose: () => void;
 }) {
