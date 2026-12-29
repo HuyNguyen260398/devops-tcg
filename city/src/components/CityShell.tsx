@@ -426,14 +426,21 @@ export function CityShell({
       <gate.ServiceCard {...panel} {...ways} onChoose={select} />
     ) : null;
 
+  // A list that is open stays as it is when the way to the other city comes:
+  // somebody may be typing in it.
+  const listed = useRef(gate);
+  if (!directoryOpen) listed.current = gate;
   const directory = (autoFocusSearch = false) => {
     const props = {
       selectedId,
       onChoose: chooseFromDirectory,
       autoFocusSearch,
     };
-    return gate ? (
-      <gate.Directories {...props} town={arriving ? "aws" : town.id} />
+    return listed.current ? (
+      <listed.current.Directories
+        {...props}
+        town={arriving ? "aws" : town.id}
+      />
     ) : (
       <Directory {...props} />
     );

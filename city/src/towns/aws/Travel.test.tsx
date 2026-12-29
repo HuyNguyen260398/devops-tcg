@@ -160,6 +160,37 @@ describe("a plain visit", () => {
     expect(camera()).toBe(before);
     expect(window.location.pathname).toBe("/");
   });
+
+  it.each([1440, 390])(
+    "leaves an open list alone when that comes, %ipx wide",
+    async (innerWidth) => {
+      Object.assign(window, { innerWidth });
+      window.history.replaceState(null, "", "/");
+      render(<CityShell />);
+      await settle(50);
+      fireEvent.click(button("All buildings"));
+      const search = screen.getByRole("searchbox");
+      search.focus();
+      fireEvent.change(search, { target: { value: "dns" } });
+      await settle(200);
+      await settle();
+      expect(document.querySelectorAll(".skyline")).toHaveLength(1);
+      expect(screen.getByRole("searchbox")).toBe(search);
+      expect(search).toHaveValue("dns");
+      expect(search).toHaveFocus();
+
+      // The next time it opens, it has both cities.
+      const close =
+        innerWidth === 390
+          ? within(screen.getByRole("dialog")).getByRole("button", {
+              name: "Close",
+            })
+          : button("All buildings");
+      fireEvent.click(close);
+      fireEvent.click(button("All buildings"));
+      expect(button("Cloud City")).toBeInTheDocument();
+    },
+  );
 });
 
 describe("travelling to the second city", () => {

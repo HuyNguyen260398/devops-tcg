@@ -122,6 +122,10 @@ test("travels there, opens a service and goes back to a building", async ({
 
 test("finds a service from the first city's list", async ({ page }) => {
   await openCity(page);
+  // The list has both cities from here on.
+  await expect(
+    page.getByRole("button", { name: "Go to Cloud City" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "All buildings" }).click();
   await page.getByRole("button", { name: "Cloud City", exact: true }).click();
   await page.getByRole("searchbox").fill("s3");
