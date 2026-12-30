@@ -159,8 +159,8 @@ somebody goes there.
 
 ```mermaid
 flowchart LR
-    Own[quarters.ts<br/>24 buildings for six quarters] --> Aws
-    Model[city.model] -- stamped at build time --> Aws[aws.model<br/>about 91 KB]
+    Own[quarters/*.ts<br/>40 buildings for ten quarters] --> Aws
+    Model[city.model] -- stamped at build time --> Aws[aws.model<br/>about 74 KB]
     Model --> Pictures[public/towns/aws<br/>a picture for each shape]
     Gate[gate chunk<br/>travel, blocks, list] -- on the way there --> Aws
     Gate -- without 3D --> Pictures
@@ -170,7 +170,8 @@ flowchart LR
 Each city is a `Town` in the same world coordinates, on one map with one camera.
 Only the city in front has its buttons on the page. The offline worker
 installs the way there for everybody, and keeps the second city's own files once
-somebody has been there.
+somebody has been there. Cloud City has 16 cars of its own, which show only when
+the city itself does.
 
 Every service has a card and a page, `/aws/s3/` for S3. Search engines may
 list a page once its quarter's texts have been checked against Amazon's own
