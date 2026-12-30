@@ -295,6 +295,57 @@ describe("when the way there goes wrong", () => {
     expect(buildings()).toHaveLength(282);
   });
 
+  it("brings home whoever set out by the button, and tries again", async () => {
+    await open("/");
+    fireEvent.click(button("Show the whole city"));
+    await settle(2000);
+    const home = camera();
+    answer = async () => new Response("", { status: 503 });
+    fireEvent.click(button("Go to Cloud City"));
+    expect(camera()).not.toBe(home);
+    await settle(4000);
+    expect(camera()).toBe(home);
+    expect(screen.getByRole("status")).toHaveTextContent(FAILED);
+    expect(buildings()).toHaveLength(99);
+
+    answer = arrive;
+    await goThere();
+    expect(screen.queryByText(FAILED)).toBeNull();
+    expect(buildings()).toHaveLength(282);
+  });
+
+  it("takes its message back once a building is opened", async () => {
+    await open("/");
+    answer = async () => new Response("", { status: 503 });
+    await goThere();
+    fireEvent.click(within(map()).getByRole("button", { name: "DNS" }));
+    await settle(2000);
+    expect(screen.queryByText(FAILED)).toBeNull();
+  });
+
+  it("leaves the map to a visitor who came by hand, or has left by hand", async () => {
+    await open("/");
+    answer = async () => new Response("", { status: 503 });
+    panOver();
+    const there = camera();
+    await settle(4000);
+    expect(camera()).toBe(there);
+    expect(screen.getByRole("status")).toHaveTextContent(FAILED);
+
+    let fail = () => {};
+    answer = () => new Promise((_, no) => (fail = () => no(new Error("gone"))));
+    fireEvent.click(button("Go to Cloud City"));
+    await settle(2000);
+    for (let i = 0; i < 16; i += 1) {
+      fireEvent.keyDown(map(), { key: "ArrowLeft" });
+      fireEvent.keyDown(map(), { key: "ArrowUp" });
+    }
+    const back = camera();
+    fail();
+    await settle(4000);
+    expect(camera()).toBe(back);
+  });
+
   it("moves nothing for a visitor who has turned back", async () => {
     await open("/");
     let come = () => {};

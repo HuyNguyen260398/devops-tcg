@@ -127,8 +127,8 @@ export function Travel({
   // The scene it stands in.
   const [stoodIn, setStoodIn] = useState<CityScene | null>(null);
   const [failed, setFailed] = useState(false);
-  // Whether somebody picked a service, who wants to hear how that goes
-  // wherever the map is.
+  // Whether somebody picked a service or was brought home, who wants to hear
+  // how that goes wherever the map is.
   const [picked, setPicked] = useState(false);
   useEffect(() => {
     if (!scene) return;
@@ -137,6 +137,12 @@ export function Travel({
     bench.stop = new AbortController();
     return () => bench.stop.abort();
   }, [scene]);
+  // Whether the button started the journey that is still under way, whose
+  // traveller is not left over grey blocks. Whoever panned there, or has
+  // panned back, keeps the map where it is.
+  const sentBy = useRef(false);
+  const stranded = useRef(false);
+  stranded.current = sentBy.current && near === "aws" && !place;
   const covered = useRef(arriving);
   covered.current = arriving;
   useEffect(() => {
@@ -153,6 +159,7 @@ export function Travel({
       // drawing that is new to the map makes it look again.
       setPlace(scene ? { ...found, drawing: { ...found.drawing } } : found);
       setPicked(false);
+      sentBy.current = false;
     };
     load().catch((error) => {
       if (!live) return;
@@ -161,11 +168,16 @@ export function Travel({
       // Behind the cover it is still where the visitor is going.
       if (covered.current) setStuck(true);
       else setBound(null);
+      if (stranded.current) {
+        setPicked(true);
+        travelTo(lent.devops.bounds);
+      }
+      sentBy.current = false;
     });
     return () => {
       live = false;
     };
-  }, [asked, scene, atOnce, setBound, setStuck]);
+  }, [asked, scene, atOnce, setBound, setStuck, travelTo]);
   const awaited = bound?.startsWith("aws/") && !place;
   useEffect(() => {
     if (!awaited && !arriving) return;
@@ -201,6 +213,7 @@ export function Travel({
     // service picked on the way there still opens.
     setBound(goingTo === "aws" ? bound : null);
     if (goingTo === "devops") setPicked(false);
+    sentBy.current = goingTo === "aws";
     travel(goingTo);
   };
   const answered = useRef(summons);
