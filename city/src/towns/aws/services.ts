@@ -158,6 +158,7 @@ export const QUARTERS: readonly Quarter[] = [
     [
       "Cloud9",
       "CodeCatalyst",
+      "Infrastructure Composer",
       "Microservice Extractor for .NET",
       "Porting Assistant for .NET",
     ],

@@ -22,7 +22,7 @@ describe("the services", () => {
   it("are all 282, in 23 quarters", () => {
     expect(QUARTERS).toHaveLength(23);
     expect(services).toHaveLength(282);
-    expect(services.filter(({ closed }) => closed)).toHaveLength(22);
+    expect(services.filter(({ closed }) => closed)).toHaveLength(23);
   });
 
   it("each have an address of their own", () => {

@@ -114,7 +114,9 @@ describe("a service's card", () => {
     expect(card()).toHaveTextContent("No longer open to new customers.");
     view.rerender(<Card id="aws/infrastructure-composer" />);
     await settle();
-    expect(card()).toHaveTextContent("Ended on December 7, 2026.");
+    expect(card()).toHaveTextContent(
+      "No longer open to new customers. Ended on December 21, 2026.",
+    );
     view.rerender(<Card id="aws/aws-greenlight" />);
     await settle();
     expect(card()).toHaveTextContent("In preview.");
@@ -124,7 +126,7 @@ describe("a service's card", () => {
   });
 
   it("says when its quarter has not been checked yet", async () => {
-    const { rerender } = await open("aws/sqs");
+    const { rerender } = await open("aws/bedrock");
     const line = "Not yet checked against Amazon’s pages.";
     expect(card()).toHaveTextContent(line);
     rerender(<Card id="aws/s3" />);

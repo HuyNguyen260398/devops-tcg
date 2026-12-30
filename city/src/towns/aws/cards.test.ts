@@ -66,10 +66,14 @@ describe("the service cards", () => {
     texts.forEach((text) => expect(JSON.stringify(text)).not.toMatch(/__/));
   });
 
-  it("have been checked in the first six quarters, 89 cards", () => {
+  it("have been checked in the first ten quarters, 160 cards", () => {
     const checked = QUARTERS.filter(({ id }) => CHECKED.has(id));
     expect(checked.map(({ title }) => title)).toEqual([
       "Security, identity and compliance",
+      "Management and governance",
+      "Cloud financial management",
+      "Developer tools",
+      "Application integration",
       "Containers",
       "Compute",
       "Storage",
@@ -77,7 +81,7 @@ describe("the service cards", () => {
       "Networking and content delivery",
     ]);
     expect(CHECKED.size).toBe(checked.length);
-    expect(checked.flatMap(({ services }) => services)).toHaveLength(89);
+    expect(checked.flatMap(({ services }) => services)).toHaveLength(160);
   });
 });
 

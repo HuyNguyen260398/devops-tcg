@@ -40,7 +40,7 @@ describe("a service's page", () => {
     const listed = (id: string) =>
       generateMetadata({ params: { id: id.slice("aws/".length) } }).robots ===
       undefined;
-    expect(generateMetadata({ params: { id: "sqs" } }).robots).toEqual({
+    expect(generateMetadata({ params: { id: "bedrock" } }).robots).toEqual({
       index: false,
     });
     QUARTERS.forEach(({ id, services }) =>
@@ -48,7 +48,7 @@ describe("a service's page", () => {
         expect(listed(service.id)).toBe(CHECKED.has(id)),
       ),
     );
-    expect(cards.filter(({ id }) => listed(id))).toHaveLength(89);
+    expect(cards.filter(({ id }) => listed(id))).toHaveLength(160);
   });
 
   it("can be read before any script has run", () => {
@@ -76,7 +76,7 @@ describe("a service's page", () => {
 
   it("says when a service's quarter has not been checked yet", () => {
     document.body.innerHTML = renderToString(
-      <ServicePage params={{ id: "sqs" }} />,
+      <ServicePage params={{ id: "bedrock" }} />,
     );
     expect(document.querySelector("article")).toHaveTextContent(
       "Not yet checked against Amazon’s pages.",
