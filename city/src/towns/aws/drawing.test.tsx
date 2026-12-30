@@ -87,6 +87,12 @@ describe("the new city", () => {
     ).toHaveAttribute("href", expect.stringMatching(/-closed\.svg$/));
   });
 
+  it("has cars of its own, beside the first city's", () => {
+    const { container } = draw();
+    expect(container.querySelectorAll(".city-car")).toHaveLength(34);
+    expect(container.querySelectorAll('[data-car^="cloud-"]')).toHaveLength(16);
+  });
+
   it("stays small enough to pan", () => {
     const { container } = draw();
     // The desert and the cars are the first city's, and counted there.

@@ -24,6 +24,7 @@ import type { CameraControls } from "./useCamera";
 import { useCityScene } from "./useCityScene";
 import { useLifted } from "./useLifted";
 import { useOffScreen } from "./useOffScreen";
+import { inCloudCity } from "@/lib/traffic";
 import { VEHICLES, useTraffic, type Traffic } from "./useTraffic";
 import type { Facing } from "@/lib/walk";
 import type { Walker } from "./useWalker";
@@ -113,6 +114,7 @@ export function CityMap({
   const { cars, refFor, seconds } = useTraffic(
     traffic && !bare,
     drawing.stretches,
+    town.id === "aws",
   );
   const lifted = useLifted(scene, selectedId);
   // A glide passes over buildings that neither of its ends shows.
@@ -333,22 +335,27 @@ const Standings = memo(function Standings({
   walking,
 }: StandingsProps) {
   const shown = outlines ? [] : cars;
-  const movers: Standing[] = shown.map(({ tile, facing: heading }, i) => ({
-    slot: town.slotFor(...groundUnder(VEHICLES[i].look, tile, heading)),
-    depth: depthKey(tile),
-    node: (
-      <g
-        key={VEHICLES[i].id}
-        ref={refFor(i)}
-        className="city-car"
-        aria-hidden="true"
-        data-car={VEHICLES[i].id}
-        data-tile={`${tile.col},${tile.row}`}
-      >
-        <VehicleArt facing={heading} look={VEHICLES[i].look} />
-      </g>
-    ),
-  }));
+  const movers: Standing[] = [];
+  shown.forEach(({ tile, facing: heading }, i) => {
+    const { id, look } = VEHICLES[i];
+    if (town.id !== "aws" && inCloudCity(VEHICLES[i])) return;
+    movers.push({
+      slot: town.slotFor(...groundUnder(look, tile, heading)),
+      depth: depthKey(tile),
+      node: (
+        <g
+          key={id}
+          ref={refFor(i)}
+          className="city-car"
+          aria-hidden="true"
+          data-car={id}
+          data-tile={`${tile.col},${tile.row}`}
+        >
+          <VehicleArt facing={heading} look={look} />
+        </g>
+      ),
+    });
+  });
   if (robotRef && robotTile && facing && walking !== undefined) {
     movers.push({
       slot: town.slotFor(robotTile),

@@ -21,48 +21,31 @@ export interface Loop {
   readonly fleet: readonly LookId[];
 }
 
-// The corners of a rectangle of lane centres, clockwise from top.
-const rect = (
-  left: number,
-  top: number,
-  right: number,
-  bottom: number,
-): TilePoint[] => [
-  { col: left, row: top },
-  { col: right, row: top },
-  { col: right, row: bottom },
-  { col: left, row: bottom },
-];
-
 // A two-lane loop round a rectangle: the band before it starts two tiles
-// before `inner.left`, and so on. Inner lane clockwise, outer anticlockwise.
+// before `left`, and so on. Inner lane clockwise, outer anticlockwise.
 const twoLane = (
   id: string,
   // The first tile inside the loop on each side, and one past the last.
-  inner: { left: number; top: number; right: number; bottom: number },
+  {
+    left,
+    top,
+    right,
+    bottom,
+  }: { left: number; top: number; right: number; bottom: number },
   fleet: { inner: readonly LookId[]; outer: readonly LookId[] },
-): Loop[] => [
-  {
-    id: `${id}-inner`,
-    corners: rect(
-      inner.left - 0.5,
-      inner.top - 0.5,
-      inner.right + 0.5,
-      inner.bottom + 0.5,
-    ),
-    fleet: fleet.inner,
-  },
-  {
-    id: `${id}-outer`,
-    corners: rect(
-      inner.left - 1.5,
-      inner.top - 1.5,
-      inner.right + 1.5,
-      inner.bottom + 1.5,
-    ).reverse(),
-    fleet: fleet.outer,
-  },
-];
+): Loop[] => {
+  // The corners of the lane centre so far out, clockwise from top.
+  const lane = (out: number): TilePoint[] => [
+    { col: left - out, row: top - out },
+    { col: right + out, row: top - out },
+    { col: right + out, row: bottom + out },
+    { col: left - out, row: bottom + out },
+  ];
+  return [
+    { id: `${id}-inner`, corners: lane(0.5), fleet: fleet.inner },
+    { id: `${id}-outer`, corners: lane(1.5).reverse(), fleet: fleet.outer },
+  ];
+};
 
 export const LOOPS: readonly Loop[] = [
   // The ring avenue round the whole town.
@@ -90,7 +73,34 @@ export const LOOPS: readonly Loop[] = [
     },
     { inner: ["bus", "red-car"], outer: ["amber-car", "taxi"] },
   ),
+  // Cloud City's: two routes on either side of the highway, which they never
+  // cross. traffic.test.ts holds them to its streets.
+  ...twoLane(
+    "cloud-nw",
+    { left: 74, top: -6, right: 102, bottom: 4 },
+    { inner: ["bus", "blue-car"], outer: ["taxi", "van"] },
+  ),
+  ...twoLane(
+    "cloud-ne",
+    { left: 110, top: -6, right: 138, bottom: 4 },
+    { inner: ["van", "red-car"], outer: ["teal-car", "pickup"] },
+  ),
+  ...twoLane(
+    "cloud-sw",
+    { left: 74, top: 18, right: 102, bottom: 34 },
+    { inner: ["bus", "amber-car"], outer: ["taxi", "blue-car"] },
+  ),
+  ...twoLane(
+    "cloud-se",
+    { left: 110, top: 18, right: 138, bottom: 34 },
+    { inner: ["fire-engine", "teal-car"], outer: ["red-car", "van"] },
+  ),
 ];
+
+// Whether a loop or a car is Cloud City's, which shows only where that city
+// itself stands: not among the grey blocks of its skyline.
+export const inCloudCity = ({ id }: { readonly id: string }): boolean =>
+  id.startsWith("cloud");
 
 const legsOf = (loop: Loop) =>
   loop.corners.map((from, i) => {

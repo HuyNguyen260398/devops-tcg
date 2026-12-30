@@ -41,7 +41,7 @@ import {
 } from "@/lib/highway";
 import { WELCOME } from "@/lib/outskirts";
 import { LOOK_IDS, bodyOf } from "@/lib/fleet";
-import { CARS, carAt } from "@/lib/traffic";
+import { CARS, carAt, inCloudCity } from "@/lib/traffic";
 import { STEP, type Facing } from "@/lib/walk";
 import { toScreen, type Footprint, type TilePoint } from "@/lib/iso";
 import { standUp, type SceneArrays } from "./arrays";
@@ -737,7 +737,7 @@ const build = async (
   const looks = LOOK_IDS.map((_, i) =>
     eachFacing(model.cars, (cars) => geometryOf(cars[i])),
   );
-  const vehicles = [...CARS, ...HIGHWAY_CARS].map(({ look }) => {
+  const vehicles = [...CARS, ...HIGHWAY_CARS].map(({ id, look }) => {
     const { length, width } = bodyOf(look);
     const car = mover(looks[LOOK_IDS.indexOf(look)], [
       length * SHADE_LONG,
@@ -756,12 +756,14 @@ const build = async (
         row ? BEAM.long : BEAM.wide,
       );
     };
-    return { stand };
+    return { group: car.group, stand, cloudCity: inCloudCity({ id }) };
   });
   const highway = startHighway();
   const drive = (seconds: number) => {
     advanceHighway(highway, seconds);
-    vehicles.forEach(({ stand }, i) => {
+    vehicles.forEach(({ group, stand, cloudCity }, i) => {
+      // Cloud City's cars wait until it stands.
+      group.visible = towns.length > 1 || !cloudCity;
       const { at, facing } =
         i < CARS.length
           ? carAt(CARS[i], seconds)

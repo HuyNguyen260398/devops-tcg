@@ -1,8 +1,22 @@
 import { describe, expect, it } from "vitest";
+// Before what reads the second city's streets, which takes its tools from there.
+import "@/components/useTowns";
+import { lamps as cloudLamps, plots, roadPlan } from "@/towns/aws/layout";
 import { bodyOf, clearance } from "./fleet";
-import { isRoad, ROADS, tileKey } from "./roads";
+import { HIGHWAY_ROW } from "./outskirts";
+import { isRoad, roadNetwork, ROADS, tileKey } from "./roads";
 import { LAMPS } from "./streets";
-import { CARS, CAR_SPEED, LOOPS, carAt, carTile, loopLength } from "./traffic";
+import {
+  CARS,
+  CAR_SPEED,
+  LOOPS,
+  carAt,
+  carTile,
+  inCloudCity,
+  loopLength,
+} from "./traffic";
+
+const cloud = roadNetwork(roadPlan, plots);
 
 const tiles = (seconds: number) =>
   CARS.map((car) => ({ ...carAt(car, seconds), look: car.look }));
@@ -14,8 +28,11 @@ describe("traffic", () => {
       const length = loopLength(loop);
       for (let s = 0; s < length / CAR_SPEED; s += 0.1) {
         const tile = carTile(carAt(car, s));
-        expect(isRoad(tile), `${loop.id} ${tile.col},${tile.row}`).toBe(true);
-        expect(ROADS.get(tileKey(tile))?.kind).not.toBe("square");
+        const there = inCloudCity(loop);
+        const on = there ? cloud.isRoad(tile) : isRoad(tile);
+        expect(on, `${loop.id} ${tile.col},${tile.row}`).toBe(true);
+        const paving = there ? cloud.roads : ROADS;
+        expect(paving.get(tileKey(tile))?.kind).not.toBe("square");
       }
     }
   });
@@ -52,13 +69,26 @@ describe("traffic", () => {
         expect(bodyOf(look).length, look).toBeLessThanOrEqual(1);
   });
 
+  it("has four routes in Cloud City, which keep off the highway", () => {
+    const there = CARS.filter(inCloudCity);
+    expect(there).toHaveLength(16);
+    expect(CARS).toHaveLength(26);
+    for (const car of there)
+      for (let s = 0; s < loopLength(car.loop) / CAR_SPEED; s += 0.25) {
+        const { row } = carAt(car, s).at;
+        const away = Math.max(HIGHWAY_ROW - row, row - (HIGHWAY_ROW + 2));
+        expect(away, car.id).toBeGreaterThan(1);
+      }
+  });
+
   it("drives clear of the street lamps", () => {
+    const lampsAt = [...LAMPS.map(({ at }) => at), ...cloudLamps];
     for (let s = 0; s < 120; s += 0.25) {
       for (const { at } of tiles(s)) {
-        for (const lamp of LAMPS) {
+        for (const lamp of lampsAt) {
           const near =
-            Math.abs(at.col - lamp.at.col) < 0.3 &&
-            Math.abs(at.row - lamp.at.row) < 0.3;
+            Math.abs(at.col - lamp.col) < 0.3 &&
+            Math.abs(at.row - lamp.row) < 0.3;
           expect(near).toBe(false);
         }
       }
