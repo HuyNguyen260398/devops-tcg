@@ -1,6 +1,6 @@
 # AWS city, step 5: finish Cloud City
 
-Date: 2026-12-30. Status: waiting for Huy's approval.
+Date: 2026-12-30. Status: approved by Huy on 2026-12-30.
 
 Cloud City is open to everyone. Six of its 23 quarters have their own buildings and checked cards. This step does the same for the other 17, and puts cars on its streets. It is the last step of the plan "A second city for AWS services".
 
