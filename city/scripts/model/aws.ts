@@ -225,7 +225,8 @@ const closedIds = new Set(
     services.filter(({ closed }) => closed).map(({ id }) => id),
   ),
 );
-// How a service's building looks, and what casts its shadow.
+// How a service's building looks, and the walls out of sight that help cast its
+// shadow. Its quarter's own has all its walls in its mesh.
 const looksFrom = (borrowed: ReturnType<typeof stampsFrom>["buildings"]) => {
   const own = quarterMeshes();
   return ({ id, quarter, shape, kind }: ServicePlot) => {
@@ -233,7 +234,7 @@ const looksFrom = (borrowed: ReturnType<typeof stampsFrom>["buildings"]) => {
     const closed = closedIds.has(id);
     if (kind !== undefined) {
       const mesh = own[quarterId][kind];
-      return { mesh: closed ? faded(mesh) : mesh, casters: mesh };
+      return { mesh: closed ? faded(mesh) : mesh, casters: EMPTY_MESH };
     }
     const { mesh, casters } = borrowed[shape];
     return { mesh: tinted(mesh, closed ? CLOSED : tintOf(colour)), casters };

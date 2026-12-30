@@ -84,6 +84,58 @@ const NAMED: Readonly<Record<string, readonly Ids[]>> = {
     // Bridges, for private ways in.
     ids("direct-connect interconnect verified-access vpn"),
   ],
+  "management-and-governance": [
+    // Observatory.
+    ids("cloudwatch"),
+    // Records halls, for accounts, rules and what happened.
+    ids(
+      "account-management aws-assurance cloudtrail config control-tower license-manager organizations resource-explorer resource-groups-and-tag-editor service-catalog service-quotas management-console",
+    ),
+    // Builders' yards, for what sets things up and runs them.
+    ids(
+      "appconfig cloudformation console-mobile-application data-lifecycle-manager launch-wizard aws-ops-agent q-developer-in-chat-applications service-management-connector systems-manager systems-manager-incident-manager telco-network-builder",
+    ),
+    // Weather stations, for health and advice.
+    ids(
+      "compute-optimizer aws-health managed-grafana managed-service-for-prometheus resilience-hub sustainability trusted-advisor user-notifications well-architected-tool well-architected-optimization",
+    ),
+  ],
+  "cloud-financial-management": [
+    // Bank.
+    ids("billing-and-cost-management"),
+    // Savings houses.
+    ids("flat-rate-plans savings-plans"),
+    // Cashiers.
+    ids("payments-manager"),
+    // Counting houses.
+    ids("ops-agent-for-finops pricing-calculator"),
+  ],
+  "developer-tools": [
+    // Assembly hall.
+    ids("codepipeline"),
+    // Workshops, for code on its way to production.
+    ids(
+      "codeartifact codebuild codecommit codedeploy fault-injection-service microservice-extractor-for-net porting-assistant-for-net x-ray aws-emulator",
+    ),
+    // Drafting studios, for where code is written.
+    ids(
+      "cdk cloud9 codecatalyst coding-plugin-for-sap-abap infrastructure-composer kiro",
+    ),
+    // Tool sheds, for what is used by hand.
+    ids(
+      "agent-toolkit-for-aws cloud-control-api cloudshell cli corretto aws-mcp-server",
+    ),
+  ],
+  "application-integration": [
+    // Sorting office.
+    ids("sqs"),
+    // Relay masts, for messages to many.
+    ids("eventbridge amazon-mq sns"),
+    // Signal box, for steps in order.
+    ids("mwaa swf step-functions"),
+    // Covered bridge, between two parties.
+    ids("appflow b2b-data-interchange"),
+  ],
 };
 
 const digitsOf = (quarter: string) =>
@@ -97,7 +149,7 @@ describe("the quarters with buildings of their own", () => {
   it("are the checked ones, with each of their services once", () => {
     expect(new Set(Object.keys(KINDS))).toEqual(CHECKED);
     const own = QUARTERS.filter(({ id }) => id in NAMED);
-    expect(own).toHaveLength(6);
+    expect(own).toHaveLength(10);
     own.forEach(({ id, services }) =>
       expect(NAMED[id].flat().sort(), id).toEqual(
         services.map((service) => service.id.slice("aws/".length)).sort(),

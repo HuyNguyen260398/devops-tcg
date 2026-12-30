@@ -18,6 +18,12 @@ export const GOLD = "#d8a63f";
 
 // The kit with heights counted from the paving, and a block's place before its
 // height: u, v, how far along each, then from where and how high.
+interface Plate {
+  readonly off?: number;
+  readonly sides?: number;
+  readonly material?: Material;
+}
+
 export const plot = () => {
   const kit = solids();
   const up = ([u, v, z]: Spot): Spot => [u, v, z + PAVING];
@@ -125,8 +131,107 @@ export const plot = () => {
       kit.slope(block(u, v, w, d, z, h), hex),
     strand: (a: Spot, b: Spot, hex: string) =>
       kit.strand(up(a), up(b), 0.012, hex),
-    face: (spots: readonly Spot[], out: Spot, hex: string) =>
-      kit.face(spots.map(up), out, hex),
+    face: (
+      spots: readonly Spot[],
+      out: Spot,
+      hex: string,
+      material?: Material,
+    ) => kit.face(spots.map(up), out, hex, material),
+    // A round plate on one of the walls in sight, by its middle. `off` is how
+    // far it stands off the wall.
+    disc(
+      wall: "south" | "east",
+      [u, v, z]: Spot,
+      r: number,
+      hex: string,
+      { off = 0.01, sides = 12, material }: Plate = {},
+    ) {
+      const at = (along: number, h: number): Spot =>
+        wall === "south"
+          ? up([u + along, v + off, z + h])
+          : up([u + off, v + along, z + h]);
+      const rim = (i: number) => {
+        const angle = ((i + 0.5) / sides) * Math.PI * 2;
+        return at(Math.cos(angle) * r, Math.sin(angle) * r);
+      };
+      const out: Spot = wall === "south" ? [0, 1, 0] : [1, 0, 0];
+      for (let i = 0; i < sides; i++)
+        kit.face([at(0, 0), rim(i), rim(i + 1)], out, hex, material);
+    },
+    // A square bar from one spot to another, at any slant.
+    beam(from: Spot, to: Spot, width: number, hex: string) {
+      const [a, b] = [up(from), up(to)];
+      const way = [0, 1, 2].map((k) => b[k] - a[k]);
+      const flat = Math.hypot(way[0], way[1]);
+      const long = Math.hypot(flat, way[2]);
+      const side: Spot = flat ? [-way[1] / flat, way[0] / flat, 0] : [1, 0, 0];
+      const top: Spot = flat
+        ? [
+            (-way[0] * way[2]) / flat / long,
+            (-way[1] * way[2]) / flat / long,
+            flat / long,
+          ]
+        : [0, 1, 0];
+      const k = width / 2;
+      const corner = (end: Spot, s: number, t: number) =>
+        end.map(
+          (n, i) => n + (side[i] * s + top[i] * t) * k,
+        ) as unknown as Spot;
+      const turned = (way: Spot, by: number) =>
+        way.map((n) => n * by) as unknown as Spot;
+      const sides: [Spot, readonly [number, number][]][] = [
+        [
+          turned(top, -1),
+          [
+            [-1, -1],
+            [1, -1],
+          ],
+        ],
+        [
+          turned(side, -1),
+          [
+            [-1, -1],
+            [-1, 1],
+          ],
+        ],
+        [
+          side,
+          [
+            [1, -1],
+            [1, 1],
+          ],
+        ],
+        [
+          top,
+          [
+            [-1, 1],
+            [1, 1],
+          ],
+        ],
+      ];
+      for (const [out, [p, q]] of sides)
+        kit.face(
+          [corner(a, ...p), corner(a, ...q), corner(b, ...q), corner(b, ...p)],
+          out,
+          hex,
+        );
+      const ends = [
+        [-1, -1],
+        [1, -1],
+        [1, 1],
+        [-1, 1],
+      ] as const;
+      kit.face(
+        ends.map(([s, t]) => corner(b, s, t)),
+        way as unknown as Spot,
+        hex,
+      );
+      kit.face(
+        ends.map(([s, t]) => corner(a, s, t)),
+        way.map((n) => -n) as unknown as Spot,
+        hex,
+      );
+    },
     water: (u: number, v: number, w: number, d: number) =>
       kit.flat({ u, v, z: PAVING + 0.005, w, d }, SEA, WATER),
     bush(u: number, v: number) {

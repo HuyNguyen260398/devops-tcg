@@ -26,7 +26,8 @@ const FIRST_LOAD = 228_000;
 // with them).
 const SCENE = 249_600;
 // What a visitor to the second city downloads for its 3D, on the way there.
-// With 24 buildings of its own it is 91,262 (2026-12-29), from 86,064.
+// With 24 buildings of its own it was 91,262 (2026-12-29). With 40 it is 74,227
+// (2026-12-30), since those no longer send a second copy to cast their shadows.
 const SECOND_CITY = 94_000;
 // The texts of a quarter's cards, and the words to search all of them by,
 // gzipped as CloudFront sends them.

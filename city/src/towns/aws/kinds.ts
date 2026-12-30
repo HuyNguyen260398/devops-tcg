@@ -14,6 +14,10 @@ export const KINDS: Readonly<Record<string, string>> = {
   storage: "213112033",
   databases: "11223232101",
   "networking-and-content-delivery": "11123123213031",
+  "management-and-governance": "1212103121232133121231112132223333",
+  "cloud-financial-management": "013231",
+  "developer-tools": "3322311211023311223111",
+  "application-integration": "331121022",
 };
 
 // How high their drawings rise above the plot's highest corner, in world
@@ -25,6 +29,10 @@ export const TOPS: Readonly<Record<string, readonly number[]>> = {
   storage: [30, 31, 26, 18],
   databases: [39, 47, 30, 17],
   "networking-and-content-delivery": [27, 19, 59, 31],
+  "management-and-governance": [35, 40, 54, 41],
+  "cloud-financial-management": [40, 43, 24, 36],
+  "developer-tools": [40, 27, 45, 26],
+  "application-integration": [36, 56, 42, 34],
 };
 
 // Of the service at a place in its quarter. Undefined where the quarter borrows

@@ -1,5 +1,6 @@
 import type { MeshData } from "@/scene/modelFormat";
 import { first } from "./quarters/first";
+import { tools } from "./quarters/tools";
 import { plot, type Four } from "./quarters/kit";
 
 // The buildings of the second city's checked quarters (towns/aws/kinds.ts):
@@ -7,7 +8,7 @@ import { plot, type Four } from "./quarters/kit";
 // its top corner. The 3D and the drawn city are both made from them. Pieces go
 // in from back to front, the order the drawn ones are painted in.
 
-const QUARTERS_OWN: Readonly<Record<string, Four>> = { ...first };
+const QUARTERS_OWN: Readonly<Record<string, Four>> = { ...first, ...tools };
 
 // By quarter, then by kind.
 export const quarterMeshes = (): Readonly<
