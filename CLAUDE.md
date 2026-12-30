@@ -563,8 +563,8 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
     who panned back or used Back is left where they are.
   - `?fps=1` shows the frame rate and the longest pause.
 - **The city ships no photographs.** `scripts/without-photos.mjs`, a webpack
-  loader, leaves each card's `image.src` and `image.alt` out of the bundle,
-  since only the drawings are shown. It stops the build when a card is written
+  loader, leaves each card's `image.src`, `image.alt` and `cardNumber`
+  out of the bundle, since the city shows only the drawings and no numbers. It stops the build when a card is written
   so that it cannot find them.
 - **The 3D has a budget.** `scripts/size.test.ts` holds the first load to
   228,000 bytes, and Three.js, scene and model to 249.6 KB

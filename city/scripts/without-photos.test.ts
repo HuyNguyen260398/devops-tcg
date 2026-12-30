@@ -17,12 +17,20 @@ describe("the card data the city ships", () => {
     expect(after.match(/-sketch\.svg"/g)).toHaveLength(conceptCards.length);
   });
 
+  it("has no card numbers, which only the deck prints", () => {
+    expect(before.match(/cardNumber/g)).toHaveLength(conceptCards.length);
+    expect(after).not.toContain("cardNumber");
+    expect(() =>
+      withoutPhotos(before.replace("cardNumber:", '"cardNumber":')),
+    ).toThrow("number");
+  });
+
   it("loses nothing else", () => {
     const { code } = transformSync(after, { loader: "ts", format: "cjs" });
     const module = { exports: {} as { conceptCards: unknown } };
     new Function("module", code)(module);
     expect(module.exports.conceptCards).toEqual(
-      conceptCards.map((card) => ({
+      conceptCards.map(({ cardNumber: _, ...card }) => ({
         ...card,
         image: { sketch: card.image.sketch },
       })),
