@@ -12,7 +12,6 @@ import {
   plots,
   type ServicePlot,
 } from "@/towns/aws/layout";
-import { kindOf } from "@/towns/aws/kinds";
 import { CENTRAL_PARK } from "@/towns/aws/place";
 import { QUARTERS } from "@/towns/aws/services";
 import { centralPark } from "./centralPark";
@@ -229,10 +228,9 @@ const closedIds = new Set(
 // How a service's building looks, and what casts its shadow.
 const looksFrom = (borrowed: ReturnType<typeof stampsFrom>["buildings"]) => {
   const own = quarterMeshes();
-  return ({ id, quarter, shape }: ServicePlot) => {
+  return ({ id, quarter, shape, kind }: ServicePlot) => {
     const { id: quarterId, colour } = QUARTERS[quarter];
     const closed = closedIds.has(id);
-    const kind = kindOf(quarterId, id);
     if (kind !== undefined) {
       const mesh = own[quarterId][kind];
       return { mesh: closed ? faded(mesh) : mesh, casters: mesh };

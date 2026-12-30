@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OWN, TOPS } from "@/towns/aws/kinds";
+import { KINDS, TOPS } from "@/towns/aws/kinds";
 import { WINDOW, type MeshData } from "@/scene/modelFormat";
 import { pictureOf } from "./picture";
 import { quarterMeshes } from "./quarters";
@@ -13,7 +13,7 @@ const along = ({ positions }: MeshData, axis: number) =>
 
 describe("the six quarters' own buildings", () => {
   it("are four for each quarter that has its own", () => {
-    expect(Object.keys(meshes).sort()).toEqual(Object.keys(OWN).sort());
+    expect(Object.keys(meshes).sort()).toEqual(Object.keys(KINDS).sort());
     expect(named).toHaveLength(24);
   });
 
