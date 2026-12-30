@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { DesertBehind, DesertInFront } from "@/art/town/Outskirts";
 import { readAddress } from "@/lib/addresses";
 import { matchRank } from "@/lib/directory";
+import { whenIdle } from "@/lib/whenIdle";
 import { DevopsGround, devops, devopsDrawing, inSlots } from "@/towns/devops";
 import { lent } from "@/towns/lent";
 import { boundsOf, slotAmong, townOf, type Place } from "@/towns/town";
@@ -31,7 +32,7 @@ Object.assign(lent, {
   townOf,
 } satisfies typeof lent);
 
-// What the address asks for, as in ?aws=1.
+// What the address asks for, as in ?3d=0.
 export const wants = (name: string, value: string) =>
   new URLSearchParams(window.location.search).get(name) === value;
 
@@ -39,36 +40,31 @@ type Gate = typeof import("@/towns/aws/gate");
 
 const HOME: Place = { town: devops, drawing: devopsDrawing };
 
-// Which city is in front. The second one is there only for a visitor whose
-// address asks for it, and `gate` holds everything that leads to it, so
-// nobody else loads any of it.
+// Which city is in front. `gate` holds everything that leads to the second
+// one. It comes once the first is on screen and the browser is idle, or at
+// once for an address in the second.
 export function useTowns() {
   const [gate, setGate] = useState<Gate | null>(null);
   // The second city, while it is in front.
   const [away, setAway] = useState<Place | null>(null);
-  // Whether this visitor can reach it.
-  const [trial, setTrial] = useState(false);
-  // Whether the way to it did not load, and how often it was tried.
+  // Whether the way to it did not load, which only its own pages say, and how
+  // often it was tried.
   const [lost, setLost] = useState(false);
   const [tries, tryAgain] = useState(0);
   useEffect(() => {
-    if (
-      !wants("aws", "1") &&
-      readAddress(window.location.pathname).town !== "aws"
-    )
-      return;
-    setTrial(true);
     setLost(false);
-    import(/* webpackChunkName: "town-aws-gate" */ "@/towns/aws/gate").then(
-      setGate,
-      () => setLost(true),
-    );
+    const load = () =>
+      void import(
+        /* webpackChunkName: "town-aws-gate" */ "@/towns/aws/gate"
+      ).then(setGate, () => setLost(true));
+    if (readAddress(window.location.pathname).town !== "aws")
+      return whenIdle(load);
+    load();
   }, [tries]);
   return {
     ...(away ?? gate?.home ?? HOME),
     gate,
     setAway,
-    trial,
     lost,
     tryAgain,
   };

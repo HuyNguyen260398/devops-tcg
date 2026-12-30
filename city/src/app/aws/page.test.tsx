@@ -1,6 +1,8 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { CHECKED } from "@/towns/aws/cards";
 import cards from "@/towns/aws/cards.json";
+import { QUARTERS } from "@/towns/aws/services";
 import CloudCityPage, { metadata } from "./page";
 import ServicePage, {
   dynamicParams,
@@ -26,13 +28,27 @@ describe("a service's page", () => {
     ).toThrow("NEXT_NOT_FOUND");
   });
 
-  it("is titled after its service, and not for search engines yet", () => {
+  it("is titled after its service", () => {
     expect(generateMetadata({ params: { id: "s3" } })).toEqual({
       title: "S3 · Cloud City",
       description: s3.definition,
       alternates: { canonical: "/aws/s3/" },
-      robots: { index: false },
     });
+  });
+
+  it("is for search engines once its quarter has been checked", () => {
+    const listed = (id: string) =>
+      generateMetadata({ params: { id: id.slice("aws/".length) } }).robots ===
+      undefined;
+    expect(generateMetadata({ params: { id: "sqs" } }).robots).toEqual({
+      index: false,
+    });
+    QUARTERS.forEach(({ id, services }) =>
+      services.forEach((service) =>
+        expect(listed(service.id)).toBe(CHECKED.has(id)),
+      ),
+    );
+    expect(cards.filter(({ id }) => listed(id))).toHaveLength(89);
   });
 
   it("can be read before any script has run", () => {
@@ -69,12 +85,12 @@ describe("a service's page", () => {
 });
 
 describe("Cloud City's own page", () => {
-  it("says what the city is, and is not for search engines yet", () => {
+  it("says what the city is, and is for search engines", () => {
     expect(metadata).toMatchObject({
       title: "Cloud City",
       alternates: { canonical: "/aws/" },
-      robots: { index: false },
     });
+    expect(metadata.robots).toBeUndefined();
     document.body.innerHTML = renderToString(<CloudCityPage />);
     expect(document.querySelector(".arrival")).toHaveTextContent(
       /a guide to AWS services.*282/i,

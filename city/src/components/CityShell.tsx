@@ -91,7 +91,7 @@ export function CityShell({
   arrival,
 }: CityShellProps) {
   // The city in front, and what leads to the other one.
-  const { town, drawing, gate, setAway, trial, lost, tryAgain } = useTowns();
+  const { town, drawing, gate, setAway, lost, tryAgain } = useTowns();
   const { doors, buildingsAtDoor } = town.roads;
   const titleOf = (id: string) => town.byId(id)?.title ?? id;
   // Robot moves the reader started on the ground or with the keys pull the
@@ -167,14 +167,13 @@ export function CityShell({
     (id: string | null, how: "pushState" | "replaceState" = "pushState") => {
       const address = writeAddress(
         { town: town.id, id },
-        trial,
         window.location.search,
       );
       if (window.location.pathname !== address.split("?")[0]) {
         window.history[how](null, "", address);
       }
     },
-    [town, trial],
+    [town],
   );
 
   const select = useCallback(
@@ -427,14 +426,21 @@ export function CityShell({
       <gate.ServiceCard {...panel} {...ways} onChoose={select} />
     ) : null;
 
+  // A list that is open stays as it is when the way to the other city comes:
+  // somebody may be typing in it.
+  const listed = useRef(gate);
+  if (!directoryOpen) listed.current = gate;
   const directory = (autoFocusSearch = false) => {
     const props = {
       selectedId,
       onChoose: chooseFromDirectory,
       autoFocusSearch,
     };
-    return gate ? (
-      <gate.Directories {...props} town={arriving ? "aws" : town.id} />
+    return listed.current ? (
+      <listed.current.Directories
+        {...props}
+        town={arriving ? "aws" : town.id}
+      />
     ) : (
       <Directory {...props} />
     );

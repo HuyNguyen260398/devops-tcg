@@ -1,5 +1,6 @@
 // The way to the second city: all the first city's page asks for, in a chunk
-// of its own ("town-aws-gate"), so a visitor without it gets none of it.
+// of its own ("town-aws-gate") that comes after the map, so the first load has
+// none of it.
 
 export { Travel } from "./Travel";
 export { home, reach } from "./far";

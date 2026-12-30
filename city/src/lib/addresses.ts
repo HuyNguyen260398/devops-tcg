@@ -14,19 +14,13 @@ export const readAddress = (path: string): Address => {
     : { town: "devops", id: idFromPath(path) };
 };
 
-// `trial` is for a visitor who can reach the second city: a refresh must not
-// take it away, so DevOps City's addresses go on asking for it.
-export const writeAddress = (
-  { town, id }: Address,
-  trial: boolean,
-  search: string,
-): string => {
+// Keeps what the visitor asked of the map itself, such as ?3d=0.
+export const writeAddress = ({ town, id }: Address, search: string): string => {
   const path = town === "aws" ? `/${id ?? "aws"}/` : pathFor(id);
-  if (!trial) return path;
   const asked = new URLSearchParams(search);
-  const kept = ["fps", "3d"]
+  const query = ["fps", "3d"]
     .filter((name) => asked.has(name))
-    .map((name) => `${name}=${asked.get(name)}`);
-  const query = [...(town === "aws" ? [] : ["aws=1"]), ...kept].join("&");
+    .map((name) => `${name}=${asked.get(name)}`)
+    .join("&");
   return query ? `${path}?${query}` : path;
 };

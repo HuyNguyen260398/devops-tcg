@@ -52,7 +52,7 @@ export function Arrival({
           ) : null}
           {/* A link, so it works before any script has come. */}
           <a
-            href="/?aws=1"
+            href="/"
             className="sticker-button"
             onClick={(event) => {
               event.preventDefault();

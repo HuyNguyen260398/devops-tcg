@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CityShell } from "@/components/CityShell";
-import type { ServiceText } from "@/towns/aws/cards";
+import { CHECKED, type ServiceText } from "@/towns/aws/cards";
 import cards from "@/towns/aws/cards.json";
 import { AWS_NAME } from "@/towns/aws/place";
 import { ServicePreview } from "@/towns/aws/ServicePreview";
@@ -35,8 +35,8 @@ export const generateMetadata = ({ params }: ServicePageProps): Metadata => {
         title: `${found.service.name} · ${AWS_NAME}`,
         description: found.text.definition,
         alternates: { canonical: `/aws/${params.id}/` },
-        // Until the city opens to everybody.
-        robots: { index: false },
+        // A text goes to search engines once it has been checked.
+        ...(CHECKED.has(found.quarter.id) ? {} : { robots: { index: false } }),
       }
     : {};
 };

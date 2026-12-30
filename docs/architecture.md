@@ -152,9 +152,10 @@ there is no second set of art. Three.js, the scene and the model stay under
 
 ### The second city
 
-`https://city.nghuy.link/?aws=1` shows a second city across the desert, with a
-building for each of 282 AWS services. It is a trial: no link leads to it,
-and without `?aws=1` the page asks for none of its files.
+A second city, Cloud City, stands across the desert, with a building for each
+of 282 AWS services. Every page asks for the way there, about 11 KB, once its
+map is up and the browser is idle. The city's own files are asked for only when
+somebody goes there.
 
 ```mermaid
 flowchart LR
@@ -167,12 +168,13 @@ flowchart LR
 ```
 
 Each city is a `Town` in the same world coordinates, on one map with one camera.
-Only the city in front has its buttons on the page. The offline worker keeps the
-second city's files once somebody has been there, and does not install them for
-everybody.
+Only the city in front has its buttons on the page. The offline worker
+installs the way there for everybody, and keeps the second city's own files once
+somebody has been there.
 
-Every service has a card and a page, `/aws/s3/` for S3, not for search engines
-while this is a trial. The page carries the card's text, so it can be read
+Every service has a card and a page, `/aws/s3/` for S3. Search engines may
+list a page once its quarter's texts have been checked against Amazon's own
+pages (`CHECKED` in `cards.ts`), and `/aws/` itself. The page carries the card's text, so it can be read
 before the city is there, or if it never comes. On the map a card fetches its
 quarter's texts, a static file of at most 9 KB, when it opens.
 

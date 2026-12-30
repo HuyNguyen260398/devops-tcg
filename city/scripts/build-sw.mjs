@@ -20,12 +20,13 @@ const EXCLUDED = [
   /\/OFL\.txt$/,
 ];
 
-// The second city, which only some visitors go to: the worker keeps its files
+// The second city, which only some visitors go to, but for the way there
+// ("town-aws-gate"), which every page asks for: the worker keeps its files
 // once they are fetched (sw-template.js) and does not install them for
 // everybody. They still count towards the version, so a change to one clears
 // the kept copies.
 const ON_THE_WAY = [
-  /^\/_next\/static\/chunks\/town-aws[^/]*\.js$/,
+  /^\/_next\/static\/chunks\/town-aws(?!-gate\.)[^/]*\.js$/,
   /^\/_next\/static\/media\/aws\.[^/]*\.model$/,
   /^\/towns\//,
   /^\/aws\//,

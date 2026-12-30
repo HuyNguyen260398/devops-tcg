@@ -75,13 +75,17 @@ describe("the second city's files", () => {
     "_next/static/chunks/app/aws/[id]/page-0a7.js",
   ];
 
-  it("are not fetched for a visitor who never goes there", async () => {
+  it("are not fetched for a visitor who never goes there, but the way is", async () => {
     const before = await collectPrecache(outDir);
     await Promise.all(FILES.map((file) => put(file, "new")));
     await put("_next/static/media/city.0a5.model", "the first city");
     const { urls } = await collectPrecache(outDir);
     expect(urls).toEqual(
-      [...before.urls, "/_next/static/media/city.0a5.model"].sort(),
+      [
+        ...before.urls,
+        "/_next/static/chunks/town-aws-gate.0a2.js",
+        "/_next/static/media/city.0a5.model",
+      ].sort(),
     );
   });
 
