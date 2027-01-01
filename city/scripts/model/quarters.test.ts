@@ -14,7 +14,7 @@ const along = ({ positions }: MeshData, axis: number) =>
 describe("the quarters' own buildings", () => {
   it("are four for each quarter that has its own", () => {
     expect(Object.keys(meshes).sort()).toEqual(Object.keys(KINDS).sort());
-    expect(named).toHaveLength(40);
+    expect(named).toHaveLength(56);
   });
 
   it.each(named)("%s stays on its plot, and low enough", (_, mesh) => {
