@@ -22,7 +22,19 @@ describe("the services", () => {
   it("are all 282, in 23 quarters", () => {
     expect(QUARTERS).toHaveLength(23);
     expect(services).toHaveLength(282);
-    expect(services.filter(({ closed }) => closed)).toHaveLength(25);
+  });
+
+  it("are closed to new customers where Amazon says so", () => {
+    const closed = services.filter((service) => service.closed);
+    expect(closed.map(({ id }) => id.slice("aws/".length))).toEqual(
+      (
+        "audit-manager cloud-directory systems-manager-incident-manager cloud9 codecatalyst " +
+        "infrastructure-composer microservice-extractor-for-net porting-assistant-for-net app2container app-runner " +
+        "snowball-edge cloudsearch data-pipeline augmented-ai devops-guru " +
+        "forecast fraud-detector kendra monitron workmail " +
+        "workspaces-secure-browser application-discovery-service mainframe-modernization migration-hub iot-fleetwise"
+      ).split(" "),
+    );
   });
 
   it("each have an address of their own", () => {

@@ -40,7 +40,7 @@ describe("the service cards", () => {
       ].join("");
       expect(all.length).toBeLessThanOrEqual(960);
       expect(url).toMatch(
-        /^https:\/\/(docs\.aws\.amazon\.com|aws\.amazon\.com|repost\.aws|kiro\.dev)\//,
+        /^https:\/\/(docs\.aws\.amazon\.com|aws\.amazon\.com|repost\.aws|aws\.github\.io|kiro\.dev)\//,
       );
     },
   );

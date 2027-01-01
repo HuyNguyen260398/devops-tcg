@@ -202,9 +202,9 @@ const treatmentWorks = (on: Plot) => {
   // From the first, still murky, to the second.
   on.beam([1.05, 1.05, 0.15], [0.9, 1.2, 0.15], 0.14, STEEL);
   tank(0.62, 1.43, SEA, 2.3);
+  on.beam([1.05, 1.58, 0.12], [1.35, 1.58, 0.12], 0.1, STEEL);
   on.box(1.35, 1.45, 0.34, 0.28, 0, 0.26, LAGOON);
   on.box(1.32, 1.42, 0.4, 0.34, 0.26, 0.05, DEPTH);
-  on.beam([1.1, 1.58, 0.12], [1.35, 1.58, 0.12], 0.1, STEEL);
 };
 
 const gaugeTower = (on: Plot) => {
@@ -272,48 +272,49 @@ const academy = (on: Plot) => {
   on.windows("south", [1.45, 1.36, 0.26], 2, 0.2, 0.13, 0.3, LIT);
   on.windows("east", [1.85, 0.68, 0.26], 3, 0.22, 0.14, 0.3, LIT);
   on.box(0.1, 0.53, 1.8, 0.88, 0.7, 0.09, ROSE);
-  // The drum, and columns about it.
-  on.ring(1, 0.97, [0.6, 0.7], [0.6, 0.88], STONE, 12);
-  on.ring(1, 0.97, [0.6, 0.88], [0.4, 0.88], STONE, 12);
-  on.ring(1, 0.97, [0.42, 0.88], [0.42, 1.3], WINE, 12);
+  // The drum, and columns about it, all of it behind the porch.
+  const [u, v] = [1, 0.89];
+  on.ring(u, v, [0.45, 0.7], [0.45, 0.88], STONE, 12);
+  on.ring(u, v, [0.45, 0.88], [0.3, 0.88], STONE, 12);
+  on.ring(u, v, [0.31, 0.88], [0.31, 1.34], WINE, 12);
   for (let i = 0; i < 7; i++) {
     const angle = turn(-45 + i * 30);
     on.post(
-      1 + Math.cos(angle) * 0.52,
-      0.97 + Math.sin(angle) * 0.52,
-      0.04,
+      u + Math.cos(angle) * 0.39,
+      v + Math.sin(angle) * 0.39,
+      0.035,
       0.88,
-      0.42,
+      0.46,
       SHELL,
       6,
     );
   }
-  on.ring(1, 0.97, [0.6, 1.3], [0.6, 1.4], ROSE, 12);
-  on.ring(1, 0.97, [0.6, 1.4], [0.5, 1.4], ROSE, 12);
+  on.ring(u, v, [0.46, 1.34], [0.46, 1.44], ROSE, 12);
+  on.ring(u, v, [0.46, 1.44], [0.4, 1.44], ROSE, 12);
   // All of the dome is glass, between ribs.
   const CURVE = [0, 30, 58, 90].map((up): [number, number] => [
-    Math.cos(turn(up)) * 0.52,
-    1.4 + Math.sin(turn(up)) * 0.52,
+    up === 90 ? 0 : Math.cos(turn(up)) * 0.42,
+    1.44 + Math.sin(turn(up)) * 0.46,
   ]);
   CURVE.slice(1).forEach((to, i) =>
-    on.ring(1, 0.97, CURVE[i], to, GLASS, 12, WINDOW),
+    on.ring(u, v, CURVE[i], to, GLASS, 12, WINDOW),
   );
   for (let rib = 0; rib < 5; rib++) {
     const angle = turn(-30 + rib * 37.5);
     const at = ([r, z]: [number, number]): Spot => [
-      1 + Math.cos(angle) * (r + 0.005),
-      0.97 + Math.sin(angle) * (r + 0.005),
+      u + Math.cos(angle) * (r + 0.005),
+      v + Math.sin(angle) * (r + 0.005),
       z,
     ];
     CURVE.slice(1).forEach((to, i) =>
       on.beam(at(CURVE[i]), at(to), 0.03, SHELL),
     );
   }
-  on.post(1, 0.97, 0.05, 1.9, 0.18, GOLD, 8);
+  on.post(u, v, 0.05, 1.88, 0.18, GOLD, 8);
   // The way in.
   on.box(0.72, 1.36, 0.56, 0.14, 0.1, 0.66, SHELL);
   on.pane("south", [0.88, 1.5, 0.1], 0.24, 0.46, WINE);
-  on.box(0.68, 1.34, 0.64, 0.2, 0.76, 0.09, ROSE);
+  on.box(0.68, 1.36, 0.64, 0.18, 0.76, 0.09, ROSE);
   for (let i = 0; i < 2; i++)
     on.box(
       0.62 - i * 0.08,
@@ -417,12 +418,18 @@ const senseHouse = (on: Plot) => {
   ] as const)
     for (let k = 0; k < 8; k++) {
       const v = (n: number) => 0.925 + (n / 8 - 0.5) * 1.06 * grow;
+      const at = (n: number, side: 1 | -1): Spot => [
+        1.5 + off,
+        v(n),
+        0.52 + side * lid(n) * grow,
+      ];
+      // Its corners are points.
       on.face(
         [
-          [1.5 + off, v(k), 0.52 - lid(k) * grow],
-          [1.5 + off, v(k + 1), 0.52 - lid(k + 1) * grow],
-          [1.5 + off, v(k + 1), 0.52 + lid(k + 1) * grow],
-          [1.5 + off, v(k), 0.52 + lid(k) * grow],
+          at(k, -1),
+          at(k + 1, -1),
+          ...(k < 7 ? [at(k + 1, 1)] : []),
+          ...(k > 0 ? [at(k, 1)] : []),
         ],
         [1, 0, 0],
         hex,
@@ -544,9 +551,9 @@ const stage = (on: Plot) => {
   for (let row = 0; row < 3; row++)
     for (const u of [0.25, 1.08]) {
       const v = 1.25 + row * 0.24;
-      on.box(u, v, 0.68, 0.1, 0.06, 0.05, TIMBER);
       on.box(u + 0.05, v + 0.02, 0.06, 0.06, 0, 0.06, DARK);
       on.box(u + 0.57, v + 0.02, 0.06, 0.06, 0, 0.06, DARK);
+      on.box(u, v, 0.68, 0.1, 0.06, 0.05, TIMBER);
     }
 };
 
