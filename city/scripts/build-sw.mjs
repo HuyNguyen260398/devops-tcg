@@ -18,6 +18,8 @@ const EXCLUDED = [
   /^\/icons\/.*\.svg$/,
   /\/ATTRIBUTION\.md$/,
   /\/OFL\.txt$/,
+  // For search engines.
+  /^\/(sitemap\.xml|robots\.txt)$/,
 ];
 
 // The second city, which only some visitors go to, but for the way there

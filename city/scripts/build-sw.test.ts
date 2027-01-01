@@ -30,6 +30,8 @@ beforeEach(async () => {
   await put("icons/icon-192.png", "png");
   await put("icons/app-icon.svg", "<svg/>");
   await put("sw.js", "old worker");
+  await put("sitemap.xml", "<urlset/>");
+  await put("robots.txt", "User-Agent: *");
 });
 
 afterEach(async () => {
