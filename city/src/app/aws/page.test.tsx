@@ -40,15 +40,12 @@ describe("a service's page", () => {
     const listed = (id: string) =>
       generateMetadata({ params: { id: id.slice("aws/".length) } }).robots ===
       undefined;
-    expect(generateMetadata({ params: { id: "workspaces" } }).robots).toEqual({
-      index: false,
-    });
     QUARTERS.forEach(({ id, services }) =>
       services.forEach((service) =>
         expect(listed(service.id)).toBe(CHECKED.has(id)),
       ),
     );
-    expect(cards.filter(({ id }) => listed(id))).toHaveLength(230);
+    expect(cards.filter(({ id }) => listed(id))).toHaveLength(282);
   });
 
   it("can be read before any script has run", () => {
@@ -72,15 +69,6 @@ describe("a service's page", () => {
     expect(
       document.querySelector(".city-view")!.closest("[inert]"),
     ).not.toBeNull();
-  });
-
-  it("says when a service's quarter has not been checked yet", () => {
-    document.body.innerHTML = renderToString(
-      <ServicePage params={{ id: "workspaces" }} />,
-    );
-    expect(document.querySelector("article")).toHaveTextContent(
-      "Not yet checked against Amazon’s pages.",
-    );
   });
 });
 

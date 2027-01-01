@@ -328,14 +328,14 @@ const fleetGarage = (on: Plot) => {
   for (let i = 0; i < 3; i++) {
     const u = 0.22 + i * 0.54;
     const open = i === 1;
-    on.pane("south", [u, 1.08, 0], 0.44, 0.54, open ? DARK : OLIVE);
+    on.pane("south", [u, 1.08, 0], 0.44, 0.54, open ? DARK : "#b9c583");
     for (let k = 0; k < (open ? 1 : 4); k++)
-      on.box(u, 1.08, 0.44, 0.02, open ? 0.48 : 0.1 + k * 0.12, 0.03, SEDGE);
+      on.box(u, 1.08, 0.44, 0.02, open ? 0.48 : 0.1 + k * 0.12, 0.03, OLIVE);
     on.pane("south", [u + 0.17, 1.08, 0.59], 0.1, 0.09, LIT, WINDOW);
   }
   on.windows("east", [1.84, 0.26, 0.28], 2, 0.4, 0.26, 0.26);
-  on.box(0.08, 0.08, 1.82, 1.06, 0.74, 0.1, SEDGE);
-  on.box(0.2, 0.2, 1.58, 0.82, 0.84, 0.05, OLIVE);
+  on.box(0.08, 0.08, 1.82, 1.06, 0.74, 0.1, OLIVE);
+  on.box(0.2, 0.2, 1.58, 0.82, 0.84, 0.05, "#a9b766");
   on.beam([0.44, 0.5, 0.88], [0.44, 0.5, 1.3], 0.04, DARK);
   on.box(0.36, 0.42, 0.16, 0.16, 1.24, 0.1, BRICK);
   on.box(1.2, 0.36, 0.34, 0.3, 0.89, 0.14, STEEL);

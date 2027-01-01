@@ -118,7 +118,7 @@ export const QUARTERS: readonly Quarter[] = [
       "Well-Architected Tool",
       "Well-Architected optimization",
     ],
-    ["Systems Manager Incident Manager"],
+    ["Service Management Connector", "Systems Manager Incident Manager"],
   ),
   quarter("Cloud financial management", "#8c9e4f", [
     "Billing and Cost Management",
@@ -367,7 +367,7 @@ export const QUARTERS: readonly Quarter[] = [
       "WorkSpaces Secure Browser",
       "WorkSpaces Thin Client",
     ],
-    ["WorkSpaces Secure Browser"],
+    ["WorkSpaces Secure Browser", "WorkSpaces Thin Client"],
   ),
   quarter("Customer enablement", "#6aa3b8", [
     "Incident Detection and Response",
@@ -434,8 +434,10 @@ export const QUARTERS: readonly Quarter[] = [
   ),
   quarter("Satellite", "#5a6f9a", ["Ground Station"]),
   quarter("Quantum technologies", "#a05a90", ["Braket"]),
-  quarter("Blockchain", "#b08040", [
-    "Blockchain Templates",
-    "Managed Blockchain",
-  ]),
+  quarter(
+    "Blockchain",
+    "#b08040",
+    ["Blockchain Templates", "Managed Blockchain"],
+    ["Blockchain Templates", "Managed Blockchain"],
+  ),
 ];

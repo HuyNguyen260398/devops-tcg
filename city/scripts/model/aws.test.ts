@@ -90,7 +90,9 @@ describe("the second city, stamped from the first", () => {
         .filter(({ closed }) => closed)
         .map(({ id }) => id),
     );
-    const closed = plots.filter(({ id, kind }) => grey.has(id) && kind);
+    const closed = plots.filter(
+      ({ id, kind }) => grey.has(id) && kind !== undefined,
+    );
     expect(closed.length).toBeGreaterThan(3);
     closed.forEach(({ id }) => {
       const corners = cornersOf(id);

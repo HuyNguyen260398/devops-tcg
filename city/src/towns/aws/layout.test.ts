@@ -28,11 +28,12 @@ describe("the services", () => {
     const closed = services.filter((service) => service.closed);
     expect(closed.map(({ id }) => id.slice("aws/".length))).toEqual(
       (
-        "audit-manager cloud-directory systems-manager-incident-manager cloud9 codecatalyst " +
+        "audit-manager cloud-directory service-management-connector systems-manager-incident-manager cloud9 codecatalyst " +
         "infrastructure-composer microservice-extractor-for-net porting-assistant-for-net app2container app-runner " +
         "snowball-edge cloudsearch data-pipeline augmented-ai devops-guru " +
         "forecast fraud-detector kendra monitron workmail " +
-        "workspaces-secure-browser application-discovery-service mainframe-modernization migration-hub iot-fleetwise"
+        "workspaces-secure-browser workspaces-thin-client application-discovery-service mainframe-modernization migration-hub " +
+        "iot-fleetwise blockchain-templates managed-blockchain"
       ).split(" "),
     );
   });

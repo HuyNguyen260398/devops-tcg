@@ -39,6 +39,15 @@ export const CHECKED: ReadonlySet<string> = new Set([
   "machine-learning-and-ai",
   "front-end-web-and-mobile",
   "business-applications",
+  "end-user-computing",
+  "customer-enablement",
+  "migration-and-transfer",
+  "media-services",
+  "game-tech",
+  "internet-of-things",
+  "satellite",
+  "quantum-technologies",
+  "blockchain",
 ]);
 
 const MONTHS =
