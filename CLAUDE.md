@@ -502,17 +502,17 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   neither knows of the other; a `TownDrawing` is how it looks without 3D.
   Building ids are unique across the map: a service's is `aws/<slug>`.
   - Everything lives in `towns/aws/`. `services.ts` lists the services and
-    `layout.ts` deals them plots. The 14 quarters in `kinds.ts` have buildings
-    of their own, a landmark and three more each, and `KINDS` says which service
-    stands in which: a digit a service, in the order of `services.ts`. They are
-    plain solids in `scripts/model/quarters/` (`kit.ts` has the shapes, the
-    other files the buildings, `quarters.ts` joins them), put in from back to
-    front, and no SVG art; `TOPS` holds their heights, which a test compares
-    with the solids. Their mesh casts its own shadow, so `aws.ts` sends no
-    second copy for it. The other quarters borrow the first city's,
-    restamped in each quarter's colours. `scripts/model/aws.ts` puts both into
+    `layout.ts` deals them plots. Every quarter has buildings of its own, 82 in
+    all: a landmark and up to three more. `KINDS` (`kinds.ts`) says which
+    service stands in which: a digit a service, in the order of `services.ts`.
+    They are plain solids in `scripts/model/quarters/` (`kit.ts` and
+    `shapes.ts` have the shapes, the other files the buildings, `quarters.ts`
+    joins them), put in from back to front, and no SVG art; `TOPS` holds their
+    heights, which a test compares with the solids. Their mesh casts its own
+    shadow, so `aws.ts` sends no second copy for it. Only the trees, small parks
+    and lamps are the first city's. `scripts/model/aws.ts` puts it all into
     `aws.model` for the 3D and one SVG picture a shape for the drawn map, at
-    build time. Look at a new building at `/aws/<id>/` by day and night, and
+    build time. The building of a service closed to new customers is faded. Look at a new building at `/aws/<id>/` by day and night, and
     with `?3d=0`. Its parts are numbered from `firstPart` 1000, past the first
     city's.
   - Nobody pays for the city without going there. Every page imports `gate.ts`
@@ -533,8 +533,7 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
     the scene's own `workshop`, so it needs no Three.js import.
   - The cards' texts are `towns/aws/cards.json`, one card a line. To edit one,
     change its line; `cards.test.ts` holds the lengths, the links and the match
-    with `services.ts`. Every card says it is not checked until its quarter is
-    in `CHECKED` (`cards.ts`). `pnpm cards` (part of `dev` and `build`) writes
+    with `services.ts`. `pnpm cards` (part of `dev` and `build`) writes
     a file a quarter and `keywords.json` into the git-ignored
     `public/towns/aws/cards/`; a card fetches its quarter's when it opens
     (`useServiceText.ts`). Only pages, build scripts and tests import
@@ -544,10 +543,13 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
     each at `/towns/aws/logos/<service>.svg`. Read `towns/aws/LOGOS.md` before
     you change how they look.
   - `lib/addresses.ts` turns an address into a city and a building and back.
-    `/aws/` opens on Cloud City and `/aws/s3/` on S3; both are static pages. A
-    service's page is `noindex` until its quarter is in `CHECKED`, so adding a
-    quarter there lists its pages, here and in `app/sitemap.ts`, and needs the
-    quarter's row in `KINDS` (`kinds.ts`) too. The first load knows an address but no service's name.
+    `/aws/` opens on Cloud City and `/aws/s3/` on S3; both are static pages,
+    and `app/sitemap.ts` lists them all. The first load knows an address but no
+    service's name.
+  - A new service needs its name in `services.ts`, its digit at the same place
+    in `KINDS`, its logo, and its card, checked against Amazon's own page before
+    it is merged: no page says any more that a card is unchecked. Mark a service
+    `closed` in `services.ts` once it takes no new customers.
   - A page under `/aws/` carries its text as markup (`ServicePreview.tsx`) on a
     cover, `components/Arrival.tsx`, over an `inert` map. The camera jumps
     there once the city is in front, and the cover goes. If the city does not
