@@ -10,7 +10,7 @@ import {
   PALE,
   STEEL,
   TIMBER,
-  type Four,
+  type Own,
   type Plot,
 } from "./kit";
 
@@ -523,7 +523,7 @@ const coveredBridge = (on: Plot) => {
   on.ring(0.35, 1.7, [0.1, 0], [0, 0.2], LEAF, 6);
 };
 
-export const tools: Readonly<Record<string, Four>> = {
+export const tools: Readonly<Record<string, Own>> = {
   "management-and-governance": [
     observatory,
     recordsHall,

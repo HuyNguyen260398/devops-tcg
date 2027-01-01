@@ -12,9 +12,12 @@ const along = ({ positions }: MeshData, axis: number) =>
   [...positions].filter((_, i) => i % 3 === axis);
 
 describe("the quarters' own buildings", () => {
-  it("are four for each quarter that has its own", () => {
+  it("are as many as each quarter has use for", () => {
     expect(Object.keys(meshes).sort()).toEqual(Object.keys(KINDS).sort());
-    expect(named).toHaveLength(72);
+    expect(named).toHaveLength(82);
+    Object.entries(meshes).forEach(([quarter, its]) =>
+      expect(its, quarter).toHaveLength(new Set(KINDS[quarter]).size),
+    );
   });
 
   it.each(named)("%s stays on its plot, and low enough", (_, mesh) => {

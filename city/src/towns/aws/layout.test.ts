@@ -76,16 +76,7 @@ describe("the new city's plots", () => {
     const topAt = (id: string) => topOf(plots.find((plot) => plot.id === id)!);
     expect(topAt("aws/iam")).toBe(TOPS["security-identity-and-compliance"][0]);
     expect(topAt("aws/lambda")).toBe(TOPS.compute[2]);
-    const braket = plots.find(({ id }) => id === "aws/braket")!;
-    expect(topOf(braket)).toBe(devops.buildings[braket.shape].top);
     expect(aws.byId("aws/iam")!.top).toBe(topAt("aws/iam"));
-  });
-
-  it("leave the other quarters' buildings as they were", () => {
-    const borrowed = plots.filter(({ kind }) => kind === undefined);
-    expect(borrowed.map(({ shape }) => shape).join(" ")).toMatchInlineSnapshot(
-      `"72 73 74 76 77 75 76 77 75 76 77 75 78 79 80 81"`,
-    );
   });
 
   it("share no tile, with each other, a park or a road", () => {

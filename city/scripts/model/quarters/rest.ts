@@ -11,7 +11,7 @@ import {
   PALE,
   STEEL,
   TIMBER,
-  type Four,
+  type Own,
   type Plot,
 } from "./kit";
 
@@ -796,7 +796,7 @@ const dishLawn = (on: Plot) => {
   stand(1.42, 1.46, 0.36, ORCHID);
 };
 
-export const rest: Readonly<Record<string, Four>> = {
+export const rest: Readonly<Record<string, Own>> = {
   "end-user-computing": [twinTowers, deskTerraces, kiosk, projectionBooth],
   "customer-enablement": [marketHall, askPavilion, school, adviceHouse],
   "migration-and-transfer": [airTerminal, houseMover, freightRamp, surveyHut],

@@ -11,7 +11,7 @@ import {
   SEA,
   STEEL,
   TIMBER,
-  type Four,
+  type Own,
   type Plot,
 } from "./kit";
 
@@ -785,7 +785,7 @@ const shopFronts = (on: Plot) => {
   on.pane("south", [1.53, 1.72, 0.08], 0.18, 0.17, PALE);
 };
 
-export const data: Readonly<Record<string, Four>> = {
+export const data: Readonly<Record<string, Own>> = {
   analytics: [dam, pumpHouse, treatmentWorks, gaugeTower],
   "machine-learning-and-ai": [academy, lectureTheatre, senseHouse, laboratory],
   "front-end-web-and-mobile": [stage, switchboard, phoneGallery, mapHouse],

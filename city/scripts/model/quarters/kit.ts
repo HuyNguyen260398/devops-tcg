@@ -242,9 +242,6 @@ export const plot = () => {
   };
 };
 export type Plot = ReturnType<typeof plot>;
-export type Four = readonly [
-  landmark: (on: Plot) => void,
-  one: (on: Plot) => void,
-  two: (on: Plot) => void,
-  three: (on: Plot) => void,
-];
+type Draw = (on: Plot) => void;
+// A quarter's landmark, and up to three more.
+export type Own = readonly [landmark: Draw, ...others: Draw[]];

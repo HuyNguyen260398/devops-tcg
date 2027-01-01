@@ -9,7 +9,7 @@ import {
   BRICK,
   TIMBER,
   GOLD,
-  type Four,
+  type Own,
   type Plot,
 } from "./kit";
 
@@ -523,7 +523,7 @@ const portOffice = (on: Plot) => {
   on.box(1, 1.6, 0.75, 0.25, 0, 0.23, STRAW);
 };
 
-export const first: Readonly<Record<string, Four>> = {
+export const first: Readonly<Record<string, Own>> = {
   "security-identity-and-compliance": [
     courthouse,
     vault,
