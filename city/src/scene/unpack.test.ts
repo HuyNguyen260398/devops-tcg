@@ -25,7 +25,8 @@ const mesh: MeshData = {
 const each = <T>(value: T) => ({ se: value, sw: value, nw: value, ne: value });
 const bytes = encodeModel({
   city: mesh,
-  casters: mesh,
+  // As it is sent: its buildings have all their walls.
+  casters: EMPTY_MESH,
   sails: EMPTY_MESH,
   hub: { u: 0, v: 0, z: 0 },
   cars: each([]),

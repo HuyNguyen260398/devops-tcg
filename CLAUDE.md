@@ -512,7 +512,8 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
     shadow, so `aws.ts` sends no second copy for it. Only the trees, small parks
     and lamps are the first city's. `scripts/model/aws.ts` puts it all into
     `aws.model` for the 3D and one SVG picture a shape for the drawn map, at
-    build time. The building of a service closed to new customers is faded. Look at a new building at `/aws/<id>/` by day and night, and
+    build time. A closed service's building is faded.
+    Look at a new building at `/aws/<id>/` by day and night, and
     with `?3d=0`. Its parts are numbered from `firstPart` 1000, past the first
     city's.
   - Nobody pays for the city without going there. Every page imports `gate.ts`

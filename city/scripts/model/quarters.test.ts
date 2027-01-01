@@ -5,8 +5,8 @@ import { pictureOf } from "./picture";
 import { quarterMeshes } from "./quarters";
 
 const meshes = quarterMeshes();
-const named = Object.entries(meshes).flatMap(([quarter, four]) =>
-  four.map((mesh, kind): [string, MeshData] => [`${quarter} ${kind}`, mesh]),
+const named = Object.entries(meshes).flatMap(([quarter, own]) =>
+  own.map((mesh, kind): [string, MeshData] => [`${quarter} ${kind}`, mesh]),
 );
 const along = ({ positions }: MeshData, axis: number) =>
   [...positions].filter((_, i) => i % 3 === axis);
@@ -32,9 +32,9 @@ describe("the quarters' own buildings", () => {
   // Where a label, a card's tail and a tap look for the roof.
   it("are as high as the map takes them to be", () => {
     const tops = Object.fromEntries(
-      Object.entries(meshes).map(([quarter, four]) => [
+      Object.entries(meshes).map(([quarter, own]) => [
         quarter,
-        four.map((mesh) => -pictureOf(mesh).box.minY),
+        own.map((mesh) => -pictureOf(mesh).box.minY),
       ]),
     );
     expect(TOPS).toEqual(tops);

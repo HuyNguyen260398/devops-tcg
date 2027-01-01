@@ -81,9 +81,7 @@ describe("the second city", () => {
         .filter(({ closed }) => closed)
         .map(({ id }) => id),
     );
-    const closed = plots.filter(
-      ({ id, kind }) => grey.has(id) && kind !== undefined,
-    );
+    const closed = plots.filter(({ id }) => grey.has(id));
     expect(closed.length).toBeGreaterThan(3);
     closed.forEach(({ id }) => {
       const corners = cornersOf(id);
