@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import cards from "./cards.json";
-import { CHECKED, noteFor, type ServiceText } from "./cards";
+import { noteFor, type ServiceText } from "./cards";
 import { QUARTERS } from "./services";
 
 const texts = cards as readonly ServiceText[];
@@ -55,37 +55,15 @@ describe("the service cards", () => {
 
   it("know which services are in preview or have an end date", () => {
     const ending = texts.filter(({ status }) => status === "ending");
-    expect(ending).toHaveLength(9);
+    expect(ending).toHaveLength(12);
     ending.forEach(({ ends }) => expect(ends).toMatch(/^20\d\d-\d\d-\d\d$/));
     expect(texts.filter(({ status }) => status === "preview")).toHaveLength(2);
-    expect(texts.filter(({ ends }) => ends)).toHaveLength(9);
+    expect(texts.filter(({ ends }) => ends)).toHaveLength(12);
   });
 
   // They began as quiz cards, with the answer blanked out.
   it("hide no word from the reader", () => {
     texts.forEach((text) => expect(JSON.stringify(text)).not.toMatch(/__/));
-  });
-
-  it("have been checked in the first fourteen quarters, 230 cards", () => {
-    const checked = QUARTERS.filter(({ id }) => CHECKED.has(id));
-    expect(checked.map(({ title }) => title)).toEqual([
-      "Security, identity and compliance",
-      "Management and governance",
-      "Cloud financial management",
-      "Developer tools",
-      "Application integration",
-      "Containers",
-      "Compute",
-      "Storage",
-      "Databases",
-      "Networking and content delivery",
-      "Analytics",
-      "Machine learning and AI",
-      "Front-end web and mobile",
-      "Business applications",
-    ]);
-    expect(CHECKED.size).toBe(checked.length);
-    expect(checked.flatMap(({ services }) => services)).toHaveLength(230);
   });
 });
 

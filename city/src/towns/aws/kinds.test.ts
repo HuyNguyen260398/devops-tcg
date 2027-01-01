@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHECKED } from "./cards";
-import { kindOf, KINDS } from "./kinds";
+import { kindOf, KINDS, TOPS } from "./kinds";
 import { QUARTERS } from "./services";
 
 type Ids = readonly string[];
@@ -188,6 +187,82 @@ const NAMED: Readonly<Record<string, readonly Ids[]>> = {
     // Shop fronts.
     ids("app-monetization app-studio appfabric supply-chain"),
   ],
+  "end-user-computing": [
+    // Twin towers.
+    ids("workspaces"),
+    // Terraces of desks.
+    ids("workspaces-applications workspaces-core"),
+    // Kiosks.
+    ids("workspaces-secure-browser workspaces-thin-client"),
+    // Projection booth.
+    ids("dcv"),
+  ],
+  "customer-enablement": [
+    // Market hall.
+    ids("marketplace"),
+    // Help pavilions.
+    ids("re-post re-post-private support"),
+    // School.
+    ids("training-and-certification"),
+    // Advisers' houses.
+    ids(
+      "incident-detection-and-response managed-services partner-central professional-services",
+    ),
+  ],
+  "migration-and-transfer": [
+    // Air terminal.
+    ids("dms"),
+    // House movers, for whole systems.
+    ids(
+      "elastic-vmware-service mainframe-modernization aws-transform transform-mgn",
+    ),
+    // Loading ramps, for data.
+    ids("data-transfer-terminal datasync transfer-family"),
+    // Survey huts, for plans.
+    ids("application-discovery-service migration-hub schema-conversion-tool"),
+  ],
+  "media-services": [
+    // Broadcast tower.
+    ids("elemental-medialive"),
+    // Studios.
+    ids("deadline-cloud elemental-inference ivs"),
+    // Film works, for making it ready to watch.
+    ids("elemental-mediaconvert elemental-mediapackage elemental-mediatailor"),
+    // Satellite lawns, for getting it there.
+    ids(
+      "cloud-digital-interface-sdk elemental-mediaconnect elemental-on-premises",
+    ),
+  ],
+  "game-tech": [
+    // Arena.
+    ids("gamelift-servers"),
+    // Arcade.
+    ids("gamelift-streams"),
+  ],
+  "internet-of-things": [
+    // Hub.
+    ids("iot-core"),
+    // Chip workshops, for the devices themselves.
+    ids("freertos iot-expresslink iot-wireless"),
+    // Glasshouses, for what runs by the machines.
+    ids("iot-greengrass iot-sitewise iot-twinmaker"),
+    // Fleet garages, for many devices at once.
+    ids("iot-device-defender iot-device-management iot-fleetwise"),
+  ],
+  satellite: [
+    // Great dish.
+    ids("ground-station"),
+  ],
+  "quantum-technologies": [
+    // Glass cube.
+    ids("braket"),
+  ],
+  blockchain: [
+    // Linked cubes.
+    ids("managed-blockchain"),
+    // Pattern house.
+    ids("blockchain-templates"),
+  ],
 };
 
 const digitsOf = (quarter: string) =>
@@ -198,11 +273,12 @@ const digitsOf = (quarter: string) =>
     .join("");
 
 describe("the quarters with buildings of their own", () => {
-  it("are the checked ones, with each of their services once", () => {
-    expect(new Set(Object.keys(KINDS))).toEqual(CHECKED);
-    const own = QUARTERS.filter(({ id }) => id in NAMED);
-    expect(own).toHaveLength(14);
-    own.forEach(({ id, services }) =>
+  it("are every quarter, with each of its services once", () => {
+    expect(Object.keys(KINDS).sort()).toEqual(
+      QUARTERS.map(({ id }) => id).sort(),
+    );
+    expect(QUARTERS).toHaveLength(23);
+    QUARTERS.forEach(({ id, services }) =>
       expect(NAMED[id].flat().sort(), id).toEqual(
         services.map((service) => service.id.slice("aws/".length)).sort(),
       ),
@@ -226,8 +302,12 @@ describe("the quarters with buildings of their own", () => {
     });
   });
 
-  it("say so of nobody else's services", () => {
-    expect(kindOf("compute", 0)).toBe(2);
-    expect(kindOf("media-services", 0)).toBeUndefined();
+  it("are all of them", () => {
+    QUARTERS.forEach(({ id, services }) => {
+      expect(KINDS[id], id).toHaveLength(services.length);
+      services.forEach((_, place) =>
+        expect(TOPS[id][kindOf(id, place)], id).toBeGreaterThan(0),
+      );
+    });
   });
 });

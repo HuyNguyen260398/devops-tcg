@@ -9,7 +9,7 @@ import { QUARTERS } from "@/towns/aws/services";
 import { exportCity } from "./export";
 import { quarterMeshes } from "./quarters";
 
-describe("the second city, stamped from the first", () => {
+describe("the second city", () => {
   let devops: CityModel;
   let aws: CityModel;
   let stamps: typeof import("./aws");
@@ -59,7 +59,7 @@ describe("the second city, stamped from the first", () => {
       .map((i) => [...aws.city.colours.subarray(i * 3, i * 3 + 3)]);
   };
 
-  it("stands a checked service in its own building, in its own colours", () => {
+  it("stands a service in its own building, in its own colours", () => {
     const own = quarterMeshes();
     const [station, , solar] = own.compute;
     const three = (colours: Uint8Array) =>
@@ -71,17 +71,8 @@ describe("the second city, stamped from the first", () => {
     expect(cornersOf("aws/athena").length).not.toBe(station.materials.length);
   });
 
-  it("sends the walls out of sight of borrowed buildings only", () => {
-    const own = plots.filter(({ kind }) => kind !== undefined);
-    const { positions } = aws.casters;
-    const over = own.filter(({ tile: { col, row } }) => {
-      for (let i = 0; i < positions.length; i += 3) {
-        const [u, v] = [positions[i] - col, positions[i + 1] - row];
-        if (u > 0.7 && u < 1.3 && v > 0.7 && v < 1.3) return true;
-      }
-      return false;
-    });
-    expect(over.map(({ id }) => id)).toEqual([]);
+  it("sends no walls out of sight, as the buildings are whole", () => {
+    expect(aws.casters.index).toHaveLength(0);
   });
 
   it("fades a closed one, and leaves it light enough to read", () => {
@@ -90,7 +81,7 @@ describe("the second city, stamped from the first", () => {
         .filter(({ closed }) => closed)
         .map(({ id }) => id),
     );
-    const closed = plots.filter(({ id, kind }) => grey.has(id) && kind);
+    const closed = plots.filter(({ id }) => grey.has(id));
     expect(closed.length).toBeGreaterThan(3);
     closed.forEach(({ id }) => {
       const corners = cornersOf(id);

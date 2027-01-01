@@ -1,6 +1,5 @@
-// Which of its quarter's four buildings a service stands in. The quarters here
-// have buildings of their own (scripts/model/quarters.ts); the others borrow
-// theirs from DevOps City until their cards have been checked.
+// Which of its quarter's buildings a service stands in. Every quarter has a
+// landmark and up to three more (scripts/model/quarters.ts).
 
 // 0 is the landmark.
 export type Kind = 0 | 1 | 2 | 3;
@@ -22,6 +21,15 @@ export const KINDS: Readonly<Record<string, string>> = {
   "machine-learning-and-ai": "21011323113133133332231132121222",
   "front-end-web-and-mobile": "0123",
   "business-applications": "333101112222322",
+  "end-user-computing": "301122",
+  "customer-enablement": "330331112",
+  "migration-and-transfer": "32021133211",
+  "media-services": "3113202231",
+  "game-tech": "01",
+  "internet-of-things": "1033132221",
+  satellite: "0",
+  "quantum-technologies": "0",
+  blockchain: "10",
 };
 
 // How high their drawings rise above the plot's highest corner, in world
@@ -41,11 +49,17 @@ export const TOPS: Readonly<Record<string, readonly number[]>> = {
   "machine-learning-and-ai": [39, 43, 32, 47],
   "front-end-web-and-mobile": [57, 35, 36, 46],
   "business-applications": [64, 43, 34, 36],
+  "end-user-computing": [68, 46, 29, 48],
+  "customer-enablement": [36, 50, 45, 55],
+  "migration-and-transfer": [33, 26, 36, 24],
+  "media-services": [53, 35, 37, 14],
+  "game-tech": [40, 48],
+  "internet-of-things": [46, 25, 25, 33],
+  satellite: [50],
+  "quantum-technologies": [55],
+  blockchain: [33, 29],
 };
 
-// Of the service at a place in its quarter. Undefined where the quarter borrows
-// its buildings.
-export const kindOf = (quarterId: string, place: number): Kind | undefined => {
-  const kinds = KINDS[quarterId];
-  return kinds === undefined ? undefined : (Number(kinds[place]) as Kind);
-};
+// Of the service at a place in its quarter.
+export const kindOf = (quarterId: string, place: number) =>
+  Number(KINDS[quarterId][place]) as Kind;

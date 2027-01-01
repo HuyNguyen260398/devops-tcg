@@ -159,9 +159,10 @@ somebody goes there.
 
 ```mermaid
 flowchart LR
-    Own[quarters/*.ts<br/>56 buildings for 14 quarters] --> Aws
-    Model[city.model] -- stamped at build time --> Aws[aws.model<br/>about 78 KB]
-    Model --> Pictures[public/towns/aws<br/>a picture for each shape]
+    Own[quarters/*.ts<br/>82 buildings for 23 quarters] --> Aws
+    Model[city.model] -- trees, small parks, lamps --> Aws[aws.model<br/>about 84 KB]
+    Own --> Pictures[public/towns/aws<br/>a picture for each shape]
+    Model --> Pictures
     Gate[gate chunk<br/>travel, blocks, list] -- on the way there --> Aws
     Gate -- without 3D --> Pictures
     Aws -- unpacked in a worker --> Scene[the running scene]
@@ -173,10 +174,9 @@ installs the way there for everybody, and keeps the second city's own files once
 somebody has been there. Cloud City has 16 cars of its own, which show only when
 the city itself does.
 
-Every service has a card and a page, `/aws/s3/` for S3. Search engines may
-list a page once its quarter's texts have been checked against Amazon's own
-pages (`CHECKED` in `cards.ts`), and `/aws/` itself. `/sitemap.xml` names all the
-pages they may list, and `/robots.txt` names it. The page carries the card's text, so it can be read
+Every service has a card and a page, `/aws/s3/` for S3. Every text
+has been checked against Amazon's own pages. `/sitemap.xml` names every page of
+both cities for search engines, and `/robots.txt` names it. The page carries the card's text, so it can be read
 before the city is there, or if it never comes. On the map a card fetches its
 quarter's texts, a static file of at most 9 KB, when it opens.
 

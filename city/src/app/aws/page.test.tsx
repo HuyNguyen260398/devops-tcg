@@ -1,6 +1,5 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { CHECKED } from "@/towns/aws/cards";
 import cards from "@/towns/aws/cards.json";
 import { QUARTERS } from "@/towns/aws/services";
 import CloudCityPage, { metadata } from "./page";
@@ -36,19 +35,13 @@ describe("a service's page", () => {
     });
   });
 
-  it("is for search engines once its quarter has been checked", () => {
-    const listed = (id: string) =>
-      generateMetadata({ params: { id: id.slice("aws/".length) } }).robots ===
-      undefined;
-    expect(generateMetadata({ params: { id: "workspaces" } }).robots).toEqual({
-      index: false,
-    });
-    QUARTERS.forEach(({ id, services }) =>
-      services.forEach((service) =>
-        expect(listed(service.id)).toBe(CHECKED.has(id)),
-      ),
+  it("is for search engines, as every other service's is", () => {
+    cards.forEach(({ id }) =>
+      expect(
+        generateMetadata({ params: { id: id.slice("aws/".length) } }),
+        id,
+      ).not.toHaveProperty("robots"),
     );
-    expect(cards.filter(({ id }) => listed(id))).toHaveLength(230);
   });
 
   it("can be read before any script has run", () => {
@@ -72,15 +65,6 @@ describe("a service's page", () => {
     expect(
       document.querySelector(".city-view")!.closest("[inert]"),
     ).not.toBeNull();
-  });
-
-  it("says when a service's quarter has not been checked yet", () => {
-    document.body.innerHTML = renderToString(
-      <ServicePage params={{ id: "workspaces" }} />,
-    );
-    expect(document.querySelector("article")).toHaveTextContent(
-      "Not yet checked against Amazon’s pages.",
-    );
   });
 });
 

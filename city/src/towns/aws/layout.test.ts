@@ -28,11 +28,12 @@ describe("the services", () => {
     const closed = services.filter((service) => service.closed);
     expect(closed.map(({ id }) => id.slice("aws/".length))).toEqual(
       (
-        "audit-manager cloud-directory systems-manager-incident-manager cloud9 codecatalyst " +
+        "audit-manager cloud-directory service-management-connector systems-manager-incident-manager cloud9 codecatalyst " +
         "infrastructure-composer microservice-extractor-for-net porting-assistant-for-net app2container app-runner " +
         "snowball-edge cloudsearch data-pipeline augmented-ai devops-guru " +
         "forecast fraud-detector kendra monitron workmail " +
-        "workspaces-secure-browser application-discovery-service mainframe-modernization migration-hub iot-fleetwise"
+        "workspaces-secure-browser workspaces-thin-client application-discovery-service mainframe-modernization migration-hub " +
+        "iot-fleetwise blockchain-templates managed-blockchain"
       ).split(" "),
     );
   });
@@ -62,12 +63,12 @@ describe("the new city's plots", () => {
     );
   });
 
-  it("give a checked service the building that suits it", () => {
+  it("give a service the building that suits it", () => {
     QUARTERS.forEach(({ services: its }) => {
       const mine = plots.filter(({ id }) => its.some((one) => one.id === id));
       const first = Math.min(...mine.map(({ shape }) => shape));
       mine.forEach(({ id, shape, kind }) => {
-        if (kind !== undefined) expect(shape - first, id).toBe(kind);
+        expect(shape - first, id).toBe(kind);
       });
     });
   });
@@ -76,16 +77,7 @@ describe("the new city's plots", () => {
     const topAt = (id: string) => topOf(plots.find((plot) => plot.id === id)!);
     expect(topAt("aws/iam")).toBe(TOPS["security-identity-and-compliance"][0]);
     expect(topAt("aws/lambda")).toBe(TOPS.compute[2]);
-    const dcv = plots.find(({ id }) => id === "aws/dcv")!;
-    expect(topOf(dcv)).toBe(devops.buildings[dcv.shape].top);
     expect(aws.byId("aws/iam")!.top).toBe(topAt("aws/iam"));
-  });
-
-  it("leave the other quarters' buildings as they were", () => {
-    const borrowed = plots.filter(({ kind }) => kind === undefined);
-    expect(borrowed.map(({ shape }) => shape).join(" ")).toMatchInlineSnapshot(
-      `"56 58 59 57 58 59 60 62 63 61 62 63 61 62 63 64 66 67 65 66 67 65 66 67 65 66 68 70 71 69 70 71 69 70 71 69 72 73 74 76 77 75 76 77 75 76 77 75 78 79 80 81"`,
-    );
   });
 
   it("share no tile, with each other, a park or a road", () => {

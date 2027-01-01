@@ -1,5 +1,6 @@
-import { WATER, WINDOW, type Material } from "@/scene/modelFormat";
+import { WATER, WINDOW } from "@/scene/modelFormat";
 import type { Spot } from "../solids";
+import { pipe, pool, turn } from "./shapes";
 import {
   BRICK,
   DARK,
@@ -10,55 +11,12 @@ import {
   SEA,
   STEEL,
   TIMBER,
-  type Four,
+  type Own,
   type Plot,
 } from "./kit";
 
 // Analytics, machine learning and AI, front-end web and mobile, and business
 // applications.
-
-const turn = (degrees: number) => (degrees / 180) * Math.PI;
-
-// A round level surface.
-const pool = (
-  on: Plot,
-  [u, v, z]: Spot,
-  r: number,
-  hex: string,
-  material?: Material,
-) => {
-  const rim = (i: number): Spot => [
-    u + Math.cos((i / 12) * Math.PI * 2) * r,
-    v + Math.sin((i / 12) * Math.PI * 2) * r,
-    z,
-  ];
-  for (let i = 0; i < 12; i++)
-    on.face([[u, v, z], rim(i), rim(i + 1)], [0, 0, 1], hex, material);
-};
-
-// A round pipe that runs east, as wide as `r0` where it starts and `r1` where
-// it ends.
-const pipe = (
-  on: Plot,
-  [u, v, z]: Spot,
-  long: number,
-  [r0, r1]: readonly [number, number],
-  hex: string,
-) => {
-  for (let i = 0; i < 10; i++) {
-    const at = (k: number, end: 0 | 1): Spot => {
-      const r = end ? r1 : r0;
-      const angle = (k / 10) * Math.PI * 2;
-      return [u + end * long, v + Math.cos(angle) * r, z + Math.sin(angle) * r];
-    };
-    const mid = ((i + 0.5) / 10) * Math.PI * 2;
-    on.face(
-      [at(i, 0), at(i + 1, 0), at(i + 1, 1), at(i, 1)],
-      [0, Math.cos(mid), Math.sin(mid)],
-      hex,
-    );
-  }
-};
 
 // Analytics: waterworks, for a lake of data.
 
@@ -827,7 +785,7 @@ const shopFronts = (on: Plot) => {
   on.pane("south", [1.53, 1.72, 0.08], 0.18, 0.17, PALE);
 };
 
-export const data: Readonly<Record<string, Four>> = {
+export const data: Readonly<Record<string, Own>> = {
   analytics: [dam, pumpHouse, treatmentWorks, gaugeTower],
   "machine-learning-and-ai": [academy, lectureTheatre, senseHouse, laboratory],
   "front-end-web-and-mobile": [stage, switchboard, phoneGallery, mapHouse],

@@ -124,15 +124,6 @@ describe("a service's card", () => {
     await settle();
     expect(card()).not.toHaveTextContent(/No longer|End|In preview/);
   });
-
-  it("says when its quarter has not been checked yet", async () => {
-    const { rerender } = await open("aws/workspaces");
-    const line = "Not yet checked against Amazon’s pages.";
-    expect(card()).toHaveTextContent(line);
-    rerender(<Card id="aws/s3" />);
-    await settle();
-    expect(card()).not.toHaveTextContent(line);
-  });
 });
 
 describe("fetching a card's text", () => {
