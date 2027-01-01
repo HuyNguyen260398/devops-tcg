@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OWN, TOPS } from "@/towns/aws/kinds";
+import { KINDS, TOPS } from "@/towns/aws/kinds";
 import { WINDOW, type MeshData } from "@/scene/modelFormat";
 import { pictureOf } from "./picture";
 import { quarterMeshes } from "./quarters";
@@ -11,10 +11,10 @@ const named = Object.entries(meshes).flatMap(([quarter, four]) =>
 const along = ({ positions }: MeshData, axis: number) =>
   [...positions].filter((_, i) => i % 3 === axis);
 
-describe("the six quarters' own buildings", () => {
+describe("the quarters' own buildings", () => {
   it("are four for each quarter that has its own", () => {
-    expect(Object.keys(meshes).sort()).toEqual(Object.keys(OWN).sort());
-    expect(named).toHaveLength(24);
+    expect(Object.keys(meshes).sort()).toEqual(Object.keys(KINDS).sort());
+    expect(named).toHaveLength(40);
   });
 
   it.each(named)("%s stays on its plot, and low enough", (_, mesh) => {

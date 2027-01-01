@@ -2,7 +2,7 @@ import type { TilePoint } from "@/lib/iso";
 import type { TreeSpecies } from "@/lib/props";
 import type { Plot, RoadPlan } from "@/lib/roads";
 import { lent } from "@/towns/lent";
-import { kindOf, TOPS } from "./kinds";
+import { kindOf, TOPS, type Kind } from "./kinds";
 import { AWS_GROUND, CENTRAL_PARK } from "./place";
 import { QUARTERS } from "./services";
 
@@ -15,6 +15,8 @@ export interface ServicePlot extends Plot {
   readonly quarter: number;
   // Which of the 82 shared buildings stands on it.
   readonly shape: number;
+  // Which of its quarter's own, if it has any (kinds.ts).
+  readonly kind: Kind | undefined;
 }
 
 const RING = 2;
@@ -78,14 +80,17 @@ const firstShape = QUARTERS.map((_, quarter) =>
   ),
 );
 const buildings = QUARTERS.flatMap(({ id: quarterId, services }, quarter) =>
-  services.map(({ id }, i) => ({
-    id,
-    quarter,
-    shape:
-      firstShape[quarter] +
-      (kindOf(quarterId, id) ??
-        (i === 0 ? 0 : 1 + ((i * 7) % sharedShapes(services.length)))),
-  })),
+  services.map(({ id }, i) => {
+    const kind = kindOf(quarterId, i);
+    return {
+      id,
+      quarter,
+      kind,
+      shape:
+        firstShape[quarter] +
+        (kind ?? (i === 0 ? 0 : 1 + ((i * 7) % sharedShapes(services.length)))),
+    };
+  }),
 );
 
 // Every so many plots, one is a park, until the spare ones are used up.
@@ -106,13 +111,10 @@ export const plots: readonly ServicePlot[] = buildings.map((building, i) => ({
 
 // How far a plot's building rises above its highest corner, in world pixels:
 // its own, or the first city's that it is stamped from.
-export const topOf = ({ id, quarter, shape }: ServicePlot): number => {
-  const { id: quarterId } = QUARTERS[quarter];
-  const kind = kindOf(quarterId, id);
-  return kind === undefined
+export const topOf = ({ quarter, shape, kind }: ServicePlot): number =>
+  kind === undefined
     ? lent.devops.buildings[shape].top
-    : TOPS[quarterId][kind];
-};
+    : TOPS[QUARTERS[quarter].id][kind];
 
 // One lamp on every block's front corner, and one on every other's back corner.
 const VERGE = 0.12;

@@ -1,3 +1,4 @@
+import { inCloudCity } from "@/lib/traffic";
 import { conceptCards } from "@devops/concepts";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
@@ -333,8 +334,11 @@ describe("city map", () => {
     const cars = [...container.querySelectorAll(".city-car")];
     // In the painter's order, so compare them sorted.
     expect(cars.map((c) => c.getAttribute("data-car")).sort()).toEqual(
-      VEHICLES.map((v) => v.id).sort(),
+      VEHICLES.filter((v) => !inCloudCity(v))
+        .map((v) => v.id)
+        .sort(),
     );
+    expect(cars).toHaveLength(18);
     for (const lane of ["in", "out"])
       expect(
         cars.filter((c) =>
@@ -436,9 +440,7 @@ describe("with the 3D city drawing", () => {
       before.length,
     );
     expect(buttons().every((button, i) => button === before[i])).toBe(true);
-    expect(container.querySelectorAll(".city-car")).toHaveLength(
-      VEHICLES.length,
-    );
+    expect(container.querySelectorAll(".city-car")).toHaveLength(18);
   });
 
   it("keeps the drawing until the 3D has faded in", () => {

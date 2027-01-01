@@ -4,7 +4,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { depthKey } from "@/lib/iso";
 import { WATER, encodeModel, type CityModel } from "@/scene/modelFormat";
 import { lamps, plots } from "@/towns/aws/layout";
-import { kindOf } from "@/towns/aws/kinds";
 import { CENTRAL_PARK } from "@/towns/aws/place";
 import { QUARTERS } from "@/towns/aws/services";
 import { exportCity } from "./export";
@@ -72,10 +71,26 @@ describe("the second city, stamped from the first", () => {
     expect(cornersOf("aws/athena").length).not.toBe(station.materials.length);
   });
 
+  it("sends the walls out of sight of borrowed buildings only", () => {
+    const own = plots.filter(({ kind }) => kind !== undefined);
+    const { positions } = aws.casters;
+    const over = own.filter(({ tile: { col, row } }) => {
+      for (let i = 0; i < positions.length; i += 3) {
+        const [u, v] = [positions[i] - col, positions[i + 1] - row];
+        if (u > 0.7 && u < 1.3 && v > 0.7 && v < 1.3) return true;
+      }
+      return false;
+    });
+    expect(over.map(({ id }) => id)).toEqual([]);
+  });
+
   it("fades a closed one, and leaves it light enough to read", () => {
-    const closed = QUARTERS.flatMap(({ id: quarter, services }) =>
-      services.filter(({ id, closed }) => closed && kindOf(quarter, id)),
+    const grey = new Set(
+      QUARTERS.flatMap(({ services }) => services)
+        .filter(({ closed }) => closed)
+        .map(({ id }) => id),
     );
+    const closed = plots.filter(({ id, kind }) => grey.has(id) && kind);
     expect(closed.length).toBeGreaterThan(3);
     closed.forEach(({ id }) => {
       const corners = cornersOf(id);

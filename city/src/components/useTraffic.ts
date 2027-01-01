@@ -10,7 +10,13 @@ import {
   highwayStance,
   startHighway,
 } from "@/lib/highway";
-import { CARS, carAt, carTile, type CarStance } from "@/lib/traffic";
+import {
+  CARS,
+  carAt,
+  carTile,
+  inCloudCity,
+  type CarStance,
+} from "@/lib/traffic";
 import type { Stretch } from "@/lib/outskirts";
 import type { Facing } from "@/lib/walk";
 import { VEHICLE_ORIGIN } from "@/art/town/Vehicle";
@@ -50,7 +56,7 @@ const same = (a: CarState, b: CarState) =>
   a.tile.col === b.tile.col &&
   a.tile.row === b.tile.row;
 
-// Every car on the map: the town's, then the highway's.
+// Every car on the map: the towns', then the highway's.
 export const VEHICLES: readonly { id: string; look: LookId }[] = [
   ...CARS,
   ...HIGHWAY_CARS,
@@ -80,6 +86,8 @@ export function useTraffic(
   moving: boolean,
   // The cities the highway runs through.
   towns: readonly Stretch[] = ONE_TOWN,
+  // Whether Cloud City's own cars are drawn.
+  cloudCity = false,
 ): TrafficClock {
   const [cars, setCars] = useState<readonly CarState[]>(() =>
     START.map(stateOf),
@@ -119,7 +127,12 @@ export function useTraffic(
         stances.current[i] = stance;
         elements.current[i]?.setAttribute("transform", transformFor(stance));
         const state = stateOf(stance);
-        if (same(state, states.current[i])) return states.current[i];
+        // Nobody sees a car that is not drawn reach a new tile.
+        if (
+          (!cloudCity && inCloudCity(VEHICLES[i])) ||
+          same(state, states.current[i])
+        )
+          return states.current[i];
         changed = true;
         return state;
       });
@@ -134,7 +147,7 @@ export function useTraffic(
       live = false;
       cancelAnimationFrame(frame);
     };
-  }, [moving, towns]);
+  }, [moving, towns, cloudCity]);
 
   const seconds = useCallback(() => clock.current, []);
 

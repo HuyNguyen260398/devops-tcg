@@ -502,11 +502,14 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   neither knows of the other; a `TownDrawing` is how it looks without 3D.
   Building ids are unique across the map: a service's is `aws/<slug>`.
   - Everything lives in `towns/aws/`. `services.ts` lists the services and
-    `layout.ts` deals them plots. The six quarters in `kinds.ts` have buildings
-    of their own, a landmark and three more each, and `OWN` says which service
-    stands in which. They are plain solids in `scripts/model/quarters.ts`, put
-    in from back to front, and no SVG art; `TOPS` holds their heights, which a
-    test compares with the solids. The other quarters borrow the first city's,
+    `layout.ts` deals them plots. The ten quarters in `kinds.ts` have buildings
+    of their own, a landmark and three more each, and `KINDS` says which service
+    stands in which: a digit a service, in the order of `services.ts`. They are
+    plain solids in `scripts/model/quarters/` (`kit.ts` has the shapes, the
+    other files the buildings, `quarters.ts` joins them), put in from back to
+    front, and no SVG art; `TOPS` holds their heights, which a test compares
+    with the solids. Their mesh casts its own shadow, so `aws.ts` sends no
+    second copy for it. The other quarters borrow the first city's,
     restamped in each quarter's colours. `scripts/model/aws.ts` puts both into
     `aws.model` for the 3D and one SVG picture a shape for the drawn map, at
     build time. Look at a new building at `/aws/<id>/` by day and night, and
@@ -543,7 +546,7 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   - `lib/addresses.ts` turns an address into a city and a building and back.
     `/aws/` opens on Cloud City and `/aws/s3/` on S3; both are static pages. A
     service's page is `noindex` until its quarter is in `CHECKED`, so adding a
-    quarter there lists its pages, and needs the quarter's row in `OWN`
+    quarter there lists its pages, and needs the quarter's row in `KINDS`
     (`kinds.ts`) too. The first load knows an address but no service's name.
   - A page under `/aws/` carries its text as markup (`ServicePreview.tsx`) on a
     cover, `components/Arrival.tsx`, over an `inert` map. The camera jumps
@@ -553,10 +556,15 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
     address without a cover text.
   - `related.ts` pairs a service with the DevOps cards that cover it. Both
     cards then end in links to each other (`Across.tsx`).
+  - Its cars are the `cloud-` loops in `lib/traffic.ts`, driven by the same
+    `useTraffic`. `inCloudCity` tells them apart: they show only while Cloud
+    City is in front or, in the 3D, once it stands, never on the skyline.
+  - When the journey there fails, the button brings the traveller home. Someone
+    who panned back or used Back is left where they are.
   - `?fps=1` shows the frame rate and the longest pause.
 - **The city ships no photographs.** `scripts/without-photos.mjs`, a webpack
-  loader, leaves each card's `image.src` and `image.alt` out of the bundle,
-  since only the drawings are shown. It stops the build when a card is written
+  loader, leaves each card's `image.src`, `image.alt` and `cardNumber`
+  out of the bundle, since the city shows only the drawings and no numbers. It stops the build when a card is written
   so that it cannot find them.
 - **The 3D has a budget.** `scripts/size.test.ts` holds the first load to
   228,000 bytes, and Three.js, scene and model to 249.6 KB

@@ -1,34 +1,181 @@
 import { describe, expect, it } from "vitest";
 import { CHECKED } from "./cards";
-import { kindOf, OWN } from "./kinds";
+import { kindOf, KINDS } from "./kinds";
 import { QUARTERS } from "./services";
+
+type Ids = readonly string[];
+const ids = (list: string): Ids => list.split(" ");
+
+// Who stands in what, by name: services by quarter and building, the landmark
+// first, without the "aws/" of their ids. kinds.ts says the same in digits, to
+// be small. To change it, change it here and copy the digits the test expects.
+const NAMED: Readonly<Record<string, readonly Ids[]>> = {
+  "security-identity-and-compliance": [
+    // Courthouse.
+    ids("iam"),
+    // Vaults, for keys and secrets.
+    ids(
+      "artifact certificate-manager cloudhsm crypto-tools kms macie payment-cryptography private-certificate-authority secrets-manager security-lake signer",
+    ),
+    // Gatehouses, for who and what gets in.
+    ids(
+      "cloud-directory cognito directory-service firewall-manager iam-identity-center network-firewall network-security-manager resource-access-manager shield sign-in verified-permissions waf",
+    ),
+    // Watch offices, for what looks out for trouble.
+    ids(
+      "audit-manager aws-continuum detective guardduty inspector security-agent security-hub security-incident-response",
+    ),
+  ],
+  containers: [
+    // Quay crane.
+    ids("eks"),
+    // Container yards.
+    ids("app2container ecr"),
+    // Gantry crane.
+    ids("ecs"),
+    // Port offices.
+    ids("fargate rosa"),
+  ],
+  compute: [
+    // Power station.
+    ids("ec2"),
+    // Turbine halls, for machines somebody runs.
+    ids(
+      "batch ec2-auto-scaling ec2-image-builder elastic-beanstalk lightsail amazon-linux",
+    ),
+    // Solar fields, for serverless and tools.
+    ids(
+      "app-runner lambda research-and-engineering-studio sam serverless-application-repository",
+    ),
+    // Substations, for compute near its users and for clusters.
+    ids(
+      "local-zones outposts parallel-computing-service parallelcluster wavelength",
+    ),
+  ],
+  storage: [
+    // Great warehouse.
+    ids("s3"),
+    // Silos, for disks and file systems.
+    ids("ebs efs fsx"),
+    // Cold stores, for archives.
+    ids("aws-backup amazon-glacier"),
+    // Depots, for data on the move.
+    ids("elastic-disaster-recovery snowball-edge storage-gateway"),
+  ],
+  databases: [
+    // Domed library.
+    ids("rds"),
+    // Archive towers.
+    ids("aurora aurora-dsql oracle-database-aws timestream"),
+    // Reading rooms.
+    ids("documentdb dynamodb keyspaces neptune"),
+    // Glass halls, for memory.
+    ids("elasticache memorydb"),
+  ],
+  "networking-and-content-delivery": [
+    // Central station.
+    ids("vpc"),
+    // Bus terminals, for what routes requests.
+    ids(
+      "api-gateway application-recovery-controller cloud-map elb rtb-fabric vpc-lattice",
+    ),
+    // Control towers, for worldwide traffic.
+    ids("cloudfront global-accelerator route-53"),
+    // Bridges, for private ways in.
+    ids("direct-connect interconnect verified-access vpn"),
+  ],
+  "management-and-governance": [
+    // Observatory.
+    ids("cloudwatch"),
+    // Records halls, for accounts, rules and what happened.
+    ids(
+      "account-management aws-assurance cloudtrail config control-tower license-manager organizations resource-explorer resource-groups-and-tag-editor service-catalog service-quotas management-console",
+    ),
+    // Builders' yards, for what sets things up and runs them.
+    ids(
+      "appconfig cloudformation console-mobile-application data-lifecycle-manager launch-wizard aws-ops-agent q-developer-in-chat-applications service-management-connector systems-manager systems-manager-incident-manager telco-network-builder",
+    ),
+    // Weather stations, for health and advice.
+    ids(
+      "compute-optimizer aws-health managed-grafana managed-service-for-prometheus resilience-hub sustainability trusted-advisor user-notifications well-architected-tool well-architected-optimization",
+    ),
+  ],
+  "cloud-financial-management": [
+    // Bank.
+    ids("billing-and-cost-management"),
+    // Savings houses.
+    ids("flat-rate-plans savings-plans"),
+    // Cashiers.
+    ids("payments-manager"),
+    // Counting houses.
+    ids("ops-agent-for-finops pricing-calculator"),
+  ],
+  "developer-tools": [
+    // Assembly hall.
+    ids("codepipeline"),
+    // Workshops, for code on its way to production.
+    ids(
+      "codeartifact codebuild codecommit codedeploy fault-injection-service microservice-extractor-for-net porting-assistant-for-net x-ray aws-emulator",
+    ),
+    // Drafting studios, for where code is written.
+    ids(
+      "cdk cloud9 codecatalyst coding-plugin-for-sap-abap infrastructure-composer kiro",
+    ),
+    // Tool sheds, for what is used by hand.
+    ids(
+      "agent-toolkit-for-aws cloud-control-api cloudshell cli corretto aws-mcp-server",
+    ),
+  ],
+  "application-integration": [
+    // Sorting office.
+    ids("sqs"),
+    // Relay masts, for messages to many.
+    ids("eventbridge amazon-mq sns"),
+    // Signal box, for steps in order.
+    ids("mwaa swf step-functions"),
+    // Covered bridge, between two parties.
+    ids("appflow b2b-data-interchange"),
+  ],
+};
+
+const digitsOf = (quarter: string) =>
+  QUARTERS.find(({ id }) => id === quarter)!
+    .services.map(({ id }) =>
+      NAMED[quarter].findIndex((list) => list.includes(id.slice(4))),
+    )
+    .join("");
 
 describe("the quarters with buildings of their own", () => {
   it("are the checked ones, with each of their services once", () => {
-    expect(new Set(Object.keys(OWN))).toEqual(CHECKED);
-    const own = QUARTERS.filter(({ id }) => id in OWN);
-    expect(own).toHaveLength(6);
+    expect(new Set(Object.keys(KINDS))).toEqual(CHECKED);
+    const own = QUARTERS.filter(({ id }) => id in NAMED);
+    expect(own).toHaveLength(10);
     own.forEach(({ id, services }) =>
-      expect(OWN[id].flat().sort(), id).toEqual(
+      expect(NAMED[id].flat().sort(), id).toEqual(
         services.map((service) => service.id.slice("aws/".length)).sort(),
       ),
     );
   });
 
+  it("say in digits what the names say", () => {
+    expect(KINDS).toEqual(
+      Object.fromEntries(
+        Object.keys(NAMED).map((quarter) => [quarter, digitsOf(quarter)]),
+      ),
+    );
+  });
+
   it("have one landmark each, and use every kind", () => {
-    expect(
-      Object.values(OWN)
-        .map(([landmark]) => landmark.join())
-        .sort(),
-    ).toEqual(["ec2", "eks", "iam", "rds", "s3", "vpc"]);
-    Object.values(OWN)
-      .flat()
-      .forEach((services) => expect(services.length).toBeGreaterThan(0));
+    Object.entries(NAMED).forEach(([quarter, lists]) => {
+      expect(lists[0], quarter).toHaveLength(1);
+      lists.forEach((services) =>
+        expect(services.length, quarter).toBeGreaterThan(0),
+      );
+    });
   });
 
   it("say so of nobody else's services", () => {
-    expect(kindOf("compute", "aws/ec2")).toBe(0);
-    expect(kindOf("compute", "aws/lambda")).toBe(2);
-    expect(kindOf("analytics", "aws/athena")).toBeUndefined();
+    expect(kindOf("compute", 0)).toBe(2);
+    expect(kindOf("analytics", 0)).toBeUndefined();
   });
 });

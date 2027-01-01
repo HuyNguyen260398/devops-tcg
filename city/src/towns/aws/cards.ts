@@ -26,6 +26,10 @@ export interface ServiceText extends Pick<
 // The quarters whose cards have been checked against Amazon's own pages.
 export const CHECKED: ReadonlySet<string> = new Set([
   "security-identity-and-compliance",
+  "management-and-governance",
+  "cloud-financial-management",
+  "developer-tools",
+  "application-integration",
   "containers",
   "compute",
   "storage",

@@ -78,6 +78,10 @@ test("offline, says that it cannot go to a city never seen", async ({
   await page.getByRole("button", { name: "Go to Cloud City" }).click();
   await expect(page.getByText(FAILED)).toBeVisible();
   await expect(page.locator(".city-map [data-building]")).toHaveCount(99);
+  // And brings the traveller home.
+  await expect(
+    page.locator('.city-map [data-building="dns"]'),
+  ).toBeInViewport();
   await context.setOffline(false);
 });
 
@@ -85,8 +89,12 @@ test("travels there, opens a service and goes back to a building", async ({
   page,
 }) => {
   await openCity(page);
+  const flat = test.info().project.name !== "chromium-3d";
+  const itsCars = page.locator('[data-car^="cloud-"]');
+  await expect(itsCars).toHaveCount(0);
   const map = await goThere(page);
   await expect(page.getByText("Arrived in Cloud City.")).toBeAttached();
+  if (flat) await expect(itsCars).toHaveCount(16);
   await expect(page.locator(".city-avatar")).toHaveAttribute(
     "data-tile",
     "106,15",
