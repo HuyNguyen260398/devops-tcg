@@ -136,6 +136,58 @@ const NAMED: Readonly<Record<string, readonly Ids[]>> = {
     // Covered bridge, between two parties.
     ids("appflow b2b-data-interchange"),
   ],
+  analytics: [
+    // Dam.
+    ids("lake-formation"),
+    // Pump houses, for data that streams.
+    ids(
+      "data-firehose data-pipeline kinesis managed-service-for-apache-flink msk",
+    ),
+    // Treatment works, for data made clean and shared.
+    ids("clean-rooms data-exchange datazone emr entity-resolution glue"),
+    // Gauge towers, for asking and reading.
+    ids(
+      "athena cloudsearch aws-context opensearch-service aws-quick redshift sagemaker",
+    ),
+  ],
+  "machine-learning-and-ai": [
+    // Academy.
+    ids("bedrock"),
+    // Lecture theatres, for models and assistants.
+    ids(
+      "aws-assistant bedrock-agentcore claude-platform-on-aws deep-learning-amis deep-learning-containers amazon-ergo aws-greenlight nova nova-act amazon-q sagemaker-ai",
+    ),
+    // Sense houses, for language and pictures.
+    ids(
+      "comprehend kendra lex polly rekognition textract transcribe translate augmented-ai",
+    ),
+    // Laboratories, for one trade each.
+    ids(
+      "codeguru comprehend-medical devops-guru forecast fraud-detector healthimaging healthlake healthomics healthscribe monitron personalize",
+    ),
+  ],
+  "front-end-web-and-mobile": [
+    // Stage.
+    ids("amplify"),
+    // Switchboard.
+    ids("appsync"),
+    // Phone gallery.
+    ids("device-farm"),
+    // Map house.
+    ids("location-service"),
+  ],
+  "business-applications": [
+    // Office tower.
+    ids("connect-customer"),
+    // Call centres.
+    ids("chime-sdk connect-decisions connect-health connect-talent"),
+    // Post rooms.
+    ids(
+      "end-user-messaging-push end-user-messaging-sms end-user-messaging-social ses wickr workmail",
+    ),
+    // Shop fronts.
+    ids("app-monetization app-studio appfabric supply-chain"),
+  ],
 };
 
 const digitsOf = (quarter: string) =>
@@ -149,7 +201,7 @@ describe("the quarters with buildings of their own", () => {
   it("are the checked ones, with each of their services once", () => {
     expect(new Set(Object.keys(KINDS))).toEqual(CHECKED);
     const own = QUARTERS.filter(({ id }) => id in NAMED);
-    expect(own).toHaveLength(10);
+    expect(own).toHaveLength(14);
     own.forEach(({ id, services }) =>
       expect(NAMED[id].flat().sort(), id).toEqual(
         services.map((service) => service.id.slice("aws/".length)).sort(),
@@ -176,6 +228,6 @@ describe("the quarters with buildings of their own", () => {
 
   it("say so of nobody else's services", () => {
     expect(kindOf("compute", 0)).toBe(2);
-    expect(kindOf("analytics", 0)).toBeUndefined();
+    expect(kindOf("media-services", 0)).toBeUndefined();
   });
 });

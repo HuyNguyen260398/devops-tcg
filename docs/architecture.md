@@ -159,8 +159,8 @@ somebody goes there.
 
 ```mermaid
 flowchart LR
-    Own[quarters/*.ts<br/>40 buildings for ten quarters] --> Aws
-    Model[city.model] -- stamped at build time --> Aws[aws.model<br/>about 74 KB]
+    Own[quarters/*.ts<br/>56 buildings for 14 quarters] --> Aws
+    Model[city.model] -- stamped at build time --> Aws[aws.model<br/>about 78 KB]
     Model --> Pictures[public/towns/aws<br/>a picture for each shape]
     Gate[gate chunk<br/>travel, blocks, list] -- on the way there --> Aws
     Gate -- without 3D --> Pictures
@@ -175,7 +175,8 @@ the city itself does.
 
 Every service has a card and a page, `/aws/s3/` for S3. Search engines may
 list a page once its quarter's texts have been checked against Amazon's own
-pages (`CHECKED` in `cards.ts`), and `/aws/` itself. The page carries the card's text, so it can be read
+pages (`CHECKED` in `cards.ts`), and `/aws/` itself. `/sitemap.xml` names all the
+pages they may list, and `/robots.txt` names it. The page carries the card's text, so it can be read
 before the city is there, or if it never comes. On the map a card fetches its
 quarter's texts, a static file of at most 9 KB, when it opens.
 

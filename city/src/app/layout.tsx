@@ -2,10 +2,11 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
 import { PAPER } from "@/lib/paper";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://city.nghuy.link"),
+  metadataBase: new URL(SITE),
   title: "DevOps City",
   description:
     "Explore DevOps concepts as buildings in an open-world city, one district per topic.",

@@ -502,7 +502,7 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   neither knows of the other; a `TownDrawing` is how it looks without 3D.
   Building ids are unique across the map: a service's is `aws/<slug>`.
   - Everything lives in `towns/aws/`. `services.ts` lists the services and
-    `layout.ts` deals them plots. The ten quarters in `kinds.ts` have buildings
+    `layout.ts` deals them plots. The 14 quarters in `kinds.ts` have buildings
     of their own, a landmark and three more each, and `KINDS` says which service
     stands in which: a digit a service, in the order of `services.ts`. They are
     plain solids in `scripts/model/quarters/` (`kit.ts` has the shapes, the
@@ -546,8 +546,8 @@ Run `pnpm install` from the repo root — there is one lockfile, `pnpm-lock.yaml
   - `lib/addresses.ts` turns an address into a city and a building and back.
     `/aws/` opens on Cloud City and `/aws/s3/` on S3; both are static pages. A
     service's page is `noindex` until its quarter is in `CHECKED`, so adding a
-    quarter there lists its pages, and needs the quarter's row in `KINDS`
-    (`kinds.ts`) too. The first load knows an address but no service's name.
+    quarter there lists its pages, here and in `app/sitemap.ts`, and needs the
+    quarter's row in `KINDS` (`kinds.ts`) too. The first load knows an address but no service's name.
   - A page under `/aws/` carries its text as markup (`ServicePreview.tsx`) on a
     cover, `components/Arrival.tsx`, over an `inert` map. The camera jumps
     there once the city is in front, and the cover goes. If the city does not

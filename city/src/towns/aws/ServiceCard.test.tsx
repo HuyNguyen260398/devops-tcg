@@ -126,7 +126,7 @@ describe("a service's card", () => {
   });
 
   it("says when its quarter has not been checked yet", async () => {
-    const { rerender } = await open("aws/bedrock");
+    const { rerender } = await open("aws/workspaces");
     const line = "Not yet checked against Amazon’s pages.";
     expect(card()).toHaveTextContent(line);
     rerender(<Card id="aws/s3" />);

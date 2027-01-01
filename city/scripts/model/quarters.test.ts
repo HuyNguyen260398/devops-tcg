@@ -14,7 +14,7 @@ const along = ({ positions }: MeshData, axis: number) =>
 describe("the quarters' own buildings", () => {
   it("are four for each quarter that has its own", () => {
     expect(Object.keys(meshes).sort()).toEqual(Object.keys(KINDS).sort());
-    expect(named).toHaveLength(40);
+    expect(named).toHaveLength(56);
   });
 
   it.each(named)("%s stays on its plot, and low enough", (_, mesh) => {
@@ -40,6 +40,22 @@ describe("the quarters' own buildings", () => {
   it.each(named)("%s is light enough", (_, { index }) => {
     expect(index.length / 3).toBeGreaterThan(50);
     expect(index.length / 3).toBeLessThan(700);
+  });
+
+  // One without an area has no side to face the light with.
+  it.each(named)("%s is made of whole triangles", (_, mesh) => {
+    const { positions, index } = mesh;
+    const at = (i: number) => [0, 1, 2].map((k) => positions[i * 3 + k]);
+    for (let i = 0; i < index.length; i += 3) {
+      const [a, b, c] = [at(index[i]), at(index[i + 1]), at(index[i + 2])];
+      const [p, q] = [b, c].map((spot) => spot.map((n, k) => n - a[k]));
+      const twice = Math.hypot(
+        p[1] * q[2] - p[2] * q[1],
+        p[2] * q[0] - p[0] * q[2],
+        p[0] * q[1] - p[1] * q[0],
+      );
+      expect(twice).toBeGreaterThan(1e-7);
+    }
   });
 
   it.each(named)("%s has no roof the sun burns out", (_, mesh) => {

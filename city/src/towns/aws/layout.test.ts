@@ -22,7 +22,19 @@ describe("the services", () => {
   it("are all 282, in 23 quarters", () => {
     expect(QUARTERS).toHaveLength(23);
     expect(services).toHaveLength(282);
-    expect(services.filter(({ closed }) => closed)).toHaveLength(23);
+  });
+
+  it("are closed to new customers where Amazon says so", () => {
+    const closed = services.filter((service) => service.closed);
+    expect(closed.map(({ id }) => id.slice("aws/".length))).toEqual(
+      (
+        "audit-manager cloud-directory systems-manager-incident-manager cloud9 codecatalyst " +
+        "infrastructure-composer microservice-extractor-for-net porting-assistant-for-net app2container app-runner " +
+        "snowball-edge cloudsearch data-pipeline augmented-ai devops-guru " +
+        "forecast fraud-detector kendra monitron workmail " +
+        "workspaces-secure-browser application-discovery-service mainframe-modernization migration-hub iot-fleetwise"
+      ).split(" "),
+    );
   });
 
   it("each have an address of their own", () => {
@@ -64,15 +76,15 @@ describe("the new city's plots", () => {
     const topAt = (id: string) => topOf(plots.find((plot) => plot.id === id)!);
     expect(topAt("aws/iam")).toBe(TOPS["security-identity-and-compliance"][0]);
     expect(topAt("aws/lambda")).toBe(TOPS.compute[2]);
-    const athena = plots.find(({ id }) => id === "aws/athena")!;
-    expect(topOf(athena)).toBe(devops.buildings[athena.shape].top);
+    const dcv = plots.find(({ id }) => id === "aws/dcv")!;
+    expect(topOf(dcv)).toBe(devops.buildings[dcv.shape].top);
     expect(aws.byId("aws/iam")!.top).toBe(topAt("aws/iam"));
   });
 
   it("leave the other quarters' buildings as they were", () => {
     const borrowed = plots.filter(({ kind }) => kind === undefined);
     expect(borrowed.map(({ shape }) => shape).join(" ")).toMatchInlineSnapshot(
-      `"40 42 43 41 42 43 41 42 43 41 42 43 41 42 43 41 42 43 41 44 46 47 45 46 47 45 46 47 45 46 47 45 46 47 45 46 47 45 46 47 45 46 47 45 46 47 45 46 47 45 46 48 50 51 49 52 54 55 53 54 55 53 54 55 53 54 55 53 54 55 56 58 59 57 58 59 60 62 63 61 62 63 61 62 63 64 66 67 65 66 67 65 66 67 65 66 68 70 71 69 70 71 69 70 71 69 72 73 74 76 77 75 76 77 75 76 77 75 78 79 80 81"`,
+      `"56 58 59 57 58 59 60 62 63 61 62 63 61 62 63 64 66 67 65 66 67 65 66 67 65 66 68 70 71 69 70 71 69 70 71 69 72 73 74 76 77 75 76 77 75 76 77 75 78 79 80 81"`,
     );
   });
 
