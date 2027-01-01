@@ -1,6 +1,7 @@
 import type { MeshData } from "@/scene/modelFormat";
 import { data } from "./quarters/data";
 import { first } from "./quarters/first";
+import { rest } from "./quarters/rest";
 import { tools } from "./quarters/tools";
 import { plot, type Four } from "./quarters/kit";
 
@@ -13,6 +14,7 @@ const QUARTERS_OWN: Readonly<Record<string, Four>> = {
   ...first,
   ...tools,
   ...data,
+  ...rest,
 };
 
 // By quarter, then by kind.
