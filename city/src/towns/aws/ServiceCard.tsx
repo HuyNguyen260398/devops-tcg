@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from "react";
 import { lent } from "@/towns/lent";
 import type { TownBuilding } from "@/towns/town";
-import { CHECKED, noteFor } from "./cards";
+import { noteFor } from "./cards";
 import { Across } from "./Across";
 import { NameWithLogo } from "./Logo";
 import type { ServiceBuilding } from "./town";
@@ -66,16 +66,7 @@ export function ServiceCard({
         titleId={titleId}
         title={title}
         text={text}
-        before={
-          <>
-            {note ? <p className="card-note">{note}</p> : null}
-            {CHECKED.has(group.id) ? null : (
-              <p className="text-xs text-ink-soft">
-                Not yet checked against Amazon’s pages.
-              </p>
-            )}
-          </>
-        }
+        before={note ? <p className="card-note">{note}</p> : null}
         waiting={
           <div className="card-waiting" aria-live="polite">
             {state.status === "failed" ? (

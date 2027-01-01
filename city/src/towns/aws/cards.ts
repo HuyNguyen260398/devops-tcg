@@ -23,33 +23,6 @@ export interface ServiceText extends Pick<
   readonly ends?: string;
 }
 
-// The quarters whose cards have been checked against Amazon's own pages.
-export const CHECKED: ReadonlySet<string> = new Set([
-  "security-identity-and-compliance",
-  "management-and-governance",
-  "cloud-financial-management",
-  "developer-tools",
-  "application-integration",
-  "containers",
-  "compute",
-  "storage",
-  "databases",
-  "networking-and-content-delivery",
-  "analytics",
-  "machine-learning-and-ai",
-  "front-end-web-and-mobile",
-  "business-applications",
-  "end-user-computing",
-  "customer-enablement",
-  "migration-and-transfer",
-  "media-services",
-  "game-tech",
-  "internet-of-things",
-  "satellite",
-  "quantum-technologies",
-  "blockchain",
-]);
-
 const MONTHS =
   "January February March April May June July August September October November December".split(
     " ",

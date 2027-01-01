@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { CHECKED } from "./cards";
 import { kindOf, KINDS, TOPS } from "./kinds";
 import { QUARTERS } from "./services";
 
@@ -274,11 +273,12 @@ const digitsOf = (quarter: string) =>
     .join("");
 
 describe("the quarters with buildings of their own", () => {
-  it("are the checked ones, with each of their services once", () => {
-    expect(new Set(Object.keys(KINDS))).toEqual(CHECKED);
-    const own = QUARTERS.filter(({ id }) => id in NAMED);
-    expect(own).toHaveLength(23);
-    own.forEach(({ id, services }) =>
+  it("are every quarter, with each of its services once", () => {
+    expect(Object.keys(KINDS).sort()).toEqual(
+      QUARTERS.map(({ id }) => id).sort(),
+    );
+    expect(QUARTERS).toHaveLength(23);
+    QUARTERS.forEach(({ id, services }) =>
       expect(NAMED[id].flat().sort(), id).toEqual(
         services.map((service) => service.id.slice("aws/".length)).sort(),
       ),
@@ -306,7 +306,7 @@ describe("the quarters with buildings of their own", () => {
     QUARTERS.forEach(({ id, services }) => {
       expect(KINDS[id], id).toHaveLength(services.length);
       services.forEach((_, place) =>
-        expect(TOPS[id][kindOf(id, place)!], id).toBeGreaterThan(0),
+        expect(TOPS[id][kindOf(id, place)], id).toBeGreaterThan(0),
       );
     });
   });

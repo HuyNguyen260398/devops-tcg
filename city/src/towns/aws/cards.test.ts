@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import cards from "./cards.json";
-import { CHECKED, noteFor, type ServiceText } from "./cards";
+import { noteFor, type ServiceText } from "./cards";
 import { QUARTERS } from "./services";
 
 const texts = cards as readonly ServiceText[];
@@ -64,12 +64,6 @@ describe("the service cards", () => {
   // They began as quiz cards, with the answer blanked out.
   it("hide no word from the reader", () => {
     texts.forEach((text) => expect(JSON.stringify(text)).not.toMatch(/__/));
-  });
-
-  it("have been checked in every quarter, 282 cards", () => {
-    const checked = QUARTERS.filter(({ id }) => CHECKED.has(id));
-    expect(checked).toHaveLength(23);
-    expect(checked.flatMap(({ services }) => services)).toHaveLength(282);
   });
 });
 

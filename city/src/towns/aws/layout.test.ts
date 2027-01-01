@@ -63,12 +63,12 @@ describe("the new city's plots", () => {
     );
   });
 
-  it("give a checked service the building that suits it", () => {
+  it("give a service the building that suits it", () => {
     QUARTERS.forEach(({ services: its }) => {
       const mine = plots.filter(({ id }) => its.some((one) => one.id === id));
       const first = Math.min(...mine.map(({ shape }) => shape));
       mine.forEach(({ id, shape, kind }) => {
-        if (kind !== undefined) expect(shape - first, id).toBe(kind);
+        expect(shape - first, id).toBe(kind);
       });
     });
   });

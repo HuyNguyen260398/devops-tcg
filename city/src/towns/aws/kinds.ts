@@ -1,6 +1,5 @@
-// Which of its quarter's four buildings a service stands in. The quarters here
-// have buildings of their own (scripts/model/quarters.ts); the others borrow
-// theirs from DevOps City until their cards have been checked.
+// Which of its quarter's buildings a service stands in. Every quarter has a
+// landmark and up to three more (scripts/model/quarters.ts).
 
 // 0 is the landmark.
 export type Kind = 0 | 1 | 2 | 3;
@@ -61,9 +60,6 @@ export const TOPS: Readonly<Record<string, readonly number[]>> = {
   blockchain: [33, 29],
 };
 
-// Of the service at a place in its quarter. Undefined where the quarter borrows
-// its buildings.
-export const kindOf = (quarterId: string, place: number): Kind | undefined => {
-  const kinds = KINDS[quarterId];
-  return kinds === undefined ? undefined : (Number(kinds[place]) as Kind);
-};
+// Of the service at a place in its quarter.
+export const kindOf = (quarterId: string, place: number) =>
+  Number(KINDS[quarterId][place]) as Kind;

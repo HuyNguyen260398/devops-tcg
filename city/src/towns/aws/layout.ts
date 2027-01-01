@@ -1,7 +1,6 @@
 import type { TilePoint } from "@/lib/iso";
 import type { TreeSpecies } from "@/lib/props";
 import type { Plot, RoadPlan } from "@/lib/roads";
-import { lent } from "@/towns/lent";
 import { kindOf, TOPS, type Kind } from "./kinds";
 import { AWS_GROUND, CENTRAL_PARK } from "./place";
 import { QUARTERS } from "./services";
@@ -13,10 +12,10 @@ import { QUARTERS } from "./services";
 export interface ServicePlot extends Plot {
   // Which of QUARTERS it belongs to.
   readonly quarter: number;
-  // Which of the 82 shared buildings stands on it.
+  // Which of the 82 buildings stands on it.
   readonly shape: number;
-  // Which of its quarter's own, if it has any (kinds.ts).
-  readonly kind: Kind | undefined;
+  // Which of its quarter's (kinds.ts).
+  readonly kind: Kind;
 }
 
 const RING = 2;
@@ -68,28 +67,14 @@ const cells: readonly TilePoint[] = blocks.flatMap(({ at, tile }) =>
   })),
 );
 
-// Every quarter has a landmark and up to three more shapes, which its other
-// services share. Where kinds.ts does not say who stands in what, the first
-// service has the landmark.
-const sharedShapes = (services: number) =>
-  services === 1 ? 0 : services < 4 ? 1 : 3;
+// A quarter's buildings are numbered after those of the quarters before it.
 const firstShape = QUARTERS.map((_, quarter) =>
-  QUARTERS.slice(0, quarter).reduce(
-    (sum, { services }) => sum + 1 + sharedShapes(services.length),
-    0,
-  ),
+  QUARTERS.slice(0, quarter).reduce((sum, { id }) => sum + TOPS[id].length, 0),
 );
 const buildings = QUARTERS.flatMap(({ id: quarterId, services }, quarter) =>
   services.map(({ id }, i) => {
     const kind = kindOf(quarterId, i);
-    return {
-      id,
-      quarter,
-      kind,
-      shape:
-        firstShape[quarter] +
-        (kind ?? (i === 0 ? 0 : 1 + ((i * 7) % sharedShapes(services.length)))),
-    };
+    return { id, quarter, kind, shape: firstShape[quarter] + kind };
   }),
 );
 
@@ -109,12 +94,9 @@ export const plots: readonly ServicePlot[] = buildings.map((building, i) => ({
   footprint: { cols: 2, rows: 2 },
 }));
 
-// How far a plot's building rises above its highest corner, in world pixels:
-// its own, or the first city's that it is stamped from.
-export const topOf = ({ quarter, shape, kind }: ServicePlot): number =>
-  kind === undefined
-    ? lent.devops.buildings[shape].top
-    : TOPS[QUARTERS[quarter].id][kind];
+// How far a plot's building rises above its highest corner, in world pixels.
+export const topOf = ({ quarter, kind }: ServicePlot): number =>
+  TOPS[QUARTERS[quarter].id][kind];
 
 // One lamp on every block's front corner, and one on every other's back corner.
 const VERGE = 0.12;

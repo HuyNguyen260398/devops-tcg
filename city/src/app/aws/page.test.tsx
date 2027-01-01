@@ -1,6 +1,5 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { CHECKED } from "@/towns/aws/cards";
 import cards from "@/towns/aws/cards.json";
 import { QUARTERS } from "@/towns/aws/services";
 import CloudCityPage, { metadata } from "./page";
@@ -36,16 +35,13 @@ describe("a service's page", () => {
     });
   });
 
-  it("is for search engines once its quarter has been checked", () => {
-    const listed = (id: string) =>
-      generateMetadata({ params: { id: id.slice("aws/".length) } }).robots ===
-      undefined;
-    QUARTERS.forEach(({ id, services }) =>
-      services.forEach((service) =>
-        expect(listed(service.id)).toBe(CHECKED.has(id)),
-      ),
+  it("is for search engines, as every other service's is", () => {
+    cards.forEach(({ id }) =>
+      expect(
+        generateMetadata({ params: { id: id.slice("aws/".length) } }),
+        id,
+      ).not.toHaveProperty("robots"),
     );
-    expect(cards.filter(({ id }) => listed(id))).toHaveLength(282);
   });
 
   it("can be read before any script has run", () => {

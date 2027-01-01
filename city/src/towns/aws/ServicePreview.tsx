@@ -1,4 +1,4 @@
-import { CHECKED, noteFor, type ServiceText } from "./cards";
+import { noteFor, type ServiceText } from "./cards";
 import { NameWithLogo } from "./Logo";
 import type { Quarter, Service } from "./services";
 
@@ -24,11 +24,6 @@ export function ServicePreview({
         <p className="text-xs text-ink-soft">{text.name}</p>
       </header>
       {note ? <p className="card-note">{note}</p> : null}
-      {CHECKED.has(quarter.id) ? null : (
-        <p className="text-xs text-ink-soft">
-          Not yet checked against Amazon’s pages.
-        </p>
-      )}
       <p className="text-sm leading-6">{text.definition}</p>
       <p className="text-xs">{text.keywords.join(" · ")}</p>
       <h3 className="panel-heading">Components</h3>
